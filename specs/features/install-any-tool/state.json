@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "INSTALL-ANY-TOOL",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "8501a7f7c399b0fddf4d4f6b24c1079f2634f9b288ad8f314953c2509879b962",
+    "ac_hashes": {
+      "INSTALL-ANY-TOOL-AC01": "865817248aabab4d4def969f315833abf2fa5c873f083bba97aebfd85e053068",
+      "INSTALL-ANY-TOOL-AC02": "639f8b3aee7001343d19105866d807e6eea9a0fc4fa7f83b820d407a437ddb8f",
+      "INSTALL-ANY-TOOL-AC03": "0d5acc73205531a45b2466f0fad98cecf12543679f508a30afa2d8976d7fb99c",
+      "INSTALL-ANY-TOOL-AC04": "6609be58c25a34ec6ad9d27cec0c4f8c06ab6497bd10109220c269ff7b061f66",
+      "INSTALL-ANY-TOOL-AC05": "0708a5d6742e15faca0d3cf1bfbd44048fb2b60a523de22617925383a4358cb2",
+      "INSTALL-ANY-TOOL-AC06": "689d264a99a727eb3a4cfe937ec74ccad3e9943e70d8cc4fda875130414074cb"
+    },
+    "hash_version": 2,
+    "test_hash": "72206da505b700f0c51641e09bfdefb2f156a20f92cf5ea7096d39217e859dc3",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "aea36934536afa9a87650bdd633d0aea657c0e901cab6a366356cd700130cc7c"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

@@ -11,6 +11,7 @@ import contextlib
 import importlib.util
 import io
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -161,6 +162,12 @@ class ParallelRunnerTest(unittest.TestCase):
 
     def setUp(self) -> None:
         self.mod = load("par_tests")
+        # SLOW-TESTS Constraints: a test that starts par_tests.py clears `CI`
+        # itself, so it gives the same result locally and in CI.
+        env = mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("CI", None)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
@@ -253,10 +260,18 @@ class ParallelRunnerTest(unittest.TestCase):
         project = make_project(self.root, {"test_a.py": PASSING})
         with mock.patch.object(self.mod, "run_all", return_value=0) as run:
             self.assertEqual(self.mod.main(["--jobs", "3", "--coverage", str(project)]), 0)
-        run.assert_called_once_with([project.resolve()], jobs=3, coverage=True)
-        with mock.patch.object(self.mod, "run_all", return_value=0) as run:
+        run.assert_called_once_with(
+            [project.resolve()], jobs=3, coverage=True, note=None, shard=None
+        )
+        # In CI the default stays one worker per CPU (TEST-WORKERS).
+        with (
+            mock.patch.dict(os.environ, {"CI": "1", "SPECONE_TEST_JOBS": ""}),
+            mock.patch.object(self.mod, "run_all", return_value=0) as run,
+        ):
             self.mod.main([])
-        run.assert_called_once_with([Path.cwd()], jobs=self.mod.default_jobs(), coverage=False)
+        run.assert_called_once_with(
+            [Path.cwd()], jobs=self.mod.default_jobs(), coverage=False, note=None, shard=None
+        )
 
     def test_TEST_FAST_AC02_runs_in_a_thread_safe_order(self) -> None:
         # TEST-FAST-AC02: results print once per module even when workers end out of order.
@@ -316,8 +331,10 @@ class MakefileTest(unittest.TestCase):
         self.assertIn("$(REVIEW)", recipe)
 
     def test_TEST_FAST_AC02_coverage_runs_both_suites_in_parallel_with_combine(self) -> None:
-        # TEST-FAST-AC02: coverage uses the runner with --coverage and still combines.
-        lines = make_recipe("coverage")
+        # TEST-FAST-AC02: coverage uses the runner with --coverage and still combines
+        # (one shell command since PARALLEL-CHECK, so split it into its commands).
+        text = " ".join(line.rstrip("\\") for line in make_recipe("coverage"))
+        lines = re.split(r"&&|;", text)
         runs = [line for line in lines if "par_tests.py" in line]
         self.assertEqual(len(runs), 2, "one parallel coverage run per suite")
         for line in runs:

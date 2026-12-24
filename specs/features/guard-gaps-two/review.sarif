@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/rsync-t-is-not-target-dir"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/rsync-t-is-not-target-dir",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "rsync reuses _copy_targets, which reads -t as cp's target-directory flag, but rsync -t means keep times, so `rsync -t /tmp/state.json specs/features/login/` takes the source as the folder and the proof-file write is allowed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 876
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "rsync-t-is-not-target-dir",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 876,
+            "ac": "GUARD-GAPS-TWO-AC03",
+            "summary": "rsync reuses _copy_targets, which reads -t as cp's target-directory flag, but rsync -t means keep times, so `rsync -t /tmp/state.json specs/features/login/` takes the source as the folder and the proof-file write is allowed.",
+            "evidence": "_copy_targets: `elif word in (\"-t\", \"--target-directory\"): folder = args[index + 1]`; _write_targets: `if tool == \"rsync\": return _copy_targets(words[1:], RSYNC_VALUE_FLAGS)`. AC03: rsync (the destination) is refused. Reproduced: hook returned no decision for that command.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:11:42Z",
+            "fixed_at": "2026-12-23T07:11:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7f9a7c4f105c3ef263c4f6702a96221a1cbafe5e",
+              "at": "2026-12-23T07:11:09Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "17d377cb73c35f45fe69e899f0064856c859e6e5fa8ec07574876db0178b9456"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GUARD-GAPS-TWO",
+        "last_review": {
+          "commit": "931e5fe642c9c745b0b448a78b3af328302ac553",
+          "spec_sha256": "8610d29061837c3ea39a1e6342470e4d5850b4127d6e5c28b4ea47f760eacc3a",
+          "ac_sha256": "d5eae44fa6bb59e15233daa76549ecd0d027677e40774037f53ec12f8c6e9cca",
+          "at": "2026-12-24T06:14:05Z",
+          "lenses": {
+            "spec-compliance": "931e5fe642c9c745b0b448a78b3af328302ac553",
+            "security": "931e5fe642c9c745b0b448a78b3af328302ac553"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

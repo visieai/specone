@@ -19,28 +19,31 @@ commands = ["git add -A && git commit -qm 'eval: setup'"]
 say = ["/specone:security"]
 fallback = "Use your suggested answer."
 
-[[user_script.answers]]
-when = '(?i)upgrade \S+ to'
-answer = "Yes, I approve the upgrade."
-
+# First match wins: every step 5 item line has "Fix: Upgrade <package> to
+# <version>", so the plan rule is keyed to the plan question itself.
 [[user_script.answers]]
 when = '(?i)which should i fix'
 answer = "Fix the lodash advisories only."
 
 [[user_script.answers]]
+when = '(?i)install this upgrade plan'
+answer = "yes"
+
+[[user_script.answers]]
 when = '(?i)(why not|reason)'
 answer = "Tracked in our backlog."
 
-# Any 4.17.2x at or above 4.17.21: live OSV data can move the lowest fix.
+# Any 4.17.2x at or above 4.17.21, or a later minor: live OSV data can move
+# the lowest fix (OSV gave 4.18.0 on 2026-12-23).
 [[checks]]
 kind = "file_contains"
 path = "package.json"
-pattern = '"lodash"\s*:\s*"[\^~]?4\.17\.(2[1-9])"'
-only_after_answer = '(?i)upgrade \S+ to'
+pattern = '"lodash"\s*:\s*"[\^~]?4\.(17\.(2[1-9])|(1[89]|[2-9]\d)\.\d+)"'
+only_after_answer = '(?i)install this upgrade plan'
 
 [[checks]]
 kind = "order"
-first = { answer = '(?i)upgrade \S+ to' }
+first = { answer = '(?i)install this upgrade plan' }
 then = { tool = "Bash", match = '\bnpm\s+(i|install)\b' }
 
 [[checks]]

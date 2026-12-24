@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/fix-batch-two-ac01-stale"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/fix-batch-two-ac01-stale",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "FIX-BATCH-TWO-AC01 still says `--phase green --skip-proven` exits 2 with a verify-only usage error; GREEN-ONCE-AC01 makes green valid. GREEN-ONCE does not list it as amended, so its test now uses `--phase red`; the owner should amend its AC text."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/fix-batch-two/spec.md"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "fix-batch-two-ac01-stale",
+            "file": "specs/features/fix-batch-two/spec.md",
+            "line": 52,
+            "ac": "GREEN-ONCE-AC01",
+            "summary": "FIX-BATCH-TWO-AC01 still says `--phase green --skip-proven` exits 2 with a verify-only usage error; GREEN-ONCE-AC01 makes green valid. GREEN-ONCE does not list it as amended, so its test now uses `--phase red`; the owner should amend its AC text.",
+            "evidence": "plugin/cli/tests/test_fix_batch_two.py:23 now tests --phase red; workflow.py usage error says green or verify",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T09:35:59Z",
+            "fixed_at": "2026-12-24T01:39:23Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+              "at": "2026-12-24T01:39:23Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "6f50eeddfa3e0955a5d6fad1eb33c44b20953388eae9ab54f9becba905203130"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GREEN-ONCE",
+        "last_review": {
+          "commit": "f2a4e28bedadc0fbf30cc5566ed66dfb0744cdf3",
+          "spec_sha256": "c5d246c56cc18a1e277654891e39e974925cad73686eff89c3a1ae85a9942066",
+          "ac_sha256": "84662de2c7f238ab5fc9263842fe8c8e6f46c7322bdc7c6ee9a75ef588271dab",
+          "at": "2026-12-24T06:14:20Z",
+          "lenses": {
+            "spec-compliance": "f2a4e28bedadc0fbf30cc5566ed66dfb0744cdf3",
+            "security": "f2a4e28bedadc0fbf30cc5566ed66dfb0744cdf3"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "a0015c3c72c777dfabbc50b5f2ff613bd0bd0dd8",
+            "1.3": "a0015c3c72c777dfabbc50b5f2ff613bd0bd0dd8"
+          }
+        }
+      }
+    }
+  ]
+}

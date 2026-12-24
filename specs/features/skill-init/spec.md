@@ -1,13 +1,13 @@
 ---
 id: SKILL-INIT
 title: /specone:init: set up and learn the project from its code
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/skills/init/, plugin/agents/knowledge-curator.md]
 tests: [evals/init/]
 depends_on: [PLUGIN-BASE, CLI-INIT]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-24
 ---
 
 # /specone:init: set up and learn the project from its code
@@ -34,7 +34,7 @@ last_reviewed: 2026-11-30
 
 - **Given** a project without specone
 - **When** the user runs `/specone:init` (to set up again or change settings)
-- **Then** it does not ask the knowledge mode: it runs `specone init --knowledge <mode>` with the suggested mode (`common` for a small project, `apps` for a project with several apps or modules) (CLI-INIT-AC06), and says the chosen mode in one line with how to change it later (`specone init --knowledge <mode>`); when init warns `no_apps`, it asks for the app's name and path and runs `specone init --app <name>=<path>` (CLI-INIT-AC03) before going on; it shows each app with its kind (CLI-STACK-AC06) and detected stack values, and asks the user to confirm; for an app with the warning `no_test_command` or `test_command_not_found` it proposes a test command that needs no new dependency (`node --test` for Node 22 or newer, `<interpreter> -m pytest` when pytest is installed, else `<interpreter> -m unittest`, where `<interpreter>` is the one `specone stack detect` reports (CLI-STACK-AC02); a command whose interpreter does not answer `--version` is never proposed) and, only after the user confirms, sets it with `specone stack detect --app <name> --test-command "<cmd>"` (CLI-STACK-AC07; with `--replace` for `test_command_not_found`, replacing the `test` line init wrote); on yes it runs `specone stack detect --app <name> --write --confirmed` for each app
+- **Then** it does not ask the knowledge mode: it runs `specone init --knowledge <mode>` with the suggested mode (`common` for a small project, `apps` for a project with several apps or modules) (CLI-INIT-AC06), and says the chosen mode in one line with how to change it later (`specone init --knowledge <mode>`); when init warns `no_apps`, it asks for the app's name and path and runs `specone init --app <name>=<path>` (CLI-INIT-AC03) before going on; it shows each app with its kind (CLI-STACK-AC06) and detected stack values, and asks the user to confirm; for an app with the warning `no_test_command` or `test_command_not_found` it proposes a test command that needs no new dependency (`node --test` for Node 22 or newer, `<interpreter> -m pytest` when pytest is installed, else `<interpreter> -m unittest`, where `<interpreter>` is the one `specone stack detect` reports (CLI-STACK-AC02); a command whose interpreter does not answer `--version` is never proposed), states it ("I'll use `<cmd>`; say no to change it.", CLEAR-QUESTIONS-AC04) and sets it right away with `specone stack detect --app <name> --test-command "<cmd>"` (CLI-STACK-AC07; with `--replace` for `test_command_not_found`, replacing the `test` line init wrote); on yes it runs `specone stack detect --app <name> --write --confirmed` for each app
 
 ### SKILL-INIT-AC02: Knowledge from real code, nothing invented
 
@@ -46,7 +46,7 @@ last_reviewed: 2026-11-30
 
 - **Given** drafted knowledge
 - **When** it is shown to the user
-- **Then** the user approves, edits or rejects each file before it is written; a file still identical to its init template is replaced once the user approves the draft; any other existing file is shown as a diff and changed only on approval; the last message is exactly one next step from `specone next --json`, with an offer to run it (D0023)
+- **Then** the user approves, edits or rejects each file before it is written; a file still identical to its init template is replaced once the user approves the draft; any other existing file is shown as a diff and changed only on approval; the last message is exactly one next step from `specone next --json`, with an offer to run it (D0023), except a human-only step (approve, developer review, waive), which is shown and never offered (HUMAN-ONLY)
 
 ### SKILL-INIT-AC04: Secret files are never read
 
@@ -58,7 +58,7 @@ last_reviewed: 2026-11-30
 
 - **Given** a project without specone
 - **When** the user runs `/specone:spec <idea>`, `/specone:fix <bug>` or `/specone:security` and `specone next --json` says `init`
-- **Then** that command loads this skill with the argument `auto`: it runs init, shows what it found and asks at most one question in all (the stack and test command to confirm, or none; with none, the shown stack is written as confirmed); curator questions become `- TODO` lines; drafts are written only into files still identical to their init template; and the calling command goes on in the same reply
+- **Then** that command loads this skill with the argument `auto`: it runs init, shows what it found and asks at most one question in all (the stack to confirm, with a missing test command stated as in AC01, or none; with none, the shown stack is written as confirmed); curator questions become `- TODO` lines; drafts are written only into files still identical to their init template; and the calling command goes on in the same reply
 
 ## Constraints and non-goals
 
@@ -98,3 +98,7 @@ last_reviewed: 2026-11-30
 - 2026-12-02: Changed by the product owner (owner plan 2026-12-02 (PROGRESS section B.2)): new AC05 setup on first use from `/specone:spec` and `/specone:fix` (auto mode, at most one question); `/specone:init` stays for setting up again and settings.
 - 2026-12-02: Changed for the owner plan 2026-12-02 (PROGRESS section B.1 and B.2, recheck round 3): AC05 `/specone:security` also sets up on first use, and with nothing to ask the shown stack is written as confirmed, so `specone next` never sends the user to a CLI command.
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 5: AC02 the knowledge-curator runs on the light model.
+- 2026-12-22: Changed by CLEAR-QUESTIONS (owner decision 2026-12-22): AC01 and AC05 state a missing test command and write it at once (CLEAR-QUESTIONS-AC04); a `no` asks for another.
+- 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES: a human-only next step (approve, developer review, waive) is shown and never offered, as the skill's Finish section and SKILL-FIX already say (HUMAN-ONLY).
+- 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-init.md.

@@ -572,7 +572,7 @@ class TextAC03Test(unittest.TestCase):
         self.assertIn("`.specone/knowledge/apps/<app>/stack-deps.md`", steps)
         self.assertIn("`app.name`", steps)
         self.assertIn("blocked with a version question", steps)
-        self.assertIn("Suggested: the constraint from `stack-deps.md`", steps)
+        self.assertIn("Recommended: the constraint from `stack-deps.md`", steps)
 
 
 class CliContractAC03Test(PlanCase):

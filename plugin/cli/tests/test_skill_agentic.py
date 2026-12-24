@@ -103,6 +103,15 @@ class CommandsB1Test(unittest.TestCase):
         self.assertEqual(users, USER_COMMANDS)
         self.assertEqual(hidden, INTERNAL_STEPS)
 
+    def test_PLUGIN_BASE_AC07_owner_commands_are_owner_only(self) -> None:
+        # PLUGIN-BASE-AC07: approve and waive are user commands only a person
+        # can start (`disable-model-invocation: true`), not internal steps.
+        for name in ("approve", "waive"):
+            with self.subTest(name=name):
+                head = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8").split("---")[1]
+                self.assertIn("disable-model-invocation: true", head)
+                self.assertNotIn("user-invocable: false", head)
+
     def test_PLUGIN_BASE_AC07_removed_commands_are_gone(self) -> None:
         # PLUGIN-BASE-AC07: build, validate, superpowers-check and the old name
         # secure exist neither as skills nor as portable copies, and no skill or
@@ -292,14 +301,15 @@ class PerTaskReviewC6Test(unittest.TestCase):
 
     def test_SKILL_IMPLEMENT_AC07_task_review_in_parallel(self) -> None:
         # SKILL-IMPLEMENT-AC07: with 2 or more tasks, a fresh read-only reviewer
-        # checks task N while a fresh implementer starts task N+1.
+        # checks task N while a fresh implementer runs task N+1; a fix waits
+        # for the running implementer (amended by REVIEW-LOOP-AC03).
         flat = text("implement")
         for needle in (
             "2 or more code tasks",
             "specone findings scope <ID> --task <n> --json",
             "specone findings add <ID> --lens task --task <n>",
-            "while a fresh implementer starts the next task",
-            "fixed right after the current task, before the next one starts",
+            "while a fresh implementer runs the next task",
+            "only after the running implementer has returned",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)

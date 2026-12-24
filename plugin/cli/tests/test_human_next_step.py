@@ -20,6 +20,12 @@ OWN_PATH_ONLY = (
     "Write that path out in full in commands you run, never in a variable; show"
     " the user the `cli_command` from `specone next`, not this path."
 )
+# HUMAN-NEXT-STEP-AC04, WAIVE-ONE-AC06: help never runs `specone next`, so its sentence
+# names `specone` for a command shown to the user.
+HELP_OWN_PATH_ONLY = (
+    "Write that path out in full in commands you run, never in a variable; in a"
+    " command you show the user, write `specone`, not this path."
+)
 
 
 def skill_texts() -> dict[str, str]:
@@ -28,6 +34,11 @@ def skill_texts() -> dict[str, str]:
         out[f"plugin/{name}"] = (REPO / "plugin" / "skills" / name / "SKILL.md").read_text("utf-8")
         out[f"portable/{name}"] = (PORTABLE / f"specone-{name}" / "SKILL.md").read_text("utf-8")
     return out
+
+
+def next_rule_texts() -> dict[str, str]:
+    """The copies that end replies with a `Next:` line: all but help (WAIVE-ONE-AC06)."""
+    return {k: v for k, v in skill_texts().items() if not k.endswith("/help")}
 
 
 def payload(action: str) -> dict[str, object]:
@@ -66,7 +77,7 @@ class HumanNextStepTest(unittest.TestCase):
         self.assertEqual(text.splitlines()[1:], ["  run: /specone:spec X"])
 
     def test_HUMAN_NEXT_STEP_AC02_skills_show_the_human_the_cli_command(self) -> None:
-        for name, text in skill_texts().items():
+        for name, text in next_rule_texts().items():
             flat = " ".join(text.split())
             self.assertRegex(flat, r"exact `cli_command` from `specone next`", name)
             self.assertIn("its `owner_command` in Claude Code", flat, name)  # OWNER-COMMANDS-AC04
@@ -74,7 +85,7 @@ class HumanNextStepTest(unittest.TestCase):
             self.assertIn("Write that path out in full", flat, name)
 
     def test_HUMAN_NEXT_STEP_AC03_skills_end_with_next_line(self) -> None:
-        for name, text in skill_texts().items():
+        for name, text in next_rule_texts().items():
             flat = " ".join(text.split())
             self.assertTrue(re.search(r"end every reply with exactly one `Next:` line", flat), name)
 
@@ -91,6 +102,10 @@ class HumanNextStepTest(unittest.TestCase):
                 (f"portable/{name}", PORTABLE / f"specone-{name}" / "SKILL.md"),
             ):
                 flat = " ".join(path.read_text("utf-8").split())
+                if name == "help":
+                    self.assertIn(HELP_OWN_PATH_ONLY, flat, label)
+                    self.assertNotIn("from `specone next`", flat, label)
+                    continue
                 self.assertTrue(OWN_PATH_ONLY in flat, f"{label}: no own-path-only sentence")
                 self.assertFalse("in full in every command;" in flat, f"{label}: old sentence")
 

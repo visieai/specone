@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/knowledge.py]
 tests: [plugin/cli/tests/test_knowledge.py]
 depends_on: [CLI-STATE, CLI-VALIDATE, CLI-CONTEXT, CLI-INIT]
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-24
 ---
 
 # Knowledge: real sources, the knowledge step and patterns
@@ -40,7 +40,7 @@ Agents must not invent facts, and the same problem must get the same solution (o
 
 - **Given** an existing spec
 - **When** `specone knowledge record <ID> --summary <text>` or `specone knowledge record <ID> --nothing-new --reason <text>` runs, with optional `--by <name>` (default `specone`)
-- **Then** the state file gets `knowledge`: `{at, by, summary, nothing_new, reason, move_index}` and the output is `specone.knowledge/1` with `id` and `knowledge`; giving both or neither of `--summary` and `--nothing-new`, `--nothing-new` without `--reason`, or an empty text is a usage error (exit 2); `-` reads the text from stdin; secret values in the texts are masked as `***`; and while `knowledge_source_missing` errors exist (AC01) the record is refused with exit 1 naming them
+- **Then** the state file gets `knowledge`: `{at, by, summary, nothing_new, reason, move_index}` and the output is `specone.knowledge/1` with `id` and `knowledge`; giving both or neither of `--summary` and `--nothing-new`, `--nothing-new` without `--reason`, an empty text, or a text over 10,000 characters (STATE-SIZE-AC01), is a usage error (exit 2); `-` reads the text from stdin; secret values in the texts are masked as `***`; and while `knowledge_source_missing` errors exist (AC01) the record is refused with exit 1 naming them
 
 ### CLI-KNOWLEDGE-AC03: Done needs the knowledge step
 
@@ -82,3 +82,6 @@ Agents must not invent facts, and the same problem must get the same solution (o
 - 2026-12-13: Amended by FIX-BATCH: for specs in `done` or `cancelled`, a
   missing `reuse:` citation is the warning `plan_source_stale`.
 - 2026-12-18: Done (full lane). See changes/2026-12-18-cli-knowledge.md.
+- 2026-12-23: STATE-SIZE (draft) adds a 10,000-character limit to AC02's texts; the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
+- 2026-12-23: CLI-KNOWLEDGE-AC02 amended: STATE-SIZE: text and title limits, run trimming, size refusal
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-knowledge.md.

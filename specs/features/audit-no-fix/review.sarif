@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/stale-finish-test-docstring"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/stale-finish-test-docstring",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The FinishNoFixCommandTests class docstring still says \"open items with no fix command still get one Next\", but AC03 removed that case and the renamed test now checks that the fallback is gone."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_security_next.py"
+                },
+                "region": {
+                  "startLine": 297
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "stale-finish-test-docstring",
+            "file": "plugin/cli/tests/test_security_next.py",
+            "line": 297,
+            "ac": "AUDIT-NO-FIX-AC03",
+            "summary": "The FinishNoFixCommandTests class docstring still says \"open items with no fix command still get one Next\", but AC03 removed that case and the renamed test now checks that the fallback is gone.",
+            "evidence": "test_security_next.py:297 docstring vs test at :299 using assertNotIn on \"When no open item has a fix command\".",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:41:47Z",
+            "fixed_at": "2026-12-22T19:28:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c81ba2500b0e463984494db5bd69d0e829d87694",
+              "at": "2026-12-22T19:28:25Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "de5989bedd53b045cd4cb7c813c29f3d9fce1580b873e2f2fe49fb681428cccf"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "AUDIT-NO-FIX",
+        "last_review": {
+          "commit": "eb053abce696202639ec055ab19f149c4761eea5",
+          "spec_sha256": "d3b9903d3b6725556871a30f638a8c43036ba2d01f79f62b947905ff6495190b",
+          "ac_sha256": "aee2c53dc74b0c66f58987f710952b40f9ea71e35756a19ccfb5af2eee96d9b5",
+          "at": "2026-12-24T02:06:53Z",
+          "lenses": {
+            "security": "eb053abce696202639ec055ab19f149c4761eea5",
+            "spec-compliance": "eb053abce696202639ec055ab19f149c4761eea5"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.2": "6f307839dd8bbfab5128343a968b8ed9261b0c8a"
+          }
+        }
+      }
+    }
+  ]
+}

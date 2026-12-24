@@ -10,8 +10,8 @@ cline, opencode and zed entries read from each tool's docs on 2026-12-09,
 each entry citing its URL; kept apart from `specone/tools.py` on purpose,
 so a wrong folder there is caught here), hold a
 `SKILL.md` whose `name` is the folder name, and the count must equal the
-plugin's skills. Then a spec is written by hand from
-`plugin/templates/feature-spec.md` and `specone validate --json` must exit 0
+plugin's skills. Then a spec is written by hand from the CLI's spec
+template (`SPEC_TEMPLATE` in `specone/workflow.py`) and `specone validate --json` must exit 0
 with no errors.
 
 Usage:
@@ -39,9 +39,7 @@ from typing import Any
 
 REPO = Path(__file__).resolve().parents[1]
 CLI_SRC = REPO / "plugin" / "cli" / "src"
-SKILLS = REPO / "plugin" / "skills"
 PORTABLE = "plugin/cli/src/specone/templates/skills"
-TEMPLATE = REPO / "plugin" / "templates" / "feature-spec.md"
 SPEC_ID = "TOOLCHECK"
 # Project skills folders each tool's docs name (read 2026-12-01; research note
 # sections 5 and 5e; windsurf, cline, opencode and zed read 2026-12-09). Any
@@ -99,7 +97,7 @@ def spec_from_template(app: str) -> str:
     Raises:
         ValueError: When the template no longer has a part this check fills.
     """
-    text = TEMPLATE.read_text(encoding="utf-8")
+    text = template_text()
     for old, new in _FILLS.items():
         if old not in text:
             raise ValueError(f"template changed: {old.splitlines()[0]!r} not found")
@@ -206,6 +204,15 @@ def check_tool(tool: str, tmp: Path) -> dict[str, Any]:
         ]
         problems.append(f"specone validate exited {code}: {'; '.join(map(str, issues))}")
     return result
+
+
+def template_text() -> str:
+    """The CLI's spec template, the one source (D0060)."""
+    if str(CLI_SRC) not in sys.path:
+        sys.path.insert(0, str(CLI_SRC))
+    from specone.workflow import SPEC_TEMPLATE
+
+    return SPEC_TEMPLATE
 
 
 def supported_tools() -> tuple[str, ...]:

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "SKILL-HELP",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:04Z",
+    "hash": "086e12cebb1a441599388fba195de6de82fa87824b00c13e4515c6f54183a592",
+    "ac_hashes": {
+      "SKILL-HELP-AC01": "dbe0e9c5125523daa0e78c153ea69a8e19338c836b39929e359716726dc1a998",
+      "SKILL-HELP-AC02": "bb3f6c5bead2d15560b0d3243c1b38e8a33805d0b2ea3d3bf5a74619c02ac67d"
+    },
+    "hash_version": 2,
+    "test_hash": "3126d461e5fe90bfbc1fffb8668690f31830ff405a572d2143c64167271ad645",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "c9c3374b6ad967ce02d5a85cddccbaeaa9bf0c02d7c294e4175e9c3b80f00dda"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

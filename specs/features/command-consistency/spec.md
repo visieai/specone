@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [OWNER-COMMANDS, SIMPLE-NEXT, HUMAN-NEXT-STEP, CLI-CONTEXT, CLI-CORE, SKILL-HELP, PLUGIN-BASE]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Every command shown to the user has one form per tool; fewer repeated calls
@@ -34,8 +34,7 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 
 - **Given** the help skill (plugin and portable copy)
 - **When** it answers, also when specone is not set up
-- **Then** its first line is the reason, with no `Next:` prefix
-- **And** the reply ends with exactly one `Next:` line holding only the step in the user's tool form (for an owner step, the `owner_command` in Claude Code and the bare `cli_command` in other tools; else `command`; `/specone:spec <idea>` when not set up); on a CLI error it shows the error and no `Next:` line
+- **Then** it does not run `specone next` and its reply has no `Next:` line; the next step is shown by `/specone:status` (WAIVE-ONE-AC06)
 - **And** help names `specone adopt` and `specone validate --require-tests` without a launcher path, and `/specone:help all` in Claude Code lists `/specone:init`, as SKILL-HELP-AC02 already requires
 
 ### COMMAND-CONSISTENCY-AC02: One skill name per tool
@@ -55,9 +54,9 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 
 ### COMMAND-CONSISTENCY-AC04: CLI help and docs agree
 
-- **Given** `specone --help`, plugin/skills/help/SKILL.md step 6, README.md and docs/install.md
+- **Given** `specone --help`, plugin/skills/help/SKILL.md step 3, README.md and docs/install.md
 - **When** they list the commands a person runs
-- **Then** `--help` has three groups: "you use" (as today), "you decide" (`approve`; `findings` stays with the skills, its owner actions named in the epilog) and "used by the skills"; help step 6 and README list the same groups
+- **Then** `--help` has three groups: "you use" (as today), "you decide" (`approve`; `findings` stays with the skills, its owner actions named in the epilog) and "used by the skills"; help step 3 and README list the same groups
 - **And** README and install.md say the same upgrade sentence ("update with `/specone:init`, or `specone init` in a terminal") and the same prompt-suggestion sentence ("setup turns on prompt suggestions in Claude Code")
 
 ### COMMAND-CONSISTENCY-AC05: Skills make no repeated CLI calls
@@ -91,3 +90,8 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 - 2026-12-22: AC01 amended (owner decision): an owner step outside Claude Code ends help with the bare `cli_command`, as in every other skill; re-approval needed.
 - 2026-12-22: COMMAND-CONSISTENCY-AC03 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-command-consistency.md.
+- 2026-12-23: COMMAND-CONSISTENCY-AC01 amended: WAIVE-ONE: help lists commands only; the next step is shown by /specone:status
+- 2026-12-23: COMMAND-CONSISTENCY-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-23: COMMAND-CONSISTENCY-AC04 amended: the help skill's command groups are now in step 3 (WAIVE-ONE renumbered it) (v0.32 consistency pass).
+- 2026-12-23: COMMAND-CONSISTENCY-AC04 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-command-consistency.md.

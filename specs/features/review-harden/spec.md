@@ -7,7 +7,7 @@ app: action
 code: [review/action.yml, review/src/specone_review/github.py, review/src/specone_review/run.py, review/src/specone_review/publish.py, review/src/specone_review/prompts.py, review/src/specone_review/llm.py, review/src/specone_review/budget.py, review/src/specone_review/store.py, review/src/specone_review/workspace.py, review/src/specone_review/gitcmd.py, review/README.md, review/ARCHITECTURE.md, review/src/specone_review/errors.py, review/src/specone_review/summary.py]
 tests: [review/tests/test_review_harden.py]
 depends_on: [FORK-SECURITY, ACTION-IO, FINDINGS-STORE, REVIEW-INCREMENTAL, COST-NOISE, PARTIAL-RUNS, REVIEW-PUBLISH]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Review Action with a safe install, retries and cheaper prompts
@@ -183,7 +183,7 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
 
 ### REVIEW-HARDEN-AC08: No secret goes to the model provider
 
-- **Given** a pull request whose changed files include a file whose name matches the CLI's secret denylist (`specone.secrets.DENYLIST`, such as `.env` or `*.pem`), or whose changed lines or test files hold a secret value
+- **Given** a pull request whose changed files include a file the CLI's secret denylist matches (`specone.secrets.DENYLIST` with its path and folder rules, such as `.env` or `*.pem`, plus the adding `[secrets] files` entries of the base and head config, SECRET-LIST-AC07), or whose changed lines or test files hold a secret value
 - **When** the Action builds a request to the model provider
 - **Then** no hunk or test file of a secret-named file is in it, and every secret value in the text it sends is replaced by `***` with the CLI's masking rules (`mask_secret_values`)
 - **And** the Action's denylist and masking rules equal the CLI's, and review/README.md says what a request holds: one AC's text, its spec's changed hunks, the linked test files and the stack summary
@@ -221,3 +221,6 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
 - 2026-12-22: fix: AC08 added: the Action filtered no secret files or values before calling the model provider (privacy check).
 - 2026-12-22: REVIEW-HARDEN-AC02 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-review-harden.md.
+- 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
+- 2026-12-23: REVIEW-HARDEN-AC08 amended: SECRET-LIST (owner scope 2026-12-23): AC08 covers path and folder rules and [secrets] files adding entries from base and head
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-review-harden.md.

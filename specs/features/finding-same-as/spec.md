@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/findings.py, plugin/skills/review/SKILL.md, docs/s
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, FINDINGS-CLOSE]
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-24
 ---
 
 # A review can re-report a known finding under its ID
@@ -33,6 +33,8 @@ stored finding it is re-reporting.
   fields, is reopened if it was fixed, and counts as reported in that run, so
   the close step does not mark it fixed; no new ID is added, and later runs
   match it by its new key
+- **And** an item with `"fixed": true` and `same_as` records a fixed claim
+  on that finding instead of reporting it again (FIX-FIRST-AC01)
 
 ### FINDING-SAME-AS-AC02: A wrong same_as is refused before any change
 
@@ -66,3 +68,8 @@ stored finding it is re-reporting.
 - 2026-12-09: Created (owner: "draft all" follow-ups after v0.17.0).
 - 2026-12-09: Spec review applied: counts as reported for the close step, task scope, collision and duplicate refused, all checks before writing, error shape, ID source and portable copies.
 - 2026-12-09: Done (full lane); change note changes/2026-12-09-finding-same-as.md.
+- 2026-12-23: AC02 amended by APPROVE-PR (owner-approved with that spec). AC text unchanged.
+- 2026-12-23: Amended by FIX-FIRST-AC01: FINDING-SAME-AS-AC01: `same_as` with `"fixed": true` records a fixed claim instead of a re-report. Applies only through `specone amend` after the owner approves FIX-FIRST. AC text unchanged.
+- 2026-12-23: Changed by FIX-FIRST-AC01: FINDING-SAME-AS-AC01 gets an And: `same_as` with `"fixed": true` records a fixed claim instead of a re-report.
+- 2026-12-23: FINDING-SAME-AS-AC01 amended: FIX-FIRST (approved): a reviewer's evidenced fixed claim, confirmed by a full two-lens review at a newer commit, closes an unchanged-file finding; findings store seen_commit and fix_claim; same_as with "fixed": true records a claim.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-finding-same-as.md.

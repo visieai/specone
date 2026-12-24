@@ -4,11 +4,11 @@ title: specone init adds a rule that points feature work to specone
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/AGENTS.md, plugin/templates/AGENTS.md, docs/cli-json.md, docs/schemas/init-1.schema.json, docs/guide.md, specs/features/cli-init/spec.md]
+code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/AGENTS.md, docs/cli-json.md, docs/schemas/init-1.schema.json, docs/guide.md, specs/features/cli-init/spec.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-INIT, INSTALL-ANY-TOOL]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-24
 ---
 
 # specone init adds a rule that points feature work to specone
@@ -77,16 +77,17 @@ rule.
 
 ### INIT-NUDGE-AC02: AGENTS.md says small edits need no spec
 
-- **Given** the `AGENTS.md` template (both copies:
-  `plugin/cli/src/specone/templates/AGENTS.md` and `plugin/templates/AGENTS.md`)
-- **When** `specone init` creates `AGENTS.md`, or shows the specone section to
-  add to an existing one (CLI-INIT-AC03)
-- **Then** both copies are byte-identical and hold the exact sentence
+- **Given** the `AGENTS.md` template
+  (`plugin/cli/src/specone/templates/AGENTS.md`)
+- **When** `specone init` creates `AGENTS.md`, or adds or shows the specone
+  section for an existing one (CLI-INIT-AC03, INIT-AGENTS-AC03)
+- **Then** it holds the exact sentence
   `Small edits (typos, renames, docs) need no spec.` right after the sentence
   that names `specone-spec <idea>` and `specone-fix <bug>`; no
   `specone:rule` markers are added to `AGENTS.md` and the existing
   `<!-- specone -->` marker line stays; the section shown for an existing
-  `AGENTS.md` has the same sentence; an existing `AGENTS.md` is not changed
+  `AGENTS.md` has the same sentence; an existing `AGENTS.md` changes only by
+  the appended block (INIT-AGENTS-AC03)
 
 ### INIT-NUDGE-AC03: The rule can be turned off
 
@@ -154,3 +155,9 @@ rule.
   that appeared during the run, is read-only, or cannot be written; security
   review) (owner: "change the spec"). Needs re-approval.
 - 2026-12-15: Done (full lane); change note changes/2026-12-15-init-nudge.md.
+- 2026-12-23: INIT-NUDGE-AC02 amended: FINISH-TOUCHES-AC02: the plugin copy `plugin/templates/AGENTS.md` is removed (D0060), so the CLI copy is the one template.
+- 2026-12-23: INIT-NUDGE-AC02 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-init-nudge.md.
+- 2026-12-24: INIT-NUDGE-AC02 amended by INIT-AGENTS-AC03 (owner decision 2026-12-24): the section is appended to an existing `AGENTS.md`, not only shown.
+- 2026-12-24: INIT-NUDGE-AC02 amended: INIT-AGENTS-AC03: an existing AGENTS.md gets the specone section appended, not only shown (owner decision 2026-12-24)
+- 2026-12-24: Done again after the INIT-AGENTS-AC03 amend; change note changes/2026-12-24-init-nudge.md.

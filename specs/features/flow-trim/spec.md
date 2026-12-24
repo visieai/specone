@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [OWNER-COMMANDS, CLI-INIT, SKILL-SPEC, SKILL-FIX]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Fewer steps from setup to a shipped PR
@@ -26,7 +26,7 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 
 ## Glossary
 
-- **Owner command**: `/specone:approve`, `/specone:waive` or `/specone:accept`, which run `specone owner`.
+- **Owner command**: `/specone:approve` or `/specone:waive`, which run `specone owner` (`/specone:accept` was removed by WAIVE-ONE).
 - **Refusal**: a non-zero result of `specone owner` (usage error, guard refusal or other error).
 - **Proven run**: a passing recorded run of the same command at the current commit, with no uncommitted feature files and no later failed run (DONE-LEAN-AC02 rules).
 - **Green run**: the recorded passing test run after the code is written.
@@ -43,7 +43,7 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 - **Then** the text output is the same error text, then the line `refused (exit <N>)` with the code it would have exited with, then the next step as `specone next` gives it
 - **And** with `--json` the payload is the same as without `--exit-zero`, plus `exit_code` N (and `ok` false)
 - **And** it exits 0; `--exit-zero` is applied by this CLI after any hand-over to the project launcher and is never passed to it; without `--exit-zero` exit codes are as before
-- **And** the `approve`, `waive` and `accept` skills pass `--exit-zero` and show the error, the refused line and one `Next:` line
+- **And** the `approve` and `waive` skills pass `--exit-zero` and show the error, the refused line and one `Next:` line
 
 ### FLOW-TRIM-AC02: Setup gives the commit command
 
@@ -92,3 +92,9 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 
 - 2026-12-22: Spec review applied: refusal defined, launcher hand-over, JSON exit_code, commit null cases, self route only, CLI skip-proven without check, end review base, done rerun and amend cases, amendments named.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-flow-trim.md.
+- 2026-12-22: Changed by OWNER-NEXT (OWNER-NEXT-AC01): the `Next:` line after a refusal (FLOW-TRIM-AC01) is now the next step of the spec the owner step acted on, in the plugin form. AC text unchanged.
+- 2026-12-22: Amended by VERIFY-ONCE: AC04 `--skip-proven` works for any command, not only `test` (owner approval of VERIFY-ONCE, D0034). AC text unchanged.
+- 2026-12-22: Amended by EARLY-SYNC-AC04: AC05's skip rule is replaced by `sync_reuse`, the only skip rule. AC text unchanged.
+- 2026-12-23: FLOW-TRIM-AC01 amended: WAIVE-ONE: the accept skill is removed
+- 2026-12-23: FLOW-TRIM-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-flow-trim.md.

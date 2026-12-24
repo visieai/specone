@@ -106,12 +106,13 @@ def finding(number: int, lens: str, severity: str, status: str) -> dict[str, Any
         number: The finding number (ID `F<number>`).
         lens: The review lens.
         severity: blocker, major, minor or nit.
-        status: open, fixed, waived or accepted.
+        status: open, fixed, waived, or `accepted` as an older specone stored it
+            (read as an accepted-risk waiver, WAIVE-ONE-AC04).
 
     Returns:
         A stored finding as `specone findings add` writes it.
     """
-    closed = status in ("waived", "accepted")
+    legacy = status == "accepted"
     return {
         "id": f"F{number}",
         "lens": lens,
@@ -128,7 +129,10 @@ def finding(number: int, lens: str, severity: str, status: str) -> dict[str, Any
         "status": status,
         "first_seen": "2026-12-01T10:00:00Z",
         "fixed_at": "2026-12-01T10:30:00Z" if status == "fixed" else None,
-        "waiver": {"by": "tester", "at": at("10:30"), "reason": "fine"} if closed else None,
+        "waiver": {"by": "tester", "at": at("10:30"), "reason": "fine"}
+        if status == "waived"
+        else None,
+        **({"acceptance": {"by": "tester", "at": at("10:30")}} if legacy else {}),
     }
 
 
@@ -423,7 +427,14 @@ class SummaryAC02Test(BaselineCase):
         self.assertEqual(summary.get("build_seconds"), 3600)
         self.assertEqual(
             summary["findings"].get("by_status"),
-            {"open": 1, "fixed": 1, "waived": 2, "accepted": 1},
+            # METRICS-BASELINE-AC02 (amended by WAIVE-ONE): the old accepted finding
+            # counts as waived; waivers are also counted by reason type.
+            {"open": 1, "fixed": 1, "waived": 3},
+        )
+        self.assertEqual(
+            summary["findings"].get("waived_by_type"),
+            # WAIVE-ONE-AC02 (amended): waivers stored without a type count as untyped.
+            {"false-positive": 0, "accepted-risk": 1, "wont-fix": 0, "untyped": 2},
         )
         # Lifetime: one round before the re-approval, one after, even after a
         # verify question; the move with another note is not a round.
@@ -470,7 +481,11 @@ class SummaryAC02Test(BaselineCase):
         self.assertEqual(summary.get("lane"), "full")
         self.assertEqual(
             summary["findings"].get("by_status"),
-            {"open": 0, "fixed": 0, "waived": 0, "accepted": 0},
+            {"open": 0, "fixed": 0, "waived": 0},
+        )
+        self.assertEqual(
+            summary["findings"].get("waived_by_type"),
+            {"false-positive": 0, "accepted-risk": 0, "wont-fix": 0, "untyped": 0},
         )
         self.assertEqual(summary.get("verify_rounds_total"), 0)
         self.assert_schema(self.read(root), "metrics-1")

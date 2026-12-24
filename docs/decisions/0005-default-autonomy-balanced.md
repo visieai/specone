@@ -1,6 +1,9 @@
 # 0005: Default autonomy is balanced; conflicts always ask
 
-- Status: accepted; amended 2026-11-30 (see Note: Phase 1 implements `balanced` only)
+- Status: accepted; amended 2026-11-30 (see Note: Phase 1 implements `balanced` only);
+  `autonomy` is no longer written or read: `specone init` warns that an old
+  config's `autonomy` is unread (INIT-UNREAD-SETTINGS-AC02). The rule that
+  specone always asks about ACs, dependencies, conflicts and blockers stays
 - Date: 2026-11-30
 - Decided by: product owner (accepted recommendation)
 

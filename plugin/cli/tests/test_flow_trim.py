@@ -166,10 +166,10 @@ class OwnerExitZeroTest(ApproveCase):
 
 
 class OwnerSkillsExitZeroTest(unittest.TestCase):
-    """FLOW-TRIM-AC01: the approve, waive and accept skills pass `--exit-zero`."""
+    """FLOW-TRIM-AC01: the approve and waive skills pass `--exit-zero` (no accept, WAIVE-ONE)."""
 
     def test_FLOW_TRIM_AC01_owner_skills_pass_exit_zero(self) -> None:
-        for action in ("approve", "waive", "accept"):
+        for action in ("approve", "waive"):
             with self.subTest(action=action):
                 text = (SKILLS / action / "SKILL.md").read_text(encoding="utf-8")
                 lines = [ln for ln in text.splitlines() if f"owner {action}" in ln]
@@ -275,7 +275,7 @@ class ApproveOnceTest(unittest.TestCase):
                 approval = section(text, "5. **Approval.**", "6. **")
                 self.assertTrue(approval, "fix Approval step missing")
                 self.assertIsNone(re.search(r"Approve <ID>-ACnn\?", approval), approval)
-                self.assertNotIn("Suggested: yes", approval)
+                self.assertNotIn("Recommended: yes", approval)
                 self.assertIn("`Next:`", approval)
                 self.assertIn("owner_command", approval)
 
@@ -338,7 +338,10 @@ class VerifySkipProvenTextTest(unittest.TestCase):
 
 
 class VerifyReusesEndReviewTest(unittest.TestCase):
-    """FLOW-TRIM-AC05: verify skips the spec sync on a current end review."""
+    """FLOW-TRIM-AC05: verify skips the spec sync when nothing changed.
+
+    Amended by EARLY-SYNC-AC04: `sync_reuse` is now the only skip rule.
+    """
 
     def test_FLOW_TRIM_AC05_sync_skipped_on_reuse(self) -> None:
         for name, text in skill_copies("verify").items():
@@ -346,11 +349,9 @@ class VerifyReusesEndReviewTest(unittest.TestCase):
                 sync = section(text, "3. **Spec sync", "4. **Pass")
                 self.assertTrue(sync, "verify spec sync step missing")
                 low = sync.lower()
-                self.assertIn("`reuse`", sync)
-                self.assertIn("merge base", low)
-                self.assertIn("spec-compliance finding", low)
+                self.assertIn("`sync_reuse`", sync)
                 self.assertIn("one line", low)
-                self.assertIn("skip", low)
+                self.assertIn("no sync agent", low)
 
 
 class EndReviewBaseTest(ReviewCase):

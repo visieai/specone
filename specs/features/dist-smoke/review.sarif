@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/drop-env-beyond-spec"
+            },
+            {
+              "id": "spec-compliance/timeout-below-one-exit-2"
+            },
+            {
+              "id": "spec-compliance/windows-launcher-form-differs"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/drop-env-beyond-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "DROP_ENV removes SPECONE_CLI, CLAUDE_PLUGIN_ROOT, GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE from the copy's environment, but the spec only says to remove PYTHONPATH. This behavior is undescribed and untested."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/dist_smoke.py"
+                },
+                "region": {
+                  "startLine": 50
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drop-env-beyond-spec",
+            "file": "scripts/dist_smoke.py",
+            "line": 50,
+            "ac": "DIST-SMOKE-AC01",
+            "summary": "DROP_ENV removes SPECONE_CLI, CLAUDE_PLUGIN_ROOT, GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE from the copy's environment, but the spec only says to remove PYTHONPATH. This behavior is undescribed and untested.",
+            "evidence": "scripts/dist_smoke.py:50 DROP_ENV lists six names; AC01 names only PYTHONPATH; the test checks only PYTHONPATH.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:30:22Z",
+            "fixed_at": "2026-12-22T18:54:55Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4e99b550c8730ce183fd829ebc74d967acc3fe53",
+              "at": "2026-12-22T18:54:55Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8656f8108219cddd87d2864e06cf9b8f2ee43d021665eefb8959d0f462f50d4b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/timeout-below-one-exit-2",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A --timeout below 1 exits 2, a setup error that AC02's exit-2 list does not name and no test covers."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/dist_smoke.py"
+                },
+                "region": {
+                  "startLine": 435
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "timeout-below-one-exit-2",
+            "file": "scripts/dist_smoke.py",
+            "line": 435,
+            "ac": "DIST-SMOKE-AC02",
+            "summary": "A --timeout below 1 exits 2, a setup error that AC02's exit-2 list does not name and no test covers.",
+            "evidence": "scripts/dist_smoke.py:435 if args.timeout < 1: ... return 2. AC02 exit-2 list does not include it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:30:22Z",
+            "fixed_at": "2026-12-22T18:54:55Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "4e99b550c8730ce183fd829ebc74d967acc3fe53",
+              "at": "2026-12-22T18:54:55Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8656f8108219cddd87d2864e06cf9b8f2ee43d021665eefb8959d0f462f50d4b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/windows-launcher-form-differs",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "On Windows the launcher runs as sys.executable <copy>/specone, but the spec constraint says python3 <copy>/specone."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/dist_smoke.py"
+                },
+                "region": {
+                  "startLine": 233
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "windows-launcher-form-differs",
+            "file": "scripts/dist_smoke.py",
+            "line": 233,
+            "ac": null,
+            "summary": "On Windows the launcher runs as sys.executable <copy>/specone, but the spec constraint says python3 <copy>/specone.",
+            "evidence": "scripts/dist_smoke.py launcher_argv: if os.name == \"nt\": return [sys.executable, str(launcher)]. sys.executable is the interpreter that runs the smoke, which works where python3 is not on PATH.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:30:22Z",
+            "fixed_at": "2026-12-23T16:46:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "7b83d72e07c854dffc9576d4a61fadd18daa7a12",
+              "at": "2026-12-23T16:46:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "9829b3ed76d2a7e8c9fed3f093171d072e8ecc49c8aa890ab23f89cefffec73f"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DIST-SMOKE",
+        "last_review": {
+          "commit": "91494ef236f44b99cbfb6ae664ec583ded8c2c53",
+          "spec_sha256": "a2204bbcc43e4ef402f4a6c036eb0e4c70a4abfbf52f5e85fdf192e27ee3db00",
+          "ac_sha256": "63e30f53f8bba8c273a3ecd50d172754f16dcd86cdc129e030edc3a8c190d6b5",
+          "at": "2026-12-24T02:06:29Z",
+          "lenses": {
+            "spec-compliance": "91494ef236f44b99cbfb6ae664ec583ded8c2c53",
+            "security": "91494ef236f44b99cbfb6ae664ec583ded8c2c53"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.2": "4e99b550c8730ce183fd829ebc74d967acc3fe53"
+          }
+        }
+      }
+    }
+  ]
+}

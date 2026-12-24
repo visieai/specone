@@ -280,7 +280,7 @@ def check_command(top: argparse.ArgumentParser, command: str) -> list[str]:
     while i < len(words):
         word = words[i]
         i += 1
-        if word in SHELL_STOP:
+        if word in SHELL_STOP or word.startswith("<<"):  # `<<'EOF'` splits to `<<EOF`
             break
         if word.startswith("-") and word != "-":
             name = word.split("=", 1)[0]
@@ -366,6 +366,7 @@ class SkillCommandsTest(unittest.TestCase):
         self.assertEqual(check_command(top, "specone map --json <file>..."), [])
         self.assertEqual(check_command(top, "specone knowledge record <ID> --summary=x"), [])
         self.assertEqual(check_command(top, "specone metrics add <ID> --json <<'EOF'"), [])
+        self.assertEqual(check_command(top, "specone audit --json <<'EOF'"), [])
         self.assertEqual(
             check_command(top, "specone build <ID>"), ["specone: unknown command build"]
         )

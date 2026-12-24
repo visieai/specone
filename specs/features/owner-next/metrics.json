@@ -1,0 +1,106 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "OWNER-NEXT",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: --pr with no ID: the code picks the spec (_pick), never from the pull request",
+      "step": null,
+      "at": "2026-12-22T16:02:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: 'has a next step' vs 'no command' undefined; code picks owner_command, command, cli_command",
+      "step": null,
+      "at": "2026-12-22T16:02:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC02 did not say how each command form maps to the plugin form",
+      "step": null,
+      "at": "2026-12-22T16:02:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: copied .claude/skills projects and terminal use of specone owner not covered",
+      "step": null,
+      "at": "2026-12-22T16:02:31Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: refusal before any ID is read, and next failing, not covered",
+      "step": null,
+      "at": "2026-12-22T16:02:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: amends OWNER-COMMANDS-AC01 and FLOW-TRIM-AC01 without saying so",
+      "step": null,
+      "at": "2026-12-22T16:02:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: unknown vs found-but-refused IDs in a multi-ID approve unclear",
+      "step": null,
+      "at": "2026-12-22T16:02:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: waive of one of two blockers must keep the build command",
+      "step": null,
+      "at": "2026-12-22T16:02:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: Purpose used real-looking spec IDs from a project report",
+      "step": null,
+      "at": "2026-12-22T16:02:32Z"
+    }
+  ],
+  "summary": {
+    "recorded_at": "2026-12-24T01:14:54Z",
+    "questions": 0,
+    "spec_findings": 9,
+    "tokens": null,
+    "findings": {
+      "by_severity": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 0,
+        "nit": 0
+      },
+      "by_lens": {},
+      "by_status": {
+        "open": 0,
+        "fixed": 0,
+        "waived": 0
+      },
+      "waived_by_type": {
+        "false-positive": 0,
+        "accepted-risk": 0,
+        "wont-fix": 0,
+        "untyped": 0
+      }
+    },
+    "rework_loops": 2,
+    "forced_moves": 0,
+    "seconds_per_state": {
+      "draft": 114.0,
+      "spec_review": 950.0,
+      "approved": 3179.0,
+      "planned": 0.0,
+      "implementing": 6865.0,
+      "reviewing": 1464.0,
+      "verifying": 78302.0
+    },
+    "acs": 2,
+    "tested_acs": 2,
+    "ac_coverage": 1.0,
+    "lane": "full",
+    "tokens_by_step": null,
+    "agent_runs": null,
+    "build_seconds": 4242.0,
+    "verify_rounds_total": 0
+  }
+}

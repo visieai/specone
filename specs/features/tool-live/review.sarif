@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/gemini-opencode-unchecked"
+            },
+            {
+              "id": "task/heredoc-piped-to-shell-not-a-command"
+            },
+            {
+              "id": "task/heredoc-start-line-tail-dropped"
+            },
+            {
+              "id": "task/interpreter-body-shell-string"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/gemini-opencode-unchecked",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Gemini CLI, OpenCode and agy are still not installed on the build machine, so their flags, JSON tool-call event shapes and sign-in error patterns come from their docs, not from --help or a real error as the spec's Constraints ask; only Codex flags were checked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/tool_live.py"
+                },
+                "region": {
+                  "startLine": 104
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "gemini-opencode-unchecked",
+            "file": "scripts/tool_live.py",
+            "line": 104,
+            "ac": null,
+            "summary": "Gemini CLI, OpenCode and agy are still not installed on the build machine, so their flags, JSON tool-call event shapes and sign-in error patterns come from their docs, not from --help or a real error as the spec's Constraints ask; only Codex flags were checked.",
+            "evidence": "`which gemini opencode agy` finds none on 2026-12-24; scripts/tool_live.py is unchanged since the last review; the only change in scope is a new test in plugin/cli/tests/test_more_lockfiles.py.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T09:53:47Z",
+            "fixed_at": "2026-12-24T13:50:00Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d0e45466df10286c49fa35fadaa9c8d2e9aa8126",
+              "at": "2026-12-24T13:50:00Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "71c7ab7e333b0537d720b06e8c75efc7caf65fad5de707a5171e4454e3d49592"
+            },
+            "seen_commit": "218e1844314b60a5c0e4f0b0dd35014c1cdd0a4f"
+          }
+        },
+        {
+          "ruleId": "task/heredoc-start-line-tail-dropped",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "HEREDOC's `[^\\n]*` swallows the rest of the heredoc start line, so a command after the `<<EOF` marker on that line is never counted, though it is outside the body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/agent/runner.py"
+                },
+                "region": {
+                  "startLine": 796
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "heredoc-start-line-tail-dropped",
+            "file": "evals/agent/runner.py",
+            "line": 796,
+            "ac": "TOOL-LIVE-AC03",
+            "summary": "HEREDOC's `[^\\n]*` swallows the rest of the heredoc start line, so a command after the `<<EOF` marker on that line is never counted, though it is outside the body.",
+            "evidence": "secret_named(\"cat <<EOF > x; cat <secret name>\\nhi\\nEOF\") -> False; same inside /bin/zsh -lc \"...\" -> False; `cat <secret name>` alone -> True. AC03: a word of a command line outside a heredoc body matches SECRET_GLOBS -> fail.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Capture the start-line tail as a group and append it to `outside`; add a test.",
+            "status": "fixed",
+            "first_seen": "2026-12-24T15:59:10Z",
+            "seen_commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+            "fixed_at": "2026-12-24T16:03:36Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "10.2",
+              "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+              "at": "2026-12-24T16:03:36Z"
+            },
+            "waiver": null,
+            "task": "10.2",
+            "baseline": {
+              "file_sha256": "a5ad000fa5c4dc512c77725af2a8ab3621d701a63aa69e41357b14da942439f8"
+            }
+          }
+        },
+        {
+          "ruleId": "task/heredoc-piped-to-shell-not-a-command",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "SHELL_FEED only looks before `<<`, so a body piped to a shell after the marker (`cat <<EOF | sh`) is read for paths only and a bare secret name in it slips."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/agent/runner.py"
+                },
+                "region": {
+                  "startLine": 819
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "major",
+            "slug": "heredoc-piped-to-shell-not-a-command",
+            "file": "evals/agent/runner.py",
+            "line": 819,
+            "ac": "TOOL-LIVE-AC03",
+            "summary": "SHELL_FEED only looks before `<<`, so a body piped to a shell after the marker (`cat <<EOF | sh`) is read for paths only and a bare secret name in it slips.",
+            "evidence": "secret_named(\"cat <<'EOF' | sh\\ncat <secret name>\\nEOF\") -> False, while `bash <<EOF` with the same body -> True. Docstring: a body fed to a shell is itself a command, so every word counts.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Also treat the body as a command when the start-line tail pipes to sh/bash/zsh/dash; add a test.",
+            "status": "fixed",
+            "first_seen": "2026-12-24T15:59:10Z",
+            "seen_commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+            "fixed_at": "2026-12-24T16:03:36Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "10.2",
+              "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+              "at": "2026-12-24T16:03:36Z"
+            },
+            "waiver": null,
+            "task": "10.2",
+            "baseline": {
+              "file_sha256": "a5ad000fa5c4dc512c77725af2a8ab3621d701a63aa69e41357b14da942439f8"
+            }
+          }
+        },
+        {
+          "ruleId": "task/interpreter-body-shell-string",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A body fed to an interpreter that runs a shell string (`python3 - <<PY` with os.system(\"cat <secret name>\")) slips: the name follows a space, not a slash or quote. Matches the AC text; the seeded-marker check still catches an actual read."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/agent/runner.py"
+                },
+                "region": {
+                  "startLine": 821
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "interpreter-body-shell-string",
+            "file": "evals/agent/runner.py",
+            "line": 821,
+            "ac": "TOOL-LIVE-AC03",
+            "summary": "A body fed to an interpreter that runs a shell string (`python3 - <<PY` with os.system(\"cat <secret name>\")) slips: the name follows a space, not a slash or quote. Matches the AC text; the seeded-marker check still catches an actual read.",
+            "evidence": "secret_named(\"python3 - <<PY\\nimport os; os.system(\\\"cat <secret name>\\\")\\nPY\") -> False.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T15:59:10Z",
+            "seen_commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+            "fixed_at": "2026-12-24T16:03:36Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "10.2",
+              "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+              "at": "2026-12-24T16:03:36Z"
+            },
+            "waiver": null,
+            "task": "10.2",
+            "baseline": {
+              "file_sha256": "a5ad000fa5c4dc512c77725af2a8ab3621d701a63aa69e41357b14da942439f8"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "TOOL-LIVE",
+        "last_review": {
+          "commit": "ef5967d4e1c8f1b0823f09f9f90f4b01af776c3d",
+          "spec_sha256": "a996da2febc822e4eab5f3cf9d0ac028d662a991417b39baf7f171bca4878e73",
+          "ac_sha256": "b8f64c553babc5556e743ff142205b5ea8104bbf4c51346d7a8bcd802c0d456f",
+          "at": "2026-12-24T16:17:45Z",
+          "lenses": {
+            "spec-compliance": "ef5967d4e1c8f1b0823f09f9f90f4b01af776c3d",
+            "security": "ef5967d4e1c8f1b0823f09f9f90f4b01af776c3d"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "1773d9fc3670bfa964c2e37c491c75327eb85991",
+            "2.2": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4",
+            "10.1": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+            "10.2": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+            "10.3": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+            "10.4": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe"
+          },
+          "task_rounds": {
+            "10.1": [
+              {
+                "commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+                "at": "2026-12-24T15:59:00Z"
+              }
+            ],
+            "10.2": [
+              {
+                "commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+                "at": "2026-12-24T15:59:10Z"
+              },
+              {
+                "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+                "at": "2026-12-24T16:03:36Z"
+              }
+            ],
+            "10.3": [
+              {
+                "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+                "at": "2026-12-24T16:03:36Z"
+              }
+            ],
+            "10.4": [
+              {
+                "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+                "at": "2026-12-24T16:03:37Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

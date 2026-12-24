@@ -107,7 +107,8 @@ class CiFastOsTestsTest(TestCase):
         self.assertEqual(found, [], "os-tests still runs python -m unittest discover")
 
     def test_CI_FAST_AC01_test_step_keeps_its_if(self) -> None:
-        # CI-FAST-AC01: the step keeps `if: needs.changes.outputs.code != 'false'`.
+        # CI-FAST-AC01: the step keeps the os-tests step condition (CI-SPEED-AC01:
+        # `github.event_name != 'pull_request'`).
         step = suite_step(self.block)
         self.assertTrue(step, "os-tests has no test step")
         self.assertEqual(step_if(step), STEP_IF)
@@ -118,13 +119,17 @@ class CiFastOsTestsTest(TestCase):
     def test_CI_FAST_AC01_job_keeps_matrix_python_and_hashed_install(self) -> None:
         # CI-FAST-AC01: matrix (macOS, Windows), name, Python 3.11, --require-hashes install.
         text = "\n".join(self.block)
-        self.assertRegex(text, r"os:\s*\[macos-latest,\s*windows-latest\]")
-        # The runner is the matrix OS; CI-QUEUE-MACOS-AC01 may move the
-        # macOS entry to Linux in the merge queue only.
+        from tests.test_ci_cache import matrix_entries
+
+        self.assertEqual(
+            {e["os"] for e in matrix_entries(self.block)}, {"macos-latest", "windows-latest"}
+        )
+        # The runner is the matrix OS; CI-SPEED-AC01 moves every entry to Linux,
+        # steps skipped, on a pull request only.
         self.assertRegex(
             text,
-            r"runs-on:\s*\$\{\{\s*(github\.event_name == 'merge_group' && matrix\.os =="
-            r" 'macos-latest' && 'ubuntu-latest' \|\| )?matrix\.os\s*\}\}",
+            r"runs-on:\s*\$\{\{\s*(github\.event_name == 'pull_request' &&"
+            r" 'ubuntu-latest' \|\| )?matrix\.os\s*\}\}",
         )
         self.assertIn("os-tests:", ci_text())
         pythons = [
@@ -160,10 +165,10 @@ class CiFastPipCacheTest(TestCase):
                     f"{job}: setup-python has no cache-dependency-path: requirements-dev.txt",
                 )
 
-    def test_CI_FAST_AC02_changes_and_mass_have_no_cache(self) -> None:
-        # CI-FAST-AC02: the changes and mass jobs have no cache: key.
+    def test_CI_FAST_AC02_mass_has_no_cache(self) -> None:
+        # CI-FAST-AC02: the mass job has no cache: key (CI-SPEED-AC01 removed `changes`).
         text = ci_text()
-        for job in ("changes", "mass"):
+        for job in ("mass",):
             block = job_block(text, job)
             self.assertTrue(block, f"ci.yml has no {job} job")
             found = [
@@ -191,9 +196,12 @@ class CiFastTriggersTest(TestCase):
     """CI-FAST-AC03: no CI run on a push to main."""
 
     def test_CI_FAST_AC03_ci_triggers_are_pull_request_and_merge_group(self) -> None:
-        # CI-FAST-AC03: on: has pull_request to main and merge_group, and no push.
+        # CI-FAST-AC03 (amended): on: has pull_request to main, merge_group and a manual
+        # workflow_dispatch (GUARD-WINDOWS-AC03), and no push.
         text = ci_text()
-        self.assertEqual(sorted(on_events(text)), ["merge_group", "pull_request"])
+        self.assertEqual(
+            sorted(on_events(text)), ["merge_group", "pull_request", "workflow_dispatch"]
+        )
         block = "\n".join(on_block(text))
         self.assertRegex(block, r"pull_request:\s*\n\s+branches:\s*\[main\]")
 

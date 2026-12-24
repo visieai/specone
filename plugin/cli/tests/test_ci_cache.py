@@ -121,24 +121,23 @@ def field(lines: list[str], key: str) -> str | None:
     return None
 
 
-# A runner chosen by event (CI-QUEUE-MACOS-AC01): in the merge queue the
-# matched matrix OS runs on another runner, so both runners cache.
+# A runner chosen by event (CI-SPEED-AC01): on a pull request every entry runs
+# on this other runner with its steps skipped, so it restores no cache; only
+# the matrix OS caches.
 EVENT_RUNNER = re.compile(
-    r"\$\{\{\s*github\.event_name == 'merge_group' && matrix\.os == '([\w.-]+)'"
-    r" && '([\w.-]+)' \|\| matrix\.os\s*\}\}"
+    r"\$\{\{\s*github\.event_name == 'pull_request' && '[\w.-]+' \|\| matrix\.os\s*\}\}"
 )
 
 
 def runners(runs_on: str, combo: dict[str, str]) -> list[str]:
-    """The runners one matrix entry uses: `runs-on`, or both sides of the event choice.
+    """The runners one matrix entry caches on: `runs-on`, or the matrix OS of the event choice.
 
-    Any other expression with `github.` fails the test, so it is never misread.
+    Any other expression with `github.` or `needs.` fails the test, so it is
+    never misread.
     """
-    found = EVENT_RUNNER.fullmatch(unquote(runs_on))
-    if found:
-        os_name = combo.get("os", "")
-        return [os_name, found.group(2)] if os_name == found.group(1) else [os_name]
-    if "github." in runs_on:
+    if EVENT_RUNNER.fullmatch(unquote(runs_on)):
+        return [combo.get("os", "")]
+    if "github." in runs_on or "needs." in runs_on:
         raise AssertionError(f"unsupported runs-on: {runs_on}")
     return [resolve(runs_on, combo)]
 
@@ -282,9 +281,12 @@ class CiCacheWorkflowTest(TestCase):
         self.assertNotRegex(text, r"(?m)^\s*-?\s*run:.*(unittest|pytest|par_tests|make )")
 
     def test_CI_CACHE_AC01_ci_yml_triggers_unchanged(self) -> None:
-        # CI-CACHE-AC01: ci.yml keeps on: with only pull_request (to main) and merge_group.
+        # CI-CACHE-AC01: ci.yml keeps on: pull_request (to main) and merge_group, with no
+        # push; GUARD-WINDOWS-AC03 adds the manual workflow_dispatch.
         text = CI.read_text(encoding="utf-8")
-        self.assertEqual(sorted(on_events(text)), ["merge_group", "pull_request"])
+        self.assertEqual(
+            sorted(on_events(text)), ["merge_group", "pull_request", "workflow_dispatch"]
+        )
         self.assertRegex("\n".join(on_block(text)), r"pull_request:\s*\n\s+branches:\s*\[main\]")
 
 

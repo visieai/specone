@@ -412,23 +412,35 @@ class GitTest(unittest.TestCase):
 
     def test_REVIEW_MAP_AC01_git_commands_print_paths_unquoted(self) -> None:
         runner = RecordingRunner("m" * 40 + "\n")
-        git = self.git(runner)
+        diffs: list[list[str]] = []
+
+        def bytes_runner(
+            argv: Sequence[str], *, cwd: Path, timeout: float, stdin: bytes
+        ) -> tuple[int, bytes]:
+            diffs.append(list(argv))
+            return 0, b"diff --git a/x b/x\n"
+
+        git = self.git(runner, bytes_runner)
         git.fetch("a" * 40, "b" * 40)
         self.assertEqual(git.merge_base("a", "b"), "m" * 40)
-        git.diff("a", "b")
-        for argv in runner.calls:
+        self.assertEqual(git.diff("a", "b"), "diff --git a/x b/x\n")
+        for argv in [*runner.calls, *diffs]:
             self.assertEqual(argv[:3], ["git", "-c", "core.quotePath=false"])
         self.assertEqual(
             runner.calls[0][3:], ["fetch", "--no-tags", "--quiet", "origin", "a" * 40, "b" * 40]
         )
         self.assertEqual(runner.calls[1][3:], ["merge-base", "a", "b"])
-        diff = runner.calls[2][3:]
+        diff = diffs[0][3:]
         for flag in ("--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/"):
             self.assertIn(flag, diff)
+        # SECRET-LIST-AC07: the pull request's `.gitattributes` cannot make it binary.
+        self.assertIn("--text", diff)
 
     def test_REVIEW_MAP_AC01_git_failure_is_review_error(self) -> None:
         with self.assertRaisesRegex(ReviewError, "git merge-base failed: boom"):
             self.git(RecordingRunner(returncode=128)).merge_base("a", "b")
+        with self.assertRaisesRegex(ReviewError, "git diff failed"):
+            self.git(RecordingRunner(), BytesRecorder(b"", returncode=128)).diff("a", "b")
 
     def test_REVIEW_MAP_AC01_tree_lists_entries_with_any_path(self) -> None:
         out = "100644 blob aaa\tsrc/caf\u00e9 b/x.py\x00120000 blob bbb\tlink\x00"

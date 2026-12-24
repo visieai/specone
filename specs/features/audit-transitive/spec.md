@@ -15,7 +15,7 @@ code:
   - plugin/cli/src/specone/stack/python.py
 tests: []
 depends_on: [CLI-AUDIT, AUDIT-MAJOR, SKILL-SECURE, GO-AUDIT]
-last_reviewed: 2026-12-20
+last_reviewed: 2026-12-24
 ---
 
 # Audit transitive dependencies from lockfiles
@@ -40,14 +40,14 @@ last_reviewed: 2026-12-20
 
 ### AUDIT-TRANSITIVE-AC01: Locked packages are checked and their parents named
 
-- **Given** an app whose `package-lock.json` (v2 or v3), `uv.lock` or `poetry.lock` locks a registry package that none of its manifests names, reached through one or more of its direct dependencies, and also locks a non-registry entry (a git, path or URL source)
+- **Given** an app whose `package-lock.json` or `npm-shrinkwrap.json` (v2 or v3), `bun.lock`, `uv.lock` or `poetry.lock` locks a registry package that none of its manifests names, reached through one or more of its direct dependencies, and also locks a non-registry entry (a git, path or URL source)
 - **When** `specone audit --json` runs
 - **Then** the registry package's version is sent to OSV with the direct ones, and the non-registry entry is not sent
 - **And** each advisory and each `packages[]` row has `transitive` (`true` for such a package, `false` for a direct dependency) and `via` (the sorted names of the direct dependencies whose locked tree contains it; `[]` for a direct dependency)
 - **And** for a transitive package, `apps[].source` is the lockfile's path from the project root and `apps[].line` is null
 - **And** `checked` counts the transitive versions too
 - **And** the text output adds `(via <names>)` to the advisory line of a transitive package
-- **And** the line "checked direct dependencies only" is left out when every npm and Python app has one of these lockfiles
+- **And** the line "checked direct dependencies only" is left out when every npm and Python app has one of these lockfiles (or a `pylock.toml`, whose registry entries the app does not name are sent with `via: []`, as AC05 does for `Pipfile.lock`)
 
 ### AUDIT-TRANSITIVE-AC02: npm v1 and pnpm v5 locks, no lockfile, and Go without its graph
 
@@ -158,3 +158,8 @@ last_reviewed: 2026-12-20
 - 2026-12-20: Constraints ("Never sent to OSV") amended by FIX-DEPS-INIT-AC02: a direct non-registry entry is not sent either and is listed in `not_checkable` by name only (owner approval of FIX-DEPS-INIT, D0034).
 - 2026-12-21: A uv.lock entry with no `source` table now counts as a registry entry in the walk, as the direct reader already did (FIX-DEPS-INIT review F3/F10; uv always writes `source`, so only a hand-made lock is affected). ACs unchanged.
 - 2026-12-21: The walk also stops at entries from a private registry host (PRIVATE-REGISTRY-AC01, AC02), as it does at non-registry entries. AC text unchanged.
+- 2026-12-22: Changed by AUDIT-SAFE-INSTALL (AC02: `warnings` also gets `lock_direct_only` for direct-only npm and Python apps; AC03: step 4 also names unread lockfiles, and npm, pnpm and yarn installs run without install scripts); AC text unchanged.
+- 2026-12-23: MORE-LOCKFILES (draft) changes AC01: `npm-shrinkwrap.json` and `bun.lock` trees are walked and `pylock.toml` packages are listed without parents; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
+- 2026-12-23: AUDIT-TRANSITIVE-AC01 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json` and `bun.lock` trees are walked, and `pylock.toml` packages are listed without parents.
+- 2026-12-23: AUDIT-TRANSITIVE-AC01 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
+- 2026-12-24: Done (quick lane); change note changes/2026-12-24-audit-transitive.md.

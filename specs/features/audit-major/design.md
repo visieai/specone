@@ -61,3 +61,8 @@ None.
 
 - [x] 3.1 Write a failing test in `test_audit.py` that reads `docs/security.md` and `docs/README.md` for each AC03 statement (covers: AUDIT-MAJOR-AC03; reuse: doc-reading tests (plugin/cli/tests/test_cli_core.py:31))
 - [x] 3.2 Write `docs/security.md` and link it in `docs/README.md` (covers: AUDIT-MAJOR-AC03; reuse: CI recipe style (docs/install.md:188), permission block (review/README.md:53))
+
+### Phase 4: Amended AC02 (v0.32)
+
+- [x] 4.1 Change the AC02 tests: a fix with `upgrade_major` `false` or `null` is asked in the one upgrade plan with recommended yes; "recommended" for "suggested" (covers: AUDIT-MAJOR-AC02; reuse: advisory_bullet (plugin/cli/tests/test_skill_secure.py:1148))
+- [x] 4.2 Skill text already follows the amended AC02 (SECURITY-CLARITY-AC04 upgrade plan); no skill change (covers: AUDIT-MAJOR-AC02)

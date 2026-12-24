@@ -1,0 +1,127 @@
+# Upgrades and no-fix choices
+
+Read by `specone-security` step 6 only for a row named here. Ask by
+[questions.md](questions.md): the AskUserQuestion tool when it is present,
+else lettered text.
+
+## No fixed version choices
+
+- On `replace`, load `specone:fix` (in other tools `specone-fix`; without a Skill
+  tool, read that skill file and follow it) with the bug "Replace or
+  remove <package> <version>: <advisory IDs> have no fixed version",
+  every app's `apps[].source` and `line`, and the advisory summaries,
+  secrets masked. A replacement package is a new dependency: the fix
+  flow names it and asks the owner before adding it, and the 14-day
+  release-age rule applies to it with no exception; declined, the row
+  stays `Not fixed: replacement not approved`.
+- On `mitigate`, load the fix flow the same way with the bug "Mitigate <advisory
+  IDs> in <package> <version>: no fixed version", the advisory
+  summaries and `url`s, and the rule "change only the code that uses
+  this package; the package stays installed". When the fix flow cannot
+  write a failing test, the row stays
+  `Not fixed: no local test reproduces <advisory ID>`; no untested
+  mitigation is made. A mitigated
+  advisory stays `open` in the report (the vulnerable version is still
+  installed) and gets no waiver question.
+- `replace` and `mitigate` keep the code-finding rules of step 6 (test locally only, change
+  only what this item needs, skip the fix flow's Finish) and show
+  `<advisory ID>: <status>` after each row. They run after the picked
+  code findings and before the audit branch; rows of the same package
+  name with the same choice go in one fix-flow run. A run that fails or
+  is stopped ends only that row, which stays `Not fixed: <reason>`
+  (with its spec ID when it has one).
+- On `waive`, ask "Why not fix <advisory ID>? Type the reason." as in step 5 and
+  record one waiver per advisory ID with the user's words; `by` is
+  `git config user.name`, when empty the name asked once in step 5
+  (asked here when not yet asked). A row left `Not fixed` is an open item.
+
+## Go standard library
+
+- After a yes, the only command for a `stdlib` row (directive `toolchain`
+  or `go`) is `go get toolchain@go<upgrade_to>`, run in the app's folder once per app
+  in `apps[]` (the folder of each `apps[].source`); never
+  `go get stdlib@...` and never `go mod tidy` for this row. Then say that
+  CI, Docker images and deploys must also build with Go <upgrade_to> or
+  later, because go.mod alone does not change the Go they use.
+- When `upgrade_to` is lower than 1.21.0, offer no `go get toolchain`
+  command, because Go before 1.21 ignores the `toolchain` line: the fix
+  line is "use Go <upgrade_to> or later" and the advisory stays an open
+  item with that text.
+- A failed `go get toolchain@...` (for example offline) shows its error and
+  leaves the advisory an open item with its fix command.
+- A stdlib advisory whose `go_stdlib` items have directive `config` (the
+  version came from `[audit] go_version`): with an `upgrade_to`, its fix line
+  is "build with Go <upgrade_to> or later, then set [audit] go_version to
+  <upgrade_to>"; the row is not in the upgrade plan and no command is run:
+  no `go get toolchain@...`, no go.mod edit and no config edit by the
+  skill. The owner builds with that Go and updates the setting; the
+  advisory stays an open item with the step 9 fix command. With
+  `upgrade_to: null` the AUDIT-NO-FIX flow for a stdlib row is unchanged.
+  A stdlib advisory whose items have directive `toolchain` or `go` keeps
+  the handling above.
+
+## Transitive package
+
+- **Transitive package:** a row with `transitive: true` and a non-empty
+  `via` is pulled in by the names in `via`; say so. Never install it as a
+  new direct dependency, except as the Poetry or Pipfile second choice
+  below. Ask one question for that package with two choices. First: upgrade
+  a parent in `via` to a version the owner picks after checking that
+  parent's release notes; the owner types the parent and its version, and
+  you run the same upgrade command as for a direct package. The typed parent
+  must be one of the names in `via` and the version a plain version (digits,
+  dots, letters, `-` and `+`); otherwise ask again. Second: pin `upgrade_to`
+  with the detected manager's override, in the manifest beside the lockfile,
+  merged into an existing key: npm,
+  `"overrides": {"<package>": "<upgrade_to>"}` in `package.json`, then the
+  Node install `npm install --ignore-scripts`; pnpm, `overrides:` in
+  `pnpm-workspace.yaml` when that file exists, else
+  `"pnpm": {"overrides": {"<package>": "<upgrade_to>"}}` in `package.json`,
+  then the Node install `pnpm install --ignore-scripts`; yarn,
+  `"resolutions": {"<package>": "<upgrade_to>"}` in `package.json`, then the
+  Node install `yarn install --ignore-scripts` (yarn 2 or later
+  `yarn install --mode=skip-build`); uv,
+  `constraint-dependencies = ["<package>>=<upgrade_to>"]` under `[tool.uv]`
+  in `pyproject.toml`, then `uv lock`; PDM, `<package> = ">=<upgrade_to>"`
+  under `[tool.pdm.resolution.overrides]` in `pyproject.toml`, then
+  `pdm lock`; Poetry has no override, so
+  `poetry add "<package>>=<upgrade_to>"`; Pipfile has no override, so
+  `pipenv install "<package>>=<upgrade_to>"`; Go,
+  `go get <module>@<upgrade_to>`, then `go mod tidy`. A row with
+  `transitive: true` and `via: []` (a Go `// indirect` module without its
+  graph, or a `Pipfile.lock` package) gets one yes/no question with the
+  second choice only. The 14-day release-age exception applies to every
+  choice. Recommended: the first choice (yes for the yes/no question). With
+  `upgrade_major: true`, the major rules of step 6 apply: its own message, no
+  recommended answer. After the owner's choice, change only that and run
+  only that command.
+
+## Node install
+
+- **Node install:** every npm, pnpm or yarn command of this step skips
+  install scripts: npm runs `npm install --ignore-scripts <pkg>@<v>` and
+  `npm install --ignore-scripts`, pnpm `pnpm add --ignore-scripts <pkg>@<v>`
+  and `pnpm install --ignore-scripts`, yarn 1
+  `yarn add --ignore-scripts <pkg>@<v>` and `yarn install --ignore-scripts`,
+  yarn 2 or later `yarn add --mode=skip-build <pkg>@<v>` and
+  `yarn install --mode=skip-build`. The yarn major comes from
+  `packageManager`'s `yarn@<v>`, else from `yarn --version` run in the app
+  folder with `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` and a 10-second limit;
+  when that fails or times out, the skill installs nothing for that package
+  and it stays an open item with "Not fixed: yarn version unknown". Another
+  manager (for example `bun` from `packageManager`) gets no install: say
+  "specone has no upgrade command for <manager>; upgrade <pkg> to <v> by
+  hand" and keep the advisory an open item with that text. Every Node
+  upgrade question, including the major-version question and the upgrade
+  plan, says once "Install scripts will not run. To run the scripts of <pkg>
+  after checking it: <command>", with `npm rebuild <pkg>`,
+  `pnpm rebuild <pkg>` or `yarn rebuild <pkg>` (yarn 2 or later), then "(new
+  packages it pulls in need `<manager> rebuild` with no name)". Never run
+  the rebuild command yourself; for yarn 1 the line is "To run install
+  scripts after checking: `yarn install --force` (re-runs every package's
+  scripts)". When an install fails part-way, its error is shown, the files
+  it changed stay as they are, no other command is run to undo them, and the
+  advisory stays an open item with "Not fixed: install failed"; a later run
+  proposes the same upgrade again. In the upgrade plan, a row that stops
+  with "Not fixed: yarn version unknown" or the no-command text is skipped
+  like a failed install, and the remaining rows still run.

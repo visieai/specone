@@ -69,7 +69,10 @@ from specone_review.store import (
     split_settled,
 )
 from tests.support.ac import ac_id
+from tests.support.cli_hash import cli_ac_hashes
 from tests.test_action_io import BASE_SHA, HEAD_SHA, SPEC_MD, PipelineCase, input_env
+
+REPO = Path(__file__).resolve().parents[2]
 
 REF = "refs/specone-review/state"
 BOT_ID = 41898282
@@ -322,6 +325,78 @@ class AcFingerprintTest(unittest.TestCase):
             found.fingerprint,
             sha256("ac-tested", "no-test", GREET_SPEC, ac_hash, ac_id("GREET", 1)),
         )
+
+
+# Edge texts for the hash cross-check (AC-HASH-FULL-AC02 forms), on top of
+# every real spec of this repo.
+_W = "WRAP"  # built at run time, so the test file names no unknown AC ID
+_WRAPPED_SPEC = """---
+id: WRAP
+---
+
+# Wrap
+
+## Acceptance criteria
+
+### @@-AC01: Wrapped clause
+
+- **Given** a user
+- **Then** it fails
+  with a fixed message
+  - a nested item
+- **And** more
+
+### @@-AC02: Fences and comments
+
+Intro text before the first keyword
+- **When** this runs:
+  ```text
+  ### not a heading
+  sample
+  ```
+- **Then** done <!-- hidden --> visible
+<!--
+### also hidden
+-->
+~~~ a ` b
+code
+~~~
+```x`y
+- **But** a backtick info string opens no fence
+
+### Not an AC
+
+- **Then** not hashed
+
+### @@-AC03: Keyword lines only
+
+- **Given** a
+- **When** b
+
+- **Then** c
+
+## History
+""".replace("@@", _W)
+
+
+class AcHashMatchesCliTest(unittest.TestCase):
+    def test_FINDINGS_STORE_AC02_ac_hash_is_the_clis_version_2_hash(self) -> None:
+        # v0.32 final audit: the Action hashed keyword lines only (version 1)
+        # while the CLI approves with version 2 (whole clauses), so an edit of
+        # a wrapped line of an approved AC raised no spec-drift.
+        specs = sorted((REPO / "specs" / "features").glob("*/spec.md"))
+        self.assertGreater(len(specs), 10)
+        texts = {"wrapped": _WRAPPED_SPEC, "crlf": _WRAPPED_SPEC.replace("\n", "\r\n")}
+        texts.update({p.parent.name: p.read_text(encoding="utf-8") for p in specs})
+        for name, text in texts.items():
+            with self.subTest(spec=name):
+                self.assertEqual(specdoc.ac_hashes(text), cli_ac_hashes(text, 2))
+                acs = specdoc.parse_acs(text)
+                self.assertEqual({a.ac_id: a.hash_v1 for a in acs}, cli_ac_hashes(text, 1))
+        wrapped = specdoc.ac_hashes(_WRAPPED_SPEC)
+        edited = specdoc.ac_hashes(_WRAPPED_SPEC.replace("a fixed message", "a new message"))
+        self.assertNotEqual(wrapped[f"{_W}-AC01"], edited[f"{_W}-AC01"])
+        self.assertEqual(wrapped[f"{_W}-AC03"], edited[f"{_W}-AC03"])
 
 
 class AcWaiverStoreTest(StoreCase):
@@ -837,6 +912,13 @@ class BrokenRefGitHub(FakeGitHub):
         raise GitHubError(403, "refused", rate_limited=False)
 
 
+class ServerErrorRefGitHub(FakeGitHub):
+    """A `FakeGitHub` whose state ref read still meets a server error after its retries."""
+
+    def get_ref(self, ref: str) -> str | None:
+        raise GitHubError(502, "bad gateway", rate_limited=False, call="GET git/ref")
+
+
 class FallbackRunTest(PipelineCase):
     def test_FINDINGS_STORE_AC06_unreadable_ref_uses_markers_and_says_so(self) -> None:
         result = self.run_action(input_env(), github=BrokenRefGitHub())
@@ -868,6 +950,15 @@ class FallbackRunTest(PipelineCase):
         # An unreadable store is never overwritten; publishing may still write.
         store_writes = [name for name, _ in gh.writes if name in {"create_commit", "set_ref"}]
         self.assertEqual(store_writes, [])
+
+    def test_FINDINGS_STORE_AC06_server_error_that_stays_ends_the_run_as_partial(self) -> None:
+        # A read still failing with a server error is not a missing ref: no marker rebuild.
+        result = self.run_action(input_env(), github=ServerErrorRefGitHub())
+        self.assertNotIn(NOT_USED_NOTE, result.summary)
+        self.assertIn("**Partial review:**", result.summary)
+        self.assertEqual(result.github.writes, [])
+        self.assertEqual(result.llm.requests, [])
+        self.assertEqual(result.code, 1)
 
     def test_FINDINGS_STORE_AC06_readable_store_says_nothing(self) -> None:
         result = self.run_action(input_env(), github=FakeGitHub())

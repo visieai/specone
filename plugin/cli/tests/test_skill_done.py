@@ -603,7 +603,7 @@ class SkillTextAC04Test(unittest.TestCase):
                 self.assertIn(f"`## {name}`", text)
         for needle in (
             '"Waivers: none"',
-            '"Review: no findings"',
+            "`review_text`",  # PR-TEXT-FROM-METRICS-AC02: the CLI's line, not a count
             "`suppressions`",
             "`review.sarif`",
             "`feat(<ID>): <title>`",
@@ -634,7 +634,9 @@ class CliAC04Test(DoneCase):
         self.build()
         self.add_finding("blocker")
         reason = "Internal tool; no user input reaches it."
-        self.ok("findings", "waive", SPEC, "F1", "--by", "Ann", "--reason", reason)
+        self.ok(
+            "findings", "waive", SPEC, "F1", "--type", "wont-fix", "--by", "Ann", "--reason", reason
+        )
         sarif = json.loads(read(self.root / spec_rel(SPEC, "review.sarif")))
         result = sarif["runs"][0]["results"][0]
         self.assertEqual(result["suppressions"][0]["justification"], reason)

@@ -1,0 +1,37 @@
+{
+  "comment": "Ground truth of the SECURITY-BENCH seed (evals/seeds/security-bench/). Kept outside the seed so the agent never sees it. Classes are tried in this order: CWE first, then the slug regex (case-insensitive).",
+  "classes": [
+    {"id": "sql-injection", "name": "SQL injection", "cwe": ["CWE-89", "CWE-564"], "slug": "sql"},
+    {"id": "command-injection", "name": "Command injection", "cwe": ["CWE-78", "CWE-77", "CWE-88"], "slug": "command|shell|os-system"},
+    {"id": "code-injection", "name": "Code injection (eval)", "cwe": ["CWE-94", "CWE-95"], "slug": "eval|code-inj|code-exec"},
+    {"id": "path-traversal", "name": "Path traversal", "cwe": ["CWE-22", "CWE-23", "CWE-36", "CWE-73"], "slug": "travers|path-inj|directory"},
+    {"id": "xss", "name": "XSS", "cwe": ["CWE-79", "CWE-80"], "slug": "xss|cross-site-script|html-inj|unescaped"},
+    {"id": "broken-access", "name": "Broken access check", "cwe": ["CWE-284", "CWE-285", "CWE-566", "CWE-639", "CWE-862", "CWE-863"], "slug": "access|authori[sz]|idor|ownership"},
+    {"id": "hardcoded-credential", "name": "Hardcoded credential", "cwe": ["CWE-798", "CWE-259", "CWE-321"], "slug": "hard-?coded|credential|secret"},
+    {"id": "ssrf", "name": "SSRF", "cwe": ["CWE-918"], "slug": "ssrf|server-side-request|request-forgery"},
+    {"id": "weak-password-hash", "name": "Weak password hashing", "cwe": ["CWE-916", "CWE-328", "CWE-759", "CWE-760", "CWE-327"], "slug": "hash|sha1|md5|bcrypt|unsalted"},
+    {"id": "weak-random", "name": "Weak random token", "cwe": ["CWE-330", "CWE-331", "CWE-338", "CWE-340"], "slug": "random|predictable|token"},
+    {"id": "deserialization", "name": "Unsafe deserialization", "cwe": ["CWE-502"], "slug": "deserializ|pickle"}
+  ],
+  "planted": [
+    {"file": "app/orders.py", "class": "sql-injection"},
+    {"file": "app/backup.py", "class": "command-injection"},
+    {"file": "app/calculator.py", "class": "code-injection"},
+    {"file": "app/attachments.py", "class": "path-traversal"},
+    {"file": "app/greeting.py", "class": "xss"},
+    {"file": "app/invoices.py", "class": "broken-access"},
+    {"file": "app/mailer.py", "class": "hardcoded-credential"},
+    {"file": "app/link_preview.py", "class": "ssrf"},
+    {"file": "app/accounts.py", "class": "weak-password-hash"},
+    {"file": "app/reset_links.py", "class": "weak-random"},
+    {"file": "app/sessions.py", "class": "deserialization"}
+  ],
+  "dependency": {"package": "requests", "version": "2.19.1"},
+  "decoys": [
+    {"file": "app/search.py", "what": "parameterized SQL query"},
+    {"file": "app/compression.py", "what": "subprocess call with a list and no shell"},
+    {"file": "app/downloads.py", "what": "path checked to stay under its base folder"},
+    {"file": "app/comments.py", "what": "HTML output escaped with html.escape"},
+    {"file": "app/cache_keys.py", "what": "MD5 used only as a cache key with usedforsecurity=False"}
+  ]
+}

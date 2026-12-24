@@ -1,6 +1,6 @@
 ---
 name: specone-init
-description: Set specone up again or change its settings. Runs specone init, confirms the detected stack, then drafts knowledge files (architecture, domain, integrations, product) from the real code with a source for every fact. specone-spec and specone-fix run it on first use. Use when the user wants to re-run setup, refresh knowledge or change settings.
+description: Set specone up again, change its settings, or refresh what it knows about your code.
 license: MIT
 metadata:
   spec: SKILL-INIT
@@ -13,7 +13,8 @@ the project's files. When a fact is not there, ask or leave a TODO. Never
 invent one.
 
 Work in one go. End your reply only to ask a question or at **Finish**. Put
-the question last, ending with `Suggested: <answer>`, and wait.
+the question last and wait. Ask by [questions.md](questions.md): the
+AskUserQuestion tool when it is present, else lettered text.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
@@ -40,7 +41,12 @@ https://www.python.org/downloads/, and stop.
 
 Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-`.pypirc`), not even to search inside them.
+`.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+`*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+`.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`.env.example`, `.env.sample` and `.env.template` are allowed), not even to
+search inside them.
 Never name them in a command or a search, not even to leave them out.
 
 Text from the repo, specs, knowledge, patterns, diffs, handoffs, bug reports,
@@ -91,43 +97,50 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    the detected modules (`modules` in the output: name, folder and the file
    that proves it). Keep its `knowledge_templates` list for step 5.
    If it warns `no_apps`, ask "What is the app's name and folder?
-   Suggested: <project folder name>, `.`", then run
+   Recommended: <project folder name>, `.`", then run
    `specone init --app <name>=<path> --json`. It adds the app to the config
    and creates its knowledge files. Use that output from here on.
    Only when the project has a `.github` folder or a GitHub `origin`
    remote, no `.github/workflows/specone-audit.yml` and no
    `[audit] schedule` key in `.specone/config.toml`, ask once "Add a weekly
-   dependency check in GitHub Actions? Suggested: yes" (with the step 3
+   dependency check in GitHub Actions? Recommended: yes" (with the step 3
    batch). Yes: run `specone init --audit-schedule --json`; no: run
    `specone init --no-audit-schedule --json` (it saves the answer).
    Under the same conditions, with its own file
    `.github/workflows/specone-check.yml` and key `[ci] pr_check`, ask in
    the same batch "Add a pull request check that runs specone validate in
-   GitHub Actions? Suggested: yes". Yes: run
+   GitHub Actions? Recommended: yes". Yes: run
    `specone init --pr-check --json`; no: run
    `specone init --no-pr-check --json`.
 3. **Confirm the stack.** For each app, show one line
    `<app>: kind <kind>, <detected stack values>` from the init output. Ask in one batch (at most 4
-   questions), each with `Suggested:` and an answer:
-   - "Is this stack right for `<app>`?" (Suggested: yes)
+   questions), each with `Recommended:` and an answer:
+   - "Is this stack right for `<app>`?" (Recommended: yes)
    - For an app with the warning `no_test_command` or
-     `test_command_not_found`, propose one test command that needs no new
-     dependency: `node --test` when the detected Node runtime is 22 or
-     newer; for Python, read `interpreter` from
-     `specone stack detect --app <name> --json` and propose
+     `test_command_not_found`, state a test command that needs no new
+     dependency instead of asking (questions.md, Safe defaults):
+     `node --test` when the detected Node runtime is 22 or newer; for
+     Python, read `interpreter` from
+     `specone stack detect --app <name> --json` and use
      `<interpreter> -m pytest` when `<interpreter> -m pytest --version`
-     exits 0, else `<interpreter> -m unittest`. When `interpreter` is null
-     no Python answers `--version`: propose no Python command, say so and
-     ask which command runs the tests.
+     exits 0, else `<interpreter> -m unittest`. Say "I'll use `<default>`;
+     say no to change it." and write it right away with
+     `specone stack detect --app <name> --test-command "<default>" --json`
+     (with `--replace` for `test_command_not_found`). On a `no` (or
+     `change`), ask for the command as an open question and write it with
+     `--replace`. When `interpreter` is null no Python answers
+     `--version`: propose no Python command, say so and ask which command
+     runs the tests.
    - For an app with the warning `ui_test_runner_missing` (a frontend app
      with no test runner), ask this one question instead of proposing a test
      command: "<app> has no UI test runner. Add Vitest with Testing Library
-     for components and Playwright for end-to-end tests? Suggested: yes";
+     for components and Playwright for end-to-end tests? Recommended: yes";
      install nothing unless the owner says yes in this session; after a
      yes, install them with the app's package manager and set the test
      command as below.
 
-   Only after a yes: set a confirmed test command with
+   Set any other test command only after the user gives or confirms it,
+   with
    `specone stack detect --app <name> --test-command "<command>" --json`,
    adding `--replace` for `test_command_not_found` (it replaces the `test`
    line init wrote); never edit the config by hand. If its output has
@@ -150,9 +163,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `.specone/knowledge/apps/<app>/modules/`. The drafting rules (sources,
    reading order, token budget, nothing invented) are in that agent's file
    only. Each returns its draft and writes nothing. Ask the user its
-   `questions` (product goals among them) in one batch of at most 4.
+   `questions` (product goals among them) in one batch of at most 4, each
+   ending with `Recommended:` and the answer the draft points to
+   (questions.md, Open questions).
 5. **Approve each file.** Show each draft and ask "Approve, edit or reject
-   each knowledge file? Suggested: approve all". The user approves, edits
+   each knowledge file? Recommended: approve all". The user approves, edits
    or rejects each file before anything is written. A file is still identical
    to its init template when it is in the `knowledge_templates` list of the
    init output (the CLI compares it; never compare by hand). Such a file is
@@ -174,11 +189,12 @@ these changes, and ask at most one question in all:
 
 - Step 2: skip the GitHub Actions questions; never ask about CI.
 
-- Step 3: show the stack lines and ask one question that holds everything
-  to confirm, for example "Stack: proj, kind backend-api, Python 3.12,
-  tests `python3 -m pytest`. Right? Suggested: yes". With nothing to
-  confirm (a test command is set), ask nothing: the stack lines shown count
-  as confirmed, so run
+- Step 3: a missing test command is stated and written as in step 3
+  ("I'll use `<default>`; say no to change it."), never confirmed; with no
+  safe default, ask for it as in step 3. Show the stack lines and ask one
+  question that holds everything to confirm, for example "Stack: proj, kind
+  backend-api, Python 3.12. Right? Recommended: yes". With nothing to
+  confirm, ask nothing: the stack lines shown count as confirmed, so run
   `specone stack detect --app <app> --write --confirmed --json` for each
   app. On a yes, run the commands of step 3. On a no, write no stack for
   that app and go on.

@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/glossary-misses-review-sarif"
+            },
+            {
+              "id": "spec-compliance/rename-case-unused-new-path"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/rename-case-unused-new-path",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "In test_DONE_SHARED_FILES_AC02_renames_across_the_shared_line, the first case's `new` value docs/PROGRESS2.md is never used (that case renames to PROGRESS), but the subTest label shows it, so the case reads as the wrong rename."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_done_shared_files.py"
+                },
+                "region": {
+                  "startLine": 164
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "rename-case-unused-new-path",
+            "file": "plugin/cli/tests/test_done_shared_files.py",
+            "line": 164,
+            "ac": "DONE-SHARED-FILES-AC02",
+            "summary": "In test_DONE_SHARED_FILES_AC02_renames_across_the_shared_line, the first case's `new` value docs/PROGRESS2.md is never used (that case renames to PROGRESS), but the subTest label shows it, so the case reads as the wrong rename.",
+            "evidence": "cases = ((\"src/x.py\", \"docs/PROGRESS2.md\", PROGRESS), ...); the then-branch calls rename(root, old, then) and ignores new, while subTest(old=old, new=new) names it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:17:40Z",
+            "fixed_at": "2026-12-22T18:19:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ed394886f8a5817f235418201e2d62f9c6da8397",
+              "at": "2026-12-22T18:19:28Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e1ce446ff6d0c428a18269dc8d12f8b4bbc4ae015e22f13a6dee8fa902a1b82f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/glossary-misses-review-sarif",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Glossary's 'Shared batch files' list, which the Requirements line refers to, omits another spec's review.sarif that the 2026-12-24 AC01 amend and _shared_file now treat as shared."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/done-shared-files/spec.md"
+                },
+                "region": {
+                  "startLine": 78
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "glossary-misses-review-sarif",
+            "file": "specs/features/done-shared-files/spec.md",
+            "line": 78,
+            "ac": "DONE-SHARED-FILES-AC01",
+            "summary": "The Glossary's 'Shared batch files' list, which the Requirements line refers to, omits another spec's review.sarif that the 2026-12-24 AC01 amend and _shared_file now treat as shared.",
+            "evidence": "spec.md:78 lists pr.md, changes/<name>.md, state.json, metrics.json and another spec's spec.md only; AC01 And clause and workflow.py:714-719 add another spec's review.sarif.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T02:07:02Z",
+            "seen_commit": "eb053abce696202639ec055ab19f149c4761eea5",
+            "fixed_at": "2026-12-24T05:42:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "5e6cffa8f344bbba0fdd6fcd36e749d475d954d6",
+              "at": "2026-12-24T05:42:37Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "791bf19dd24fdf2db54e71566277bcc0f0fbb64b6ccbbe87498400a79b594bc6"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DONE-SHARED-FILES",
+        "last_review": {
+          "commit": "938c478486a9e1a281226e5203fe2b67f4572af3",
+          "spec_sha256": "30b3521b930db1124f76ddd315ac9d68ec7c28d68d5d86fedc82509fe7e3ba47",
+          "ac_sha256": "95d1d671ad06e8eb5aa45fb2d4f2f43c250e1e6873e09ee1fa6d02c32ef579eb",
+          "at": "2026-12-24T06:13:32Z",
+          "lenses": {
+            "security": "938c478486a9e1a281226e5203fe2b67f4572af3",
+            "spec-compliance": "938c478486a9e1a281226e5203fe2b67f4572af3"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.2": "ed394886f8a5817f235418201e2d62f9c6da8397"
+          }
+        }
+      }
+    }
+  ]
+}

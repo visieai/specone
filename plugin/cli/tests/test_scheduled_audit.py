@@ -42,7 +42,7 @@ SKILLS = (
     / "specone-init"
     / "SKILL.md",
 )
-QUESTION = "Add a weekly dependency check in GitHub Actions? Suggested: yes"
+QUESTION = "Add a weekly dependency check in GitHub Actions? Recommended: yes"
 CUT_RE = re.compile(r"\.\.\. and (\d+) more; run specone audit locally")
 SHA_RE = re.compile(r"@[0-9a-f]{40}$")
 PROJECT = {"pyproject.toml": '[project]\nname = "demo"\n'}

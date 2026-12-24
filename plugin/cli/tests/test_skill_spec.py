@@ -294,12 +294,12 @@ class SkillTextAC01Test(unittest.TestCase):
         self.assertIn("$ARGUMENTS", route)
 
     def test_SKILL_SPEC_AC01_question_rules_batch_and_suggestion(self) -> None:
-        # SKILL-SPEC-AC01: each question ends with Suggested:, independent ones
+        # SKILL-SPEC-AC01: each question ends with Recommended: (CLEAR-QUESTIONS), independent ones
         # together (at most 4), dependent ones later, at most one when the idea and
         # knowledge answer everything, no file before the last answer (D0023).
         flat = normalize(section(skill_text(), "New spec"))
         for needle in (
-            "End every question with `Suggested: <answer>`.",
+            "End every question with `Recommended: <answer>`",
             "Ask independent questions together, at most 4 in one message",
             "Ask a question that depends on an earlier answer only in a later message",
             "If the idea and the knowledge files answer everything, ask at most one question.",
@@ -845,13 +845,13 @@ class ReviewFixesTest(unittest.TestCase):
         route = normalize(section(skill_text(), "Pick the route"))
         self.assertIn("No argument: ask", route)
         self.assertLess(route.find("No argument"), route.find("One word matching"))
-        self.assertRegex(route, r"No argument: ask .*Suggested:")
+        self.assertRegex(route, r"No argument: ask .*For example:")
 
     def test_SKILL_SPEC_AC01_every_review_question_has_a_suggestion(self) -> None:
         # SKILL-SPEC-AC01: questions after the draft (findings, agent questions, open
-        # questions, who approves, the explicit yes) also end with Suggested:.
+        # questions, who approves, the explicit yes) also end with Recommended:.
         review = normalize(section(skill_text(), "Review and approval"))
-        self.assertIn("End every question in this section with `Suggested: <answer>`.", review)
+        self.assertIn("End every question in this section with `Recommended: <answer>`.", review)
         # FLOW-TRIM-AC03: the self route asks no separate "Approve?" question.
         self.assertIn('ask no separate "Approve?" question', review)
 

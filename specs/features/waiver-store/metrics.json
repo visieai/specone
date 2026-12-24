@@ -1,0 +1,79 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "WAIVER-STORE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "readability: third requirement named the skill instead of the system (requirement_form); reworded",
+      "step": null,
+      "at": "2026-12-23T06:27:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "scope: Measure named a security eval scenario that does not exist; measure now names the AC02 and AC03 tests",
+      "step": null,
+      "at": "2026-12-23T06:27:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC03 did not say what happens when every advisory is waived; the Which should I fix question is then not asked",
+      "step": null,
+      "at": "2026-12-23T06:27:43Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC01 did not cover an unwritable waiver file (permission, folder or symlink at the path); now exit 1 and no report",
+      "step": null,
+      "at": "2026-12-23T06:27:43Z"
+    }
+  ],
+  "summary": {
+    "recorded_at": "2026-12-24T01:15:01Z",
+    "questions": 0,
+    "spec_findings": 4,
+    "tokens": null,
+    "findings": {
+      "by_severity": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 2,
+        "nit": 1
+      },
+      "by_lens": {
+        "spec-compliance": 2,
+        "security": 1
+      },
+      "by_status": {
+        "open": 0,
+        "fixed": 3,
+        "waived": 0
+      },
+      "waived_by_type": {
+        "false-positive": 0,
+        "accepted-risk": 0,
+        "wont-fix": 0,
+        "untyped": 0
+      }
+    },
+    "rework_loops": 2,
+    "forced_moves": 0,
+    "seconds_per_state": {
+      "draft": 96.0,
+      "spec_review": 4296.0,
+      "approved": 1347.0,
+      "planned": 3.0,
+      "implementing": 456.0,
+      "reviewing": 2112.0,
+      "verifying": 12597.0
+    },
+    "acs": 5,
+    "tested_acs": 5,
+    "ac_coverage": 1.0,
+    "lane": "full",
+    "tokens_by_step": null,
+    "agent_runs": null,
+    "build_seconds": 3226.0,
+    "verify_rounds_total": 0
+  }
+}

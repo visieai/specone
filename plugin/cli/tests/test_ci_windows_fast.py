@@ -1,13 +1,14 @@
 """CI-WINDOWS-FAST: one test queue across projects, and 8 Windows workers.
 
 par_tests runs every project's modules in one queue, biggest first; the
-Windows test job uses 8 workers.
+Windows test jobs use 8 workers and 2 shards (CI-SPEED-AC03).
 """
 
 from __future__ import annotations
 
 import contextlib
 import io
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,6 +36,12 @@ class WorkListTest(unittest.TestCase):
 
     def setUp(self) -> None:
         self.mod = load("par_tests")
+        # SLOW-TESTS Constraints: a test that starts par_tests.py clears `CI`
+        # itself, so it gives the same result locally and in CI.
+        env = mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("CI", None)
         self.tmp = Path(tempfile.mkdtemp())
         self.a = project(self.tmp, "a", {"test_a_small": 200, "test_a_mid": 400})
         self.b = project(self.tmp, "b", {"test_b_big": 4000, "test_b_tiny": 100})
@@ -102,14 +109,21 @@ class WorkListTest(unittest.TestCase):
 
 
 class WindowsJobsTest(unittest.TestCase):
-    """CI-WINDOWS-FAST-AC02: the Windows test job uses 8 workers."""
+    """CI-WINDOWS-FAST-AC02 (amended by CI-SPEED-AC03): the Windows test jobs use 8 workers."""
 
-    def test_CI_WINDOWS_FAST_AC02_jobs_8_only_on_windows(self) -> None:
-        # CI-WINDOWS-FAST-AC02: --jobs 8 on windows-latest, the default elsewhere.
+    def test_CI_WINDOWS_FAST_AC02_jobs_8_and_shard_only_on_windows(self) -> None:
+        # CI-WINDOWS-FAST-AC02: `--jobs 8 --shard <n>/2` on the windows-latest
+        # entries, neither elsewhere; both folders still listed.
+        from tests.test_ci_speed import OS_ENTRIES, context, render
+
         commands = run_lines(suite_step(job_block(ci_text(), "os-tests")))
         par = [line for line in commands if "scripts/par_tests.py" in line]
         self.assertEqual(len(par), 1, commands)
-        line = par[0]
-        self.assertIn("${{ matrix.os == 'windows-latest' && '--jobs 8' || '' }}", line)
-        args = line.split("}}", 1)[1].split()
-        self.assertEqual(args, ["plugin/cli", "review"])
+        for entry in OS_ENTRIES:
+            with self.subTest(entry=entry):
+                args = render(par[0], context("merge_group", entry)).split()[2:]
+                self.assertEqual(args[-2:], ["plugin/cli", "review"])
+                if entry["os"] == "windows-latest":
+                    self.assertEqual(args[:-2], ["--jobs", "8", "--shard", f"{entry['shard']}/2"])
+                else:
+                    self.assertEqual(args[:-2], [])

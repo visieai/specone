@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/dirty-claim-reason"
+            },
+            {
+              "id": "task/claim-closes-baseline-unknown"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/claim-closes-baseline-unknown",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A fixed claim can close a finding FINDINGS-CLOSE keeps open as `baseline unknown`, though AC01's Given limits claims to `file unchanged` or `no feature file changed`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 840
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "claim-closes-baseline-unknown",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 840,
+            "ac": "FIX-FIRST-AC01",
+            "summary": "A fixed claim can close a finding FINDINGS-CLOSE keeps open as `baseline unknown`, though AC01's Given limits claims to `file unchanged` or `no feature file changed`.",
+            "evidence": "`_decide` goes on to the claim steps for any non-None `reason` from keep_open, including `baseline unknown`.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Return the keep_open reason unchanged unless it is `file unchanged` or `no feature file changed`.",
+            "status": "fixed",
+            "first_seen": "2026-12-23T10:13:31Z",
+            "seen_commit": "652e26fe2700d5ce33eb5e2a4880d52df56401c7",
+            "fixed_at": "2026-12-23T10:13:48Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.2",
+              "commit": "5b2b673ce3b422e18cc4cb2ffc4e7a9676950ccf",
+              "at": "2026-12-23T10:13:48Z"
+            },
+            "waiver": null,
+            "task": "1.2",
+            "baseline": {
+              "file_sha256": "065a38ef27b6d96e58e9fab75718af45a651cac813bb0dde8421a3d74fbc3e7b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dirty-claim-reason",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A claim made in a dirty end review is refused with `claim dropped`, a reason AC02 defines only for the other lens's later review; the AC does not name this case."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 851
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "dirty-claim-reason",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 851,
+            "ac": "FIX-FIRST-AC02",
+            "summary": "A claim made in a dirty end review is refused with `claim dropped`, a reason AC02 defines only for the other lens's later review; the AC does not name this case.",
+            "evidence": "`_decide`: `if not claims.clean: return \"claim dropped\", False`; AC02 lists `claim dropped` as 'the other lens's next end review is at another commit or dirty'. docs/cli-json.md documents the dirty claiming run under the same reason.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Keep as documented, or raise a proposal to name the case in AC02.",
+            "status": "fixed",
+            "first_seen": "2026-12-23T10:14:26Z",
+            "seen_commit": "b824f0ed257aee40314bf64780c1277d7dd17bf8",
+            "fixed_at": "2026-12-23T12:12:30Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+              "at": "2026-12-23T12:12:30Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f166d0e968b01c2aa53674afd1a75099cf0ba4ba5fad288975a22419baa9cc60"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FIX-FIRST",
+        "last_review": {
+          "commit": "19889804ded62e1eb42a2ed6e74dc889f2522632",
+          "spec_sha256": "475c1d2f297e79ba7313e78d2547d94977de295c4ad00237fb4bba8678903f77",
+          "ac_sha256": "fc6dd1b93c16cb336d4977a5e73b8e7acd59b1f7b728eb4c9012cf84d8678804",
+          "at": "2026-12-24T06:13:56Z",
+          "lenses": {
+            "spec-compliance": "19889804ded62e1eb42a2ed6e74dc889f2522632",
+            "security": "19889804ded62e1eb42a2ed6e74dc889f2522632"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "5b2b673ce3b422e18cc4cb2ffc4e7a9676950ccf",
+            "1.3": "652e26fe2700d5ce33eb5e2a4880d52df56401c7"
+          }
+        }
+      }
+    }
+  ]
+}

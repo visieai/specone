@@ -1,13 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "specone.owner/1",
-  "description": "`specone owner approve|waive|accept --json` prints the payload of the command it runs, unchanged: specone.approve/1 or specone.findings/1 (OWNER-COMMANDS-AC01). No payload carries the schema name specone.owner/1. With --exit-zero (FLOW-TRIM-AC01, for the owner skills) a refusal exits 0: the payload is the same (an error is specone.error/1), plus exit_code, the code it would have exited with, and ok false; scripts read exit_code.",
+  "description": "`specone owner approve|waive --json` prints the payload of the command it runs, unchanged: specone.approve/1, specone.findings/1 or, for waive <advisory ID> <reason>, specone.audit-waive/1 (OWNER-COMMANDS-AC01, WAIVER-HUMAN-AC03). No payload carries the schema name specone.owner/1. With --exit-zero (FLOW-TRIM-AC01, for the owner skills) a refusal exits 0: the payload is the same (an error is specone.error/1), plus exit_code, the code it would have exited with, and ok false; scripts read exit_code.",
   "type": "object",
   "properties": {
     "schema": {
       "enum": [
         "specone.approve/1",
         "specone.findings/1",
+        "specone.audit-waive/1",
         "specone.error/1"
       ]
     },

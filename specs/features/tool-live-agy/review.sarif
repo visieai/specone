@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/agy-facts-unchecked"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/agy-facts-unchecked",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The agy flags, the gemini-3.1-flash-lite slug, the stream-json tool-call event shape and the sign-in error pattern still come from the docs only; agy is still not installed, so the owner's first live run must confirm them."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/tool_live.py"
+                },
+                "region": {
+                  "startLine": 131
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "agy-facts-unchecked",
+            "file": "scripts/tool_live.py",
+            "line": 131,
+            "ac": null,
+            "summary": "The agy flags, the gemini-3.1-flash-lite slug, the stream-json tool-call event shape and the sign-in error pattern still come from the docs only; agy is still not installed, so the owner's first live run must confirm them.",
+            "evidence": "scripts/tool_live.py is unchanged since 965e47ae; the antigravity SIGNIN pattern at line 131 and SIGNIN_CHECK are still docs-derived.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T10:08:42Z",
+            "fixed_at": "2026-12-24T13:50:02Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d0e45466df10286c49fa35fadaa9c8d2e9aa8126",
+              "at": "2026-12-24T13:50:02Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "71c7ab7e333b0537d720b06e8c75efc7caf65fad5de707a5171e4454e3d49592"
+            },
+            "seen_commit": "52e078f7793ed445257fd68b79d8ed97687445f5"
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "TOOL-LIVE-AGY",
+        "last_review": {
+          "commit": "5faa35e5b1366465325f2dfcd9e19cb36d29e0cf",
+          "spec_sha256": "b4ed0c97a1c288cae8fb0d9654202204fd65dc72162791c13888ea015e40c58a",
+          "ac_sha256": "8534d209645e33fa4eb4bea591cc048a284be7654a9996f6de5d76d14b87604b",
+          "at": "2026-12-24T14:02:39Z",
+          "lenses": {
+            "spec-compliance": "5faa35e5b1366465325f2dfcd9e19cb36d29e0cf",
+            "security": "5faa35e5b1366465325f2dfcd9e19cb36d29e0cf"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "965e47ae1c8e774f8ca06c78f7425963547f119e",
+            "2.2": "0026903a860f8ae5067c4a0f60def483d5a2f8a5"
+          }
+        }
+      }
+    }
+  ]
+}

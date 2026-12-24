@@ -1,6 +1,6 @@
 # specone: Project Brief
 
-Updated 2026-12-10 (specone v0.18.0) · Source of truth for what specone is.
+Updated 2026-12-23 (specone v0.32 in progress) · Source of truth for what specone is.
 Decisions referenced as (D0001) are in `docs/decisions/`.
 
 ## 1. What specone is
@@ -78,7 +78,8 @@ grounded, measured: defined in
   skills are expected to work in other tools from Phase 1. Tool status
   (verified, integration files verified or compatible): see
   [install.md](install.md#supported-ai-tools).
-- No pushing, merging into the base branch, or deploying, ever.
+- No pushing without the user's yes (`specone pr`, D0058). No merging into
+  the base branch or deploying, ever.
 - Only git.
 
 ## 3. Users and roles
@@ -91,7 +92,7 @@ grounded, measured: defined in
 | Maintainer | Configures specone and owns the shared knowledge base |
 
 Only humans approve ACs, new dependencies, conflict resolutions, waived
-review blockers and knowledge base changes (autonomy rules in section 10).
+review blockers and knowledge base changes (D0005).
 
 ## 4. How it runs inside Claude Code
 
@@ -125,7 +126,14 @@ session ends.
 ```
 draft → spec_review → approved → planned → implementing → reviewing → verifying → done
 any active state → blocked → (back to the same state) | spec_review | cancelled
+approved → verifying   (the amend path only, AMEND-PROOF)
 ```
+
+The amend path: a spec amended with `specone amend <ID> --source <SRC>` only
+to match behavior SRC already built and proved goes from `approved` straight
+to `verifying`, with SRC's passing full-suite run linked as its green run
+(`proven_by`). The move is guarded and cannot be forced; verify, the end
+review and every done check still run.
 
 Lanes: every spec is in the `full` lane (default) or the `quick` lane for
 small changes; the rules are in [D0017](decisions/0017-quick-lane.md) and the
@@ -239,9 +247,10 @@ specone's job is the evidence.
 Read-only reviewer agents, each in a fresh context, run in parallel:
 spec-compliance and security (Phase 1; in the quick lane one reviewer
 checks both lenses, D0047); quality, compatibility and
-test-quality (Phase 2). A finding is reported only when a second
-independent pass reproduces it, and a review covers only the diff since the
-last approved review (D0034, Step 1.6). Severities: blocker, major, minor, nit. Blockers must
+test-quality (Phase 2). A blocker or major finding is reported only when a
+second independent pass reproduces it; minor and nit findings are recorded
+as found (D0056 item 3). A review covers only the diff since the last
+approved review (D0034, Step 1.6). Severities: blocker, major, minor, nit. Blockers must
 be fixed or explicitly waived by the user. The finding format is a public
 contract (D0011).
 
@@ -263,7 +272,8 @@ approval).
 3. Re-detect the stack and show any version changes.
 4. Record metrics.
 5. Write a PR description (ACs, tests, review results, waived findings).
-   The user opens and merges the PR.
+   After the user's yes, `specone pr <ID>` pushes the branch and opens the
+   PR (D0058). The user merges it.
 
 ## 6. Commands
 
@@ -274,37 +284,40 @@ User commands (D0006):
 | `/specone:spec <idea or id>` | Stages 1 to 8: setup on first use, then idea to done; with an ID it resumes or changes that spec |
 | `/specone:fix <bug>` | Bug fix: AC plus failing test that reproduces it, then the fix; quick lane when it fits (D0019); setup on first use |
 | `/specone:status` | Specs, states, blockers, open questions, what waits for the user, and how to fix each `specone validate` problem |
-| `/specone:help` | What to do now in this project (D0023) |
+| `/specone:help` | Lists the main commands; `/specone:status` gives the next step (WAIVE-ONE) |
 | `/specone:security [folder]` | Full-project security audit, no spec needed: code scan plus dependency vulnerabilities (`specone audit`, OSV); chosen code findings are fixed through the `/specone:fix` flow (spec, failing test, fix); ones that cannot be tested are fixed directly and marked `Untested` (D0019) |
 | `/specone:init` | Set up again or change settings: detect apps and stack, write config and knowledge base, copy any missing common knowledge starter file (D0035) |
 | `/specone:approve [<id>] [--pr <n>]` | Owner only: approve a spec's ACs (`specone owner approve`; terminal elsewhere: `specone approve <id>`) |
-| `/specone:waive <id> <finding> <reason>` | Owner only: waive a review finding with a reason (terminal: `specone findings waive`) |
-| `/specone:accept <id> <finding>` | Owner only: accept a review finding's risk (terminal: `specone findings accept`) |
+| `/specone:waive <id> <finding>... <false-positive\|accepted-risk\|wont-fix> <reason>` | Owner only: waive review findings with a reason type and a reason (terminal: `specone findings waive <id> <F>... --type false-positive\|accepted-risk\|wont-fix --reason "<text>"`); `accepted-risk` replaces the old accept command (WAIVE-ONE) |
 
-Every user command ends with one suggested next step computed by
-`specone next`, and offers to run it (D0023).
+When a user command hands off to the user, it ends with one `Next:` line
+computed by `specone next` (D0023, NEXT-HINT); `/specone:status` always
+shows the next step. `/specone:help` only lists the commands and points to
+`/specone:status` (WAIVE-ONE).
 
 Hidden skills: plan, implement, review, verify, done. Removed as user
-commands (owner plan 2026-12-02, PROGRESS section B.3): `/specone:build`
+commands (D0040, owner plan 2026-12-02; history): `/specone:build`
 (its flow is in `spec`), `/specone:validate` (the CLI `specone validate`
 stays) and `/specone:superpowers-check` (the hook stays).
-`specone --help` groups the CLI into "you use" (init, status, next,
-validate, audit) and "used by the skills".
+`specone --help` groups the CLI into "you use" (init, status, validate,
+audit), "you decide" (approve) and "used by the skills" (next among them).
 
 CLI (Python, D0001), all with `--json`:
 
 | Command | Phase |
 |---|---|
 | `specone validate [ids] [--require-tests]`, `specone trace [ids]` | 1 |
-| `specone state get/set/list`, `specone approve`, `specone lane`, `specone testrun --phase red/green/verify` | 1 |
+| `specone state get/set/list`, `specone approve [--pr <n>]`, `specone amend`, `specone lane`, `specone testrun --phase red/green/verify` | 1 |
 | `specone init [--tools]`, `specone stack detect` | 1 |
 | `specone new`, `specone status`, `specone context [--task]`, `specone next`, `specone handoff [--task]` | 1 |
 | `specone knowledge record` (the required knowledge step before done) | 1 |
+| `specone branch <ID>` (switch to the spec's build branch), `specone pr <ID>` (push and open the PR after a yes, D0058) | 1 |
+| `specone owner` (the owner skills' step, human-only), `specone guard` (the plugin's PreToolUse hook) | 1 |
 | `specone findings add/waive/accept/scope`, `specone audit [--sarif]` | 1 |
 | `specone map [files] [--fill]`, `specone superpowers hook/newest` | 1 |
 | `specone metrics add (--question, --tokens, --spec-finding)`, `specone metrics record` | 1 |
 | `specone adopt [--app] [--check]` (read specs from other spec tools, use case 3) | 1 |
-| `specone verify [ids]` (one proof gate: adopt, validate, trace, open blockers; use cases 3 and 6; spec CLI-VERIFY) | 2 |
+| `specone verify [ids]` (planned, not built, no spec yet: one proof gate for adopt, validate, trace and open blockers; use cases 3 and 6) | 2 |
 | `specone deps check/approve` | 2 |
 | `specone conflicts` | 2 |
 | `/specone:status --metrics` (trends) | 3 |
@@ -377,7 +390,7 @@ Rules:
    written without asking; a common item is only shown as a proposal,
    never written.
 6. `specone init` copies any missing common knowledge starter file from
-   specone (`plugin/templates/knowledge/common/`) and never overwrites one
+   specone (`plugin/cli/src/specone/templates/knowledge/common/`) and never overwrites one
    (D0035).
 7. Knowledge mode (D0036): common or app-based, chosen by setup from what
    it finds, without a question (owner plan 2026-12-02, B.2 and C1). In app-based mode (`[knowledge] mode = "apps"`), `specone init`
@@ -407,7 +420,6 @@ Models are configurable per agent.
 ## 10. Configuration (`.specone/config.toml`, D0008)
 
 ```toml
-autonomy = "balanced"            # strict | balanced | auto (D0005); not read by specone yet
 specs_dir = "specs/features"
 
 [[apps]]
@@ -425,17 +437,12 @@ allow_new_dependencies = false
 
 [reviewers]
 spec = "self"                    # self | developer
-code = "self"                    # not read by specone yet
+code = "self"                    # not read yet; init warns if it is not "self"
 
 [size]                           # "too large" warning (section 5, Stage 3)
 max_acs = 7
 max_estimated_files = 15
 max_apps = 1
-
-[dependencies]                   # not read by specone yet
-require_approval = true
-min_release_age_days = 14        # override allowed for security fixes
-allowed_licenses = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC"]
 
 [knowledge]
 mode = "common"                  # or "apps": one file per module of each app (D0036)
@@ -445,18 +452,18 @@ file_token_budget = 1500
 [agents]                         # bounded agents and handoff (D0027)
 max_context_tokens = 40000
 max_tool_calls = 60
-max_failed_attempts = 3          # not read by specone yet
 
 [models]
 # Claude Code model aliases (sonnet, opus, haiku, fable) or inherit (your
-# main model). `default`: plan, tests, code and reviews. `light`: the simple
-# jobs (spec review, knowledge step). Other AI agents ignore these.
+# main model). `light`: the spec review and the knowledge step (done and init).
+# `default`: not read by any step yet (agents use the main model).
+# Other AI agents ignore these.
 default = "inherit"
 light = "sonnet"
 ```
 
-At every autonomy level specone asks about ACs, dependencies, conflicts and
-blockers (D0005).
+specone always asks about ACs, dependencies, conflicts and blockers
+(D0005).
 
 ## 11. Dependency gate (Phase 2)
 
@@ -504,7 +511,8 @@ shows trends (Phase 3).
   [CLI-PROJECT](../specs/features/cli-project/spec.md) (AC03).
 - No secrets in specs, knowledge, logs or metrics. The security reviewer
   checks for committed secrets.
-- specone never pushes, merges into the base branch, or deploys.
+- specone never pushes without the user's yes (D0058), and never merges
+  into the base branch or deploys.
 - Agents get the smallest tool set they need.
 
 ## 15. Repository layout
@@ -513,8 +521,8 @@ shows trends (Phase 3).
 specone/
 ├── specone                          # root launcher; for submodule use: tools/specone/specone
 ├── plugin/                        # Claude Code plugin (D0028): skills/, agents/, hooks/, integrations/
-│   ├── templates/                 # spec, design, change note, decision, AGENTS.md (D0029),
-│   │                              # knowledge/common/ starter files (D0035)
+│   ├── templates/                 # design.md and change-note.md (FINISH-TOUCHES); AGENTS.md
+│   │                              # and knowledge starters live in cli/src/specone/templates/
 │   └── cli/                       # Python CLI, stdlib only (D0001, D0003)
 │       ├── bin/specone              # run from a checkout or submodule
 │       ├── src/specone/             # CLI code (design: ARCHITECTURE.md)

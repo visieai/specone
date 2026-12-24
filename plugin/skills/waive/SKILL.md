@@ -1,7 +1,7 @@
 ---
 name: waive
-description: Waive an open review finding as the owner, with your reason. Only a person can start it.
-argument-hint: "<ID> <finding> <reason>"
+description: Set aside review findings with a reason type and your reason, or a dependency advisory (a known vulnerability) for 30 days. Only you can run this, not the AI.
+argument-hint: "<ID> <finding>... <false-positive|accepted-risk|wont-fix> <reason> | <advisory ID> <reason>"
 disable-model-invocation: true
 allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner waive --exit-zero *)
 license: MIT
@@ -10,6 +10,12 @@ metadata:
 ---
 
 # specone waive
+
+The owner sets aside one or more review findings of a spec with one reason
+type and their own words: `false-positive` (the finding is wrong),
+`accepted-risk` (it is real, and we accept the risk) or `wont-fix` (it is
+real, and we will not fix it). An advisory takes only a reason and is kept
+for 30 days.
 
 The owner's own step. Claude Code ran this command when the skill loaded,
 with the owner's words as text on stdin (no shell reads them); it uses the

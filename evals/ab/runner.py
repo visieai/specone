@@ -159,7 +159,14 @@ def load_scope(path: Path) -> dict[str, list[str]]:
 
 
 def questions(text: str) -> list[str]:
-    """The lines of an agent reply that ask the user something."""
+    """The lines of an agent reply that ask the user something.
+
+    Lettered questions (CLEAR-QUESTIONS-AC02) come back whole, one per letter,
+    as `A. <question>`, so `answer_for` can answer them by letter.
+    """
+    lettered = AGENT.lettered_questions(text)
+    if lettered:
+        return [f"{letter}. {question}" for letter, question in lettered]
     return [line.strip() for line in text.splitlines() if AGENT.QUESTION_RE.search(line)]
 
 
@@ -172,13 +179,19 @@ def _rule(question: str, answers: dict[str, Any]) -> str | None:
 
 
 def answer_for(asked: Sequence[str], answers: dict[str, Any]) -> str:
-    """The scripted reply: each question's first matching rule, an approval, else default."""
+    """The scripted reply: each question's first matching rule, an approval, else default.
+
+    Lettered questions get one `X: <reply>` line each (CLEAR-QUESTIONS-AC03).
+    """
     replies: list[str] = []
     for question in asked:
         reply = _rule(question, answers)
         if reply is None:
             reply = APPROVAL_ANSWER if APPROVAL_RE.search(question) else str(answers["default"])
-        if reply not in replies:
+        letter = re.match(r"([A-Z])\. ", question)
+        if letter:
+            replies.append(f"{letter.group(1)}: {reply}")
+        elif reply not in replies:
             replies.append(reply)
     return "\n".join(replies) or str(answers["default"])
 

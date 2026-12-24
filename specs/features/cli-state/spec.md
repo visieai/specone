@@ -38,7 +38,7 @@ Every spec moves through a fixed series of steps, called the pipeline (brief sec
 
 - **Given** a spec in some state
 - **When** `specone state set <id> <state> --by <name> --note <text>` runs
-- **Then** a move the transition table for its lane allows (brief section 5, D0017) changes the state and adds a history entry with from, to, time, actor and note, and a backward move from the brief section 5 table is marked `rework: true`; a move the table does not allow exits 1, lists the allowed next states and the command for the first allowed state, and leaves the state file unchanged
+- **Then** a move the transition table for its lane allows (brief section 5, D0017, plus the `approved` to `verifying` amend path that AMEND-PROOF-AC03 guards) changes the state and adds a history entry with from, to, time, actor and note, and a backward move from the brief section 5 table is marked `rework: true`; a move the table does not allow exits 1, lists the allowed next states and the command for the first allowed state, and leaves the state file unchanged
 
 ### CLI-STATE-AC02: Blocked, cancelled and done
 
@@ -105,3 +105,5 @@ Every spec moves through a fixed series of steps, called the pipeline (brief sec
 - 2026-12-04: AC01 refused moves name the command for the first allowed state (accepted follow-up item 6).
 - 2026-12-05: Changed by owner decision D0045 (per-spec files in the spec folder): Constraints, the state file is `<spec folder>/state.json`; its lock stays in the local `.specone/state/` folder.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
+- 2026-12-23: To be amended by AMEND-PROOF (AMEND-PROOF-AC03): CLI-STATE-AC01's transition table gains a guarded `approved` to `verifying` move for the amend path. Applies only through `specone amend` after the owner approves AMEND-PROOF; AC text unchanged now.
+- 2026-12-23: CLI-STATE-AC01 updated to today's behavior before baseline approval: the transition table also has the guarded `approved` to `verifying` amend path (AMEND-PROOF-AC03).

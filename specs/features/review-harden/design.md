@@ -40,6 +40,7 @@ None.
 | review/README.md | `budget-usd`, `max-input-tokens` rows | REVIEW-HARDEN-AC05 |
 | specs/features/cost-noise/spec.md | History line (D0056 item 5) | REVIEW-HARDEN-AC04, REVIEW-HARDEN-AC05 |
 | review/src/specone_review/secrets.py | new: denylist and masking equal to the CLI's | REVIEW-HARDEN-AC08 |
+| review/src/specone_review/run.py | amended AC08: adding `[secrets] files` entries of the base and head config (built by SECRET-LIST) | REVIEW-HARDEN-AC08 |
 | review/src/specone_review/mapping.py | drop secret-named files | REVIEW-HARDEN-AC08 |
 | review/src/specone_review/prompts.py | mask secret values in what is sent | REVIEW-HARDEN-AC08 |
 | review/tests/test_review_secrets.py | new | REVIEW-HARDEN-AC08 |
@@ -90,3 +91,5 @@ None.
 - [x] 2.14 `Git.blobs`: sizes by `--batch-check`, groups of at most 64 MB, `ReviewError` for a bad header (covers: REVIEW-HARDEN-AC07; reuse: `Git.blobs` (review/src/specone_review/gitcmd.py:104))
 - [x] 3.1 Failing tests: secret-named files never reach a request; secret values masked; rules equal the CLI's; README says what a request holds (covers: REVIEW-HARDEN-AC08; new pattern: a test that compares two packages' rule tables)
 - [x] 3.2 `secrets.py` in the Action, used where hunks and test files enter a request (covers: REVIEW-HARDEN-AC08; reuse: `spec_prefix` (review/src/specone_review/prompts.py:51))
+- [x] 4.1 Write failing tests for amended AC08: path and folder rules and the base and head `[secrets] files` adding entries keep files out of a request; the mirror equals the CLI's 27 patterns (covers: REVIEW-HARDEN-AC08; reuse: _load_cli_secrets (review/tests/test_review_secrets.py:115))
+- [ ] 4.2 The mirror's rules and the entries from base and head come from SECRET-LIST task 2.4; this task only checks the green run (covers: REVIEW-HARDEN-AC08; new pattern: none, no own code change)

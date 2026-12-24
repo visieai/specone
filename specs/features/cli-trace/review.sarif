@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "CLI-TRACE",
+        "last_review": {
+          "commit": "a818671c979dff52b6a339c2107759a57524e92f",
+          "spec_sha256": "1d53cfd62838b67ff8260068456d8245b5305031c1df93638a149efb0a673c2a",
+          "ac_sha256": "70cbf5897ae18b218c14d4e010c665a7c015125037da983064e50a43106d3c4c",
+          "at": "2026-12-24T02:06:22Z",
+          "lenses": {
+            "spec-compliance": "a818671c979dff52b6a339c2107759a57524e92f",
+            "security": "a818671c979dff52b6a339c2107759a57524e92f"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

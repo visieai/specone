@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
@@ -22,7 +23,8 @@ from specone.branch import spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.project import Project
-from specone.spec import AC, SARIF_NAME, Spec, load_specs
+from specone.shared_proof import amend_mutate, amend_source
+from specone.spec import AC, SARIF_NAME, Spec, load_specs, select
 from specone.state import (
     Move,
     MoveResult,
@@ -31,11 +33,18 @@ from specone.state import (
     apply_move,
     approve_hint,
     cli_launcher,
+    default_state,
     find_spec,
+    is_baseline_only,
     load_state,
+    local_file,
+    locked,
+    lost_state,
     now_iso,
     register_guard,
+    state_path,
     state_payload,
+    write_json_atomic,
 )
 from specone.trace import context_scan
 from specone.validate import (
@@ -70,17 +79,122 @@ def _collapse(text: str) -> str:
     return _SPACE_RE.sub(" ", text.strip())
 
 
-def hash_lines(ac: AC) -> list[str]:
-    """Returns the lines an AC hash covers (CLI-APPROVE-AC01, AC02).
+HASH_VERSION = 2
+"""The hash version new approvals record (AC-HASH-FULL-AC01)."""
+
+
+def _visible(text: str) -> str:
+    """Drops the HTML comments that open and close on one line.
+
+    `<!-->` and `<!--->` are whole comments; an opener with no `-->` after it
+    on the line is kept as text (AC-HASH-FULL-AC02).
+
+    Args:
+        text: The stripped line.
+
+    Returns:
+        The text outside those comments, stripped.
+    """
+    kept: list[str] = []
+    while (start := text.find("<!--")) >= 0:
+        end = text.find("-->", start + 2)
+        if end < 0:
+            break
+        kept.append(text[:start])
+        text = text[end + 3 :]
+    kept.append(text)
+    return "".join(kept).strip()
+
+
+def _indent(line: str) -> int:
+    """Returns the columns of spaces and tabs a line starts with (tab = 4)."""
+    wide = line.expandtabs(4)
+    return len(wide) - len(wide.lstrip(" "))
+
+
+def _uncommented(ac: AC) -> list[tuple[str, bool]]:
+    """Returns an AC's body lines without HTML comment blocks (AC-HASH-FULL-AC02).
+
+    Only a line starting with `<!--`, indented under 4 columns and outside
+    fenced code, opens a comment. It hides every line, fenced ones too, up to
+    the first line with `-->`, whose visible rest is kept. A comment hides
+    nothing (its lines are kept as text) when it is not closed in the AC, or
+    when a line indented less than an indented opener ends its list item
+    before the close.
 
     Args:
         ac: The AC.
 
     Returns:
-        `"<ID>: <title>"` followed by each Given/When/Then/And/But line, each
-        stripped with whitespace runs collapsed (list marker and bold kept).
+        Each kept line, stripped, with whether it is fenced code.
+    """
+    fenced = {number for number, _ in ac.fenced}
+    kept: list[tuple[str, bool]] = []
+    opened: list[tuple[str, bool]] | None = None
+    indent = 0
+    for number, line in sorted(ac.body + ac.fenced):
+        text, code = line.strip(), number in fenced
+        if opened is not None:
+            if indent and text and _indent(line) < indent:
+                kept.extend(opened)
+                opened = None
+            elif (end := text.find("-->")) < 0:
+                opened.append((text, code))
+                continue
+            else:
+                kept.append((_visible(text[end + 3 :]), False))
+                opened = None
+                continue
+        # Only spaces and tabs may come before an opener (AC-HASH-FULL-AC02).
+        if not code and line.lstrip(" \t").startswith("<!--") and _indent(line) < 4:
+            if (end := text.find("-->", 2)) < 0:
+                opened, indent = [(text, False)], _indent(line)
+                continue
+            text = _visible(text[end + 3 :])
+        kept.append((text, code))
+    return kept + (opened or [])
+
+
+def _clauses(ac: AC) -> list[str]:
+    """Returns an AC body as whole clauses (AC-HASH-FULL-AC01, AC02).
+
+    A Given/When/Then/And/But line starts a clause; every other non-blank
+    line joins the current one (text before the first keyword line is its own
+    clause). HTML comments are skipped (`_uncommented`), but visible text
+    after `-->` on the same line is kept. Fenced code lines, markers
+    included, join the current clause.
+
+    Args:
+        ac: The AC.
+
+    Returns:
+        Each clause's lines joined by one space, whitespace runs collapsed.
+    """
+    clauses: list[list[str]] = []
+    for text, code in _uncommented(ac):
+        if not text:
+            continue
+        if not clauses or (not code and _KEYWORD_RE.match(bare_line(text))):
+            clauses.append([])
+        clauses[-1].append(text)
+    return [_collapse(" ".join(clause)) for clause in clauses]
+
+
+def hash_lines(ac: AC, version: int = HASH_VERSION) -> list[str]:
+    """Returns the lines an AC hash covers (CLI-APPROVE-AC01, AC-HASH-FULL-AC01).
+
+    Args:
+        ac: The AC.
+        version: 1 for the old rule, 2 for the clause rule.
+
+    Returns:
+        `"<ID>: <title>"` followed by each Given/When/Then/And/But line
+        (version 1) or each whole clause (version 2), each stripped with
+        whitespace runs collapsed (list marker and bold kept).
     """
     lines = [_collapse(f"{ac.id}: {ac.title}")]
+    if version != 1:
+        return lines + _clauses(ac)
     for _, line in ac.body:
         text = bare_line(line)
         if _KEYWORD_RE.match(text):
@@ -100,42 +214,69 @@ def _sha256(lines: list[str]) -> str:
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
-def ac_hash(ac: AC) -> str:
+def ac_hash(ac: AC, version: int = HASH_VERSION) -> str:
     """Returns the hash of one AC (CLI-APPROVE-AC01).
 
     Args:
         ac: The AC.
+        version: The hash version (`hash_lines`).
 
     Returns:
-        The SHA-256 hex digest of `hash_lines(ac)`.
+        The SHA-256 hex digest of `hash_lines(ac, version)`.
     """
-    return _sha256(hash_lines(ac))
+    return _sha256(hash_lines(ac, version))
 
 
-def spec_hash(spec: Spec) -> str:
+def spec_hash(spec: Spec, version: int = HASH_VERSION) -> str:
     """Returns the hash of a spec's whole Acceptance criteria section.
 
     ACs without a valid ID are skipped (validation already fails for them).
 
     Args:
         spec: The spec.
+        version: The hash version (`hash_lines`).
 
     Returns:
         The SHA-256 hex digest of the kept lines of every AC, in file order.
     """
-    return _sha256([line for ac in spec.acs if ac.id is not None for line in hash_lines(ac)])
+    return _sha256(
+        [line for ac in spec.acs if ac.id is not None for line in hash_lines(ac, version)]
+    )
 
 
-def ac_hashes(spec: Spec) -> dict[str, str]:
+def hash_version(record: dict[str, Any], key: str = "hash_version") -> int | None:
+    """Reads the hash version of an approval (AC-HASH-FULL-AC03, AC04).
+
+    Args:
+        record: The approval, or the state for `previous_hash_version`.
+        key: The field name.
+
+    Returns:
+        1 when the field is absent, the value when it is the integer 1 or 2,
+        else None (unknown).
+    """
+    if key not in record:
+        return 1
+    value = record[key]
+    return value if type(value) is int and value in (1, 2) else None
+
+
+def unknown_version_text(record: dict[str, Any]) -> str:
+    """The message for an unknown `hash_version` (AC-HASH-FULL-AC03)."""
+    return f"unknown hash_version {json.dumps(record.get('hash_version'))}; approve again"
+
+
+def ac_hashes(spec: Spec, version: int = HASH_VERSION) -> dict[str, str]:
     """Returns one hash per AC ID (CLI-APPROVE-AC01).
 
     Args:
         spec: The spec.
+        version: The hash version (`hash_lines`).
 
     Returns:
         AC ID to `ac_hash`.
     """
-    return {ac.id: ac_hash(ac) for ac in spec.acs if ac.id is not None}
+    return {ac.id: ac_hash(ac, version) for ac in spec.acs if ac.id is not None}
 
 
 def open_questions(spec: Spec) -> list[str]:
@@ -279,7 +420,12 @@ def is_stale(spec: Spec, state: StateData) -> bool:
     approval = state.get("approval")
     if not isinstance(approval, dict):
         return False
-    return bool(approval.get("hash") != spec_hash(spec)) or bool(changed_test_fields(spec, state))
+    version = hash_version(approval)
+    if version is None:
+        return True  # AC-HASH-FULL-AC03: an unknown version is stale
+    return bool(approval.get("hash") != spec_hash(spec, version)) or bool(
+        changed_test_fields(spec, state)
+    )
 
 
 def changed_acs(spec: Spec, state: StateData) -> list[str]:
@@ -290,14 +436,18 @@ def changed_acs(spec: Spec, state: StateData) -> list[str]:
         state: The spec's state data.
 
     Returns:
-        The AC IDs whose hash differs from the recorded per-AC hash, sorted;
-        empty when there is no approval or no per-AC hashes.
+        The AC IDs whose hash, by the approval's `hash_version`, differs
+        from the recorded per-AC hash, sorted; every AC for an unknown
+        version; empty when there is no approval or no per-AC hashes.
     """
     approval = state.get("approval")
     old = approval.get("ac_hashes") if isinstance(approval, dict) else None
     if not isinstance(old, dict):
         return []
-    new = ac_hashes(spec)
+    version = hash_version(cast(dict[str, Any], approval))  # AC-HASH-FULL-AC03: its own rule
+    if version is None:
+        return sorted(set(old) | set(ac_hashes(spec)))
+    new = ac_hashes(spec, version)
     return sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))
 
 
@@ -306,10 +456,13 @@ def stale_text(spec: Spec, state: StateData) -> str:
     approval = state.get("approval")
     if not isinstance(approval, dict):
         approval = {}
+    version = hash_version(approval)
+    if version is None:
+        return unknown_version_text(approval)
     changed = changed_acs(spec, state)
     fields = changed_test_fields(spec, state)
     parts = []
-    if changed or approval.get("hash") != spec_hash(spec):
+    if changed or approval.get("hash") != spec_hash(spec, version):
         parts.append(f"the ACs ({', '.join(changed)})" if changed else "the ACs")
     if fields and "test_hash" in approval and "test_field_hashes" not in approval:
         parts.append("the front matter `test` or `tests`")  # only the combined hash
@@ -335,18 +488,15 @@ def reapprove_hint(spec_id: str | None, state: StateData | None = None) -> str:
         The hint, starting with a lowercase verb.
     """
     approve = approve_hint(cast(str, spec_id))
-    to_review = f"`specone state set {spec_id} spec_review --by <name>`"
+    to_review = f"`specone state set {spec_id} spec_review`"
     current = state["state"] if state is not None else None
     if current == "done":
         return (
-            f"a done spec reopens through draft: run `specone state set {spec_id} draft "
-            f"--by <name>`, then {to_review} and {approve}"
+            f"a done spec reopens through draft: run `specone state set {spec_id} draft`, "
+            f"then {to_review} and {approve}"
         )
     if current == "blocked":
-        return (
-            f"run `specone state set {spec_id} spec_review --by <name> --note <answer>`, "
-            f"then {approve}"
-        )
+        return f"run `specone state set {spec_id} spec_review --note <answer>`, then {approve}"
     if current == "cancelled":
         return "the spec is cancelled and cannot move; write a new spec for the change"
     return f"run {to_review}, then {approve}"
@@ -568,13 +718,19 @@ def register(subparsers: Subparsers) -> None:
         "--by", help='who approves (default: git user.name; example: --by "Your Name")'
     )
     parser.add_argument(
-        "--note", default="", help="history note (default: approved; `-` reads stdin)"
+        "--note", default=None, help="history note (default: approved; `-` reads stdin)"
     )
     parser.add_argument(
         "--pr",
         type=_positive_int,
         metavar="N",
         help="approve from an approving review of this spec pull request (needs gh; no --by)",
+    )
+    parser.add_argument(
+        "--baseline",
+        action="store_true",
+        help="record the ACs of legacy specs (no state.json) as approved once, "
+        "without moving them (default: every legacy spec)",
     )
     parser.set_defaults(run=run)
 
@@ -596,13 +752,17 @@ def _positive_int(text: str) -> int:
     return int(text)
 
 
-def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
+def _refusals(
+    project: Project, spec: Spec, state: StateData, issues: list[Issue] | None = None
+) -> list[Refusal]:
     """Collects every reason a spec cannot be approved (CLI-APPROVE-AC01).
 
     Args:
         project: The project.
         spec: The spec.
         state: Its state data.
+        issues: Validate issues already found for a run over several specs
+            (LEGACY-BASELINE-AC01); None validates this spec now.
 
     Returns:
         The refusals, none forceable.
@@ -617,10 +777,11 @@ def _refusals(project: Project, spec: Spec, state: StateData) -> list[Refusal]:
         if is_stale(spec, state):
             message += f"; {reapprove_hint(spec.id, state)}"
         elif state["state"] == "draft":
-            command = f"{cli_launcher(project)} state set {spec.id} spec_review --by <name>"
+            command = f"{cli_launcher(project)} state set {spec.id} spec_review"
             message += f"; run `{command}` first"
         refusals.append(Refusal("not_in_spec_review", message, False))
-    issues, _count = validate(project, [cast(str, spec.id)])
+    if issues is None:
+        issues, _count = validate(project, [cast(str, spec.id)])
     refusals.extend(
         Refusal("validation_errors", f"{issue.code}: {issue.message}", False)
         for issue in issues
@@ -638,6 +799,7 @@ def _result(
     refusals: list[Refusal],
     state: StateData,
     picked: dict[str, Any] | None = None,
+    amend: tuple[dict[str, Any] | None, str] | None = None,
 ) -> Result:
     """Builds the `specone.approve/1` result.
 
@@ -647,6 +809,8 @@ def _result(
         state: The state data after the command.
         picked: `title` and `picked_by` when the spec was picked without an ID
             (APPROVE-NO-ID-AC01).
+        amend: On the amend path, the `proven_by` run (or None) and the text
+            line (AMEND-PROOF-AC02).
 
     Returns:
         The result: exit 0 when approved, else 1.
@@ -660,8 +824,12 @@ def _result(
         "state": state["state"],
         **(picked or {}),
     }
+    if amend is not None:
+        data["amend_proof"] = amend[0]
     if approved:
         text = f"{spec_id}: approved by {state['approval']['by']}"
+        if amend is not None:
+            text += f"\n{amend[1]}"
     else:
         text = "\n".join(
             [f"{spec_id}: not approved"] + [f"refused ({r.code}): {r.message}" for r in refusals]
@@ -687,6 +855,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             when `--pr` comes with `--by`.
     """
     ids: list[str] = args.id or []
+    if getattr(args, "baseline", False):
+        return _run_baseline(args, project, ids)
     if len(ids) > 1:
         return _run_many(args, project, ids)
     args.id = ids[0] if ids else None
@@ -767,6 +937,212 @@ def _run_many(args: argparse.Namespace, project: Project, ids: list[str]) -> Res
             lines.append(f"{result.data['id']}: refused {reasons}")
     code = 1 if any(result.exit_code for result in results) else 0
     return Result(SCHEMA, {"results": [r.data for r in results]}, code, "\n".join(lines))
+
+
+def _not_legacy_reason(project: Project, spec: Spec, state_exists: bool) -> str | None:
+    """Why a spec with no baseline `state.json` is not legacy (LEGACY-BASELINE-AC04).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        state_exists: Whether its `state.json` exists.
+
+    Returns:
+        The `(why); rule` text of the `not_legacy` refusal for a generated
+        spec or a spec that lost its state, else None. The caller checks a `state.json`
+        that is not a baseline.
+
+    Raises:
+        SpeconeError: When a specone-written file of the spec is a symlink.
+    """
+    from specone.adopt import generated_tool  # lazy: only the baseline needs it
+
+    if generated_tool(spec.frontmatter.values if spec.frontmatter else None) is not None:
+        return "(generated); the baseline is only for hand-written specs"
+    if state_exists or not lost_state(project, cast(str, spec.id), spec=spec):
+        return None
+    return (
+        "(it lost its state.json; its folder still holds specone records); "
+        "the baseline is only for specs that never had one"
+    )
+
+
+def _baseline_one(
+    project: Project,
+    ref: str,
+    by: str,
+    identity: dict[str, str | None],
+    issues: Callable[[], list[Issue]] | None = None,
+) -> dict[str, Any]:
+    """Records or refuses the baseline of one spec (LEGACY-BASELINE-AC01, AC03, AC04).
+
+    Args:
+        project: The project.
+        ref: The spec ID or folder name.
+        by: Who approves.
+        identity: The git identity to store.
+        issues: Gives the validate issues of every spec of the run, found
+            once (review nit validate-per-spec); None validates this spec.
+
+    Returns:
+        One `results` entry: `id`, `approved` (false), `outcome`, `acs`,
+        `refusals`, `approval`, `state`.
+    """
+
+    def entry(
+        spec_id: str, outcome: str, acs: list[str], refusals: list[Refusal], state: StateData | None
+    ) -> dict[str, Any]:
+        return {
+            "id": spec_id,
+            "approved": False,
+            "outcome": outcome,
+            "acs": acs,
+            "refusals": [r.to_dict() for r in refusals],
+            "approval": state_payload(state).get("approval") if state is not None else None,
+            "state": state["state"] if state is not None else None,
+        }
+
+    loaded = load_specs(project)
+    found = [s for s in select(*loaded, [ref])[0] if s.id is not None]
+    try:
+        spec = find_spec(project, ref, loaded)
+    except SpeconeError as error:
+        if not found:
+            return entry(ref, "refused", [], [Refusal("unknown_spec", str(error), False)], None)
+        # INPUT-ROBUST-AC03: an ID two specs share (or an invalid ID) is never written
+        acs = [ac.id for ac in found[0].acs if ac.id is not None]
+        refusal = Refusal("validation_errors", str(error), False)
+        return entry(cast(str, found[0].id), "refused", acs, [refusal], None)
+    spec_id = cast(str, spec.id)
+    acs = [ac.id for ac in spec.acs if ac.id is not None]
+    try:
+        path = state_path(project, spec_id, spec=spec)
+        exists = path.exists()
+        state = load_state(project, spec_id, spec=spec, path=path)
+        reason = _not_legacy_reason(project, spec, exists)
+    except SpeconeError as error:
+        return entry(
+            spec_id, "refused", acs, [Refusal("state_unreadable", str(error), False)], None
+        )
+    if reason is None and exists and not is_baseline_only(state):
+        reason = f"(state {state['state']}); the baseline is only for specs without state.json"
+    if reason is not None:
+        message = f"{spec_id} is not a legacy spec {reason}"
+        return entry(spec_id, "refused", acs, [Refusal("not_legacy", message, False)], state)
+    if exists:  # baseline-only: unchanged, or stale (LEGACY-BASELINE-AC03)
+        if is_stale(spec, state):
+            # Amend needs a changed AC; a change of `test`/`tests` only is re-approved.
+            hint = (
+                f"run `specone amend {spec_id} --note <why>`"
+                if changed_acs(spec, state)
+                else reapprove_hint(spec_id, state)
+            )
+            message = f"{stale_text(spec, state)}; {hint}"
+            return entry(
+                spec_id, "refused", acs, [Refusal("approval_stale", message, False)], state
+            )
+        return entry(spec_id, "unchanged", acs, [], state)
+    found_issues = issues() if issues is not None else None
+    refusals = [
+        r for r in _refusals(project, spec, state, found_issues) if r.code != "not_in_spec_review"
+    ]
+    if refusals:
+        return entry(spec_id, "refused", acs, refusals, state)
+    with locked(local_file(project, f"{spec_id}.json")):
+        if path.exists():  # written since the check: not a legacy spec any more
+            current = load_state(project, spec_id, spec=spec, path=path)
+            message = f"{spec_id} got a state.json while the baseline ran"
+            return entry(spec_id, "refused", acs, [Refusal("not_legacy", message, False)], current)
+        state = default_state(spec_id)
+        state["approval"] = {
+            **approval_record(project, spec, by=by, identity=identity),
+            "baseline": True,
+        }
+        write_json_atomic(path, state)
+    return entry(spec_id, "recorded", acs, [], state)
+
+
+def _baseline_ids(project: Project) -> list[str]:
+    """Every legacy spec, in folder path order (LEGACY-BASELINE-AC01).
+
+    Args:
+        project: The project.
+
+    Returns:
+        The IDs of specs that are not generated, did not lose their state and
+        have no `state.json` or only a baseline one; specs whose state file
+        cannot be read are left out.
+    """
+    specs, _failures = load_specs(project)
+    ids = []
+    for spec in sorted((s for s in specs if s.id is not None), key=lambda s: s.path):
+        spec_id = cast(str, spec.id)
+        try:
+            path = state_path(project, spec_id, spec=spec)
+            exists = path.exists()
+            if _not_legacy_reason(project, spec, exists) is not None:
+                continue
+            if exists and not is_baseline_only(load_state(project, spec_id, spec=spec, path=path)):
+                continue
+        except SpeconeError:
+            continue
+        ids.append(spec_id)
+    return list(dict.fromkeys(ids))  # a shared ID once; it is refused, never written twice
+
+
+def _run_baseline(args: argparse.Namespace, project: Project, ids: list[str]) -> Result:
+    """Runs `specone approve --baseline [<id>...]` (LEGACY-BASELINE-AC01, AC03, AC04).
+
+    Args:
+        args: The parsed arguments.
+        project: The project.
+        ids: The spec IDs or folder names; empty means every legacy spec.
+
+    Returns:
+        The `specone.approve/1` result with `baseline` and `results`: exit 0
+        when none was refused, else 1.
+
+    Raises:
+        UsageError: For `--pr`, `--note`, a repeated ID or no approver name,
+            before anything is written.
+    """
+    if args.pr is not None or args.note is not None:
+        raise UsageError(
+            "--baseline takes no --pr or --note; "
+            "usage: specone approve --baseline [<ID>...] [--by NAME]"
+        )
+    repeated = sorted({ref for ref in ids if ids.count(ref) > 1})
+    if repeated:
+        raise UsageError(f"each spec ID once; repeated: {', '.join(repeated)}")
+    identity = git_identity(project)
+    by = (args.by or "").strip() or (identity["name"] or "").strip()
+    if not by:
+        raise UsageError("no approver name: set git user.name, or give --by with your name")
+    refs = ids or _baseline_ids(project)
+    found: list[list[Issue]] = []
+
+    def issues() -> list[Issue]:
+        if not found:  # one validate for every spec of the run, only when one needs it
+            found.append(validate(project, refs)[0])
+        return found[0]
+
+    results = [_baseline_one(project, ref, by, identity, issues) for ref in refs]
+    lines = []
+    for result in results:
+        approval = result["approval"] or {}
+        if result["outcome"] == "recorded":
+            lines.append(f"{result['id']}: baseline recorded for {len(result['acs'])} ACs by {by}")
+        elif result["outcome"] == "unchanged":
+            lines.append(
+                f"{result['id']}: baseline already recorded by {approval.get('by')} "
+                f"on {approval.get('at')}"
+            )
+        else:
+            reasons = "; ".join(f"({r['code']}) {r['message']}" for r in result["refusals"])
+            lines.append(f"{result['id']}: refused {reasons}")
+    code = 1 if any(r["outcome"] == "refused" for r in results) else 0
+    data = {"baseline": True, "results": results}
+    return Result(SCHEMA, data, code, "\n".join(lines) or "no legacy specs")
 
 
 def waiting_specs(project: Project) -> list[Spec]:
@@ -957,15 +1333,7 @@ def record(
         The `specone.approve/1` result.
     """
     spec_id = cast(str, spec.id)
-    approval = {
-        "by": by,
-        "at": now_iso(),
-        "hash": spec_hash(spec),
-        "ac_hashes": ac_hashes(spec),
-        "test_hash": test_hash(spec),
-        "test_field_hashes": test_field_hashes(spec),
-        "git": git_identity(project) if identity is None else identity,
-    }
+    approval = approval_record(project, spec, by=by, identity=identity)
 
     def set_approval(data: StateData) -> None:
         """Writes the approval into the state being saved.
@@ -981,7 +1349,81 @@ def record(
     if not outcome.moved:
         return _result(spec_id, outcome.refusals, outcome.state, picked)
     _close_review_request(spec)
-    return _result(spec_id, [], outcome.state, picked)
+    source = amend_source(outcome.state)
+    if source is None:
+        return _result(spec_id, [], outcome.state, picked)
+    return _amend_path(project, spec, source, by, picked)
+
+
+def _amend_path(
+    project: Project, spec: Spec, source: str, by: str, picked: dict[str, Any] | None
+) -> Result:
+    """Moves a just approved spec on to `verifying` with SRC's proof (AMEND-PROOF-AC02).
+
+    The approval is already written; when the move is refused, the spec
+    stays in `approved` and the text says why.
+
+    Args:
+        project: The project.
+        spec: The approved spec.
+        source: SRC, the spec named by the last `specone amend --source`.
+        by: Who approved.
+        picked: The `title`/`picked_by` fields when picked without an ID.
+
+    Returns:
+        The `specone.approve/1` result with `amend_proof`.
+    """
+    spec_id = cast(str, spec.id)
+    note = f"amend proof from {source}"
+    try:
+        outcome = apply_move(
+            project,
+            spec,
+            "verifying",
+            by=by,
+            note=note,
+            via="approve",
+            mutate=amend_mutate(project, spec),
+        )
+        why = "; ".join(r.message for r in outcome.refusals)
+    except SpeconeError as error:
+        outcome, why = None, str(error)
+    if outcome is not None and outcome.moved:
+        run = outcome.state["runs"][-1]
+        return _result(spec_id, [], outcome.state, picked, (run, f"{note}: now in verifying"))
+    line = (
+        f"stays in approved: {why}; the build goes on as usual (plan, implement, red, green), "
+        f"or `{cli_launcher(project)} state set {spec_id} verifying` retries once {source} "
+        "has a proof"
+    )
+    return _result(spec_id, [], load_state(project, spec_id), picked, (None, line))
+
+
+def approval_record(
+    project: Project, spec: Spec, *, by: str, identity: dict[str, str | None] | None = None
+) -> dict[str, Any]:
+    """Builds the approval record `specone approve` stores (CLI-APPROVE-AC01).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        by: Who approves.
+        identity: The git identity to store; None reads it with `git_identity`.
+
+    Returns:
+        `by`, `at`, `hash`, `ac_hashes`, `hash_version`, `test_hash`,
+        `test_field_hashes`, `git`.
+    """
+    return {
+        "by": by,
+        "at": now_iso(),
+        "hash": spec_hash(spec),
+        "ac_hashes": ac_hashes(spec),
+        "hash_version": HASH_VERSION,
+        "test_hash": test_hash(spec),
+        "test_field_hashes": test_field_hashes(spec),
+        "git": git_identity(project) if identity is None else identity,
+    }
 
 
 def git_identity(project: Project) -> dict[str, str | None]:

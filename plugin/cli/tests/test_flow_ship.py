@@ -81,12 +81,44 @@ class ApproveContinuesTests(unittest.TestCase):
         self.assertIn("Next:", text)
         self.assertRegex(text.lower(), r"other next step|any other")
 
-    def test_FLOW_SHIP_AC01_waive_and_accept_do_not_continue(self) -> None:
-        # FLOW-SHIP-AC01: waive and accept are unchanged; they never load the spec skill.
-        for name in ("waive", "accept"):
+    def test_FLOW_SHIP_AC01_waive_does_not_continue(self) -> None:
+        # FLOW-SHIP-AC01 (amended by WAIVE-ONE): waive is unchanged and never loads the
+        # spec skill; the accept skill is removed.
+        self.assertFalse((REPO / "plugin" / "skills" / "accept").exists())
+        for name in ("waive",):
             with self.subTest(skill=name):
                 self.assertNotRegex(skill(name).lower(), r"load\w* the spec skill")
         self.assertIn("/specone:spec <ID>", skill("approve"))
+
+    def test_FLOW_SHIP_AC01_fix_spec_continues_with_the_fix_skill(self) -> None:
+        # FLOW-SHIP-AC01 (amended 2026-12-23): the approve skill reads the change
+        # type from the CLI and loads the fix skill for `fix`, else the spec skill.
+        text = skill("approve")
+        self.assertIn("state.change_type", text)
+        self.assertIn("specone context <ID> --json", text)
+        self.assertIn("`specone:fix`", text)
+        self.assertIn("`specone:spec`", text)
+        fix_at = text.index("`specone:fix`")
+        self.assertRegex(text[max(0, fix_at - 200) : fix_at], r"`fix`")
+        self.assertRegex(text.lower(), r"else[^.]*`specone:spec`")
+        self.assertRegex(text.lower(), r"reproduce")
+
+    def test_FLOW_SHIP_AC01_fix_skill_resumes_an_approved_spec_at_reproduce(self) -> None:
+        # FLOW-SHIP-AC01: the fix skill, loaded with an approved spec's ID, goes
+        # straight to its branch and state step and then the reproduce step: one
+        # test for the fix AC, and the evidence request when the bug does not
+        # reproduce. It never rewrites the AC or asks for approval again.
+        text = skill("fix")
+        resume = text[text.index("**Resume") :]
+        resume = resume[: resume.index("1. **Owning spec.**")]
+        self.assertRegex(resume, r"`approved`")
+        self.assertRegex(resume, r"step 6")
+        self.assertRegex(resume.lower(), r"skip[^.]*steps? 1 to 5|steps? 1 to 5[^.]*skip")
+        self.assertIn("specone state get <ID> --json", resume)
+        self.assertRegex(resume.lower(), r"reproduce")
+        steps = text[text.index("7. **Reproduce.**") :]
+        self.assertIn("Bug not reproduced", steps)
+        self.assertRegex(steps, r"Write one test for the fix AC")
 
 
 # --------------------------------------------------------------------------- AC02
@@ -366,7 +398,7 @@ class PrCommandTests(unittest.TestCase):
 class ShipSkillTests(unittest.TestCase):
     """FLOW-SHIP-AC02: the spec and fix skills ask before `specone pr`."""
 
-    QUESTION = "Push `<branch>` and open a PR? Suggested: yes"
+    QUESTION = "Push `<branch>` and open a PR? Recommended: yes"  # CLEAR-QUESTIONS
 
     def test_FLOW_SHIP_AC02_spec_and_fix_ask_then_run_specone_pr_done_never_pushes(self) -> None:
         # FLOW-SHIP-AC02: the question, and `specone pr <ID>` only on yes.
@@ -387,7 +419,7 @@ class ShipSkillTests(unittest.TestCase):
 
 CHECK = ".github/workflows/specone-check.yml"
 CHECK_QUESTION = (
-    "Add a pull request check that runs specone validate in GitHub Actions? Suggested: yes"
+    "Add a pull request check that runs specone validate in GitHub Actions? Recommended: yes"
 )
 
 
@@ -629,11 +661,11 @@ class FixedSarifTests(audit_tests.AuditTestCase):
         self.assertEqual(result.get("kind"), "pass", result)
         self.assertEqual(result.get("level"), "none", result)
         self.assertEqual(result["properties"]["status"], "fixed")
-        # FLOW-SHIP-AC04: open, waived and accepted are written as before.
+        # FLOW-SHIP-AC04: open and waived are written as before (an old `accepted`
+        # finding is read as waived before it is written, WAIVE-ONE-AC04).
         cases = {
             "open": stored("open"),
             "waived": stored("waived", waiver={"by": "a", "reason": "b", "at": "1"}),
-            "accepted": stored("accepted", acceptance={"by": "a"}),
         }
         for status, item in cases.items():
             with self.subTest(status=status):

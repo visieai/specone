@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "HOST-SPECKIT",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "f4117a3ae8e29618b7b4bbf451a34d924d08071480837f95414d36016c9032af",
+    "ac_hashes": {
+      "HOST-SPECKIT-AC01": "f858715e616bc5978fa94d4b2a3504fc8870b7a78268c25b397c787afda62592",
+      "HOST-SPECKIT-AC02": "26ce1a805d3e449dd8caa6d7429b8cd8e424927ec62df27f5cfeb9810681226a",
+      "HOST-SPECKIT-AC03": "de4585c75ca675f50ad9211f70c3a0bf4fe068fe07b6e92f58d36335c3f7a116",
+      "HOST-SPECKIT-AC04": "25105b287edfda5f2634509d34e6b32abf5141fa11f2f53e116e86f1d254dc21"
+    },
+    "hash_version": 2,
+    "test_hash": "e0971936c8345de947bc685ea57dc9e317f4b6bddbabceea60ba20d8c47b575d",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "58161540250d8032a9cb3a0cd10618c0616d781d33a8e3670ab6ce143e9f88dd"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

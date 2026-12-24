@@ -25,7 +25,7 @@ lines. Values are text; matching outer quotes are removed.
 |---|---|---|
 | `id` | yes | Words of upper-case letters and digits, each starting with a letter, joined by `-`; 2 to 40 characters, with an optional `.<number>` suffix: `LOGIN`, `OAUTH2-LOGIN`, `CLI-VALIDATE.2`. Never reused. |
 | `title` | yes | One line. |
-| `status` | yes | `draft`, `active` or `deprecated`. |
+| `status` | yes | The document's status, not the workflow state: `draft` (not built yet; `specone new` writes it), `active` (describes current behavior; the done step sets it) or `deprecated` (every AC retired; never built). |
 | `owner` | yes | Who owns the spec. |
 | `app` | no | The app name (or a list) from `[[apps]]` in the config. With a list, red, green and verify run the first listed app's commands; the other apps' tests run only through a spec-level `test` or the first app's `check`. |
 | `code` | no | Globs of the code this spec owns. A folder ends in `/`. |
@@ -81,6 +81,24 @@ Each AC is a `### ` heading under Acceptance criteria:
 
 One line per change, newest last: `- YYYY-MM-DD: <what changed and why>`.
 A change to an approved AC names who decided it.
+
+When a later spec changes how an approved AC works, the AC text stays and
+the older spec gets an amend line (AMENDED-BY; this is the one place that
+defines the form):
+
+`- YYYY-MM-DD: Amended by <SPEC>[-ACnn]: <ID>-ACnn[, <ID>-ACnn]: <what changed>. AC text unchanged.`
+
+- `Changed by` is read the same way. Several sources are joined by `, ` or
+  ` and `; `<SPEC>-ACnn/ACmm` names two ACs of the source. A source must be
+  another spec of the project.
+- The amended ACs are named by full ID (`LOGIN-AC03`) or short form
+  (`AC03`) after the sources; they must be ACs of this spec. A line that
+  changes no AC says `no AC changed`.
+- An item may wrap onto the next lines; it ends at the next `- ` item or
+  `## ` heading.
+- `specone context` and `specone trace` list the sources per AC
+  (`amended_by`); `specone validate` warns `amend_line_no_ac` when a spec
+  in progress writes a line that names no AC.
 
 ## How tests cite AC IDs
 

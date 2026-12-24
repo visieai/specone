@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "security/specone-dir-symlink-read"
+            },
+            {
+              "id": "spec-compliance/report-write-after-store"
+            },
+            {
+              "id": "spec-compliance/unused-exists-field"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/report-write-after-store",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The waiver file is written before the SARIF report; if the report write itself then fails with an OSError (disk full, permission), the command exits 1 with the waiver file already changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 2762
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "report-write-after-store",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 2762,
+            "ac": "WAIVER-STORE-AC01",
+            "summary": "The waiver file is written before the SARIF report; if the report write itself then fails with an OSError (disk full, permission), the command exits 1 with the waiver file already changed.",
+            "evidence": "write_waivers runs before write_json_atomic(path, log); AC01 says an exit 1 leaves the file unchanged. Only an I/O failure after the path checks reaches this.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:39:54Z",
+            "fixed_at": "2026-12-23T08:17:10Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8116699c120f05ac02c6bd6888de9b85198b8bbe",
+              "at": "2026-12-23T08:17:10Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "757c0c0d9ff2f6f3d8a9ab0121adf4de4b95cbdb7ec3be551aa16c8f3bb06245"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/unused-exists-field",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "WaiverStore.exists is set but never read; no AC requires it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 1810
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "unused-exists-field",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 1810,
+            "ac": "WAIVER-STORE-AC04",
+            "summary": "WaiverStore.exists is set but never read; no AC requires it.",
+            "evidence": "No reader of `.exists` in audit.py.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:39:54Z",
+            "fixed_at": "2026-12-23T06:40:55Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "3213e55ab09121f247a73b41a39a76a9e157f953",
+              "at": "2026-12-23T06:40:55Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "e37057ba89af1b9be15d6e374e71eb44ce28f1c1b0b3d3071e7b94e764093311"
+            }
+          }
+        },
+        {
+          "ruleId": "security/specone-dir-symlink-read",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "load_waivers refuses a symlinked waiver file but follows a symlinked .specone folder, so it may read audit-waivers.toml from outside the project root (the write side checks this)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 1860
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "specone-dir-symlink-read",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 1860,
+            "ac": "WAIVER-STORE-AC04",
+            "summary": "load_waivers refuses a symlinked waiver file but follows a symlinked .specone folder, so it may read audit-waivers.toml from outside the project root (the write side checks this).",
+            "evidence": "read_bounded refuses only a final symlink; write_waivers checks path.parent.resolve() is inside the root, load_waivers does not. Only parsed waiver fields are shown, so the exposure is small.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:39:54Z",
+            "fixed_at": "2026-12-23T08:17:10Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "8116699c120f05ac02c6bd6888de9b85198b8bbe",
+              "at": "2026-12-23T08:17:10Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "757c0c0d9ff2f6f3d8a9ab0121adf4de4b95cbdb7ec3be551aa16c8f3bb06245"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "WAIVER-STORE",
+        "last_review": {
+          "commit": "1c86b6430b8fb67625b2cad9025769586a9ed782",
+          "spec_sha256": "f4fd431607419860e4350f522b4870f5244f30c368ece97351558739200d5589",
+          "ac_sha256": "ecae14d647196ac021fd77a0290e023a05bfc96b7b0acace9302d31f320c36c2",
+          "at": "2026-12-24T03:01:32Z",
+          "lenses": {
+            "spec-compliance": "1c86b6430b8fb67625b2cad9025769586a9ed782",
+            "security": "1c86b6430b8fb67625b2cad9025769586a9ed782"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "aa6ff87c1e62e10c034eaf7e2aa1315146b2ac53",
+            "2.2": "e8af3376844eb544248d10103aadf58ac8e2d411",
+            "2.3": "235c7c2eb539566f9c59542259b9628306f14dd5"
+          }
+        }
+      }
+    }
+  ]
+}

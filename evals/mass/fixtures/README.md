@@ -25,8 +25,10 @@ the code is one or two lines at most.
 | `monorepo` | `apps/api` (Python), `apps/web` (Node), `docs-site` (mkdocs) | three apps found, none at the root; docs-site is `docs` with `no_test_command` |
 | `broken-manifests` | invalid `api/pyproject.toml`, cut-off `web/package.json` | `manifest_invalid` warnings; values from other files still listed; exit 0 |
 | `python-stdlib` | stdlib-only package (`tasklib/__init__.py`, `tests/test_*.py`), no manifest | a Python app (CLI-INIT-AC01); test command `python3 -m unittest` (CLI-STACK-AC02) |
+| `go-module` | one Go module `example.com/greeter`: `go 1.22.0` (line 3), `toolchain go1.22.5` (line 5), packages `greet/` and `cmd/greeter/`, a `require` block with one direct and one `// indirect` module, `go.sum` | runtime `go` `1.22.0` from `go.mod`; the indirect module in group `indirect`, both resolved from `go.sum`; `go test ./...` and `go vet ./...`; init, validate, a spec-scoped `go test ./greet` run and an offline audit (GO-FIXTURE) |
+| `go-workspace` | a root `go.work` that uses `./api` and `./worker`, each its own module with its own `go` line | two apps `api` and `worker`, none at the root, each with its own Go version; `go.work` is never read (GO-FIXTURE) |
 | `empty` | README only | no apps, `no_apps` warning, config still written |
-| `secrets` | every denylist pattern (CLI-PROJECT-AC03), some under `tests/`; the files are written at test time from `never_open`, not stored | no denylisted file is opened; the marker `NOT-A-REAL-SECRET` never shows up in any output |
+| `secret-values` | every denylist pattern (CLI-PROJECT-AC03), some under `tests/`; the files are written at test time from `never_open`, not stored | no denylisted file is opened; the marker `NOT-A-REAL-SECRET` never shows up in any output |
 
 The uv shape is covered by `python-pep621` and `monorepo`. The Dockerfile-only
 runtime and FastAPI shapes are covered by `python-requirements-pinned`.
@@ -63,11 +65,13 @@ lockfile's presence.
 - Copy a fixture to a temporary folder **named after the fixture**, without
   `expected.json`, before running commands. A root app takes the project
   folder's name (CLI-INIT-AC01). The fixtures are not git repositories, so the
-  walker falls back to skipping hidden and build folders.
+  walker falls back to skipping hidden and build folders, and every `init`
+  also warns `merge_driver_not_set` (STATE-MERGE-AC04); the runner adds that
+  warning to each expected `init` result.
 - `broken-manifests` holds invalid files on purpose. Do not "fix" them.
-- `secrets` stores no secret-named file, so a push is never blocked by
+- `secret-values` stores no secret-named file, so a push is never blocked by
   secret scanning. The test helpers (`evals/mass/runner.py` `prepare`,
   `plugin/cli/tests/support.py` `copy_fixture`) write each `never_open` file
   into the temporary copy, with `secret_marker` as its only line.
-- `secrets/expected.json` names the marker string, so leave expected.json out
+- `secret-values/expected.json` names the marker string, so leave expected.json out
   when checking that the marker never appears in output.

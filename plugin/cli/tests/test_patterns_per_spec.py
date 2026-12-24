@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from tests.flow_support import portable_skill_text, spec_md, spec_rel
+from tests.flow_support import spec_md, spec_rel, with_parts
 from tests.schema_check import check, load_schema
 from tests.test_knowledge import KnowledgeCase
 from tests.test_plugin_files import normalize
@@ -101,10 +101,9 @@ class DoneSkillAC02Test(unittest.TestCase):
     """PATTERNS-PER-SPEC-AC02: the done step writes a per-spec file."""
 
     def test_PATTERNS_PER_SPEC_AC02_skill_writes_per_spec_file(self) -> None:
-        texts = {
-            "plugin": SKILL.read_text(encoding="utf-8"),
-            "portable": portable_skill_text("done"),
-        }
+        # SKILL-TRIM: the app-item rules sit in the skill's knowledge.md part.
+        portable = REPO / "plugin/cli/src/specone/templates/skills/specone-done/SKILL.md"
+        texts = {"plugin": with_parts(SKILL), "portable": with_parts(portable)}
         for name, text in texts.items():
             flat = normalize(text)
             with self.subTest(skill=name):

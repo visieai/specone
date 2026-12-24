@@ -1,6 +1,6 @@
 # 0029: Projects track a slim `dist` branch when using fspec as a submodule
 
-- Status: accepted
+- Status: accepted; superseded in part by D0060 (the plugin ships only the templates a skill reads)
 - Date: 2026-12-01
 - Decided by: product owner
 

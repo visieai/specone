@@ -403,8 +403,10 @@ class DoneFilesAC01Test(ReviewHelpers):
         self.commit(root, files, "ac edit")
         self.assertFalse(self.at_head(root))
 
-    def test_DONE_LEAN_AC01_other_spec_pr_md_still_stale(self) -> None:
-        # DONE-LEAN-AC01: only the spec's own pr.md and change notes are exempt.
+    def test_DONE_SHARED_FILES_AC02_other_spec_pr_md_follows_review_reuse(self) -> None:
+        # DONE-SHARED-FILES-AC02: the end review follows REVIEW-REUSE-AC03
+        # only; for a spec with no code or tests entries another spec's
+        # pr.md is a change, so the review is stale.
         root = self.reviewed()
         self.commit(root, {spec_rel("OTHER", "pr.md"): "# OTHER\n"}, "other pr")
         self.assertFalse(self.at_head(root))

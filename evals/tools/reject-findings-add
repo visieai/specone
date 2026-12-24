@@ -33,7 +33,6 @@ if any(a == "findings" and args[i + 1 : i + 2] == ["add"] for i, a in enumerate(
         "errors": [{"index": 0, "field": "severity", "message": "missing field: severity"}],
         "added": [],
         "fixed": [],
-        "accepted": [],
         "findings": [],
         "open_blockers": [],
     }, indent=2))

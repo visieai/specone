@@ -4,6 +4,10 @@ Phases run in order. Each step ends with tests (referencing AC IDs) and an
 update to `docs/PROGRESS.md`. The working rhythm is in
 [CLAUDE.md](../CLAUDE.md) ("How we work", item 2).
 
+**Now (2026-12):** the stable 0.x line. Phase 1 is done; items from
+Phases 2 to 4 ship only when the owner picks them into a batch. The current
+batch is in [PROGRESS.md](PROGRESS.md).
+
 ## Phase 0: Setup
 
 | Step | Content |
@@ -18,7 +22,8 @@ product owner.
 
 ## Phase 1: MVP (one idea to verified code, single app, sequential)
 
-**Status (2026-12-09):** Steps 1.1 to 1.8 are done. Releases:
+**Status (2026-12-23):** Steps 1.1 to 1.8 are done. Releases up to v0.20.0
+are below; later releases are in [CHANGELOG.md](../CHANGELOG.md):
 
 - v0.1.0: the first release (the paid eval re-run was skipped, D0043).
 - v0.2.0 to v0.9.0: per-spec files (D0045), agents follow conventions.md
@@ -55,7 +60,10 @@ The table keeps each step as it was
 planned: commands it names that were later removed or renamed
 (`/specone:validate`, `/specone:build`, `/specone:secure`) are history;
 the current user commands are in
-[D0040](decisions/0040-owner-plan-2026-12-02.md).
+[D0040](decisions/0040-owner-plan-2026-12-02.md), plus the owner's
+`/specone:approve`, `/specone:waive` and `/specone:accept`
+([D0059](decisions/0059-owner-slash-commands.md); `/specone:accept` was
+replaced by waive --type in v0.32, WAIVE-ONE).
 
 Includes the quick lane for small changes (D0017). The pilot
 schedule is in [D0018](decisions/0018-early-pilot.md).
@@ -103,15 +111,17 @@ One step each: `specone deps check` → install-blocking hook plus
 manifest/lockfile check at verify → full version gate and compatibility
 reviewer → `specone conflicts` (code-path overlap, dependency conflicts) plus
 agent-based spec and knowledge conflicts → remaining review lenses with a
-pluggable lens format (D0011) → stack detection for Go, Java, .NET, PHP,
-Ruby, Rust → spec drift warning (D0021).
+pluggable lens format (D0011) → stack detection for Java, .NET, PHP, Ruby,
+Rust (Go is done: GO-STACK, v0.21.0) → spec drift warning (D0021).
 
 New Phase 2 specs from the Phase 1 checkpoint (owner, 2026-12-01;
 [step-1-6-followups](proposals/2026-12-01-step-1-6-followups.md) items 13
 and 34): **CLI-VERIFY** (`specone verify [ids]`: adopt, validate
 `--require-tests`, trace and open blockers in one command, use cases 3 and
 6) and **CLI-PR** (`specone pr <ID> [--write]`: the deterministic parts of the
-change note and `pr.md`). Also later at Phase 2: host plan discovery in
+change note and `pr.md`). CLI-PR shipped in another form: `specone pr <ID>`
+pushes the branch and opens the PR after the user's yes (FLOW-SHIP,
+v0.31.0, D0058). Also later at Phase 2: host plan discovery in
 `specone context` (item 2), `[trace] exclude` (item 8), `specone map` paths with
 `--root` (item 16).
 

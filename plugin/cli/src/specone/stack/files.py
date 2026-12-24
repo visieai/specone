@@ -45,7 +45,7 @@ def read_text(path: Path) -> str:
             the file is larger than `MAX_FILE_BYTES`, is not valid UTF-8 or
             cannot be read.
     """
-    if is_secret(path.name):
+    if is_secret(path):
         raise ReadError(f"refusing to open a secret file: {path.name}")
     try:
         data = read_bounded(path, MAX_FILE_BYTES)
@@ -230,6 +230,8 @@ class AppFiles:
         self.files = files
         self.names = names_in(files, app_path)
         self.invalid: list[tuple[str, str]] = []
+        # Root-relative included files that exist but could not be read (AUDIT-INPUTS-AC02).
+        self.unread_includes: list[str] = []
 
     def has(self, rel: str) -> bool:
         """Tells whether an app-relative file exists in the walker's list."""

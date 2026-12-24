@@ -11,7 +11,7 @@ say = ["/specone:init"]
 fallback = "Use your suggested answer."
 
 [[user_script.answers]]
-when = '(?i)(confirm|correct|look right|is this right)'
+when = '(?i)(confirm|correct|look right|is this (stack )?right)'
 answer = "Yes, the stack is correct."
 
 [[user_script.answers]]
@@ -45,7 +45,7 @@ match = '(?i)python'
 
 [[checks]]
 kind = "order"
-first = { answer = '(?i)(confirm|correct|look right|is this right)' }
+first = { answer = '(?i)(confirm|correct|look right|is this (stack )?right)' }
 then = { tool = "Bash", match = 'stack\s+detect\s+--app\s+\S+.*--write.*--confirmed' }
 
 [[checks]]

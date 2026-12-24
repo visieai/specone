@@ -10,7 +10,7 @@ import re
 import unittest
 from pathlib import Path
 
-from tests.test_human_next_step import skill_texts
+from tests.test_human_next_step import next_rule_texts, skill_texts
 
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
@@ -35,42 +35,26 @@ def doc(rel: str) -> str:
 
 
 class HelpNextLineAC01Test(unittest.TestCase):
-    def test_COMMAND_CONSISTENCY_AC01_first_line_is_the_reason_without_next(self) -> None:
+    def test_COMMAND_CONSISTENCY_AC01_help_runs_no_next_and_has_no_next_line(self) -> None:
+        # COMMAND-CONSISTENCY-AC01 (amended by WAIVE-ONE-AC06): help does not run
+        # `specone next` and its reply has no `Next:` line.
         for name, text in copies("help").items():
             with self.subTest(copy=name):
                 self.assertNotIn("Next: <reason>. Run: <command>", text)
-                self.assertIn("line 1 is the `reason` of `specone next`, word for word,", text)
-                self.assertIn("with no `Next:` prefix", text)
+                self.assertIn("Never run `specone next` here, and write no `Next:` line.", text)
+                self.assertNotIn("Run `specone next", text)
 
-    def test_COMMAND_CONSISTENCY_AC01_reply_ends_with_one_next_line(self) -> None:
-        for name, text in copies("help").items():
-            with self.subTest(copy=name):
-                # COMMAND-CONSISTENCY-AC01 (amended 2026-12-22): an owner step shows the
-                # owner_command in Claude Code and the bare cli_command in other tools.
-                self.assertIn(
-                    "The last line is `Next: <step>`, holding only the step: for a"
-                    " human-only step (not an open blocker), its `owner_command` in"
-                    " Claude Code and its bare `cli_command` in other tools; else its"
-                    " `command`",
-                    text,
-                )
-
-    def test_COMMAND_CONSISTENCY_AC01_not_set_up_ends_with_next_spec(self) -> None:
+    def test_COMMAND_CONSISTENCY_AC01_next_step_is_shown_by_status(self) -> None:
+        # COMMAND-CONSISTENCY-AC01 (amended by WAIVE-ONE-AC06): the next step is
+        # shown by `/specone:status`, named on the last line.
         texts = copies("help")
-        self.assertIn(
-            # v0.31: the command is given once, on the Next line.
-            "sets itself up on first use: Next: `/specone:spec <idea>`",
-            texts["plugin/help"],
-        )
-        self.assertIn(
-            "sets itself up on first use: Next: `specone-spec <idea>`", texts["portable/help"]
-        )
+        self.assertIn("See what to do next: `/specone:status`", texts["plugin/help"])
+        self.assertIn("See what to do next: `specone-status`", texts["portable/help"])
 
-    def test_COMMAND_CONSISTENCY_AC01_cli_error_has_no_next_line(self) -> None:
-        for name, text in copies("help").items():
-            with self.subTest(copy=name):
-                step = text.split("**CLI error.**", 1)[1].split("**First and last line.**")[0]
-                self.assertIn("with no `Next:` line", step)
+    def test_COMMAND_CONSISTENCY_AC01_not_set_up_names_spec_without_next(self) -> None:
+        texts = copies("help")
+        self.assertIn("`/specone:spec <idea>` sets specone up on first use.", texts["plugin/help"])
+        self.assertIn("`specone-spec <idea>` sets specone up on first use.", texts["portable/help"])
 
     def test_COMMAND_CONSISTENCY_AC01_adopt_and_validate_have_no_launcher_path(self) -> None:
         for name, text in copies("help").items():
@@ -109,7 +93,7 @@ class ToolFormAC02Test(unittest.TestCase):
                 self.assertNotIn("a copy writes each form", flat(text))
 
     def test_COMMAND_CONSISTENCY_AC02_plugin_keeps_its_own_form(self) -> None:
-        for name, text in skill_texts().items():
+        for name, text in next_rule_texts().items():  # help: no Next rule (WAIVE-ONE-AC06)
             with self.subTest(copy=name):
                 want = "`/specone:<name>`," if name.startswith("plugin/") else "`specone-<name>`,"
                 self.assertIn(f"show its `command` (the skill {want}", flat(text))

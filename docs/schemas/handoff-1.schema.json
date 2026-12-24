@@ -204,12 +204,24 @@
           "description": "SHA-256 of the stripped raw command (RUN-HASH-AC01).",
           "type": "string"
         },
+        "scope": {
+          "description": "`spec` when the run used the app's `test` narrowed to the spec's own test files (RUN-SCOPE-AC01).",
+          "type": "string"
+        },
+        "checkout": {
+          "description": "`clean` when the run used a clean checkout of HEAD (CLEAN-RUN-AC01).",
+          "type": "string"
+        },
         "move_index": {
           "type": "integer",
           "minimum": 0
         },
         "collection_error": {
           "type": "boolean"
+        },
+        "proven_by": {
+          "description": "The spec whose clean passing run this reused verify run copies (VERIFY-ONCE-AC01).",
+          "type": "string"
         }
       },
       "required": [

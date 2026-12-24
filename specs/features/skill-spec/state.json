@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "SKILL-SPEC",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:04Z",
+    "hash": "b82c80d1ec6324d40b4af89fcefffcf74a2e46b77b634359829de9f41d55b116",
+    "ac_hashes": {
+      "SKILL-SPEC-AC01": "51331b69fd9718d38eefbd00c5715067ba0538969bf9948b86d97649f7bcff5c",
+      "SKILL-SPEC-AC02": "19f8fdafd7a8b4d2a814c19b7d0e5a1800888af9fa8a4f5330d807a74260a2db",
+      "SKILL-SPEC-AC03": "7cf008227a8655e525ac9e9481751c87b1f2c58fa266d4575e5b9fe5bdc7e764",
+      "SKILL-SPEC-AC04": "bc0aea0c804fd1aa129779eacf1dd83a2fedd5a19fe9cfe37307be8938889861",
+      "SKILL-SPEC-AC05": "d87d8bb65365290b91d82bf3c1a2e3e6e198f5ccabc15fab80c4590a54b3d47d"
+    },
+    "hash_version": 2,
+    "test_hash": "07e59b8bdbba0302f17c00f06721e51b567d1353999be0e1a8cb4f14a00617d5",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "799506c11f15c6a34c7d65e19f3d5302c159f5e58719c938ec6cbdd21e4a2eca"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

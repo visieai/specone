@@ -9,9 +9,12 @@ names are unquoted, so no changed file is dropped (REVIEW-MAP-AC01, AC04).
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Literal, cast
+
+from specone_review.workspace import head_file
 
 _ESCAPES = {"a": 7, "b": 8, "t": 9, "n": 10, "v": 11, "f": 12, "r": 13, '"': 34, "\\": 92}
 _HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
@@ -40,6 +43,8 @@ class FileDiff:
     old_path: str | None
     status: Literal["A", "M", "D", "R"]
     hunks: tuple[Hunk, ...]
+    nul_hunks: int = field(default=0, compare=False)
+    """Hunks of a text file left out for a NUL byte (SECRET-LIST-AC07)."""
 
 
 _STATUSES = ("A", "M", "D", "R")
@@ -195,4 +200,61 @@ def _parse_file(header: str, lines: list[str]) -> FileDiff:
         Hunk(path, *head, lines=tuple(body), old_path=renamed_from)
         for head, body in zip(heads, bodies, strict=True)
     )
-    return FileDiff(path, renamed_from, status, hunks)
+    kept = tuple(h for h in hunks if not any("\0" in line for line in h.lines))
+    if len(kept) == len(hunks):
+        return FileDiff(path, renamed_from, status, hunks)
+    if _binary(hunks[0]):
+        return FileDiff(path, renamed_from, status, ())
+    return FileDiff(path, renamed_from, status, kept, len(hunks) - len(kept))
+
+
+_BINARY_PREFIX = 8000
+
+
+def without_binary(diff: Sequence[FileDiff], base: Path, head: Path) -> list[FileDiff]:
+    """Gives every file git calls binary no hunks (SECRET-LIST-AC07).
+
+    git's rule is a NUL byte in the first 8000 bytes of a side. `Git.diff`
+    runs with `--text` and a hunk shows only part of a file, so the rule is
+    applied to the materialized base and head files: a change in the middle
+    of a binary file never reaches the model.
+
+    Args:
+        diff: The parsed diff.
+        base: The materialized base tree.
+        head: The materialized head tree.
+
+    Returns:
+        The diff, with no hunks for binary files.
+    """
+    kept: list[FileDiff] = []
+    for f in diff:
+        sides = [(base, f.old_path or f.path), (head, f.path)]
+        if f.hunks and any(_binary_file(root, rel) for root, rel in sides):
+            f = FileDiff(f.path, f.old_path, f.status, ())
+        kept.append(f)
+    return kept
+
+
+def _binary_file(root: Path, rel: str) -> bool:
+    """Whether a regular file of a tree has a NUL byte in its first 8000 bytes."""
+    path = head_file(root, rel)
+    if path is None:
+        return False
+    with path.open("rb") as handle:
+        return b"\0" in handle.read(_BINARY_PREFIX)
+
+
+def _binary(first: Hunk) -> bool:
+    """Whether a file is binary by git's rule: a NUL in its first 8000 bytes.
+
+    `Git.diff` runs with `--text`, so the rule is applied here, to a side of
+    the first hunk that starts at line 1; a later NUL drops only its hunk.
+    """
+    sides = ((first.old_start, "-"), (first.new_start, "+"))
+    texts = (
+        "".join(line[1:] + "\n" for line in first.lines if line[:1] in (" ", sign))
+        for start, sign in sides
+        if start == 1
+    )
+    return any(b"\0" in text.encode()[:_BINARY_PREFIX] for text in texts)

@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "id": "JSON-CONTRACT",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T17:55:27Z",
+    "hash": "3496fc1bc03281a056da906918a0b787c031cc278c9c84e8131ffa38b52db56c",
+    "ac_hashes": {
+      "JSON-CONTRACT-AC01": "5d839032e9c2975885079b206a1d157f573f0785deaee08774ecc27ffe471f76",
+      "JSON-CONTRACT-AC02": "af4d6e47b190943ad5f2e1588d3f1e452c69d7116b298ffb72f9d2ae17ab95e5",
+      "JSON-CONTRACT-AC03": "34a886813359f5ea4b534883f3079fc057e220338816f13f9c42f7679c90f229",
+      "JSON-CONTRACT-AC04": "4ebda11ece4d24798d8142fa2cddd9324c7acc2c69a640216841a4404e6e5910",
+      "JSON-CONTRACT-AC05": "04569ee225ba6e73f1682102bb8c3e394bfaa8715eabddd655bcfe8d23327e38"
+    },
+    "hash_version": 2,
+    "test_hash": "2eb466580896dad5ff21d7ef52fd049014fc8106b237b645bec31f17f26f89f3",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "2fb2efefb8e4e308b5d83d3d4c2de2406f7b88bdada3e8313d9a5d91150c5674"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9e4b059200efbbba7f019c6cf4d47251cafcfe62",
+      "dirty": true,
+      "duration_s": 3.878,
+      "started_at": "2026-12-23T05:10:09Z",
+      "output_tail": "nexpected key 'last_sync'\"] : ['state', 'list']: {'schema': 'specone.state-list/1', 'ok': True, 'specs': [{'id': 'DEMO', 'state': 'approved', 'lane': 'full', 'approval': {'by': 'tester', 'at': '2026-12-23T00:00:00Z', 'hash': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'ac_hashes': {'DEMO-AC01': 'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'}, 'test_hash': 'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', 'test_field_hashes': {'test': 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee', 'tests': 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'}, 'git': {'name': 'tester', 'email': None}}, 'blocked_from': None, 'question': None, 'runs': [{'phase': 'red', 'command': 'python3 -c pass', 'command_sha256': '9badde7da68b2c1f72d9a291c08d4e494949f5a629c3f5c02f9b22b89784a7da', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': False, 'commit': 'e5da0c762b2888f5f98acb56b730844df5f77408', 'dirty': False, 'duration_s': 0.027, 'started_at': '2026-12-23T05:10:12Z', 'output_tail': '', 'move_index': 0, 'collection_error': False}], 'history': [{'from': 'verifying', 'to': 'approved', 'at': '2026-12-23T00:00:00Z', 'by': 'tester', 'note': 'n', 'rework': False, 'forced': False, 'no_behavior_change': True}], 'last_sync': {'commit': 'e5da0c762b2888f5f98acb56b730844df5f77408', 'ac_sha256': '13e6cc4b65a9418f1e6270e1684b1d1989a01b297a43c0632182e6ca33df62ed', 'at': '2026-12-23T05:10:11Z'}, 'last_review': {'commit': 'e5da0c762b2888f5f98acb56b730844df5f77408', 'at': '2026-12-23T05:10:12Z'}, 'knowledge': {'at': '2026-12-23T05:10:12Z', 'by': 'specone', 'summary': None, 'nothing_new': True, 'reason': 'none', 'move_index': 0}, 'branch_base': 'e5da0c762b2888f5f98acb56b730844df5f77408', 'previous_ac_hashes': {'DEMO-AC01': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}}]}\n\n======================================================================\nFAIL: test_JSON_CONTRACT_AC02_findings_scope_prints_task_reviews (tests.test_json_contract.StateRecordTests.test_JSON_CONTRACT_AC02_findings_scope_prints_task_reviews)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_json_contract.py\", line 202, in test_JSON_CONTRACT_AC02_findings_scope_prints_task_reviews\n    _code, scope = self.cli([\"findings\", \"scope\", SPEC])\n                   ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_json_contract.py\", line 90, in cli\n    self.assertEqual(errors, [], f\"{argv}: {payload}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [\"/last_review: unexpected key 'task_reviews'\"] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n\"/last_review: unexpected key 'task_reviews'\"\n\n- [\"/last_review: unexpected key 'task_reviews'\"]\n+ [] : ['findings', 'scope', 'DEMO']: {'schema': 'specone.findings-scope/1', 'ok': True, 'id': 'DEMO', 'head': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9', 'base': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9', 'base_from': 'last_review', 'task': None, 'end': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9', 'changed_files': [], 'secret_files': [], 'diff_file': None, 'spec_changed': False, 'reuse': True, 'last_review': {'commit': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9', 'spec_sha256': '12a82c2cf82e705c8927cfb810fc6c771cd0ebaec772dda243faedff313635f9', 'ac_sha256': '13e6cc4b65a9418f1e6270e1684b1d1989a01b297a43c0632182e6ca33df62ed', 'at': '2026-12-23T05:10:12Z', 'lenses': {'security': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9'}, 'base_from': None, 'dirty_lenses': [], 'task_reviews': {'1': '7040b8cd7f923ae2e64f79cb673ea8219ef337b9'}}, 'open_findings': [], 'sync_reuse': False}\n\n----------------------------------------------------------------------\nRan 6 tests in 3.416s\n\nFAILED (failures=12)\nFAILED: 1 of 1 modules failed (1 modules, 6 tests, 10 workers)\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9e4b059200efbbba7f019c6cf4d47251cafcfe62",
+      "dirty": true,
+      "duration_s": 2.799,
+      "started_at": "2026-12-23T05:11:06Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 6 tests, 10 workers\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2f4ca18667e27c91c82da309d9acac80bc755f56",
+      "dirty": true,
+      "duration_s": 3.194,
+      "started_at": "2026-12-23T07:01:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\n==== FAILED cli: tests.test_json_contract (exit 1) ====\n..F...\n======================================================================\nFAIL: test_JSON_CONTRACT_AC04_hook_exits_zero_with_invalid_config (tests.test_json_contract.HookConfigTests.test_JSON_CONTRACT_AC04_hook_exits_zero_with_invalid_config) (file='other')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_json_contract.py\", line 288, in test_JSON_CONTRACT_AC04_hook_exits_zero_with_invalid_config\n    self.assertEqual(out, \"\")  # not even a bare newline\n    ~~~~~~~~~~~~~~~~^^^^^^^^^\nAssertionError: '\\n' != ''\n- \n\n\n----------------------------------------------------------------------\nRan 6 tests in 2.713s\n\nFAILED (failures=1)\nFAILED: 1 of 1 modules failed (1 modules, 6 tests, 3 workers (load 7.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d7ba51d447020160b3cc1a57ecdcb666d56605ce",
+      "dirty": true,
+      "duration_s": 3.876,
+      "started_at": "2026-12-23T07:02:18Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 6 tests, 2 workers (load 8.2 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "753584ed0f2230321fce64a16544b0ed609cf332",
+      "dirty": false,
+      "duration_s": 4.428,
+      "started_at": "2026-12-23T07:15:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 6 tests, 1 workers (load 42.5 on 10 CPUs)\n",
+      "move_index": 8,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "ee40465fd256fd33bf99b305ec80b8443b5fa27e",
+      "duration_s": 250.002,
+      "started_at": "2026-12-23T13:39:14Z",
+      "output_tail": "idate --require-tests --from-state implementing\nspecs/features/cli-hardening/spec.md:37: warning requirement_form: requirement not in the standard form: - When specone reads a file it owns or a file the user names, it shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:39: warning requirement_form: requirement not in the standard form: - When `specone new` gets a value with a line break, it shall refuse it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:40: warning requirement_form: requirement not in the standard form: - When two specs share an ID, a state change for that ID shall be refused.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:41: warning requirement_form: requirement not in the standard form: - When `stack detect` writes the config test line, the file shall stay valid\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:43: warning requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-windows/spec.md:36: warning requirement_form: requirement not in the standard form: - When a pull request to `main` is opened, CI shall run the CLI tests and\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/findings-close/spec.md:38: warning requirement_form: requirement not in the standard form: - When the system marks a finding fixed, it shall record which review\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/fix-batch-two/spec.md:33: warning requirement_form: requirement not in the standard form: - When `specone testrun` prints either a run or a skip result, its schema\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:40: warning requirement_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 15 warning(s) in 207 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 10,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "e5bcdef762b31e1f42281c88907cfb73d242de7d",
+      "duration_s": 236.751,
+      "started_at": "2026-12-23T15:33:24Z",
+      "output_tail": "idate --require-tests --from-state implementing\nspecs/features/cli-hardening/spec.md:37: warning requirement_form: requirement not in the standard form: - When specone reads a file it owns or a file the user names, it shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:39: warning requirement_form: requirement not in the standard form: - When `specone new` gets a value with a line break, it shall refuse it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:40: warning requirement_form: requirement not in the standard form: - When two specs share an ID, a state change for that ID shall be refused.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:41: warning requirement_form: requirement not in the standard form: - When `stack detect` writes the config test line, the file shall stay valid\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:43: warning requirement_form: requirement not in the standard form: - When a test run is recorded, its stored output shall not hold the project\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:45: warning requirement_form: requirement not in the standard form: - When the CI change check fails, the OS test steps shall still run.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:46: warning requirement_form: requirement not in the standard form: - When tests copy specone's files, a concurrent write shall not fail them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-hardening/spec.md:47: warning requirement_form: requirement not in the standard form: - When a go.mod `go` line is not a version, it shall be dropped with a\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/cli-windows/spec.md:36: warning requirement_form: requirement not in the standard form: - When a pull request to `main` is opened, CI shall run the CLI tests and\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/findings-close/spec.md:38: warning requirement_form: requirement not in the standard form: - When the system marks a finding fixed, it shall record which review\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/fix-batch-two/spec.md:33: warning requirement_form: requirement not in the standard form: - When `specone testrun` prints either a run or a skip result, its schema\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:40: warning requirement_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 15 warning(s) in 207 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 10,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=JSON-CONTRACT",
+      "command_sha256": "a267564f05da1b4dec365b564b376a0b31d0f4b8e31bf563ad21c3dfc2cf9611",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bb3953f5657e2a3b81a7b2784c2d59e83181d213",
+      "dirty": false,
+      "duration_s": 3.087,
+      "started_at": "2026-12-23T18:08:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"JSON-CONTRACT\"\nOK: 1 modules, 7 tests, 5 workers (load 7.5 on 10 CPUs)\n",
+      "move_index": 14,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "102b6d566501c376e73fc2b4322d8e6042b97a23",
+      "duration_s": 359.012,
+      "started_at": "2026-12-24T00:45:07Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 16,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "7465594eb29e93cf8faa8057921faf4b01faf803",
+      "duration_s": 302.254,
+      "started_at": "2026-12-24T05:43:00Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 16,
+      "proven_by": "AC-HASH-FULL"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T00:40:25Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T00:41:48Z",
+      "by": "specone",
+      "note": "fix: JSON outputs break their schemas (move-1, state-list-1, findings-scope-1), superpowers hook exits 1 on invalid TOML, findings add writes review.sarif then exits 1; ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T00:48:01Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T05:05:00Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T05:05:01Z",
+      "by": "specone",
+      "note": "",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T05:48:23Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T05:55:49Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2026-12-23T07:01:45Z",
+      "by": "specone",
+      "note": "review fixes F1 hook-blank-line",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T07:15:54Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T07:16:38Z",
+      "by": "specone",
+      "note": "review clean (fix diff)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T17:55:02Z",
+      "by": "specone",
+      "note": "v0.32 final audit (2026-12-23): JSON-CONTRACT-AC01 wrapped-line edit; approval has hash version 1, so re-approve to cover it",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T17:55:27Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T18:08:56Z",
+      "by": "specone",
+      "note": "amended; plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T18:08:56Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:09:00Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T18:17:10Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:09:46Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "00b49cfc34fd5aa66bffaae65d6b3e20bd2998a8",
+    "at": "2026-12-24T02:06:14Z"
+  },
+  "last_sync": {
+    "commit": "c5ac246d58589fbc48223a2d58f6a474f6b14a7a",
+    "ac_sha256": "1a868a593af1d60e0b50b031bc1a8c458ad6df7880b92933074c9efe2b2e14ae",
+    "at": "2026-12-23T05:55:44Z"
+  },
+  "previous_ac_hashes": {
+    "JSON-CONTRACT-AC01": "339ccd303d0c7bbcc583189f70384afbf5cea86c42aa556ea50660272bbcf4ab",
+    "JSON-CONTRACT-AC02": "1e5da07f8e08c859a51b65d14e8780bb7d10eb13906e56b3ff61884e9627908f",
+    "JSON-CONTRACT-AC03": "c35bcf22f47bd42d0703c2bddf362f957ffc3f71a5e62a7525ceafcb778053f0",
+    "JSON-CONTRACT-AC04": "7ddd390f767a45ffa27c7f81fa2a2590622eab45c9cea21c73696d5e60ee6159",
+    "JSON-CONTRACT-AC05": "17710d9de3ec87d7194a8e9f8062721e8e9ddcecc11b8904d9b46e0c8dc0c908"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:16:14Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 16
+  }
+}

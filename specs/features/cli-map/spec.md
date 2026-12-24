@@ -64,7 +64,7 @@ same every time (D0011) and no model has to guess it.
 
 - **Given** a spec on its branch (`feat/`, `fix/` or the older `specone/<id-lower>`, CLI-WORKFLOW-AC09) with files changed since the merge base with the main branch
 - **When** `specone map --fill <id> --json` runs
-- **Then** each changed file that no `code` or `tests` entry of that spec matches yet is added to the spec's front matter: to `tests` when trace counts it as a test file (CLI-TRACE-AC01), else to `code`; `.specone/**`, the spec's own folder and secret files (CLI-PROJECT-AC03) are left out; existing entries and the rest of `spec.md` never change; the output lists the added paths (empty when none); and outside git or with no merge base it exits 1 and writes nothing
+- **Then** each changed file that no `code` or `tests` entry of that spec matches yet is added to the spec's front matter: to `tests` when trace counts it as a test file (CLI-TRACE-AC01), else to `code`; `.specone/**`, the spec's own folder and secret files (CLI-PROJECT-AC03) are left out; existing entries and the rest of `spec.md` never change; the output lists the added paths (empty when none); outside git or with no merge base it exits 1 and writes nothing; and a spec branch that holds neither the local nor the `origin/` base tip is not used: when no branch is usable it exits 1 and changes only the spec's `metrics.json` (MAP-FILL-BRANCH-AC01)
 
 ## Constraints and non-goals
 
@@ -90,3 +90,5 @@ same every time (D0011) and no model has to guess it.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-02: Constraint added, no AC text changed (recheck round 1, bug 4; owner plan 2026-12-02 (PROGRESS section H)): `--fill` adds a file whose path a front matter list cannot hold as its safe parent folder instead of dropping it.
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).
+- 2026-12-22: Amended by MAP-FILL-BRANCH (approved): AC05 gains one exit-1 case, a spec branch that holds neither the local nor the `origin/` base tip is not used and nothing is written; every other part of AC05 stays.
+- 2026-12-23: CLI-MAP-AC05 updated to today's behavior before baseline approval: a spec branch without the base tip is not used; with no usable branch it exits 1 and only `metrics.json` changes (MAP-FILL-BRANCH-AC01).

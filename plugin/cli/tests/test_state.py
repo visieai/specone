@@ -187,7 +187,7 @@ class AllowedAndRefusedMoves(StateCase):
         self.assertEqual(code, 1)
         self.assertIn("allowed", out)
         self.assertIn("spec_review", out)
-        self.assertIn(f"specone state set {SPEC} spec_review --by <name>", out)
+        self.assertIn(f"specone state set {SPEC} spec_review", out)
         # CLI-STATE-AC01: the refused target is not allowed, so no "allowed moves" line
         # repeats the next step, and the old "transition table" wording is gone.
         self.assertNotIn("transition table", out)

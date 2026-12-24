@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from specone.command import SpeconeError, UsageError
+from specone.secrets import find_project
 
 if TYPE_CHECKING:
     from specone.spec import Spec
@@ -49,11 +50,21 @@ def find_root(start: Path) -> Path | None:
     Returns:
         The resolved project root, or None when no folder holds the config.
     """
-    start = start.resolve()
-    for folder in (start, *start.parents):
-        if (folder / CONFIG_PATH).is_file():
-            return folder
-    return None
+    found = find_project(start.resolve())  # the one upward search (SECRET-LIST)
+    return found.resolve() if found is not None else None
+
+
+def load_toml(text: str) -> dict[str, Any]:
+    """Parses TOML text like `tomllib.loads` (STATE-SIZE-AC07, WAIVER-STORE-AC04).
+
+    Raises:
+        ValueError: When the text is not TOML (`tomllib.TOMLDecodeError`) or
+            is nested too deeply for Python's recursion limit.
+    """
+    try:
+        return tomllib.loads(text)
+    except RecursionError as err:
+        raise ValueError("nested too deeply") from err
 
 
 def load_config(path: Path) -> dict[str, Any]:
@@ -67,12 +78,19 @@ def load_config(path: Path) -> dict[str, Any]:
 
     Raises:
         SpeconeError: (exit 1) when the file cannot be read, is not valid TOML,
-            or `specs_dir` is not a string or points outside the project root.
+            `specs_dir` is not a string or points outside the project root, or
+            an `[[apps]]` `test_spec` is not a string containing `{id}`, or
+            an `[[apps]]` `clean_run` is not a boolean.
     """
     try:
         with path.open("rb") as handle:
-            loaded = tomllib.load(handle)
-    except tomllib.TOMLDecodeError as err:
+            # INPUT-ROBUST-AC01: a leading UTF-8 BOM is read as if it were absent.
+            loaded = load_toml(handle.read().decode("utf-8-sig"))
+    except UnicodeDecodeError as err:  # STATE-SIZE-AC07: same form as invalid TOML
+        raise SpeconeError(
+            f"invalid TOML in {path}: not valid UTF-8 (byte {err.start}); save the file as UTF-8"
+        ) from err
+    except ValueError as err:  # tomllib.TOMLDecodeError, or too deep (load_toml)
         raise SpeconeError(f"invalid TOML in {path}: {err}") from err
     except OSError as err:
         raise SpeconeError(f"cannot read {path}: {err.strerror}") from err
@@ -83,6 +101,16 @@ def load_config(path: Path) -> dict[str, Any]:
     root = path.resolve().parent.parent
     if not (root / specs_dir).resolve().is_relative_to(root):
         raise SpeconeError(f"{path}: specs_dir {specs_dir!r} is outside the project root")
+    apps = config.get("apps")
+    for app in apps if isinstance(apps, list) else []:
+        value = app.get("test_spec") if isinstance(app, dict) else None
+        if value is not None and not (isinstance(value, str) and "{id}" in value):
+            # RUN-SCOPE-AC05: the spec ID must have a place in the command.
+            raise SpeconeError(f"{path}: [[apps]] test_spec must be a string containing {{id}}")
+        clean = app.get("clean_run") if isinstance(app, dict) else None
+        if clean is not None and not isinstance(clean, bool):
+            # CLEAN-RUN-AC03: the clean checkout is opted into with true or false only.
+            raise SpeconeError(f"{path}: [[apps]] clean_run must be true or false")
     return config
 
 

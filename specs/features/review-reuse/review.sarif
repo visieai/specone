@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac02-cases-untested"
+            },
+            {
+              "id": "spec-compliance/ac03-dirty-lens-untested"
+            },
+            {
+              "id": "spec-compliance/done-guard-shared-files-disagree-with-scope"
+            },
+            {
+              "id": "spec-compliance/review-paths-duplicates-at-head-diff"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/review-paths-duplicates-at-head-diff",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "review_paths(project, commit, head) runs the same `git diff --name-only -z --no-renames --relative` that unchanged_since already runs, so the done guard runs that git diff twice per commit."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 1880
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "review-paths-duplicates-at-head-diff",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 1880,
+            "ac": "REVIEW-REUSE-AC03",
+            "summary": "review_paths(project, commit, head) runs the same `git diff --name-only -z --no-renames --relative` that unchanged_since already runs, so the done guard runs that git diff twice per commit.",
+            "evidence": "findings.py review_paths and workflow.py unchanged_since build the same diff; workflow.py review_at_head current() calls both for the same commit and HEAD.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:39:05Z",
+            "fixed_at": "2026-12-22T16:46:53Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "33f312d353454d13257dfe887c7017c7b489d9d9",
+              "at": "2026-12-22T16:46:53Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "7fc7b5522e67bfe15ba9c63144197e308e6f808dd5184cad683cd2402d2fea07"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/done-guard-shared-files-disagree-with-scope",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The done guard still accepts a review through unchanged_since's shared-file rule (DONE-SHARED-FILES), which findings scope does not use, so for a spec with no code or tests the two can disagree when only shared batch files changed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 1028
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "done-guard-shared-files-disagree-with-scope",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 1028,
+            "ac": "REVIEW-REUSE-AC03",
+            "summary": "The done guard still accepts a review through unchanged_since's shared-file rule (DONE-SHARED-FILES), which findings scope does not use, so for a spec with no code or tests the two can disagree when only shared batch files changed.",
+            "evidence": "review_at_head current() returns True from unchanged_since before review_untouched; review_untouched returns False for a spec with no entries once any proof path changed.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:39:05Z",
+            "fixed_at": "2026-12-23T08:19:05Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+              "at": "2026-12-23T08:19:05Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "37384c4b8024e6054695e9db877cecd92430008fed473483886ff675801fbd5f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac02-cases-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test for a secret file renamed, a changed `tests` list, or an uncommitted change under an entry."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_review_reuse.py"
+                },
+                "region": {
+                  "startLine": 186
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac02-cases-untested",
+            "file": "plugin/cli/tests/test_review_reuse.py",
+            "line": 186,
+            "ac": "REVIEW-REUSE-AC02",
+            "summary": "No test for a secret file renamed, a changed `tests` list, or an uncommitted change under an entry.",
+            "evidence": "test_REVIEW_REUSE_AC02_secret_file_anywhere only commits a changed secret file; entry_list_changed edits only `code`; owned_or_folder_change commits every change.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:39:05Z",
+            "fixed_at": "2026-12-22T16:46:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b846b67b2cffd41626eae7334174495e78f71fc2",
+              "at": "2026-12-22T16:46:32Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5e6c77e35f8e0b88f58c9d97191123cb3379da5a39c029fc3beac94ac1c93dbe"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-dirty-lens-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test checks that a lens in dirty_lenses still makes the done guard refuse on the reuse path."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_review_reuse.py"
+                },
+                "region": {
+                  "startLine": 254
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-dirty-lens-untested",
+            "file": "plugin/cli/tests/test_review_reuse.py",
+            "line": 254,
+            "ac": "REVIEW-REUSE-AC03",
+            "summary": "No test checks that a lens in dirty_lenses still makes the done guard refuse on the reuse path.",
+            "evidence": "DoneGuardAC03Test covers each lens's own commit and a missing lens but has no dirty-lens case.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T16:39:05Z",
+            "fixed_at": "2026-12-22T16:46:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b846b67b2cffd41626eae7334174495e78f71fc2",
+              "at": "2026-12-22T16:46:32Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5e6c77e35f8e0b88f58c9d97191123cb3379da5a39c029fc3beac94ac1c93dbe"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "REVIEW-REUSE",
+        "last_review": {
+          "commit": "94f5acc8cb50be7a9928229d20788c09c948fcd1",
+          "spec_sha256": "963f4b5960e7c583b4bff4f12239477e7069b7cad3e6cb32708fa8637cba2e79",
+          "ac_sha256": "bb921dd8441113335f9cbb7a0d20415fdee28539d1125c84b9189fbc26bdcf62",
+          "at": "2026-12-24T06:14:33Z",
+          "lenses": {
+            "security": "94f5acc8cb50be7a9928229d20788c09c948fcd1",
+            "spec-compliance": "94f5acc8cb50be7a9928229d20788c09c948fcd1"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

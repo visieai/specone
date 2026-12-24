@@ -39,13 +39,13 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 
 - **Given** a project with specone pulled in
 - **When** `specone init --tools <list> --json` runs with any of claude, codex, cursor, gemini, antigravity, copilot, windsurf, cline, opencode, zed (`antigravity` is a second name for the folder `gemini` uses; Antigravity CLI replaced Gemini CLI and both read it)
-- **Then** for each tool the skills are symlinked into that tool's documented skills folder, or copied when a symlink fails; the JSON output lists `{tool, path, method}` per item, where method is one of `link`, `copy`, `unchanged` or `conflict`; and an unknown name, such as `--tools vim`, exits 2, writes no file, and lists the valid names
+- **Then** for each tool the skills are symlinked into that tool's documented skills folder, or copied when a symlink fails; the JSON output lists `{tool, path, method}` per item, where method is one of `link`, `copy`, `update`, `unchanged`, `conflict` or `remove`; and an unknown name, such as `--tools vim`, exits 2, writes no file, and lists the valid names
 
 ### INSTALL-ANY-TOOL-AC03: Safe to run again
 
 - **Given** a project where `specone init --tools <list>` already ran, and one skill target path now holds a different file
 - **When** the same command runs again with `--json`
-- **Then** items already in place are reported with method `unchanged`, the different file is left as it is, reported with method `conflict` and named in the warning `skills_conflict` (the exit code stays 0), and no file is modified; init records the tool names in the config's `tools` line, and a later `specone init` without `--tools` re-checks the skills of the recorded tools and reports them the same way
+- **Then** items already in place are reported with method `unchanged`, the different file is left as it is, reported with method `conflict` and named in the warning `skills_conflict` (the exit code stays 0), and without `--replace-skills` no file is modified except that an untouched copy of a skill the release no longer ships is removed (method `remove`); init records the tool names in the config's `tools` line, and a later `specone init` without `--tools` re-checks the skills of the recorded tools and reports them the same way
 
 ### INSTALL-ANY-TOOL-AC04: Slim dist branch
 
@@ -64,6 +64,7 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - **Given** the plugin skills, which name commands as `/specone:<name>`
 - **When** the portable `specone-*` copies are rendered (`make skills`)
 - **Then** each `/specone:<name>` in a copy's `SKILL.md` is written as `specone-<name>`, the plugin's conditional "if this skill is named `specone-…`" sentence becomes one plain rule ("The CLI may name a command as `/specone:<name>` …; in this tool always write it as `specone-<name>`"), agent names such as `specone:spec-reviewer` stay as they are, and the plugin's own skills keep `/specone:<name>`
+- **And** an owner-only command with no portable copy (a skill with `disable-model-invocation: true`, OWNER-COMMANDS-AC02: `waive`, `approve`) keeps its `/specone:<name>` form in the copies, since only Claude Code has it
 
 ## Constraints and non-goals
 
@@ -100,3 +101,8 @@ Not every team uses Claude Code. A team using Codex, Cursor, Gemini or Copilot c
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-05: Changed by the owner ("fix the Copilot names"): new AC06, the portable skills write `specone-<name>` themselves; Copilot CLI showed `/specone:spec` in a live check.
 - 2026-12-21: INSTALL-ANY-TOOL-AC04's test reads the `dist` push in `scripts/slim_tag.sh` (SLIM-TAG-AC01, owner approval of SLIM-TAG): the workflow pushes `dist` and the `dist-vX.Y.Z` tag in one atomic push after `make dist` and before the GitHub Release. AC text unchanged.
+- 2026-12-22: INSTALL-ANY-TOOL-AC03 amended by INIT-CONFLICT-HELP (owner approval): "no file is modified" holds only without `--replace-skills`; the `skills_conflict` text now names the exact `--replace-skills` command and each conflict's reason. AC text unchanged.
+- 2026-12-22: INSTALL-ANY-TOOL-AC03 narrowed by SKILL-CLEANUP (owner approval): an untouched copy of a skill the release no longer ships is a copy init wrote, so init may remove it (method `remove`); every other existing file is still left as it is. AC text unchanged.
+- 2026-12-23: AC06 amended by WAIVER-HUMAN (owner): owner-only commands keep /specone:<name>.
+- 2026-12-23: INSTALL-ANY-TOOL-AC06 amended: WAIVE-ONE: the accept skill is removed
+- 2026-12-23: AC02 and AC03 updated to today's behavior before baseline approval: AC02 lists the methods `update` (SKILL-UPGRADE) and `remove` (SKILL-CLEANUP, INIT-CONFLICT-HELP); AC03 states the `--replace-skills` and retired-skill exceptions already recorded in History.

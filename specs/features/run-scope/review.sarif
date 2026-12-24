@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac03-skip-proven-untested"
+            },
+            {
+              "id": "spec-compliance/ac05-tests-after-main-guard"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac05-tests-after-main-guard",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The AC05 test class is defined after the `if __name__ == \"__main__\": unittest.main()` block, so running the file directly skips the AC05 tests."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_run_scope.py"
+                },
+                "region": {
+                  "startLine": 267
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac05-tests-after-main-guard",
+            "file": "plugin/cli/tests/test_run_scope.py",
+            "line": 267,
+            "ac": "RUN-SCOPE-AC05",
+            "summary": "The AC05 test class is defined after the `if __name__ == \"__main__\": unittest.main()` block, so running the file directly skips the AC05 tests.",
+            "evidence": "test_run_scope.py:257-258 main guard is followed by lines 261-314 (class TestSpecAC05Test).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:50:02Z",
+            "fixed_at": "2026-12-23T08:18:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "4",
+              "commit": "c3f0e621e78cf58aad6b56afa0aebfa742b2b997",
+              "at": "2026-12-23T08:18:16Z"
+            },
+            "waiver": null,
+            "task": "4",
+            "baseline": {
+              "file_sha256": "a58704d4078da72f036992a319c2d6cdb72cb76211492789ba5a0d3d62db74d1"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-skip-proven-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test checks that a scope \"spec\" run never counts as a --skip-proven proof (FLOW-TRIM-AC04)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_run_scope.py"
+                },
+                "region": {
+                  "startLine": 215
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-skip-proven-untested",
+            "file": "plugin/cli/tests/test_run_scope.py",
+            "line": 215,
+            "ac": "RUN-SCOPE-AC03",
+            "summary": "No test checks that a scope \"spec\" run never counts as a --skip-proven proof (FLOW-TRIM-AC04).",
+            "evidence": "VerifyAC03Test only asserts done_verify_missing; no testrun --phase verify --skip-proven against a scoped green run.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:50:02Z",
+            "fixed_at": "2026-12-23T08:18:16Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": "4",
+              "commit": "c3f0e621e78cf58aad6b56afa0aebfa742b2b997",
+              "at": "2026-12-23T08:18:16Z"
+            },
+            "waiver": null,
+            "task": "4",
+            "baseline": {
+              "file_sha256": "a58704d4078da72f036992a319c2d6cdb72cb76211492789ba5a0d3d62db74d1"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "RUN-SCOPE",
+        "last_review": {
+          "commit": "aa2364b223d50cefee5edf230fe5b5317e1d5547",
+          "spec_sha256": "d25c0c9f0117543fc373d6bc3e08d97b01811af8dd2143ef1e9fde11a709b5a1",
+          "ac_sha256": "484a1a0da9f0ebddff78b392a6439d8248d571ac8b196954d3c06c847c08d119",
+          "at": "2026-12-24T06:14:24Z",
+          "lenses": {
+            "spec-compliance": "aa2364b223d50cefee5edf230fe5b5317e1d5547",
+            "security": "aa2364b223d50cefee5edf230fe5b5317e1d5547"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "4": "c3f0e621e78cf58aad6b56afa0aebfa742b2b997"
+          }
+        }
+      }
+    }
+  ]
+}

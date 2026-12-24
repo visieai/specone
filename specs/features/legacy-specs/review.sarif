@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/baseline-next-skip-test-vacuous"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/baseline-next-skip-test-vacuous",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The amended AC01 And clause (baselined spec skipped by next) has no test citing LEGACY-SPECS-AC01, and the only covering test asserts step.get(\"id\") != A, which is always true because specone.next/1 uses spec_id."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_legacy_baseline.py"
+                },
+                "region": {
+                  "startLine": 302
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "baseline-next-skip-test-vacuous",
+            "file": "plugin/cli/tests/test_legacy_baseline.py",
+            "line": 302,
+            "ac": "LEGACY-SPECS-AC01",
+            "summary": "The amended AC01 And clause (baselined spec skipped by next) has no test citing LEGACY-SPECS-AC01, and the only covering test asserts step.get(\"id\") != A, which is always true because specone.next/1 uses spec_id.",
+            "evidence": "test_LEGACY_BASELINE_AC05_status_next_and_state_get: self.assertNotEqual(step.get(\"id\"), A, step); _step() returns key spec_id, not id. Behavior itself is correct (ad-hoc run: all-baselined project gives spec_id null, reason 'nothing to do').",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T10:33:52Z",
+            "fixed_at": "2026-12-24T01:39:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+              "at": "2026-12-24T01:39:28Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "95c64ce905e95d8bd94ac1deffc9760a8e045112057fb7835908a5e058e60f28"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "LEGACY-SPECS",
+        "last_review": {
+          "commit": "5c20c6111e70ce5c4266d2801d11dcfee0cfc580",
+          "spec_sha256": "75b647c9a19f668033a46459d9600547387fc14171efa2a3826814eb5d948697",
+          "ac_sha256": "16bbd8ecfc843c86397dc28826dc23601b70de2f205a7d162891936225cb6c47",
+          "at": "2026-12-24T06:14:17Z",
+          "lenses": {
+            "spec-compliance": "5c20c6111e70ce5c4266d2801d11dcfee0cfc580",
+            "security": "5c20c6111e70ce5c4266d2801d11dcfee0cfc580"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

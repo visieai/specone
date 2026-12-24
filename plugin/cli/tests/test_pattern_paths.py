@@ -12,10 +12,11 @@ from tests.schema_check import check, load_schema
 from tests.test_knowledge import PATTERNS, KnowledgeCase
 
 REPO = Path(__file__).resolve().parents[3]
+# SKILL-TRIM: the done skill's app-item rules live in its knowledge.md part.
 COPIES = (
-    "plugin/skills/done/SKILL.md",
+    "plugin/skills/done/knowledge.md",
     "plugin/agents/knowledge-curator.md",
-    "plugin/cli/src/specone/templates/skills/specone-done/SKILL.md",
+    "plugin/cli/src/specone/templates/skills/specone-done/knowledge.md",
     "plugin/cli/src/specone/templates/skills/specone-done/references/knowledge-curator.md",
     "plugin/cli/src/specone/templates/skills/specone-init/references/knowledge-curator.md",
 )

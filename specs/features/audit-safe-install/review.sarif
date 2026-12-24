@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/pnpm-lockversion-scan-duplicated"
+            },
+            {
+              "id": "spec-compliance/security-skill-over-500-lines"
+            },
+            {
+              "id": "spec-compliance/unread-lock-hides-unused-supported"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/pnpm-lockversion-scan-duplicated",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`direct_only_reason` writes its own scan for the `lockfileVersion:` line of a pnpm lockfile, although `_pnpm_lock_version` already does this scan."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/stack/locks.py"
+                },
+                "region": {
+                  "startLine": 822
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "pnpm-lockversion-scan-duplicated",
+            "file": "plugin/cli/src/specone/stack/locks.py",
+            "line": 822,
+            "ac": "AUDIT-SAFE-INSTALL-AC02",
+            "summary": "`direct_only_reason` writes its own scan for the `lockfileVersion:` line of a pnpm lockfile, although `_pnpm_lock_version` already does this scan.",
+            "evidence": "locks.py:822-825 repeats the startswith(\"lockfileVersion:\") + _unquote loop of locks.py:796-804 `_pnpm_lock_version`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T17:17:02Z",
+            "fixed_at": "2026-12-22T17:24:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "08cd97d4b2f1d3d0b0705a4fa10a042d0dcd5159",
+              "at": "2026-12-22T17:24:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "815ee866799a622cdd39dfd45c293cddfd95d4a5448cd06b71185346bf171b57"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/unread-lock-hides-unused-supported",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "An app with an unread lockfile and also a supported lockfile that no version came from gets no `lock_direct_only`; AC02 drops it only when there is no supported lockfile."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/audit.py"
+                },
+                "region": {
+                  "startLine": 433
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "unread-lock-hides-unused-supported",
+            "file": "plugin/cli/src/specone/audit.py",
+            "line": 433,
+            "ac": "AUDIT-SAFE-INSTALL-AC02",
+            "summary": "An app with an unread lockfile and also a supported lockfile that no version came from gets no `lock_direct_only`; AC02 drops it only when there is no supported lockfile.",
+            "evidence": "audit.py:433 `if not used and not unread and not failed & set(supported[ecosystem]):` drops the warning whenever any unread file is found.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T17:17:02Z",
+            "fixed_at": "2026-12-22T17:24:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "08cd97d4b2f1d3d0b0705a4fa10a042d0dcd5159",
+              "at": "2026-12-22T17:24:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fdf73fcbf863ab1ee9bfec4639574bcebfc566051aa87d1e9a72a6116f3b737d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/security-skill-over-500-lines",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "design.md says the security skill stays under 500 lines, but it now ends at line 525."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 525
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "security-skill-over-500-lines",
+            "file": "plugin/skills/security/SKILL.md",
+            "line": 525,
+            "ac": null,
+            "summary": "design.md says the security skill stays under 500 lines, but it now ends at line 525.",
+            "evidence": "specs/features/audit-safe-install/design.md:26-27; plugin/skills/security/SKILL.md has 525 lines.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T17:17:02Z",
+            "fixed_at": "2026-12-23T09:24:00Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
+              "at": "2026-12-23T09:24:00Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "365b235e38f9c457e93b4b7cd9aa92836e2fbbc6af300d6ce33de0663275a43d"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "AUDIT-SAFE-INSTALL",
+        "last_review": {
+          "commit": "38985c8268b3113d08787d74e4b279a5f4b0b012",
+          "spec_sha256": "0658ec8588faf3984eb758a6bb586f7fe6cbbef9309b30bf805775e7d1f889c0",
+          "ac_sha256": "4db81d9b66fcf1c8eead18e5cbebb64ba5db2a62a44e5021c40b106d84f63050",
+          "at": "2026-12-24T05:35:51Z",
+          "lenses": {
+            "spec-compliance": "38985c8268b3113d08787d74e4b279a5f4b0b012",
+            "security": "38985c8268b3113d08787d74e4b279a5f4b0b012"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

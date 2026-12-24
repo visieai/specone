@@ -1,0 +1,120 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "AUDIT-NO-FIX",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: AUDIT-GO-STDLIB-AC04 (draft, same batch) says: \"with `upgrade_to: null` it says \"no fixed Go version published\" and offers no upgrade, as for any package\". This spec says a stdlib row gets choices B and C and the text \"no fixed version published\". It also cites AUDIT-GO-STDLIB without listing it in depends_on.",
+      "step": null,
+      "at": "2026-12-22T14:11:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The open-item command always ends \"replace, remove or mitigate\". For a Go `stdlib` row, AC01 rules out replace and remove. For a transitive row, choice A names the parent in `via`, not the package. So the command offers steps the skill itself forbids or words in a different way.",
+      "step": null,
+      "at": "2026-12-22T14:11:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: A row with mixed advisories (some with `upgrade_to`, some null) keeps only the upgrade question. Its null advisories get no choice and no way to be waived in this run, and the spec gives no reason. After the upgrade, the AC03 command still shows `<package> <version>`, which is now the old installed version.",
+      "step": null,
+      "at": "2026-12-22T14:11:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: The questions come \"after the clean-tree check\". When the user answers \"no\" to the uncommitted-changes question, step 6 says \"make no fix and go to step 8\" (`plugin/skills/security/SKILL.md:179`). The spec does not say whether the three-choice question, and so the waive choice C (which needs no clean tree), is still asked.",
+      "step": null,
+      "at": "2026-12-22T14:11:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: A mitigation goes through the fix flow, which writes a failing test first. Many mitigations, such as input limits around a library parser, may not be reproducible by a local test. Code findings have an `Untested:` path on the audit branch (SECURE-VIA-SPEC); this spec gives none for a mitigation.",
+      "step": null,
+      "at": "2026-12-22T14:11:15Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: Choice A may need a new replacement dependency, and the fix flow asks the owner first. The spec does not say what happens when the owner says no. It also does not cover an empty `git config user.name` for the choice-C waiver (step 5 asks the name once).",
+      "step": null,
+      "at": "2026-12-22T14:11:16Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: A mitigated advisory is counted as \"fixed\" in the step 9 summary. The SARIF report built in step 8 still stores it with `status: open` (`audit.py:1256`; only code findings and waivers are sent, `audit.py:1291-1300`). The summary's counts and the written report therefore disagree for the same run.",
+      "step": null,
+      "at": "2026-12-22T14:11:16Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: README-SECURITY (draft) line 53 says each open item gets a `/specone:fix` command \"except an advisory with no fixed version yet, which is listed to watch\". This spec removes the watch line and lists README-SECURITY neither in depends_on nor in its amendments.",
+      "step": null,
+      "at": "2026-12-22T14:11:16Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC04 says only that the security command is named as each tool names it. The new AC03 command and `Next:` line use `/specone:fix`, and the portable copy must name the fix skill in its own way. The existing copy already writes \"`specone-security` reviews them\" (templates SKILL.md:343). Without this rule the copy test cannot check the AC03 text.",
+      "step": null,
+      "at": "2026-12-22T14:11:16Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: The When clause \"(not picked and not waived, unanswered, failed or stopped)\" is hard to parse: it mixes \"and\" and a comma list, and could read as \"not (waived, unanswered, failed or stopped)\".",
+      "step": null,
+      "at": "2026-12-22T14:11:16Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: The Glossary leaves out terms used in the ACs: \"fix flow\", \"SARIF report\" and \"portable copy\". AC01 also packs 9 clauses into one AC, which is hard for a newcomer to follow.",
+      "step": null,
+      "at": "2026-12-22T14:11:16Z"
+    }
+  ],
+  "summary": {
+    "recorded_at": "2026-12-24T01:13:26Z",
+    "questions": 0,
+    "spec_findings": 11,
+    "tokens": null,
+    "findings": {
+      "by_severity": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 0,
+        "nit": 1
+      },
+      "by_lens": {
+        "spec-compliance": 1
+      },
+      "by_status": {
+        "open": 0,
+        "fixed": 1,
+        "waived": 0
+      },
+      "waived_by_type": {
+        "false-positive": 0,
+        "accepted-risk": 0,
+        "wont-fix": 0,
+        "untyped": 0
+      }
+    },
+    "rework_loops": 3,
+    "forced_moves": 0,
+    "seconds_per_state": {
+      "draft": 505.0,
+      "spec_review": 7524.0,
+      "approved": 12823.0,
+      "planned": 2.0,
+      "implementing": 6730.0,
+      "reviewing": 3264.0,
+      "verifying": 48941.0
+    },
+    "acs": 4,
+    "tested_acs": 4,
+    "ac_coverage": 1.0,
+    "lane": "full",
+    "tokens_by_step": null,
+    "agent_runs": null,
+    "build_seconds": 3107.0,
+    "verify_rounds_total": 0
+  }
+}

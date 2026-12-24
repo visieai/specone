@@ -47,7 +47,7 @@ Every specone command must know which project it works on. A developer often run
 
 - **Given** a project with files named `.env`, `.env.local`, `server.pem`, `server.key`, `cert.p12`, `cert.pfx`, `id_rsa`, `id_ed25519`, `credentials.json`, `.npmrc`, `.netrc` and `.pypirc`, some of them inside test folders
 - **When** the shared project file walker lists the project, and `is_secret(name)` is called for each file name
-- **Then** the walker never returns or opens these files; `is_secret(name)` is true for each of them and false for `config.py`; and the denylist patterns are exactly `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`, `.pypirc`
+- **Then** the walker never returns or opens these files; `is_secret(name)` is true for each of them and false for `config.py`; and the denylist patterns are exactly the 34 patterns SECRET-LIST-AC01 and SECRET-LIST-MORE-AC01 name, starting with `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`, `.pypirc`
 
 ### CLI-PROJECT-AC04: The file walker follows git's view of the project
 
@@ -59,7 +59,7 @@ Every specone command must know which project it works on. A developer often run
 
 - An invalid `.specone/config.toml` (bad TOML, or `specs_dir` that is not a string or points outside the root) exits 1 with a message naming the file.
 - The denylist is defined in one module and is the same list as brief section 14. Commands use that module and never keep their own copy.
-- Patterns match the file name only, not the folder path.
+- Name patterns match the file name; the path and folder patterns of SECRET-LIST-AC03 match the path inside that folder.
 - Commands that do not need `.specone/config.toml`: `specone --version`, `specone init` and `specone next` (which returns the action `init` when there is no config, CLI-CONTEXT). Every other command exits 2 as in AC02.
 - AC03 tests the shared module directly. Each command that walks files (`validate`, `trace`, `stack detect`, `init`) checks end to end in its own spec that it uses this module.
 - Non-goal: scanning file contents for secrets. That is the security reviewer's job.
@@ -81,3 +81,6 @@ Every specone command must know which project it works on. A developer often run
 - 2026-12-01: Clarification from the Step 1.1 review added to Constraints (owner may object).
 - 2026-12-01: Added AC04 (git-aware walker) from the pilot website check; approved by the product owner.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
+- 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
+- 2026-12-23: SECRET-LIST-MORE (draft) adds seven token-file patterns (`*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`), so the list grows from 27 to 34; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST-MORE is approved.
+- 2026-12-23: AC03 amended by SECRET-LIST-MORE: the denylist holds exactly the 34 patterns SECRET-LIST-AC01 and SECRET-LIST-MORE-AC01 name.

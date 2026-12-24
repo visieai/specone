@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "id": "STATE-MERGE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T11:21:07Z",
+    "hash": "01da7f4db66e844994032d87455e48a5cd7458fec9c5a22524e84fae4c631505",
+    "ac_hashes": {
+      "STATE-MERGE-AC01": "c3eb79cbf7c28e4ac78d87bb55e4a81a391120532e2917a74caae5ebca5b92df",
+      "STATE-MERGE-AC02": "fb367003f362e0e90acc2b5adf638dd90ef7bf56057b4470e781683ddce8d117",
+      "STATE-MERGE-AC03": "829206c0cdadeba356f54a7d82e8ffb3df325fcc54949f32fdbbcdb6abf4091d",
+      "STATE-MERGE-AC04": "b59f5e3ec0ba6808904cc7ec7f3ea4ec02ce992f68204eff3b98fa7b6c3dfd88"
+    },
+    "hash_version": 2,
+    "test_hash": "b2cfaf77d207f9933e34e65dfe7e9a70c4841c13391e67ec60e8d2460a9e35bd",
+    "test_field_hashes": {
+      "test": "e62303f0205b6dfb14a2c7d04e1905714516cce049822f4064610ec1afb485e7",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=STATE-MERGE",
+      "command_sha256": "7467a892acf4b66604a0a0666e0dbc84542321f670fd79f43715de74c5e2d349",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a960af888b2bcaca4ea6a63ce4679da88281a76b",
+      "dirty": false,
+      "duration_s": 2.092,
+      "started_at": "2026-12-23T09:29:33Z",
+      "output_tail": "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/git_support.py\", line 86, in git\n    raise AssertionError(f\"git {' '.join(args)} failed: {proc.stdout}{proc.stderr}\")\nAssertionError: git merge -q --no-edit side failed: Auto-merging specs/x/state.json\nCONFLICT (content): Merge conflict in specs/x/state.json\nAutomatic merge failed; fix conflicts and then commit the result.\nspecone: error: argument <action>: invalid choice: 'merge' (choose from 'get', 'list', 'set')\n\n\n======================================================================\nFAIL: test_STATE_MERGE_AC01_result_trimmed_as_append_run_trims (tests.test_state_merge.RunsTests.test_STATE_MERGE_AC01_result_trimmed_as_append_run_trims)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 168, in test_STATE_MERGE_AC01_result_trimmed_as_append_run_trims\n    got = self.merged(state(), state(runs=ours_runs), state(runs=theirs_runs))\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 102, in merged\n    self.assertEqual(code, 0, err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : specone: error: argument <action>: invalid choice: 'merge' (choose from 'get', 'list', 'set')\n\n\n======================================================================\nFAIL: test_STATE_MERGE_AC01_run_trimmed_on_one_side_is_left_out (tests.test_state_merge.RunsTests.test_STATE_MERGE_AC01_run_trimmed_on_one_side_is_left_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 158, in test_STATE_MERGE_AC01_run_trimmed_on_one_side_is_left_out\n    names = [r[\"command\"] for r in self.merged(base, ours, theirs)[\"runs\"]]\n                                   ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 102, in merged\n    self.assertEqual(code, 0, err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : specone: error: argument <action>: invalid choice: 'merge' (choose from 'get', 'list', 'set')\n\n\n======================================================================\nFAIL: test_STATE_MERGE_AC01_runs_from_both_sides_joined_once_in_time_order (tests.test_state_merge.RunsTests.test_STATE_MERGE_AC01_runs_from_both_sides_joined_once_in_time_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 150, in test_STATE_MERGE_AC01_runs_from_both_sides_joined_once_in_time_order\n    names = [r[\"command\"] for r in self.merged(base, ours, theirs)[\"runs\"]]\n                                   ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 102, in merged\n    self.assertEqual(code, 0, err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : specone: error: argument <action>: invalid choice: 'merge' (choose from 'get', 'list', 'set')\n\n\n======================================================================\nFAIL: test_STATE_MERGE_AC01_written_as_specone_writes_and_matches_schema (tests.test_state_merge.RunsTests.test_STATE_MERGE_AC01_written_as_specone_writes_and_matches_schema)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_state_merge.py\", line 177, in test_STATE_MERGE_AC01_written_as_specone_writes_and_matches_schema\n    self.assertEqual(code, 0, err)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : specone: error: argument <action>: invalid choice: 'merge' (choose from 'get', 'list', 'set')\n\n\n----------------------------------------------------------------------\nRan 25 tests in 1.534s\n\nFAILED (failures=31, errors=2)\nFAILED: 1 of 1 modules failed (1 modules, 25 tests, 1 workers (load 18.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=STATE-MERGE",
+      "command_sha256": "7467a892acf4b66604a0a0666e0dbc84542321f670fd79f43715de74c5e2d349",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "276c2ec70875c272e30c1273c6b0be1359d3a259",
+      "dirty": false,
+      "duration_s": 2.246,
+      "started_at": "2026-12-23T09:35:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"STATE-MERGE\"\nOK: 1 modules, 25 tests, 1 workers (load 25.6 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=STATE-MERGE",
+      "command_sha256": "7467a892acf4b66604a0a0666e0dbc84542321f670fd79f43715de74c5e2d349",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "8abd265244138582e80d50372f660d4ddc882b69",
+      "dirty": false,
+      "duration_s": 4.973,
+      "started_at": "2026-12-23T11:39:44Z",
+      "output_tail": "python3 scripts/test_spec.py \"STATE-MERGE\"\nOK: 3 modules, 46 tests, 6 workers (load 4.8 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "102b6d566501c376e73fc2b4322d8e6042b97a23",
+      "duration_s": 359.012,
+      "started_at": "2026-12-24T00:45:07Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 13,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=STATE-MERGE",
+      "command_sha256": "7467a892acf4b66604a0a0666e0dbc84542321f670fd79f43715de74c5e2d349",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "102b6d566501c376e73fc2b4322d8e6042b97a23",
+      "dirty": false,
+      "duration_s": 5.224,
+      "started_at": "2026-12-24T01:09:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"STATE-MERGE\"\nOK: 3 modules, 48 tests, 5 workers (load 5.9 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "7465594eb29e93cf8faa8057921faf4b01faf803",
+      "duration_s": 302.254,
+      "started_at": "2026-12-24T05:43:00Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 13,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=STATE-MERGE",
+      "command_sha256": "7467a892acf4b66604a0a0666e0dbc84542321f670fd79f43715de74c5e2d349",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7465594eb29e93cf8faa8057921faf4b01faf803",
+      "dirty": false,
+      "duration_s": 5.08,
+      "started_at": "2026-12-24T06:06:04Z",
+      "output_tail": "python3 scripts/test_spec.py \"STATE-MERGE\"\nOK: 3 modules, 48 tests, 6 workers (load 4.7 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T09:12:38Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:18:50Z",
+      "by": "specone",
+      "note": "ready for owner approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T09:25:23Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T09:27:47Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T09:27:50Z",
+      "by": "specone",
+      "note": "build",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T09:36:32Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:37:03Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T11:13:06Z",
+      "by": "specone",
+      "note": "AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:07Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T11:39:43Z",
+      "by": "specone",
+      "note": "amended; plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T11:39:43Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:39:49Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:13:27Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:47Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "0918099f967a58d3874b91b511350693484e122a",
+    "at": "2026-12-24T06:14:45Z"
+  },
+  "previous_ac_hashes": {
+    "STATE-MERGE-AC01": "c3eb79cbf7c28e4ac78d87bb55e4a81a391120532e2917a74caae5ebca5b92df",
+    "STATE-MERGE-AC02": "fb367003f362e0e90acc2b5adf638dd90ef7bf56057b4470e781683ddce8d117",
+    "STATE-MERGE-AC03": "829206c0cdadeba356f54a7d82e8ffb3df325fcc54949f32fdbbcdb6abf4091d",
+    "STATE-MERGE-AC04": "efeefeed1e76554b8db3665ed02e0aec37c873ca30924e7b676eadd9945311f5"
+  },
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:12:45Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
+  }
+}

@@ -1,0 +1,852 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "security/secret-folder-symlink-bypass"
+            },
+            {
+              "id": "security/secrets-entry-redos"
+            },
+            {
+              "id": "spec-compliance/ac08-ignored-entry-untested"
+            },
+            {
+              "id": "spec-compliance/config-edit-refused-without-secrets"
+            },
+            {
+              "id": "spec-compliance/config-guard-refuses-dot-commands"
+            },
+            {
+              "id": "task/ac07-file-set-not-tested-in-action"
+            },
+            {
+              "id": "task/action-truncates-secret-entries"
+            },
+            {
+              "id": "task/allow-entry-applies-outside-project"
+            },
+            {
+              "id": "task/duplicate-find-project-helper"
+            },
+            {
+              "id": "task/ignored-entry-no-deny-rule"
+            },
+            {
+              "id": "task/install-doc-deny-rules-skip-ignored-entries"
+            },
+            {
+              "id": "task/scope-text-omits-secrets-warning"
+            },
+            {
+              "id": "task/secrets-guard-other-project-config"
+            },
+            {
+              "id": "task/secrets-guard-section-boundary-bypass"
+            },
+            {
+              "id": "task/secrets-guard-toml-escape-bypass"
+            },
+            {
+              "id": "task/secrets-guard-unmatched-edit-allowed"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/secrets-guard-toml-escape-bypass",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The `[secrets]` write guard looks only for the literal word `secrets`; a TOML quoted key with a \\u escape that decodes to `secrets` passes when the config has no `[secrets]` yet."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1033
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "major",
+            "slug": "secrets-guard-toml-escape-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1033,
+            "ac": "SECRET-LIST-AC06",
+            "summary": "The `[secrets]` write guard looks only for the literal word `secrets`; a TOML quoted key with a \\u escape that decodes to `secrets` passes when the config has no `[secrets]` yet.",
+            "evidence": "setting_write: SECRETS_WORD.search(content) / (old, new) (guard.py:1035-1047); tomllib decodes \\uXXXX in quoted keys.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:07:25Z",
+            "fixed_at": "2026-12-23T05:13:14Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "81b406131ca81eb6e67c061500af22e2716d14d9",
+              "at": "2026-12-23T05:13:14Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "527f9e63b2ddd2f85e6e54761fcca60395116164c5c4e0a3624c62abdc662474"
+            }
+          }
+        },
+        {
+          "ruleId": "task/secrets-guard-section-boundary-bypass",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "An Edit whose old_string spans the end of the `[secrets]` table and the next header is not a substring of rules.section and has no `secrets`, so it can add an allow entry."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1049
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "secrets-guard-section-boundary-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1049,
+            "ac": "SECRET-LIST-AC06",
+            "summary": "An Edit whose old_string spans the end of the `[secrets]` table and the next header is not a substring of rules.section and has no `secrets`, so it can add an allow entry.",
+            "evidence": "guard.py:1049 `old in rules.section`; _section cuts at the next table header (secrets.py:577).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:07:25Z",
+            "fixed_at": "2026-12-23T05:13:14Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "81b406131ca81eb6e67c061500af22e2716d14d9",
+              "at": "2026-12-23T05:13:14Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "527f9e63b2ddd2f85e6e54761fcca60395116164c5c4e0a3624c62abdc662474"
+            }
+          }
+        },
+        {
+          "ruleId": "task/secrets-guard-other-project-config",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The config name gate runs before links are resolved, so an Edit or Write through a differently named link to the project config skips the [secrets] check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1033
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "major",
+            "slug": "secrets-guard-other-project-config",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1033,
+            "ac": "SECRET-LIST-AC06",
+            "summary": "The config name gate runs before links are resolved, so an Edit or Write through a differently named link to the project config skips the [secrets] check.",
+            "evidence": "guard.py:1033 _config_file literal name test before _own_config realpath.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:07:25Z",
+            "fixed_at": "2026-12-23T05:15:15Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "36f5c393a0d62b9f5a0835f2aa223e69434d463c",
+              "at": "2026-12-23T05:15:15Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "cb1104d87621a78776c21bde8cea92fcdf9d7cae2354caaddad4673aaa1adda7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/action-truncates-secret-entries",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "config_entries keeps only the first 200 `[secrets] files` items, but the CLI applies every valid adding entry, so with more than 200 entries the Action can send files the CLI treats as secret."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/src/specone_review/secrets.py"
+                },
+                "region": {
+                  "startLine": 219
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "major",
+            "slug": "action-truncates-secret-entries",
+            "file": "review/src/specone_review/secrets.py",
+            "line": 219,
+            "ac": "SECRET-LIST-AC07",
+            "summary": "config_entries keeps only the first 200 `[secrets] files` items, but the CLI applies every valid adding entry, so with more than 200 entries the Action can send files the CLI treats as secret.",
+            "evidence": "review secrets.py:219 `files[:MAX_SECRET_ENTRIES]`; CLI parse_rules applies every valid entry and only sets error (secrets.py:***",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:07:29Z",
+            "fixed_at": "2026-12-23T05:12:02Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "81b406131ca81eb6e67c061500af22e2716d14d9",
+              "at": "2026-12-23T05:12:02Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "9815c5360c2643c5cab9d9cc815381e543d86813692d0b4f1bae236939e40b90"
+            }
+          }
+        },
+        {
+          "ruleId": "task/ac07-file-set-not-tested-in-action",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Action tests do not use AC07's own file set: `.git-credentials`, `infra/prod.tfvars` and `.aws/config` are in neither the run fixture nor the path-equality samples."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/tests/test_review_secrets.py"
+                },
+                "region": {
+                  "startLine": 245
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ac07-file-set-not-tested-in-action",
+            "file": "review/tests/test_review_secrets.py",
+            "line": 245,
+            "ac": "SECRET-LIST-AC07",
+            "summary": "The Action tests do not use AC07's own file set: `.git-credentials`, `infra/prod.tfvars` and `.aws/config` are in neither the run fixture nor the path-equality samples.",
+            "evidence": "LISTED (test_review_secrets.py:*** and samples (245-250).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:07:29Z",
+            "fixed_at": "2026-12-23T05:12:02Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.4",
+              "commit": "81b406131ca81eb6e67c061500af22e2716d14d9",
+              "at": "2026-12-23T05:12:02Z"
+            },
+            "waiver": null,
+            "task": "2.4",
+            "baseline": {
+              "file_sha256": "4a42545f47cc8267738f703d87ef03a2393626005b9b00dbf2e9e19d1bcca439"
+            }
+          }
+        },
+        {
+          "ruleId": "task/install-doc-deny-rules-skip-ignored-entries",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "install.md says init adds deny rules for the `[secrets] files` entries, but none is written for an entry flagged `secrets_entry_ignored`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/install.md"
+                },
+                "region": {
+                  "startLine": 303
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "install-doc-deny-rules-skip-ignored-entries",
+            "file": "docs/install.md",
+            "line": 303,
+            "ac": "SECRET-LIST-AC09",
+            "summary": "install.md says init adds deny rules for the `[secrets] files` entries, but none is written for an entry flagged `secrets_entry_ignored`.",
+            "evidence": "secrets.py:710 deny_forms skips rules.ignored.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:07:29Z",
+            "fixed_at": "2026-12-23T06:25:45Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.6",
+              "commit": "dc81c921ea919759e3abea2d72b36a839c0f7972",
+              "at": "2026-12-23T06:25:45Z"
+            },
+            "waiver": null,
+            "task": "2.6",
+            "baseline": {
+              "file_sha256": "e54391246e61997dbc9276fa7d41f81acca7d0e4d8354e1d6fc08282719fdd01"
+            }
+          }
+        },
+        {
+          "ruleId": "task/allow-entry-applies-outside-project",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "secret_renames and _secret_copies pass repository paths of files outside the project folder as if root-relative, so a `!` or anchored entry can apply to a file outside a subfolder project."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1309
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "allow-entry-applies-outside-project",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1309,
+            "ac": "SECRET-LIST-AC04",
+            "summary": "secret_renames and _secret_copies pass repository paths of files outside the project folder as if root-relative, so a `!` or anchored entry can apply to a file outside a subfolder project.",
+            "evidence": "context.py:1278 _project_path keeps outside paths; is_secret(_project_path(prefix, path)) at 1309/1314; _split treats relative paths as inside.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:07:49Z",
+            "fixed_at": "2026-12-23T05:12:02Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1",
+              "commit": "81b406131ca81eb6e67c061500af22e2716d14d9",
+              "at": "2026-12-23T05:12:02Z"
+            },
+            "waiver": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "6ec175623c46ef94d40dc6152e8d7fae9bd14ead20496f7322b25d3ac9900633"
+            }
+          }
+        },
+        {
+          "ruleId": "task/duplicate-find-project-helper",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "secrets.find_project repeats the upward config search of project.find_root; keep one helper."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 536
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "task",
+            "severity": "major",
+            "slug": "duplicate-find-project-helper",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 536,
+            "ac": "SECRET-LIST-AC03",
+            "summary": "secrets.find_project repeats the upward config search of project.find_root; keep one helper.",
+            "evidence": "secrets.py:536 vs project.py:43.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:07:49Z",
+            "fixed_at": "2026-12-23T05:12:02Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1",
+              "commit": "81b406131ca81eb6e67c061500af22e2716d14d9",
+              "at": "2026-12-23T05:12:02Z"
+            },
+            "waiver": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "60bcb6c27b38da6eb6f6c61b0b9c997de66378ef528ecf457ad61ef47465ee3d"
+            }
+          }
+        },
+        {
+          "ruleId": "task/secrets-guard-unmatched-edit-allowed",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_after_write treats an old_string not found in the config text as no change, so an edit the Edit tool matches more loosely passes unchecked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1082
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "task",
+            "severity": "major",
+            "slug": "secrets-guard-unmatched-edit-allowed",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1082,
+            "ac": "SECRET-LIST-AC06",
+            "summary": "_after_write treats an old_string not found in the config text as no change, so an edit the Edit tool matches more loosely passes unchecked.",
+            "evidence": "guard.py:1082-1083 text.replace with no found check.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:13:14Z",
+            "fixed_at": "2026-12-23T05:15:15Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.3",
+              "commit": "36f5c393a0d62b9f5a0835f2aa223e69434d463c",
+              "at": "2026-12-23T05:15:15Z"
+            },
+            "waiver": null,
+            "task": "2.3",
+            "baseline": {
+              "file_sha256": "cb1104d87621a78776c21bde8cea92fcdf9d7cae2354caaddad4673aaa1adda7"
+            }
+          }
+        },
+        {
+          "ruleId": "task/scope-text-omits-secrets-warning",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "findings scope adds secrets_config_invalid to its JSON warnings but leaves it out of its text output, unlike audit and init."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 2182
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "scope-text-omits-secrets-warning",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 2182,
+            "ac": "SECRET-LIST-AC05",
+            "summary": "findings scope adds secrets_config_invalid to its JSON warnings but leaves it out of its text output, unlike audit and init.",
+            "evidence": "findings.py:2182 sets data['warnings'], the text lines never read it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:16:53Z",
+            "fixed_at": "2026-12-23T06:21:33Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.2",
+              "commit": "9906ab310029fead0e102b9197f8871dec15d84a",
+              "at": "2026-12-23T06:21:33Z"
+            },
+            "waiver": null,
+            "task": "2.2",
+            "baseline": {
+              "file_sha256": "47fa114692f87cde062237d9116571759018c12f1d6b1b82e025d5036480f5e5"
+            }
+          }
+        },
+        {
+          "ruleId": "task/ignored-entry-no-deny-rule",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "deny_forms leaves out adding entries listed in rules.ignored (such as `*.md`), so init writes no Read/Edit rule for them; AC08 says a rule for each adding entry, and the spec does not describe this exception."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 697
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "ignored-entry-no-deny-rule",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 697,
+            "ac": "SECRET-LIST-AC08",
+            "summary": "deny_forms leaves out adding entries listed in rules.ignored (such as `*.md`), so init writes no Read/Edit rule for them; AC08 says a rule for each adding entry, and the spec does not describe this exception.",
+            "evidence": "secrets.py:697 `if text not in rules.ignored`; AC08 Then: 'then for each adding entry in config order'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:16:53Z",
+            "fixed_at": "2026-12-23T10:15:19Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.5",
+              "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
+              "at": "2026-12-23T10:15:19Z"
+            },
+            "waiver": null,
+            "task": "2.5",
+            "baseline": {
+              "file_sha256": "109abcb35604bf41465dda27a4ead5a7ef8dca4ebdc4faa2e67cc815ebfa69af"
+            }
+          }
+        },
+        {
+          "ruleId": "security/secrets-entry-redos",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Head-config [secrets] files entries become backtracking regexes fullmatched against every diff path, so a PR with many wildcards and long file names can stall the Action."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/src/specone_review/secrets.py"
+                },
+                "region": {
+                  "startLine": 149
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "secrets-entry-redos",
+            "file": "review/src/specone_review/secrets.py",
+            "line": 149,
+            "ac": "SECRET-LIST-AC07",
+            "summary": "Head-config [secrets] files entries become backtracking regexes fullmatched against every diff path, so a PR with many wildcards and long file names can stall the Action.",
+            "evidence": "review secrets.py:145/149 build .* and [^/]* with no entry length or wildcard limit; CLI twin secrets.py:***",
+            "verified": false,
+            "cwe": "CWE-1333",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:27:35Z",
+            "fixed_at": "2026-12-23T10:15:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+              "at": "2026-12-23T10:15:02Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8e7ab6200e4a94fad94c8118bbf0ba10cb894500e505dc8c1f4228a4ae0dc0d1"
+            }
+          }
+        },
+        {
+          "ruleId": "security/secret-folder-symlink-bypass",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Folder and anchored rules match the literal path text, and read_bounded refuses only a link in the last part, so a file reached through a linked folder inside the project is opened (counts and search hits only)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/secrets.py"
+                },
+                "region": {
+                  "startLine": 1016
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F13",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "secret-folder-symlink-bypass",
+            "file": "plugin/cli/src/specone/secrets.py",
+            "line": 1016,
+            "ac": "SECRET-LIST-AC01",
+            "summary": "Folder and anchored rules match the literal path text, and read_bounded refuses only a link in the last part, so a file reached through a linked folder inside the project is opened (counts and search hits only).",
+            "evidence": "read_bounded checks is_secret(path) textually and islink on the last part only.",
+            "verified": false,
+            "cwe": "CWE-59",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:27:35Z",
+            "fixed_at": "2026-12-23T10:15:02Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+              "at": "2026-12-23T10:15:02Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "109abcb35604bf41465dda27a4ead5a7ef8dca4ebdc4faa2e67cc815ebfa69af"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/config-guard-refuses-dot-commands",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The [secrets] write guard refuses git restore ., git checkout -- ., mv x ., chmod -R ... . in every folder, even with no .specone/config.toml, so the hook denies calls that name no secret file and no config."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1222
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F14",
+            "lens": "spec-compliance",
+            "severity": "blocker",
+            "slug": "config-guard-refuses-dot-commands",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1222,
+            "ac": "SECRET-LIST-AC05",
+            "summary": "The [secrets] write guard refuses git restore ., git checkout -- ., mv x ., chmod -R ... . in every folder, even with no .specone/config.toml, so the hook denies calls that name no secret file and no config.",
+            "evidence": "_config_changes marks every argument; _holds_config returns True for a folder above <root>/.specone without checking the config exists.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:28:53Z",
+            "fixed_at": "2026-12-23T06:34:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1fae3b0172695049c371137aa85f4c357c6a1b98",
+              "at": "2026-12-23T06:34:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1c76205d9cb2fcece02698737b4b085f387c693e276bda0bef8d86f8ee861d1a"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/config-edit-refused-without-secrets",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "setting_write refuses any Edit, Write or MultiEdit of a .specone/config.toml that is not the config the hook read, or whose old_string is not in the read text, even when the new text never names secrets; the spec does not describe this."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1201
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F15",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "config-edit-refused-without-secrets",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1201,
+            "ac": "SECRET-LIST-AC06",
+            "summary": "setting_write refuses any Edit, Write or MultiEdit of a .specone/config.toml that is not the config the hook read, or whose old_string is not in the read text, even when the new text never names secrets; the spec does not describe this.",
+            "evidence": "guard.py:1201-1202 and _after_write returning None.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:28:53Z",
+            "fixed_at": "2026-12-23T10:15:08Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
+              "at": "2026-12-23T10:15:08Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8296035a9952fb8394734673da3dd6a5c35918a7251211613c49dcfc59bd0eb5"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac08-ignored-entry-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Amended SECRET-LIST-AC08 says an adding entry that would hide specone's own files (such as `*.md`) gets no deny rule; deny_forms does this (secrets.py:785) but no test citing AC08 runs init with such an entry and checks that no Read/Edit rule is written."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_secret_list.py"
+                },
+                "region": {
+                  "startLine": 934
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F16",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac08-ignored-entry-untested",
+            "file": "plugin/cli/tests/test_secret_list.py",
+            "line": 934,
+            "ac": "SECRET-LIST-AC08",
+            "summary": "Amended SECRET-LIST-AC08 says an adding entry that would hide specone's own files (such as `*.md`) gets no deny rule; deny_forms does this (secrets.py:785) but no test citing AC08 runs init with such an entry and checks that no Read/Edit rule is written.",
+            "evidence": "The four test_SECRET_LIST_AC08_* tests (test_secret_list.py:*** use AC04_CONFIG only; ignored entries are tested only via rules.ignored and validate (AC05 tests, lines 380-408); no test references deny_forms with an ignored entry.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T10:15:08Z",
+            "fixed_at": "2026-12-23T12:13:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c4cd859c070879a510b7f13808646e9b00b15239",
+              "at": "2026-12-23T12:13:20Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0aa94afd6586b016e6751f2976df5b4649a57cf7f86dbd58e8303f8b36917f6e"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECRET-LIST",
+        "last_review": {
+          "commit": "044d1637161a065d008e22469158da8a31a4f475",
+          "spec_sha256": "5793ad4695731409c90af116a8ea75b7982e1dafc7cb85f9cfc16b4e77c3ce52",
+          "ac_sha256": "dc4acaf20e178003f4c0c2d7431a37aa7169728cf77421ae314128c1b1fd93ec",
+          "at": "2026-12-24T06:14:38Z",
+          "lenses": {
+            "security": "044d1637161a065d008e22469158da8a31a4f475",
+            "spec-compliance": "044d1637161a065d008e22469158da8a31a4f475"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.3": "3d714af7bb86f0ab21c888937cbd5a837e120c5d",
+            "2.4": "81b406131ca81eb6e67c061500af22e2716d14d9",
+            "2.6": "dc81c921ea919759e3abea2d72b36a839c0f7972",
+            "2.1": "81b406131ca81eb6e67c061500af22e2716d14d9",
+            "2.2": "9906ab310029fead0e102b9197f8871dec15d84a",
+            "2.5": "d7a64651d51fc380cebe83c4f859ada750629b27"
+          }
+        }
+      }
+    }
+  ]
+}

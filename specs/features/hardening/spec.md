@@ -1,13 +1,13 @@
 ---
 id: HARDENING
 title: Review and proof hardening
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/trace.py, docs/cli-json.md]
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, CLI-WORKFLOW, CLI-TRACE, FULL-DIFF]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-24
 ---
 
 # Review and proof hardening
@@ -57,8 +57,10 @@ branch. And the rule for which files count as tests is written exactly.
   `node_modules` and build output
 - **When** `specone testrun` records a run
 - **Then** the run lists those files in `ignored_loaders` and the text
-  output warns that they can change the run without showing in git; the
-  run is still recorded and nothing is refused
+  output warns that they can change the run without showing in git (a run
+  in a clean checkout of HEAD lists none and does not warn: those files are
+  not in the checkout, CLEAN-RUN-AC01); the run is still recorded and
+  nothing is refused
 
 ### HARDENING-AC03: The done step's own edits keep the review current
 
@@ -132,3 +134,6 @@ branch. And the rule for which files count as tests is written exactly.
 - 2026-12-07: End review: exact copies of untracked secrets are matched;
   the review hash covers every AC line; loaders in ignored folders are
   listed (Constraints and scenario wording; no AC change).
+- 2026-12-23: To be amended by CLEAN-RUN (CLEAN-RUN-AC01): HARDENING-AC02 lists no `ignored_loaders` for a run in a clean checkout, where those files are absent. Applies only through `specone amend` after the owner approves CLEAN-RUN; AC text unchanged now.
+- 2026-12-23: Amended by CLEAN-RUN (CLEAN-RUN-AC01): AC02 lists no `ignored_loaders` and gives no warning for a run in a clean checkout, where those files are absent (owner approval of CLEAN-RUN, D0034).
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-hardening.md.

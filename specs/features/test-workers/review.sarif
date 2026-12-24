@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac03-tests-fail-on-windows"
+            },
+            {
+              "id": "spec-compliance/made-up-ac-id-in-test"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac03-tests-fail-on-windows",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The AC03 tests patch os.getloadavg without create=True, so on Windows (no os.getloadavg; the os-tests job runs these suites) four tests error with AttributeError and CI fails."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_test_workers.py"
+                },
+                "region": {
+                  "startLine": 105
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "ac03-tests-fail-on-windows",
+            "file": "plugin/cli/tests/test_test_workers.py",
+            "line": 105,
+            "ac": "TEST-WORKERS-AC03",
+            "summary": "The AC03 tests patch os.getloadavg without create=True, so on Windows (no os.getloadavg; the os-tests job runs these suites) four tests error with AttributeError and CI fails.",
+            "evidence": "mock.patch(\"os.getloadavg\", ...) at lines 105, 111, 119, 129, 136; and patch.object(os, 'getloadavg', create=True) followed by del makes __exit__ delattr a missing attribute on Windows. Reproduced by deleting os.getloadavg before running the module: 4 errors.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T05:55:40Z",
+            "fixed_at": "2026-12-23T06:11:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "316b8c2c55e41756b36d163efefb3dccad749141",
+              "at": "2026-12-23T06:11:13Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a2717a7d0358406f51446f92999a5aca5df2b57ffc5180513e41853f7c08b25c"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/made-up-ac-id-in-test",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The AC01 test writes the literal FOO-AC01 into its source, so validate reports unknown_ac and TEST-HYGIENE-AC03 fails make test and make check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_test_workers.py"
+                },
+                "region": {
+                  "startLine": 51
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "made-up-ac-id-in-test",
+            "file": "plugin/cli/tests/test_test_workers.py",
+            "line": 51,
+            "ac": "TEST-WORKERS-AC01",
+            "summary": "The AC01 test writes the literal FOO-AC01 into its source, so validate reports unknown_ac and TEST-HYGIENE-AC03 fails make test and make check.",
+            "evidence": "make test: test_TEST_HYGIENE_AC03_validate_reports_no_unknown_ac_from_a_test_file fails with 'plugin/cli/tests/test_test_workers.py:51: FOO-AC01 is not defined by any spec'; test_test_fast.py splits the ID (\"# FOO-BAR\" + \"-AC01\") to avoid it.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:11:13Z",
+            "fixed_at": "2026-12-23T06:31:15Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8c057b2c3d5c22551580df07bbfbce9f3efc62a8",
+              "at": "2026-12-23T06:31:15Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "321c07f93b44fa6461e5fd711df3df8b123e3e57ec93d7c5a05e34e2e34bff7f"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "TEST-WORKERS",
+        "last_review": {
+          "commit": "93b68578ccdd3354129f9297ad3d70c0401bc64e",
+          "spec_sha256": "8666893ae18b0415acdeb1fc1605ea6abd1f3672f56f2f35e311fc99d5be757b",
+          "ac_sha256": "8b64da912435028e417a2f42fdaca7766c86a4479cb22e4010404d387969dd39",
+          "at": "2026-12-24T02:06:31Z",
+          "lenses": {
+            "spec-compliance": "93b68578ccdd3354129f9297ad3d70c0401bc64e",
+            "security": "93b68578ccdd3354129f9297ad3d70c0401bc64e"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

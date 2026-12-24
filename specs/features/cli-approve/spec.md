@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/approve.py]
 tests: [plugin/cli/tests/test_approve.py]
 depends_on: [CLI-STATE, CLI-VALIDATE, CLI-TRACE]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Approval and state-aware guards
@@ -37,13 +37,14 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 
 - **Given** a spec in `spec_review` with no validation errors and no `- [ ]` lines under Open questions
 - **When** `specone approve <id> --by <name>` runs
-- **Then** the spec moves to `approved`, and the state file's `approval` has `by`, `at` (UTC ISO 8601), `hash` (the AC hash of the whole Acceptance criteria section) and `ac_hashes` (one AC hash per AC ID) and `git` (`{name, email}` from `git config user.name` and `user.email`, each null when not set or outside git); for a spec not in `spec_review`, or with a validation error or an open question, it exits 1, names each reason and leaves the state file unchanged; missing or empty `--by` exits 2 and gives the example `--by "Your Name"`; and `specone state set <id> approved`, with or without `--force`, exits 1 with a hint to use `specone approve`, except a spec returning from `blocked` to `approved` whose approval is not stale: that move is an unblock, not an approval
+- **Then** the spec moves to `approved`, and the state file's `approval` has `by`, `at` (UTC ISO 8601), `hash` (the AC hash of the whole Acceptance criteria section) and `ac_hashes` (one AC hash per AC ID), `hash_version: 2` (the AC hash rule used) and `git` (`{name, email}` from `git config user.name` and `user.email`, each null when not set or outside git); for a spec not in `spec_review`, or with a validation error or an open question, it exits 1, names each reason and leaves the state file unchanged; missing or empty `--by` exits 2 and gives the example `--by "Your Name"`; and `specone state set <id> approved`, with or without `--force`, exits 1 with a hint to use `specone approve`, except a spec returning from `blocked` to `approved` whose approval is not stale: that move is an unblock, not an approval
+- **And** `specone approve --baseline [<id>...]` records the same `approval` fields plus `baseline: true` for legacy specs, without moving them (LEGACY-BASELINE)
 
 ### CLI-APPROVE-AC02: ACs changed after approval
 
-- **Given** an approved spec whose AC headings or Given/When/Then/And/But lines changed after approval
+- **Given** an approved spec whose AC headings or clauses changed after approval: with `hash_version: 2`, any line of a Given/When/Then/And/But clause, its wrapped continuation lines included; with no `hash_version`, only the Given/When/Then/And/But lines
 - **When** `specone validate` runs, or a move is requested
-- **Then** validate reports the error `approval_stale`; every move except to `spec_review`, `blocked` or `cancelled`, and to `draft` from `done` or from `blocked` when `blocked_from` is `draft`, exits 1; and any move to `spec_review` clears the approval and keeps its `ac_hashes` as `previous_ac_hashes` (used by the quick-lane check, CLI-WORKFLOW-AC02), so the spec must be approved again
+- **Then** validate reports the error `approval_stale`; every move except to `spec_review`, `blocked` or `cancelled`, and to `draft` from `done` or from `blocked` when `blocked_from` is `draft`, exits 1; and any move to `spec_review` clears the approval and keeps its `ac_hashes` as `previous_ac_hashes` and its `hash_version`, when set, as `previous_hash_version` (used by the quick-lane check, CLI-WORKFLOW-AC02), so the spec must be approved again
 
 ### CLI-APPROVE-AC03: Untested ACs in late states
 
@@ -72,7 +73,7 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 
 ## Constraints and non-goals
 
-- The AC hash is SHA-256 of the AC heading lines and the Given/When/Then/And/But lines, with each run of whitespace collapsed to one space. Blank lines and comments do not change it. One AC's hash uses only that AC's lines.
+- The AC hash is SHA-256 of the AC heading line and each whole Given/When/Then/And/But clause (its lines joined by one space, wrapped lines included; `hash_version: 2`, AC-HASH-FULL), with each run of whitespace collapsed to one space. An approval without `hash_version` keeps the old rule: the heading and only the Given/When/Then/And/But lines. Blank lines and comments do not change it. One AC's hash uses only that AC's lines.
 - Besides `specone approve`, the only way into `approved` is the lane switch in CLI-WORKFLOW-AC02. It keeps the existing approval.
 - `approval_stale` (AC02) and the untested-AC errors (AC03) are reported by `specone validate` through a check that `approve.py` registers with validate, because CLI-VALIDATE cannot depend on this spec.
 - The forced override is meant for rare cases: a review fix that changes no behavior (SKILL-REVIEW-AC04) or a verify fix that changes no behavior (SKILL-VERIFY-AC03). Every use is in the history and is counted by `specone metrics record` (CLI-METRICS-AC02).
@@ -101,7 +102,12 @@ A person must approve a spec's acceptance criteria (ACs) before any code is writ
 - 2026-12-04: AC01 missing-`--by` errors include an example approval command (accepted follow-up item 6).
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-07: Amended by PROOF-INPUTS (D0051 item 3): the approval also records `test_hash` and `test_field_hashes`; a changed `test` or `tests` makes it stale.
-- 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): a review or verify fix with no behavior change uses `--no-behavior-change`, not the forced override.
-- 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): the skills never use `--force`; in Claude Code the hook refuses `approve` and `--force` from agents; `specone validate` also warns `waived_blocker`.
+- 2026-12-07: Amended by NO-BEHAVIOR-CHANGE (D0051 item 4): CLI-APPROVE-AC04: a review or verify fix with no behavior change uses `--no-behavior-change`, not the forced override.
+- 2026-12-07: Changed by HUMAN-ONLY (owner-approved, D0051 item 5): CLI-APPROVE-AC04: the skills never use `--force`; in Claude Code the hook refuses `approve` and `--force` from agents; `specone validate` also warns `waived_blocker`.
 - 2026-12-22: AC06 added (owner, v0.31): approve several specs in one command.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-cli-approve.md.
+- 2026-12-23: To be amended by LEGACY-BASELINE (AC01 to AC04): `specone approve --baseline [<ID>...]` records a baseline approval for legacy specs without a move; AC01 changes through `specone amend` after the owner approves LEGACY-BASELINE.
+- 2026-12-23: To be amended by AC-HASH-FULL (AC01, AC02, Constraints): new approvals record `hash_version: 2` and hash each whole clause, wrapped lines included; older approvals keep the old check until approved again. AC01 and AC02 change through `specone amend` after the owner approves AC-HASH-FULL.
+- 2026-12-23: CLI-APPROVE-AC01 amended: LEGACY-BASELINE covers specs whose only record is a baseline approval
+- 2026-12-23: CLI-APPROVE-AC01, CLI-APPROVE-AC02 amended: AC-HASH-FULL: AC01 records hash_version 2; AC02 a changed wrapped clause line of a version 2 approval makes it stale, and previous_hash_version is kept; Constraints name both hash rules
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-approve.md.

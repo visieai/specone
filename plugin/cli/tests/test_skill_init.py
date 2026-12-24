@@ -229,11 +229,12 @@ class SkillTextAC01Test(unittest.TestCase):
     def test_SKILL_INIT_AC01_stack_batch_and_write_after_yes(self) -> None:
         # SKILL-INIT-AC01: one batch of at most 4 questions with suggested answers;
         # stack written with --confirmed only after a yes; kind shown per app.
+        # CLEAR-QUESTIONS-AC04: a safe default test command is stated, not asked.
         flat = normalize(skill_text())
         for needle in (
             "one batch (at most 4 questions)",
             "`<app>: kind <kind>, <detected stack values>`",
-            "Only after a yes",
+            "Set any other test command only after the user gives or confirms it",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)
@@ -472,6 +473,9 @@ class ApprovalAC03Test(TempMixin):
             with self.subTest(needle=needle):
                 self.assertIn(needle, flat)
         self.assertTrue(flat.endswith(shared_blocks()["finish-command"]))
+        # SKILL-INIT-AC03 (amended by FINISH-TOUCHES): a human-only step is shown, never offered.
+        self.assertIn("A human-only step (approve, developer review, a waive) is shown as in", flat)
+        self.assertIn("never offer to run it", flat)
 
     def test_SKILL_INIT_AC03_init_output_matches_template_rule(self) -> None:
         # SKILL-INIT-AC03: every file init writes for drafting (app files and module

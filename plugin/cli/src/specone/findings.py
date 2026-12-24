@@ -2,8 +2,8 @@
 
 Checks reviewer output, merges it into `review.sarif` next to `spec.md`, and
 registers a state guard that refuses moves to `verifying` while a blocker is
-open. `scope` decides what a review covers and `accept` records findings the
-user chose not to fix (SKILL-REVIEW-AC01, AC04). The SARIF file is the
+open. `scope` decides what a review covers (SKILL-REVIEW-AC01) and `waive`
+records the owner's reason type and reason (WAIVE-ONE-AC01). The SARIF file is the
 only store: each result carries the full specone finding under `properties`.
 The check and SARIF functions are public so `audit.py` (CLI-AUDIT) can reuse
 them.
@@ -38,14 +38,18 @@ from specone.project import Project
 from specone.secrets import read_text_bounded
 from specone.spec import SARIF_NAME, Spec, relative
 from specone.state import (
+    REVIEW_ROUND_LIMIT,
     Move,
     Refusal,
+    asked_at,
     find_spec,
     load_state,
     local_file,
     locked,
     now_iso,
+    parse_time,
     register_guard,
+    state_path,
     update_state,
     write_json_atomic,
     write_text_atomic,
@@ -93,9 +97,16 @@ INPUT_FIELDS = (
     "verified",
     "cwe",
     "fix",
+    "drift_ac",
 )
-STATUSES = ("open", "fixed", "waived", "accepted")
-CLOSED = ("waived", "accepted")  # never marked fixed, never reopened (D0034)
+DRIFT_SEVERITIES = ("minor", "nit")  # DRIFT-CHECK-AC02: drift never blocks
+STATUSES = ("open", "fixed", "waived")
+CLOSED = ("waived",)  # never marked fixed, never reopened (D0034)
+# WAIVE-ONE-AC01: the reason types of a waiver, as GitHub code scanning names them.
+WAIVER_TYPES = ("false-positive", "accepted-risk", "wont-fix")
+# WAIVE-ONE-AC04: an older specone stored a finding the owner accepted as `accepted`.
+LEGACY_ACCEPTED = "accepted"
+LEGACY_REASON = "accepted in review"
 
 
 @dataclass(frozen=True)
@@ -176,7 +187,11 @@ def _file_problem(value: object) -> str | None:
 
 
 def _check_one(
-    index: int, item: dict[str, Any], lens: str | None, ac_ids: Collection[str] | None
+    index: int,
+    item: dict[str, Any],
+    lens: str | None,
+    ac_ids: Collection[str] | None,
+    drift_acs: Collection[str] | None = None,
 ) -> Iterator[FieldError]:
     """Checks one finding.
 
@@ -185,6 +200,8 @@ def _check_one(
         item: The finding.
         lens: The expected lens, or None to accept any lens slug.
         ac_ids: The spec's AC IDs, or None to accept any AC-shaped ID.
+        drift_acs: The AC IDs of the project's other specs, or None to accept
+            any AC-shaped `drift_ac` (DRIFT-CHECK-AC02).
 
     Yields:
         One error per failing field.
@@ -232,6 +249,19 @@ def _check_one(
     fix = item.get("fix")
     if fix is not None and not isinstance(fix, str):
         yield FieldError(index, "fix", "must be a string")
+    drift = item.get("drift_ac")
+    if drift is None:
+        return
+    if not isinstance(drift, str) or not AC_ID_RE.match(drift):
+        yield FieldError(index, "drift_ac", "must be an AC ID of another spec, or null")
+    elif item.get("lens") != "spec-compliance":
+        yield FieldError(index, "drift_ac", "is allowed only with lens `spec-compliance`")
+    elif item.get("severity") not in DRIFT_SEVERITIES:
+        yield FieldError(index, "drift_ac", "needs severity `minor` or `nit`; drift never blocks")
+    elif ac_ids is not None and drift in ac_ids:
+        yield FieldError(index, "drift_ac", f"{drift} is an AC of this spec, not another spec")
+    elif drift_acs is not None and drift not in drift_acs:
+        yield FieldError(index, "drift_ac", f"{drift} is not an AC of another spec")
 
 
 MAX_LOCATION_BYTES = 8 * 1024 * 1024
@@ -280,7 +310,7 @@ def check_locations(root: Path, findings: Sequence[dict[str, Any]]) -> list[Fiel
             errors.append(FieldError(index, "file", f"{rel} is a folder, not a file"))
             continue
         line = item.get("line")
-        if not isinstance(line, int) or secrets.is_secret(full.name):
+        if not isinstance(line, int) or secrets.is_secret(full):
             continue
         if not secrets.is_regular_file(full):
             continue
@@ -297,7 +327,11 @@ def check_locations(root: Path, findings: Sequence[dict[str, Any]]) -> list[Fiel
 
 
 def check_findings(
-    items: Sequence[object], *, lens: str | None, ac_ids: Collection[str] | None
+    items: Sequence[object],
+    *,
+    lens: str | None,
+    ac_ids: Collection[str] | None,
+    drift_acs: Collection[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[FieldError]]:
     """Checks reviewer findings.
 
@@ -305,6 +339,7 @@ def check_findings(
         items: The findings from `parse_input`.
         lens: The expected lens, or None to accept any lens slug.
         ac_ids: The spec's AC IDs, or None to accept any AC-shaped ID.
+        drift_acs: The other specs' AC IDs for `drift_ac` (DRIFT-CHECK-AC02).
 
     Returns:
         The normalized findings (every input field present, missing ones
@@ -317,15 +352,52 @@ def check_findings(
         if not isinstance(item, dict):
             errors.append(FieldError(index, "finding", "must be an object"))
             continue
-        found = list(_check_one(index, item, lens, ac_ids))
+        found = list(_check_one(index, item, lens, ac_ids, drift_acs))
         errors.extend(found)
         if not found:
             clean = {key: item.get(key) for key in INPUT_FIELDS}
+            if clean["drift_ac"] is None:
+                del clean["drift_ac"]  # stored only on a drift finding
             for name in ("summary", "evidence", "fix"):
                 if name in clean:
                     clean[name] = secrets.mask_secret_values(clean[name])  # AC01, D0019
             normalized.append(clean)
     return ([] if errors else normalized), errors
+
+
+def duplicate_keys(
+    normalized: Sequence[dict[str, Any]], same_as: Sequence[object]
+) -> list[FieldError]:
+    """Refuses two findings with the same lens, slug, file and ac (INPUT-ROBUST-AC05).
+
+    Args:
+        normalized: The checked findings, one per input item.
+        same_as: The `same_as` of each item; an item with one is left to
+            the `same_as` checks (FINDING-SAME-AS-AC02 `run_collision`).
+
+    Returns:
+        One error per finding whose key an earlier one has, naming both
+        1-based item numbers.
+    """
+    errors: list[FieldError] = []
+    first: dict[tuple[str, str, str, str], int] = {}
+    for index, (item, target) in enumerate(zip(normalized, same_as, strict=True)):
+        if target is not None:
+            continue
+        key = _key(item)
+        if key not in first:
+            first[key] = index
+            continue
+        file = f" and file `{item['file']}`" if item.get("file") else ""
+        errors.append(
+            FieldError(
+                index,
+                "slug",
+                f"items {first[key] + 1} and {index + 1} have the same slug `{item['slug']}`"
+                f"{file}; give each a unique slug or report it once",
+            )
+        )
+    return errors
 
 
 def sarif_result(finding: dict[str, Any]) -> dict[str, Any]:
@@ -353,18 +425,14 @@ def sarif_result(finding: dict[str, Any]) -> dict[str, Any]:
         result["locations"] = [{"physicalLocation": location}]
     if finding.get("status") == "waived":
         waiver = finding.get("waiver") or {}
-        result["suppressions"] = [
-            {"kind": "external", "status": "accepted", "justification": waiver.get("reason", "")}
-        ]
-    elif finding.get("status") == "accepted":
-        acceptance = finding.get("acceptance") or {}
-        result["suppressions"] = [
-            {
-                "kind": "external",
-                "status": "accepted",
-                "justification": f"accepted in review by {acceptance.get('by', '')}",
-            }
-        ]
+        suppression: dict[str, Any] = {
+            "kind": "external",
+            "status": "accepted",
+            "justification": waiver.get("reason", ""),
+        }
+        if waiver.get("type"):  # WAIVE-ONE-AC01: the reason type
+            suppression["properties"] = {"type": waiver["type"]}
+        result["suppressions"] = [suppression]
     result["properties"] = dict(finding)
     return result
 
@@ -467,7 +535,7 @@ def load_findings(spec: Spec) -> list[dict[str, Any]]:
             if (
                 not isinstance(props, dict)
                 or not FINDING_ID_RE.match(str(props.get("id", "")))
-                or props.get("status") not in STATUSES
+                or props.get("status") not in (*STATUSES, LEGACY_ACCEPTED)
                 or props.get("severity") not in SEVERITIES
                 or not isinstance(props.get("lens"), str)
                 or not isinstance(props.get("slug"), str)
@@ -476,9 +544,32 @@ def load_findings(spec: Spec) -> list[dict[str, Any]]:
                 or not isinstance(props.get("acceptance"), (dict, type(None)))
             ):
                 raise bad
-            findings.append(dict(props))
+            findings.append(_upgrade(dict(props)))
     findings.sort(key=lambda f: _number(f["id"]))
     return findings
+
+
+def _upgrade(finding: dict[str, Any]) -> dict[str, Any]:
+    """Reads an old accepted finding as an accepted-risk waiver (WAIVE-ONE-AC04).
+
+    Args:
+        finding: A stored finding as read.
+
+    Returns:
+        The same finding without the old `acceptance` key; an `accepted` one
+        is `waived` with a `waiver` built from that `acceptance`.
+    """
+    acceptance = finding.pop("acceptance", None) or {}
+    if finding["status"] != LEGACY_ACCEPTED:
+        return finding
+    finding["status"] = "waived"
+    finding["waiver"] = {
+        "by": acceptance.get("by"),
+        "at": acceptance.get("at"),
+        "type": "accepted-risk",
+        "reason": LEGACY_REASON,
+    }
+    return finding
 
 
 def _blocker_ids(findings: Sequence[dict[str, Any]]) -> list[str]:
@@ -522,6 +613,32 @@ Baseline = Callable[[dict[str, Any]], dict[str, Any]]
 """Returns a finding's current baseline (FINDINGS-CLOSE)."""
 KeepOpen = Callable[[dict[str, Any]], str | None]
 """Returns why an unreported finding stays open, or None to close it."""
+
+CLAIMABLE = ("file unchanged", "no feature file changed")
+"""The FINDINGS-CLOSE reasons a fixed claim can overcome (FIX-FIRST-AC01)."""
+CLAIM_FIELDS = ("lens", "fixed", "same_as", "evidence", *INPUT_FIELDS)
+"""The fields a fixed claim may carry; only lens, same_as and evidence count (FIX-FIRST-AC02)."""
+
+
+@dataclass(frozen=True)
+class Claims:
+    """The fixed claims of one end review and what decides them (FIX-FIRST-AC01, AC02).
+
+    Attributes:
+        evidence: The masked evidence of each finding this run claims fixed.
+        head: The run's HEAD, or None outside git.
+        clean: Whether the run had no uncommitted feature change.
+        full: Tells whether both end-review lenses are recorded clean at a commit.
+        seen: Gives a finding's last reported commit, or None when unknown.
+        older: Tells whether a commit is an ancestor of HEAD and not HEAD.
+    """
+
+    evidence: Mapping[str, str]
+    head: str | None
+    clean: bool
+    full: Callable[[str], bool]
+    seen: Callable[[dict[str, Any]], str | None]
+    older: Callable[[str], bool]
 
 
 def _check_same_as(
@@ -627,6 +744,7 @@ def merge(
     closer: dict[str, Any],
     kept: list[dict[str, str]],
     same_as: Sequence[str | None],
+    claims: Claims | None = None,
 ) -> tuple[list[dict[str, Any]], list[str], list[str]]:
     """Merges one review run of a lens into the stored findings.
 
@@ -645,6 +763,9 @@ def merge(
         same_as: The checked `same_as` ID of each reported finding, or None,
             aligned with `reported` (FINDING-SAME-AS-AC01). That finding
             takes the reported key and fields.
+        claims: The fixed claims of an end review of an end-review lens, or
+            None (FIX-FIRST): they decide the claimed findings of this lens
+            and settle the other lens's stored claims.
 
     Returns:
         The stored findings, the IDs added and the IDs marked fixed.
@@ -673,10 +794,10 @@ def merge(
                 **item,
                 "status": "open",
                 "first_seen": now,
+                "seen_commit": closer.get("commit"),  # FIX-FIRST-AC01
                 "fixed_at": None,
                 "fixed_by": None,
                 "waiver": None,
-                "acceptance": None,
             }
             if task is not None:
                 current["task"] = task
@@ -688,25 +809,92 @@ def merge(
             continue
         for name in ("severity", "line", "summary", "evidence", "verified", "cwe", "fix"):
             current[name] = item[name]
+        for name in ("drift_ac", "drift_ac_sha256"):  # DRIFT-CHECK-AC03: reset on a report
+            if name in item:
+                current[name] = item[name]
+            else:
+                current.pop(name, None)
         if current["status"] == "fixed":
             current["status"] = "open"
             current["fixed_at"] = None
             current["fixed_by"] = None
         current["baseline"] = baseline_of(current)  # reset on every report
+        current["seen_commit"] = closer.get("commit")  # FIX-FIRST-AC01
+        current.pop("fix_claim", None)  # FIX-FIRST-AC02: a report removes a claim
     fixed: list[str] = []
     for finding in stored:
+        if finding["status"] != "open":
+            continue
         same = finding["lens"] == lens and finding.get("task") == task
-        if same and finding["status"] == "open" and _key(finding) not in seen:
-            reason = keep_open(finding)
-            if reason is not None:
-                kept.append({"id": finding["id"], "reason": reason})
-                continue
-            finding["status"] = "fixed"
-            finding["fixed_at"] = now
-            finding["fixed_by"] = {**closer, "at": now}
-            fixed.append(finding["id"])
+        if same and _key(finding) not in seen:
+            reason, by_claim = _decide(finding, lens, claims, keep_open, now)
+        elif claims is not None and finding.get("fix_claim") is not None and not same:
+            reason, by_claim = _settle(finding, claims)  # the other lens's claim
+        else:
+            continue
+        if reason is not None:
+            kept.append({"id": finding["id"], "reason": reason})
+            continue
+        finding["status"] = "fixed"
+        finding["fixed_at"] = now
+        finding["fixed_by"] = {**closer, "at": now, **({"claim": True} if by_claim else {})}
+        fixed.append(finding["id"])
     stored.sort(key=lambda f: _number(f["id"]))
     return stored, added, fixed
+
+
+def _decide(
+    finding: dict[str, Any],
+    lens: str,
+    claims: Claims | None,
+    keep_open: KeepOpen,
+    now: str,
+) -> tuple[str | None, bool]:
+    """Decides an unreported open finding of this run's lens (FIX-FIRST-AC01, AC02).
+
+    Args:
+        finding: The finding (its `fix_claim` is set or removed here).
+        lens: The lens of this run.
+        claims: The run's fixed claims, or None (a task run, another lens).
+        keep_open: The FINDINGS-CLOSE rule.
+        now: The run's time.
+
+    Returns:
+        Why it stays open (None to close it), and whether a claim closes it.
+    """
+    evidence = claims.evidence.get(finding["id"]) if claims is not None else None
+    finding.pop("fix_claim", None)  # AC02: a run that does not claim it again removes it
+    reason = keep_open(finding)
+    if claims is None or evidence is None or reason not in CLAIMABLE:
+        return reason, False  # unclaimed, its code changed, or unknown: as today
+    if claims.head is None:
+        return "claim needs git", False
+    seen = claims.seen(finding)
+    if seen is None:
+        return "claim needs git", False
+    if not claims.older(seen):
+        return "claim at the reported commit", False
+    if not claims.clean:
+        return "claim dropped", False
+    finding["fix_claim"] = {"lens": lens, "commit": claims.head, "evidence": evidence, "at": now}
+    if claims.full(claims.head):
+        return None, True
+    return "claim waits for the other lens", False
+
+
+def _settle(finding: dict[str, Any], claims: Claims) -> tuple[str | None, bool]:
+    """Settles the other lens's stored claim at this end review (FIX-FIRST-AC01, AC02).
+
+    Returns:
+        None and True when this clean review completes a full two-lens review
+        at the claim's commit; else `claim dropped`, with the claim removed.
+    """
+    claim = finding.get("fix_claim")
+    commit = claim.get("commit") if isinstance(claim, dict) else None
+    if claims.clean and commit is not None and commit == claims.head and claims.full(commit):
+        return None, True
+    finding.pop("fix_claim", None)
+    return "claim dropped", False
 
 
 def load_last_review(spec: Spec) -> dict[str, Any] | None:
@@ -823,8 +1011,8 @@ def _write(
 def _major_guard(move: Move) -> list[Refusal]:
     """Refuses `done` while a major finding is open (AC03, owner plan C.5 and C.6).
 
-    A major finding is fixed before going on; `findings accept` (the owner's
-    choice) or `findings waive` closes it.
+    A major finding is fixed before going on, or the owner closes it with
+    `findings waive` (WAIVE-ONE-AC03).
 
     Args:
         move: The requested move.
@@ -848,9 +1036,8 @@ def _major_guard(move: Move) -> list[Refusal]:
         Refusal(
             "open_majors",
             f"open major findings: {', '.join(ids)}; fix them and run the review again, or "
-            f"close one with `specone findings accept {move.spec.id} {ids[0]}` "
-            f"(the owner's choice) or `specone findings waive {move.spec.id} {ids[0]} "
-            "--reason <text>`",
+            f"the owner closes one with `specone findings waive {move.spec.id} {ids[0]} "
+            "--type <type> --reason <text>`",
             True,
         )
     ]
@@ -955,19 +1142,19 @@ def _blocker_guard(move: Move) -> list[Refusal]:
         Refusal(
             "open_blockers",
             f"open blocker findings: {', '.join(ids)}; fix them, or run "
-            f"`specone findings waive {move.spec.id} {ids[0]} --reason <text>`",
+            f"`specone findings waive {move.spec.id} {ids[0]} --type <type> --reason <text>`",
             False,
         )
     ]
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone findings add|waive|accept|list|scope`.
+    """Registers `specone findings add|waive|list|scope`; `accept` only refuses (WAIVE-ONE-AC03).
 
     Args:
         subparsers: The top-level subparsers object.
     """
-    parser = add_command(subparsers, "findings", "record, waive or accept review findings")
+    parser = add_command(subparsers, "findings", "record or waive review findings")
     actions = parser.add_subparsers(dest="findings_action", metavar="<action>", required=True)
     add = actions.add_parser(
         "add", parents=[global_flags()], help="record the findings of one review lens"
@@ -990,21 +1177,20 @@ def register(subparsers: Subparsers) -> None:
         metavar="N",
         help="review of plan task N only; the last full review stays as it is",
     )
-    waive = actions.add_parser("waive", parents=[global_flags()], help="waive a finding")
+    waive = actions.add_parser(
+        "waive", parents=[global_flags()], help="waive findings with a reason type and a reason"
+    )
     waive.add_argument("id", metavar="ID", help="spec ID or folder name")
-    waive.add_argument("finding", help="finding ID, for example F1")
-    waive.add_argument("--by", help="who waives it (default: git config user.name)")
-    waive.add_argument("--reason", required=True, help="why it is waived (`-` reads stdin)")
-    accept = actions.add_parser(
-        "accept",
-        parents=[global_flags()],
-        help="record findings the user chose not to fix (blockers cannot be accepted)",
+    waive.add_argument(
+        "findings", nargs="+", metavar="finding", help="finding IDs, for example F1 F2"
     )
-    accept.add_argument("id", metavar="ID", help="spec ID or folder name")
-    accept.add_argument(
-        "findings", nargs="+", metavar="finding", help="finding IDs, for example F2"
-    )
-    accept.add_argument("--by", help="who accepts them (default: git config user.name)")
+    waive.add_argument("--type", help=f"the reason type: {', '.join(WAIVER_TYPES)}")
+    waive.add_argument("--by", help="who waives them (default: git config user.name)")
+    waive.add_argument("--reason", required=True, help="why they are waived (`-` reads stdin)")
+    # WAIVE-ONE-AC03: removed; no `help`, so `--help` does not list it. It only refuses.
+    accept = actions.add_parser("accept", parents=[global_flags()])
+    accept.add_argument("words", nargs="*")
+    accept.add_argument("--by")  # an old command line still gets the waive command
     shown = actions.add_parser(
         "list", parents=[global_flags()], help="print the stored findings and their status"
     )
@@ -1030,11 +1216,17 @@ def register(subparsers: Subparsers) -> None:
             "matched red run), without secret files; with no base it exits 1"
         ),
     )
+    synced = actions.add_parser(
+        "synced",
+        parents=[global_flags()],
+        help="record a clean spec sync at HEAD (used by the review and verify steps)",
+    )
+    synced.add_argument("id", metavar="ID", help="spec ID or folder name")
     parser.set_defaults(run=run)
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone findings add|waive|accept|list|scope`.
+    """Runs `specone findings add|waive|list|scope`.
 
     Args:
         args: The parsed arguments.
@@ -1047,14 +1239,16 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         UsageError: For a bad lens name, an empty `--reason`, or no `--by` and no
             usable git name.
         SpeconeError: For unreadable input, a corrupt SARIF file, or a finding
-            that cannot be waived or accepted.
+            that cannot be waived.
     """
     action = args.findings_action
     if action == "add":
         if args.lens not in KNOWN_LENSES:  # FIX-BATCH-AC01: refuse before anything is recorded
             known = ", ".join(KNOWN_LENSES)
             raise UsageError(f"unknown_lens: --lens {args.lens!r} is not one of {known}")
-        spec = find_spec(project, args.id, writes=True)
+        spec = find_spec(project, args.id)
+        # JSON-CONTRACT-AC05: an unreadable state.json fails before review.sarif is written.
+        load_state(project, str(spec.id), spec=spec)
         lock = _local_file(project, spec)
         task = _task_arg(args.task)
         dirty = task is None and bool(dirty_feature_files(project, spec))
@@ -1076,7 +1270,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         return result
     if action == "list":  # HUMAN-ONLY-AC05: the skills check a waiver the owner ran
         spec = find_spec(project, args.id)
-        return _result(spec, load_findings(spec), counts=False)
+        return _result(spec, load_findings(spec), counts=False, waivers=True)
+    if action == "accept":
+        raise UsageError(_accept_removed(args.words))
     if action == "scope":
         task = _task_arg(args.task)
         if args.full and (task is not None or args.base is not None):
@@ -1085,18 +1281,35 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if task is not None and args.base is not None:
             raise UsageError("--task and --base cannot be used together")
         return _scope(project, find_spec(project, args.id), args.base, task, full=args.full)
+    if action == "synced":
+        return _record_sync(project, find_spec(project, args.id))
+    if args.type not in WAIVER_TYPES:  # WAIVE-ONE-AC01: checked before anything is read
+        shown = "missing" if args.type is None else repr(args.type)
+        raise UsageError(f"--type is {shown}; use one of {', '.join(WAIVER_TYPES)}")
     by = _owner_name(args, project)
-    if action == "accept":
-        spec = find_spec(project, args.id, writes=True)
-        return _accept(spec, args.findings, by, _local_file(project, spec))
     if not args.reason.strip():
         raise UsageError("--reason must not be empty")
-    spec = find_spec(project, args.id, writes=True)
-    return _waive(spec, args.finding, by, args.reason, _local_file(project, spec))
+    spec = find_spec(project, args.id)
+    return _waive(spec, args.findings, by, args.reason, args.type, _local_file(project, spec))
+
+
+def _accept_removed(words: Sequence[str]) -> str:
+    """The refusal of the removed `findings accept`, naming the waive command (WAIVE-ONE-AC03).
+
+    Args:
+        words: The typed words after `accept`: the spec ID, then the findings.
+    """
+    typed = [w for w in words if not w.startswith("-")]
+    spec_id = typed[0] if typed else "<ID>"
+    found = " ".join(typed[1:]) or "<finding>..."
+    return (
+        "this command was removed; run "
+        f"`specone findings waive {spec_id} {found} --type accepted-risk --reason <text>`"
+    )
 
 
 def _owner_name(args: argparse.Namespace, project: Project) -> str:
-    """Picks who waives or accepts: a non-blank `--by`, else the git name (HUMAN-COMMANDS-AC01).
+    """Picks who waives: a non-blank `--by`, else the git name (HUMAN-COMMANDS-AC01).
 
     Raises:
         UsageError: When `--by` is missing or blank and there is no usable git name.
@@ -1105,11 +1318,10 @@ def _owner_name(args: argparse.Namespace, project: Project) -> str:
 
     by = (args.by or "").strip() or (git_identity(project)["name"] or "").strip()
     if not by:
-        action = args.findings_action
-        rest = f"{args.finding} --reason <text>" if action == "waive" else args.findings[0]
+        found = " ".join(args.findings)
         raise UsageError(
-            f"--by needs a name; for example: specone findings {action} {args.id} {rest} "
-            '--by "Your Name"'
+            f"--by needs a name; for example: specone findings waive {args.id} {found} "
+            f'--type {args.type} --reason <text> --by "Your Name"'
         )
     return by
 
@@ -1159,7 +1371,7 @@ def _read_input(source: str) -> str:
             return data.decode("utf-8")
         except UnicodeDecodeError as err:
             raise SpeconeError(f"findings input: stdin is not UTF-8 text: {err}") from err
-    if secrets.is_secret(Path(source).name):
+    if secrets.is_secret(os.path.abspath(source)):
         raise SpeconeError(f"--input {source}: the name matches the secret denylist; not opened")
     try:
         return secrets.read_text_bounded(Path(source), limit)
@@ -1177,9 +1389,10 @@ def _result(
     errors: Sequence[FieldError] = (),
     added: Sequence[str] = (),
     fixed: Sequence[str] = (),
-    accepted: Sequence[str] = (),
     counts: bool = True,
+    waivers: bool = False,
     kept_open: Sequence[dict[str, str]] = (),
+    task_round: dict[str, Any] | None = None,
 ) -> Result:
     """Builds the `specone.findings/1` result.
 
@@ -1189,28 +1402,31 @@ def _result(
         errors: Field errors (exit 1 when any).
         added: IDs added by this run.
         fixed: IDs marked fixed by this run.
-        accepted: IDs accepted by this call.
         counts: Whether the text names the added and fixed counts (false for
             a waiver, which adds and fixes nothing).
+        waivers: Whether the text lists each waived finding with its type
+            and reason (`findings list`, WAIVE-ONE-AC02).
         kept_open: `{id, reason}` of the findings this run kept open
             (FINDINGS-CLOSE-AC01).
+        task_round: The task review's fix rounds (REVIEW-LOOP-AC01), only with `--task`.
 
     Returns:
         The result.
     """
     blockers = _blocker_ids(findings)
-    data = {
+    data: dict[str, Any] = {
         "id": spec.id,
         "file": _sarif_rel(spec),
         "errors": [e.to_dict() for e in errors],
         "added": list(added),
         "fixed": list(fixed),
-        "accepted": list(accepted),
         "kept_open": [dict(k) for k in kept_open],
         # Every finding says which review closed it, or null (FINDINGS-CLOSE-AC04).
         "findings": [{**f, "fixed_by": f.get("fixed_by")} for f in findings],
         "open_blockers": blockers,
     }
+    if task_round is not None:
+        data["task_round"] = task_round
     if errors:
         lines = [
             f"finding {'' if e.index is None else e.index + 1}: {e.field}: {e.message}"
@@ -1227,6 +1443,19 @@ def _result(
         lines = [line]
         if blockers:
             lines.append(f"open blockers: {', '.join(blockers)}")
+        if waivers:  # WAIVE-ONE-AC02: the type next to the reason
+            for item in findings:
+                if item["status"] == "waived":
+                    waiver = item.get("waiver") or {}
+                    lines.append(
+                        f"{item['id']} waived ({waiver.get('type') or 'untyped'}) by "
+                        f"{waiver.get('by')}: {waiver.get('reason')}"
+                    )
+        if task_round is not None and task_round["limit_reached"]:
+            lines.append(
+                f"task {task_round['task']}: {task_round['fix_rounds']} fix rounds and still "
+                f"open: {', '.join(task_round['open'])}; ask the owner"
+            )
     return Result("specone.findings/1", data, 1 if errors else 0, "\n".join(lines))
 
 
@@ -1273,7 +1502,7 @@ def _file_sha256(root: Path, rel: str) -> str | None:
         return UNREADABLE
     try:
         info = path.stat()
-        if secrets.is_secret(posix.name) or secrets.is_secret(path.name):
+        if secrets.is_secret(posix) or secrets.is_secret(path):
             return f"size:{info.st_size}:mtime:{info.st_mtime_ns}"
         if info.st_size > MAX_LOCATION_BYTES:
             return f"size:{info.st_size}:mtime:{info.st_mtime_ns}"
@@ -1334,11 +1563,9 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
     has_file = isinstance(rel, str) and bool(rel)
     if has_file and _file_sha256(project.root, str(rel)) in (OUTSIDE, UNREADABLE):
         return "unknown"  # checked before git (FIX-BATCH-THREE-AC01, AC03)
-    before = f"--before={first_seen}"
-    found = secrets.git(project.root, "log", "-1", "-z", "--format=%H", before, "HEAD")
-    if found is None:  # FIX-BATCH-THREE-AC02: a failure is not "no commit"
+    commit = _commit_before(project.root, first_seen)
+    if commit is None:  # FIX-BATCH-THREE-AC02: a failure is not "no commit"
         return "close" if _no_git_history(project.root) else "unknown"
-    commit = next((n for n in os.fsdecode(found).split("\0") if n), "")  # a `-z` listing
     if not secrets.COMMIT_RE.fullmatch(commit):
         return "close"
     args = ["--literal-pathspecs", "diff", "--name-only", "-z", "--relative", commit, "--"]
@@ -1361,6 +1588,34 @@ def _older_changed(project: Project, spec: Spec, finding: dict[str, Any]) -> str
     dirty = [n for n in files if n != own]
     changed = any(n != own and not not_proof_file(n, specs) for n in names) or bool(dirty)
     return "changed" if changed else "unchanged"
+
+
+def _commit_before(root: Path, first_seen: str) -> str | None:
+    """The last commit of HEAD at or before `first_seen` (FINDINGS-CLOSE-AC06).
+
+    Returns:
+        The commit, `""` when there is none, or None when git fails.
+    """
+    found = secrets.git(root, "log", "-1", "-z", "--format=%H", f"--before={first_seen}", "HEAD")
+    if found is None:
+        return None
+    return next((n for n in os.fsdecode(found).split("\0") if n), "")  # a `-z` listing
+
+
+def _seen_commit(root: Path, finding: dict[str, Any]) -> str | None:
+    """The commit where a finding was last reported (FIX-FIRST-AC01).
+
+    `seen_commit`, or for a finding without it the commit FINDINGS-CLOSE-AC06
+    finds from `first_seen`; None when neither is known.
+    """
+    seen = finding.get("seen_commit")
+    if isinstance(seen, str) and secrets.COMMIT_RE.fullmatch(seen):
+        return seen
+    first_seen = finding.get("first_seen")
+    if not isinstance(first_seen, str) or not first_seen or first_seen.startswith("-"):
+        return None
+    commit = _commit_before(root, first_seen)
+    return commit if commit and secrets.COMMIT_RE.fullmatch(commit) else None
 
 
 def _no_git_history(root: Path) -> bool:
@@ -1387,10 +1642,37 @@ def _valid_baseline(stored: object, key: str) -> bool:
     return isinstance(value, str) and bool(re.fullmatch(r"[0-9a-f]{64}|size:\d+:mtime:\d+", value))
 
 
+def _other_ac_hashes(project: Project, spec: Spec) -> dict[str, str]:
+    """The AC hash of every AC of the project's other specs (DRIFT-CHECK-AC02, AC03)."""
+    from specone.approve import ac_hash  # approve imports modules that import this one
+    from specone.spec import load_specs
+
+    own = str(spec.id).upper()
+    return {
+        ac.id: ac_hash(ac)
+        for other in load_specs(project)[0]
+        if other.id and str(other.id).upper() != own
+        for ac in other.acs
+        if ac.id is not None
+    }
+
+
 def _keep_open(project: Project, spec: Spec, baseline_of: Baseline) -> KeepOpen:
-    """Returns the close rule of one run (FINDINGS-CLOSE-AC01 to AC03, AC06)."""
+    """Returns the close rule of one run (FINDINGS-CLOSE-AC01 to AC03, AC06).
+
+    A `drift_ac` finding also closes when that AC's text changed since the
+    report that stored `drift_ac_sha256` (DRIFT-CHECK-AC03).
+    """
+    hashes: dict[str, str] | None = None
 
     def keep_open(finding: dict[str, Any]) -> str | None:
+        nonlocal hashes
+        drift, stored = finding.get("drift_ac"), finding.get("drift_ac_sha256")
+        if isinstance(drift, str) and isinstance(stored, str):
+            if hashes is None:
+                hashes = _other_ac_hashes(project, spec)
+            if hashes.get(drift) != stored:
+                return None
         has_file = isinstance(finding.get("file"), str) and bool(finding.get("file"))
         unchanged = "file unchanged" if has_file else "no feature file changed"
         if "baseline" not in finding:
@@ -1438,18 +1720,33 @@ def _add(
     Returns:
         The result; nothing is written when a field is invalid.
     """
-    items = parse_input(text)
-    same_as: list[object] = []  # input only, never stored (FINDING-SAME-AS)
-    for item in items:  # `lens` defaults to --lens
+    every = parse_input(text)
+    for item in every:  # `lens` defaults to --lens
         if isinstance(item, dict) and "lens" not in item:
             item["lens"] = lens
+    # FIX-FIRST-AC02: fixed claims are split from the reported findings first.
+    items, where, claims, errors = _split_claims(every, lens, task)
+    same_as: list[object] = []  # input only, never stored (FINDING-SAME-AS)
+    for item in items:
         same_as.append(item.pop("same_as", None) if isinstance(item, dict) else None)
     ac_ids = [ac.id for ac in spec.acs if ac.id is not None]
-    reported, errors = check_findings(items, lens=lens, ac_ids=ac_ids)
-    if not errors and root is not None:
-        errors = check_locations(root, reported)
+    # DRIFT-CHECK-AC02: the other specs are read only when a finding names drift.
+    drifts = any(isinstance(i, dict) and i.get("drift_ac") is not None for i in items)
+    others = _other_ac_hashes(project, spec) if drifts else {}
+    reported, found = check_findings(items, lens=lens, ac_ids=ac_ids, drift_acs=others)
+    for item in reported:
+        if "drift_ac" in item:
+            item["drift_ac_sha256"] = others[item["drift_ac"]]
+    if not found:  # INPUT-ROBUST-AC05: one key twice in one input is refused
+        found = duplicate_keys(reported, same_as)
+    if not found and not errors and root is not None:
+        found = check_locations(root, reported)
+    errors += [
+        FieldError(where[e.index] if e.index is not None else None, e.field, e.message)
+        for e in found
+    ]
     if errors:
-        return _result(spec, load_findings(spec), errors=errors)
+        return _result(spec, load_findings(spec), errors=sorted(errors, key=_error_order))
     head = secrets.git_text(root, "rev-parse", "--verify", "-q", "HEAD") if root else None
     last_review: dict[str, Any] | None = {
         "commit": head,
@@ -1461,12 +1758,16 @@ def _add(
         previous = load_last_review(spec)
         if task is not None and head is None:
             last_review = previous
-        elif task is not None:
+        elif task is not None and head is not None:
             # The commit of each task review, so the CLI can check the review
             # next to the build (owner plan C.6, recheck round 3).
             kept_tasks = previous.get("task_reviews") if previous else None
             reviews = dict(kept_tasks) if isinstance(kept_tasks, dict) else {}
-            last_review = {**(previous or {}), "task_reviews": {**reviews, task: head}}
+            last_review = {
+                **(previous or {}),
+                "task_reviews": {**reviews, task: head},
+                "task_rounds": _add_round(previous, task, head),
+            }
         else:
             # The commit of each lens's last review (owner plan C.6): done needs
             # every end-review lens at HEAD, not just one.
@@ -1488,10 +1789,20 @@ def _add(
             tasks = previous.get("task_reviews") if previous else None
             if isinstance(tasks, dict):
                 last_review["task_reviews"] = dict(tasks)
+            rounds = previous.get("task_rounds") if previous else None
+            if isinstance(rounds, dict):
+                last_review["task_rounds"] = dict(rounds)
         kept_open: list[dict[str, str]] = []
         baseline_of = _baseline(project, _feature_state(project, spec, head))
         stored = load_findings(spec)
         same_ids = _check_same_as(stored, reported, same_as, lens, task)
+        bad = _check_claim_targets(stored, claims, lens, reported, same_ids)
+        if bad:
+            return _result(spec, stored, errors=bad)
+        evidence = {cast(str, item["same_as"]): item["evidence"] for _, item in claims}
+        settled = None
+        if task is None and lens in END_REVIEW_LENSES:
+            settled = _claims_of(project, head, dirty, last_review, evidence)
         stored, added, fixed = merge(
             stored,
             reported,
@@ -1502,45 +1813,270 @@ def _add(
             closer={"lens": lens, "task": task, "commit": head},
             kept=kept_open,
             same_as=same_ids,
+            claims=settled,
         )
         _write(spec, stored, last_review)
-    return _result(spec, stored, added=added, fixed=fixed, kept_open=kept_open)
+    task_round = None
+    if task is not None:
+        task_round = _task_round(project, spec, last_review, stored, task)
+    return _result(
+        spec, stored, added=added, fixed=fixed, kept_open=kept_open, task_round=task_round
+    )
 
 
-def _waive(spec: Spec, finding_id: str, by: str, reason: str, lock: Path | None = None) -> Result:
-    """Waives one finding.
+def _round_items(last_review: dict[str, Any] | None, task: str) -> list[dict[str, str]]:
+    """The stored `{commit, at}` items of one task's reviews; anything else counts as empty."""
+    rounds = last_review.get("task_rounds") if last_review else None
+    items = rounds.get(task) if isinstance(rounds, dict) else None
+    if not isinstance(items, list):
+        return []
+    return [
+        {"commit": i["commit"], "at": i["at"]}
+        for i in items
+        if isinstance(i, dict) and isinstance(i.get("commit"), str) and isinstance(i.get("at"), str)
+    ]
+
+
+def _add_round(
+    previous: dict[str, Any] | None, task: str, head: str
+) -> dict[str, list[dict[str, str]]]:
+    """`task_rounds` with one more item for the task when HEAD is new (REVIEW-LOOP-AC01).
+
+    Another lens of the same round (the same HEAD) adds nothing.
+    """
+    rounds = previous.get("task_rounds") if previous else None
+    names = [str(k) for k in rounds] if isinstance(rounds, dict) else []
+    kept = {name: _round_items(previous, name) for name in names}
+    items = kept.get(task, [])
+    if not items or items[-1]["commit"] != head:
+        items = [*items, {"commit": head, "at": now_iso()}]
+    return {**kept, task: items}
+
+
+def _task_round(
+    project: Project,
+    spec: Spec,
+    last_review: dict[str, Any] | None,
+    stored: Sequence[dict[str, Any]],
+    task: str,
+) -> dict[str, Any]:
+    """The `task_round` of a task review's result (REVIEW-LOOP-AC01).
+
+    `fix_rounds` counts the task's review items but the first that were added
+    after the last move into `approved` and after the latest metrics
+    `question` with step `implement`.
+    """
+    state = load_state(project, cast(str, spec.id), spec=spec)
+    cutoffs = [asked_at(project, state, "implement")]
+    approved = [h for h in state.get("history") or [] if isinstance(h, dict)]
+    approved = [h for h in approved if h.get("to") == "approved"]
+    if approved:
+        cutoffs.append(parse_time(approved[-1].get("at")))
+    cutoff = max((c for c in cutoffs if c is not None), default=None)
+    fix_rounds = 0
+    for item in _round_items(last_review, task)[1:]:
+        when = parse_time(item["at"])
+        if cutoff is None or (when is not None and when > cutoff):
+            fix_rounds += 1
+    open_ids = [
+        f["id"]
+        for f in stored
+        if f.get("task") == task and f["status"] == "open" and f["severity"] in ("blocker", "major")
+    ]
+    return {
+        "task": task,
+        "fix_rounds": fix_rounds,
+        "open": open_ids,
+        "limit_reached": fix_rounds >= REVIEW_ROUND_LIMIT and bool(open_ids),
+    }
+
+
+def _error_order(error: FieldError) -> int:
+    return -1 if error.index is None else error.index
+
+
+def _split_claims(
+    items: Sequence[object], lens: str, task: str | None
+) -> tuple[list[object], list[int], list[tuple[int, dict[str, Any]]], list[FieldError]]:
+    """Splits fixed claims from the reported findings (FIX-FIRST-AC02).
+
+    An item with `"fixed": true` is a claim; `false` or null is a normal
+    finding (the field is dropped); anything else is refused. A claim needs
+    `same_as` and a non-empty `evidence`, and no `--task`.
+
+    Args:
+        items: The parsed input, `lens` already defaulted.
+        lens: The lens of this run.
+        task: The plan task of a per-task review, or None.
+
+    Returns:
+        The other items, the input index of each, the claims with their
+        input index (evidence masked), and the claim errors.
+    """
+    rest: list[object] = []
+    where: list[int] = []
+    claims: list[tuple[int, dict[str, Any]]] = []
+    errors: list[FieldError] = []
+    for index, item in enumerate(items):
+        flag = item.pop("fixed", None) if isinstance(item, dict) else None
+        if not isinstance(item, dict) or flag is None or flag is False:
+            rest.append(item)
+            where.append(index)
+            continue
+        problem = _claim_problem(item, flag, lens, task)
+        if problem is not None:
+            errors.append(FieldError(index, "fixed", problem))
+            continue
+        item["evidence"] = secrets.mask_secret_values(item["evidence"])
+        claims.append((index, item))
+    return rest, where, claims, errors
+
+
+def _claim_problem(item: dict[str, Any], flag: object, lens: str, task: str | None) -> str | None:
+    """Says what is wrong with one fixed claim before the store is read (FIX-FIRST-AC02)."""
+    if flag is not True:
+        return "must be true, false or null"
+    if task is not None:
+        return "a fixed claim is not allowed in a --task review"
+    if lens not in END_REVIEW_LENSES:
+        return f"a fixed claim needs lens {' or '.join(END_REVIEW_LENSES)}"
+    unknown = sorted(str(k) for k in item if k not in CLAIM_FIELDS)
+    if unknown:
+        return f"a fixed claim has unknown field(s) {', '.join(unknown)}"
+    if item.get("lens") != lens:
+        return f"a fixed claim has lens {item.get('lens')!r} but --lens is {lens!r}"
+    value = item.get("same_as")
+    if not isinstance(value, str) or not FINDING_ID_RE.fullmatch(value):
+        return "a fixed claim needs `same_as`, the F<number> of the open finding"
+    if not _is_text(item.get("evidence")):
+        return "a fixed claim needs a non-empty `evidence` of what its file:line shows now"
+    return None
+
+
+def _check_claim_targets(
+    stored: Sequence[dict[str, Any]],
+    claims: Sequence[tuple[int, dict[str, Any]]],
+    lens: str,
+    reported: Sequence[dict[str, Any]],
+    same_ids: Sequence[str | None],
+) -> list[FieldError]:
+    """Checks that each claim names an open end-review finding of this lens (FIX-FIRST-AC02).
+
+    A finding claimed twice, or claimed and reported in the same run, is refused.
+    """
+    by_id = {f["id"]: f for f in stored}
+    reported_ids = {i for i in same_ids if i is not None}
+    keys = {_key(item) for item in reported}
+    used: set[str] = set()
+    errors: list[FieldError] = []
+    for index, item in claims:
+        target_id = cast(str, item["same_as"])
+        target = by_id.get(target_id)
+        if target is None or target["status"] != "open":
+            state = "no stored finding" if target is None else f"{target['status']}, not open"
+            errors.append(FieldError(index, "fixed", f"same_as {target_id}: {state}"))
+        elif target["lens"] != lens or target.get("task") is not None:
+            message = f"same_as {target_id} is not an end-review finding of lens {lens}"
+            errors.append(FieldError(index, "fixed", message))
+        elif target_id in used or target_id in reported_ids or _key(target) in keys:
+            message = f"same_as {target_id} is claimed or reported twice in this run"
+            errors.append(FieldError(index, "fixed", message))
+        used.add(target_id)
+    return errors
+
+
+def _claims_of(
+    project: Project,
+    head: str | None,
+    dirty: bool,
+    last_review: dict[str, Any] | None,
+    evidence: Mapping[str, str],
+) -> Claims:
+    """Builds the claim rule of one end review (FIX-FIRST-AC01, AC02).
+
+    Args:
+        project: The project.
+        head: The run's HEAD, or None.
+        dirty: Whether feature files had uncommitted changes.
+        last_review: The last review record this run writes.
+        evidence: The masked evidence of each finding claimed in this run.
+
+    Returns:
+        The rule `merge` applies.
+    """
+    record = last_review or {}
+    lenses = record.get("lenses")
+    lenses = lenses if isinstance(lenses, dict) else {}
+    dirty_lenses = record.get("dirty_lenses")
+    dirty_set = set(dirty_lenses) if isinstance(dirty_lenses, list) else set()
+
+    def full(commit: str) -> bool:
+        clean = not dirty_set & set(END_REVIEW_LENSES)
+        return clean and all(lenses.get(name) == commit for name in END_REVIEW_LENSES)
+
+    def older(commit: str) -> bool:
+        return head is not None and _strictly_older(project.root, commit, head)
+
+    return Claims(
+        evidence=evidence,
+        head=head,
+        clean=not dirty,
+        full=full,
+        seen=lambda finding: _seen_commit(project.root, finding),
+        older=older,
+    )
+
+
+def _waive(
+    spec: Spec,
+    finding_ids: Sequence[str],
+    by: str,
+    reason: str,
+    kind: str,
+    lock: Path | None = None,
+) -> Result:
+    """Waives one or more findings with one reason type and reason (WAIVE-ONE-AC01).
+
+    All or nothing: every ID is checked before any finding changes; an ID
+    named twice is waived once.
 
     Args:
         spec: The spec.
-        finding_id: The finding ID.
-        by: Who waives it.
+        finding_ids: The finding IDs, in the order given.
+        by: Who waives them.
         reason: Why.
+        kind: The reason type, one of `WAIVER_TYPES`.
         lock: The path whose `.lock` guards the SARIF file (default: next to it).
 
     Returns:
         The result.
 
     Raises:
-        SpeconeError: When the finding is unknown or already fixed.
+        SpeconeError: When a finding is unknown, fixed or already waived.
     """
+    ids = list(dict.fromkeys(finding_ids))
     load_findings(spec)  # a damaged file is refused before the lock file is made
     with locked(lock or sarif_path(spec)):
         stored = load_findings(spec)
-        finding = _find(stored, finding_id, "waive")
-        _refuse_closed(finding)
-        finding["status"] = "waived"
-        finding["waiver"] = {
-            "by": secrets.mask_secret_values(by),
-            "reason": secrets.mask_secret_values(reason),
-            "at": now_iso(),
-        }
+        chosen = [_find(stored, fid, "waive") for fid in ids]
+        for finding in chosen:
+            _refuse_closed(finding)
+        at = now_iso()
+        for finding in chosen:
+            finding["status"] = "waived"
+            finding["waiver"] = {
+                "by": secrets.mask_secret_values(by),
+                "reason": secrets.mask_secret_values(reason),
+                "type": kind,
+                "at": at,
+            }
         _write(spec, stored, load_last_review(spec))
     result = _result(spec, stored, counts=False)
     return Result(
         result.schema,
         result.data,
         result.exit_code,
-        f"{spec.id}: {finding_id} waived by {by}\n{result.text}",
+        f"{spec.id}: {', '.join(ids)} waived ({kind}) by {by}\n{result.text}",
     )
 
 
@@ -1550,7 +2086,7 @@ def _find(stored: Sequence[dict[str, Any]], finding_id: str, verb: str) -> dict[
     Args:
         stored: The stored findings.
         finding_id: The finding ID.
-        verb: `waive` or `accept`, for the message.
+        verb: `waive`, for the message.
 
     Returns:
         The finding.
@@ -1567,7 +2103,7 @@ def _find(stored: Sequence[dict[str, Any]], finding_id: str, verb: str) -> dict[
 
 
 def _refuse_closed(finding: dict[str, Any]) -> None:
-    """Refuses a finding that is already waived or accepted.
+    """Refuses a finding that is already waived (an old accepted one included, WAIVE-ONE-AC04).
 
     Args:
         finding: The stored finding.
@@ -1581,55 +2117,6 @@ def _refuse_closed(finding: dict[str, Any]) -> None:
             f"finding {finding['id']} is already waived by {old.get('by')} on {old.get('at')}: "
             f"{old.get('reason')}"
         )
-    if finding["status"] == "accepted":
-        old = finding.get("acceptance") or {}
-        raise SpeconeError(
-            f"finding {finding['id']} is already accepted by {old.get('by')} on {old.get('at')}"
-        )
-
-
-def _accept(spec: Spec, finding_ids: Sequence[str], by: str, lock: Path | None = None) -> Result:
-    """Records findings the user chose not to fix (SKILL-REVIEW-AC04).
-
-    All or nothing: every ID is checked before any finding changes. A blocker
-    is refused, so only `waive` with the user's reason clears one (AC05).
-
-    Args:
-        spec: The spec.
-        finding_ids: The finding IDs, in the order given.
-        by: Who accepts them.
-        lock: The path whose `.lock` guards the SARIF file (default: next to it).
-
-    Returns:
-        The result with `accepted` set.
-
-    Raises:
-        SpeconeError: When an ID is unknown, fixed, waived, accepted or a blocker.
-    """
-    ids = list(dict.fromkeys(finding_ids))
-    load_findings(spec)  # a damaged file is refused before the lock file is made
-    with locked(lock or sarif_path(spec)):
-        stored = load_findings(spec)
-        chosen = [_find(stored, fid, "accept") for fid in ids]
-        for finding in chosen:
-            _refuse_closed(finding)
-            if finding["severity"] == "blocker":
-                raise SpeconeError(
-                    f"finding {finding['id']} is a blocker: fix it, or waive it with the "
-                    "user's reason"
-                )
-        at = now_iso()
-        for finding in chosen:
-            finding["status"] = "accepted"
-            finding["acceptance"] = {"by": by, "at": at}
-        _write(spec, stored, load_last_review(spec))
-    result = _result(spec, stored, accepted=ids, counts=False)
-    return Result(
-        result.schema,
-        result.data,
-        result.exit_code,
-        f"{spec.id}: {', '.join(ids)} accepted by {by}\n{result.text}",
-    )
 
 
 def _base(
@@ -1827,6 +2314,8 @@ def _diff_text(root: Path, base: str | None, files: Sequence[str], has_head: boo
             "--no-color",
             "--no-ext-diff",
             "--no-textconv",
+            "--src-prefix=a/",
+            "--dst-prefix=b/",
             ref,
             "--",
             *tracked,
@@ -1875,6 +2364,435 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
 
 
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+
+def review_paths(project: Project, commit: object, end: str | None = None) -> list[str] | None:
+    """Lists the paths changed since a review commit (REVIEW-REUSE-AC02).
+
+    Rename detection is off, so a rename lists its old and new path. The done
+    guard's runtime-file check and `review_untouched` share one list, so each
+    commit costs one `git diff` (REVIEW-REUSE-AC03).
+
+    Args:
+        project: The project.
+        commit: The review commit.
+        end: The last commit (the done guard's HEAD), or None for the
+            working tree plus untracked files (`findings scope`).
+
+    Returns:
+        Sorted root-relative POSIX paths, or None for a bad commit or when
+        `git diff` fails (for example the commit is gone after a rebase).
+    """
+    from specone.context import _status_paths  # context imports this module
+
+    if not isinstance(commit, str) or not secrets.COMMIT_RE.fullmatch(commit):
+        return None  # never pass a state-file value to git as an option
+    args = ["diff", "--name-only", "-z", "--no-renames", "--relative", commit]
+    out = secrets.git(project.root, *args, *([end] if end is not None else []))
+    if out is None:
+        return None
+    found = {os.fsdecode(raw) for raw in out.split(b"\0") if raw}
+    if end is None:
+        prefix = os.fsdecode(secrets.git(project.root, "rev-parse", "--show-prefix") or b"")
+        status = _status_paths(project, prefix.strip())
+        if status is None:
+            return None
+        found |= status
+    return sorted(found)
+
+
+def _entry_matcher(project: Project, entry: str) -> Callable[[str], bool]:
+    """Matches paths under one `code` or `tests` entry (REVIEW-REUSE-AC01).
+
+    As `module_files`: a path exactly, a folder everything below it, a glob
+    by its pattern; a plain entry also matches everything below
+    `<entry>/`, whether or not that folder exists. Case-sensitive.
+    """
+    from specone.context import _folder_glob  # context imports this module
+    from specone.trace import compile_glob
+
+    glob = compile_glob(_folder_glob(project, entry))
+    if any(c in entry for c in "*?["):
+        return glob.fullmatch
+    plain = entry.rstrip("/")
+    return lambda name: name == plain or name.startswith(f"{plain}/") or glob.fullmatch(name)
+
+
+def _entries_at(project: Project, spec: Spec, commit: str) -> list[list[str]] | None:
+    """The spec's `code` and `tests` lists in its `spec.md` at a commit, or None."""
+    from specone.spec import parse_spec
+
+    raw = secrets.git(project.root, "show", f"{commit}:./{spec.rel_path}")
+    if raw is None:
+        return None
+    text = raw.decode("utf-8", errors="replace")
+    parsed = parse_spec(text, spec.path, project.root)
+    return [parsed.list_field("code"), parsed.list_field("tests")]
+
+
+def review_untouched(
+    project: Project, spec: Spec, commit: str, end: str | None, paths: Sequence[str]
+) -> bool:
+    """Tells whether changed paths leave a reviewed spec's files alone (REVIEW-SKIP).
+
+    `findings scope` (committed plus working-tree paths), the done guard (the
+    review commit to HEAD) and the spec sync all ask this, so they never
+    disagree (REVIEW-REUSE-AC03, REVIEW-SKIP-AC03). The caller has checked
+    that the ACs and test fields are unchanged (`same_review_spec`).
+
+    Args:
+        project: The project.
+        spec: The spec.
+        commit: The review commit the paths start from.
+        end: The last commit, or None for the working tree.
+        paths: Every path changed since `commit` (`review_paths`).
+
+    Returns:
+        True when no path counts: none changed (besides runtime files,
+        `review.sarif` and the spec's `spec.md`, `pr.md` and `changes/*.md`),
+        or, with good entries equal to those at `commit`, none is a secret
+        file, `.specone/config.toml` or a kept file by REVIEW-SCOPE-AC02 from
+        `commit` (REVIEW-SKIP-AC01). Uncommitted files count only when kept
+        by another mark, or as any feature file for a spec with no entries
+        (REVIEW-SKIP-AC02).
+    """
+    from specone.context import secret_renames  # context imports this module
+
+    specs = relative(project.specs_dir, project.root)
+    sarif = _sarif_rel(spec)
+    folder = relative(spec.path.parent, project.root).rstrip("/") + "/"
+
+    def done_file(name: str) -> bool:
+        rest = name[len(folder) :].split("/") if name.startswith(folder) else []
+        return rest in (["spec.md"], ["pr.md"]) or (
+            len(rest) == 2 and rest[0] == "changes" and rest[1].endswith(".md")
+        )
+
+    names = [p for p in paths if p != sarif and not not_proof_file(p, specs) and not done_file(p)]
+    if not names:
+        return True
+    code, tests = spec.list_field("code"), spec.list_field("tests")
+    for entry in (*code, *tests):
+        posix = PurePosixPath(entry)
+        if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
+            return False
+    if CONFIG_FILE in names or _entries_at(project, spec, commit) != [code, tests]:
+        return False
+    if any(secrets.is_secret(p) for p in paths):
+        return False
+    # REVIEW-SKIP-AC01, AC02: no kept file from the review commit; a failed
+    # git call keeps every file. Uncommitted work alone counts only when the
+    # spec has no entries to tell its owner by (and never for the done guard).
+    # The cheap checks come first; the rename diff runs last (QA-MASS-AC05).
+    keep_uncommitted = end is None and not code and not tests
+    kept, _left_out = _kept_files(
+        project, spec, commit, names, keep_uncommitted=keep_uncommitted, first=True
+    )
+    if kept:
+        return False
+    renames = secrets.memo(  # the same for every spec of one `next` run (QA-MASS-AC05)
+        ("secret_renames", str(project.root), commit, end, tuple(paths)),
+        lambda: secret_renames(project, commit, end, paths),
+    )
+    return not renames
+
+
+MAX_AC_SCAN_BYTES = 8 * 1024 * 1024
+"""A larger changed file is not read for AC IDs (REVIEW-SCOPE-AC02)."""
+
+_SCOPE_RE = re.compile(r"^[a-z]+\(([^)]*)\)!?: ", re.IGNORECASE)
+
+
+def _commit_files(root: Path, *args: str) -> list[tuple[bool, str, list[str]]] | None:
+    """Lists commits with their subjects and changed files (`git log`).
+
+    Args:
+        root: The project root.
+        *args: The range and options after `git log`.
+
+    Returns:
+        (is a merge, subject, root-relative files) per commit, or None when
+        git fails. With `--cc`, a merge lists only its own conflict fixes.
+    """
+    fmt = "--format=%x1e%P%x00%s"
+    out = secrets.git(root, "log", "--no-renames", "--name-only", "-z", "--relative", fmt, *args)
+    if out is None:
+        return None
+    found: list[tuple[bool, str, list[str]]] = []
+    for record in os.fsdecode(out).split("\x1e")[1:]:
+        parents, subject, *files = record.split("\0")
+        if files:  # git puts a newline between the format and the first path
+            files[0] = files[0].removeprefix("\n")
+        names = [p for p in files if p]
+        found.append((len(parents.split()) > 1, subject, names))
+    return found
+
+
+def _scope_names(subject: str) -> set[str]:
+    """The upper-cased names in a subject's Conventional Commits scope, or none."""
+    match = _SCOPE_RE.match(subject)
+    if match is None:
+        return set()
+    return {name.strip().upper() for name in match.group(1).split(",") if name.strip()}
+
+
+def _file_ac_refs(root: Path, rel: str) -> set[str]:
+    """The AC IDs a file's content names (as `specone trace`).
+
+    A secret file is never opened; a file over 8 MB, a folder or a missing
+    file names none.
+    """
+    from specone.trace import find_ac_refs
+
+    if secrets.is_secret(rel):
+        return set()
+    try:
+        data = secrets.read_bounded(root / rel, MAX_AC_SCAN_BYTES)
+    except OSError:
+        return set()
+    if len(data) > MAX_AC_SCAN_BYTES or b"AC" not in data:
+        return set()
+    text = data.decode("utf-8", errors="replace")
+    return {ref for line in text.splitlines() if "AC" in line for ref in find_ac_refs(line)}
+
+
+def _names_ac(root: Path, rel: str, ac_ids: Collection[str]) -> bool:
+    """Tells whether a file's content names one of the AC IDs (as `specone trace`)."""
+    refs = secrets.memo(("ac_refs", str(root), rel), lambda: _file_ac_refs(root, rel))
+    return not refs.isdisjoint(ac_ids)
+
+
+def _hunk_refs(diff: str) -> dict[str, set[str]]:
+    """The AC IDs named in each file's diff hunks, changed and context lines (DRIFT-CHECK-AC01).
+
+    Args:
+        diff: The review diff text (`_diff_text`).
+
+    Returns:
+        Root-relative path to the AC IDs its hunk lines name; a path whose
+        header cannot be read (a quoted name) is left out.
+    """
+    from specone.trace import find_ac_refs
+
+    found: dict[str, set[str]] = {}
+    name: str | None = None
+    in_hunk = False
+    for line in diff.splitlines():
+        # A `\ No newline at end of file` line stays inside the hunk.
+        if in_hunk and line[:1] in (" ", "+", "-", "\\"):
+            if name is not None and "AC" in line:
+                found.setdefault(name, set()).update(find_ac_refs(line))
+            continue
+        in_hunk = line.startswith("@@")
+        if line.startswith(("diff --git ", "new file ")):
+            name = None
+        elif line.startswith(("--- a/", "+++ b/")):
+            name = line[6:].rstrip("\t")
+    return found
+
+
+def _approved_acs(project: Project, other: Spec) -> bool:
+    """Tells whether another spec has approved ACs (DRIFT-CHECK-AC01).
+
+    An `approval` in its state, or `status: active`; never a `deprecated`
+    spec, nor one whose state is `draft`, `spec_review` or `cancelled`, nor
+    one whose state file cannot be read.
+    """
+    if other.status == "deprecated":
+        return False
+    path = state_path(project, cast(str, other.id), spec=other)
+    if not path.exists():
+        return other.status == "active"
+    try:
+        state = load_state(project, cast(str, other.id), spec=other, path=path)
+    except SpeconeError:
+        return False
+    if state.get("state") in ("draft", "spec_review", "cancelled"):
+        return False
+    return bool(state.get("approval")) or other.status == "active"
+
+
+def _other_specs(
+    project: Project, spec: Spec, kept: Sequence[str], diff: str
+) -> list[dict[str, Any]]:
+    """Lists the other specs whose files the review's kept files are (DRIFT-CHECK-AC01).
+
+    A file is another spec X's when X's `code` or `tests` entries match it
+    (as `specone map`) or its content names one of X's AC IDs. Secret files
+    and files in the specs folder never match.
+
+    Args:
+        project: The project.
+        spec: The spec under review, never listed.
+        kept: The kept changed files, without secret files.
+        diff: The review diff text of those files.
+
+    Returns:
+        `{id, file, files, acs}` per approved other spec, sorted by ID; `acs`
+        are X's ACs named in the matched files' hunks, else in the files,
+        else all of them.
+    """
+    from specone.map import map_files
+    from specone.spec import load_specs
+
+    root = project.root
+    specs = relative(project.specs_dir, root).rstrip("/") + "/"
+    files = [p for p in kept if not secrets.is_secret(p) and not p.startswith(specs)]
+    if not files:
+        return []
+    own = str(spec.id).upper()
+    others = sorted(
+        (s for s in load_specs(project)[0] if s.id and str(s.id).upper() != own),
+        key=lambda s: str(s.id),
+    )
+    by_entry = {row["file"]: set(row["specs"]) for row in map_files(files, others)["files"]}
+    refs = {p: _file_ac_refs(root, p) for p in files}
+    hunks = _hunk_refs(diff)
+    rows: list[dict[str, Any]] = []
+    for other in others:
+        acs = [ac for ac in other.acs if ac.id is not None]
+        ids = {cast(str, ac.id) for ac in acs}
+        matched = [p for p in files if str(other.id) in by_entry.get(p, ()) or refs[p] & ids]
+        if not matched or not _approved_acs(project, other):
+            continue
+        named = set().union(*(hunks.get(p, set()) for p in matched)) & ids
+        named = named or set().union(*(refs[p] for p in matched)) & ids or ids
+        rows.append(
+            {
+                "id": other.id,
+                "file": other.rel_path,
+                "files": matched,
+                "acs": [{"id": ac.id, "title": ac.title} for ac in acs if ac.id in named],
+            }
+        )
+    return rows
+
+
+def _kept_files(
+    project: Project,
+    spec: Spec,
+    base: str | None,
+    changed: Sequence[str],
+    *,
+    keep_uncommitted: bool = True,
+    first: bool = False,
+) -> tuple[list[str], int]:
+    """Keeps the changed files that belong to the spec or to no spec (REVIEW-SCOPE-AC02).
+
+    A file is left out only when it was changed only by commits whose subject
+    scope names other specs of the project. Any failed git call keeps every file.
+
+    Args:
+        project: The project.
+        spec: The spec under review.
+        base: The review base, or None.
+        changed: Every changed file of the default review scope.
+        keep_uncommitted: Keep every uncommitted or untracked file (the
+            review diff); False keeps one only by another mark (REVIEW-SKIP-AC02).
+        first: Stop at the first file kept by a cheap mark (`review_untouched`
+            asks only whether any is kept; QA-MASS-AC05).
+
+    Returns:
+        The kept files, in order, and the count of the files left out.
+    """
+    from specone.context import _status_paths  # context imports this module
+    from specone.spec import load_specs
+
+    everything = (list(changed), 0)
+    root = project.root
+    if base is None or not secrets.COMMIT_RE.fullmatch(base) or not changed:
+        return everything
+    entries = [*spec.list_field("code"), *spec.list_field("tests")]
+    for entry in entries:
+        posix = PurePosixPath(entry)
+        if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
+            return everything
+    own = str(spec.id).upper()
+    since = secrets.memo(
+        ("commits", str(root), base), lambda: _commit_files(root, "--cc", f"{base}..HEAD")
+    )
+    if since is None:
+        return everything
+    known = {str(s.id).upper() for s in load_specs(project)[0] if s.id}
+    marked = {CONFIG_FILE} | {
+        str(f.get("file")) for f in load_findings(spec) if f["status"] == "open"
+    }
+    for merge, subject, files in since:
+        if merge or not _scope_names(subject) & known:
+            marked.update(files)
+    folder = relative(spec.path.parent, root).rstrip("/") + "/"
+    matchers = [_entry_matcher(project, entry) for entry in entries]
+
+    def direct(p: str) -> bool:
+        return p in marked or p.startswith(folder) or any(match(p) for match in matchers)
+
+    if first and (hit := next((p for p in changed if direct(p)), None)) is not None:
+        return [hit], len(changed) - 1  # one kept file answers `review_untouched`
+    recent = secrets.memo(("commits", str(root)), lambda: _commit_files(root, "-n", "2000", "HEAD"))
+    prefix = secrets.git(root, "rev-parse", "--show-prefix")
+    status = _status_paths(project, os.fsdecode(prefix or b"").strip())
+    if recent is None or prefix is None or status is None:
+        return everything
+    marked |= set(status) if keep_uncommitted else set()
+    for _merge, subject, files in recent:
+        if own in _scope_names(subject):
+            marked.update(files)
+    ac_ids = {ac.id for ac in spec.acs if ac.id}
+    kept = [p for p in changed if direct(p) or _names_ac(root, p, ac_ids)]
+    return kept, len(changed) - len(kept)
+
+
+def _sync_reuse(project: Project, spec: Spec, ac_sha: str) -> bool:
+    """Tells whether the recorded clean sync still holds (EARLY-SYNC-AC01).
+
+    The rule `reuse` uses (`review_untouched`, REVIEW-SKIP-AC03), from
+    `last_sync`'s commit to the working tree, with the same AC hash.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        ac_sha: The spec's current AC hash (`spec_ac_sha256`).
+
+    Returns:
+        False with no `last_sync`, another AC hash, a failed `git diff`, or a
+        change in the spec's own files since that commit.
+    """
+    last = load_state(project, cast(str, spec.id)).get("last_sync")
+    if not isinstance(last, dict) or last.get("ac_sha256") != ac_sha:
+        return False
+    commit = last.get("commit")
+    paths = review_paths(project, commit)  # None for a bad or missing commit
+    return paths is not None and review_untouched(project, spec, cast(str, commit), None, paths)
+
+
+def _record_sync(project: Project, spec: Spec) -> Result:
+    """Writes `last_sync` for a clean spec sync at HEAD (EARLY-SYNC-AC02).
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        The `specone.findings-sync/1` result.
+
+    Raises:
+        SpeconeError: With no commit (also outside git), or with uncommitted
+            changes in the spec's own files; then nothing is written.
+    """
+    spec_id = cast(str, spec.id)
+    head = secrets.git_text(project.root, "rev-parse", "--verify", "-q", "HEAD")
+    if head is None:
+        raise SpeconeError("no commit yet: a clean sync is recorded at a commit; nothing recorded")
+    paths = review_paths(project, head)
+    if paths is None or not review_untouched(project, spec, head, None, paths):
+        raise SpeconeError(
+            "the spec's own files have uncommitted changes: commit them, then sync again; "
+            "nothing recorded"
+        )
+    record = {"commit": head, "ac_sha256": spec_ac_sha256(spec), "at": now_iso()}
+    update_state(project, spec_id, lambda s: s.update(last_sync=record))
+    data = {"id": spec_id, "last_sync": record}
+    return Result("specone.findings-sync/1", data, 0, f"{spec_id}: clean spec sync recorded")
 
 
 def _scope(
@@ -1931,7 +2849,7 @@ def _scope(
         changed = [
             p for p in changed_files(project, base, include_config=True) or [] if p != sarif_rel
         ]
-        reuse_ok = True
+        reuse_ok = option is None  # REVIEW-REUSE-AC02: `--base` never reuses
         name = f"{spec_id}.review.diff"
     else:
         base, end = task_range(project, spec, task)
@@ -1947,11 +2865,23 @@ def _scope(
     # HARDENING-AC01: a rename or copy touching a secret file hides both paths.
     renamed = secret_renames(project, base, end if task is not None else None, changed)
     changed = sorted(set(changed) | renamed)
-    secret = [p for p in changed if p in renamed or secrets.is_secret(PurePosixPath(p).name)]
+    secret = [p for p in changed if p in renamed or secrets.is_secret(p)]
+    left_out = 0
+    if not full and task is None:
+        # REVIEW-SCOPE-AC01: other specs' files leave the default review;
+        # `secret_files` above still names every changed secret file.
+        changed, left_out = _kept_files(project, spec, base, changed)
     shown = [p for p in changed if p not in secret]
-    reuse = reuse_ok and last is not None and not changed and not spec_changed
+    reuse = False
+    if reuse_ok and last is not None and not spec_changed:
+        # REVIEW-REUSE-AC01, AC02: every path since the review commit, renames
+        # with both paths; a failed `git diff` (commit gone) never reuses.
+        since = review_paths(project, last.get("commit"))
+        commit = cast(str, last.get("commit"))
+        reuse = since is not None and review_untouched(project, spec, commit, None, since)
     diff_path = local_file(project, name)
     diff_rel: str | None = None
+    text = ""
     if shown:
         diff_path.parent.mkdir(parents=True, exist_ok=True)
         text = (
@@ -1968,10 +2898,15 @@ def _scope(
         diff_rel = diff_path.relative_to(root).as_posix()
     elif diff_path.exists():
         diff_path.unlink()
+    # DRIFT-CHECK-AC01: other specs whose files the default review's kept files are.
+    other_specs = _other_specs(project, spec, shown, text) if not full and task is None else []
+    # EARLY-SYNC-AC01: reuse a clean sync while no own file and no AC changed.
+    sync_reuse = full and _sync_reuse(project, spec, spec_ac_sha256(spec))
     keep = ("id", "lens", "severity", "slug", "file", "line", "summary")
     open_findings = [
         {key: f.get(key) for key in keep} for f in load_findings(spec) if f["status"] == "open"
     ]
+    warnings = [w for w in (secrets.config_warning(secrets.current_rules()),) if w]
     data = {
         "id": spec_id,
         "head": head,
@@ -1980,24 +2915,37 @@ def _scope(
         "task": task,
         "end": end,
         "changed_files": changed,
+        "left_out": left_out,
         "secret_files": secret,
         "diff_file": diff_rel,
         "spec_changed": spec_changed,
         "reuse": reuse,
         "last_review": last,
         "open_findings": open_findings,
+        "sync_reuse": sync_reuse,
+        "other_specs": other_specs,
+        "warnings": warnings,
     }
     lines = [f"{spec_id}: review from {base or 'uncommitted changes only'}"]
     if base_from:
         lines[0] += f" ({base_from})"
-    if reuse:
+    if reuse and (changed or left_out):
+        lines.append("no change to this spec's files since the last review; reuse its result")
+    elif reuse:
         lines.append("nothing changed since the last review; reuse its result")
     elif not changed:
         lines.append("nothing to review")
     else:
         lines.append(f"{len(changed)} changed file(s); diff: {diff_rel or 'none'}")
+    if left_out:
+        lines.append(f"{left_out} file(s) left out: changed only by other specs' commits")
+    if other_specs:
+        lines.append(f"other specs touched: {', '.join(str(o['id']) for o in other_specs)}")
     if secret:
         lines.append(f"secret files (path only): {', '.join(secret)}")
+    if sync_reuse:
+        lines.append("spec sync reused (no change since the clean sync)")
     if open_findings:
         lines.append(f"open findings: {', '.join(str(f['id']) for f in open_findings)}")
+    lines += [f"warning: {w['code']}: {w['message']}" for w in warnings]
     return Result("specone.findings-scope/1", data, 0, "\n".join(lines))

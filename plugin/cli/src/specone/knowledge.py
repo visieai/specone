@@ -135,7 +135,7 @@ def _exists(
             continue
         if not inside or not full.exists():
             continue  # never probe a file outside the root (a symlink or app path)
-        if line is None or is_secret(full.name) or full.is_dir():
+        if line is None or is_secret(full) or full.is_dir():
             return True  # a secret file is never opened (CLI-PROJECT-AC03)
         counts = {} if counts is None else counts
         if full not in counts:

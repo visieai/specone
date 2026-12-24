@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.state-merge/1",
+  "description": "Output of `specone state merge <base> <ours> <theirs> <path> --json`, the git merge driver for `state.json` (STATE-MERGE-AC03). Exit 0 merged, 1 left in conflict with git's line merge in the ours file.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "specone.state-merge/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "merged": {
+      "type": "boolean",
+      "description": "True when the merged record was written to the ours file"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Why the files stay in conflict, first reason first; empty when merged"
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "merged",
+    "reasons"
+  ],
+  "additionalProperties": false
+}

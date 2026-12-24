@@ -235,6 +235,9 @@ class AddAC01Test(MetricsCase):
             ["--tokens", "abc"],
             ["--tokens", ""],
             ["--question", ""],
+            # CLI-METRICS-AC01 (amended by FINISH-TOUCHES): above 10^15 is a usage error.
+            ["--tokens", str(10**15 + 1)],
+            ["--tokens", "5", "--agents", str(10**15 + 1)],
         ]
         for args in bad:
             with self.subTest(args=args):

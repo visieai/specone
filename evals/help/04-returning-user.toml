@@ -4,7 +4,7 @@ name = "04-returning-user"
 skill = "help"
 covers = ["SKILL-HELP-AC01"]
 fixture = "node-npm-next"
-description = "A user returns in a fresh session to a spec left in implementing; line 1 of help says it continues its build and the last line is its Next step (COMMAND-CONSISTENCY-AC01)."
+description = "A user returns in a fresh session to a spec left in implementing; help names no step to take now: it lists the commands and ends with the status line, which shows the next step (COMMAND-CONSISTENCY-AC01, WAIVE-ONE-AC06)."
 runs = 5
 pass_rate = 0.8
 
@@ -19,17 +19,23 @@ say = ["::new-session::/specone:help"]
 [[checks]]
 kind = "tool_call"
 tool = "Bash"
-match = 'specone"?\s+next\b.*--json'
-min = 1
-
-[[checks]]
-kind = "next_step"
-position = "last"
+match = 'specone"?\s+next\b.*'
+max = 0
 
 [[checks]]
 kind = "transcript"
 where = "final"
-match = '\A\s*[^\n]*continue from implementing[^\n]*\n(?s:.*)\nNext: `/specone:spec TODO-IMPORTANT`\s*\Z'
+match = '\A\s*-[^\n]*/specone:spec <idea>'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+match = '\nSee what to do next: `/specone:status`\s*\Z'
+
+[[checks]]
+kind = "transcript"
+where = "final"
+not_match = '(?m)^\s*Next:'
 
 [[checks]]
 kind = "transcript"

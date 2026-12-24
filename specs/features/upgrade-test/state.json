@@ -1,0 +1,549 @@
+{
+  "schema_version": 1,
+  "id": "UPGRADE-TEST",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T17:55:27Z",
+    "hash": "4574f35c0c3bf82dfb35fedd85f1f4203bdff9b3723ea7d8ab56a57b4385af63",
+    "ac_hashes": {
+      "UPGRADE-TEST-AC01": "08e45479475f8a407a75fa4f695878e1bf83f2513c649174e14e8f397f778fad",
+      "UPGRADE-TEST-AC02": "19486e7bc00c218c2ac52cafb49ca71175b73a21e273f2fb582c5d514583a724",
+      "UPGRADE-TEST-AC03": "ae7c0225837d49566a157ef264349e256a127002aefaa5ad01b41b8fd8d0dd4b",
+      "UPGRADE-TEST-AC04": "95683bb04307cfd0099f37179ebec5ec65ed04b75c2afb5946db0e54fe0b629e"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "cd plugin/cli && PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_upgrade_release",
+      "command_sha256": "9829590c54039b301a2d694740319f234fe6c28193d25d63f4380bbb505fdd73",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": false,
+      "commit": "b792954b2072ecdf7b6a548865b6b47a0dfb9769",
+      "dirty": true,
+      "duration_s": 0.018,
+      "started_at": "2026-12-22T16:35:36Z",
+      "output_tail": "/bin/sh: line 0: cd: plugin/cli: No such file or directory\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_upgrade_release",
+      "command_sha256": "7d39e6190566080eccf9848c17b8b2b768709591ce640e2dc2d2988f36067a17",
+      "cwd": "plugin/cli",
+      "exit_code": 1,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b792954b2072ecdf7b6a548865b6b47a0dfb9769",
+      "dirty": true,
+      "duration_s": 7.186,
+      "started_at": "2026-12-22T16:35:40Z",
+      "output_tail": ".FF......\n======================================================================\nFAIL: test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history (tests.test_upgrade_release.FailClosedTest.test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history) (job='check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_release.py\", line 360, in test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        any(re.fullmatch(r\"fetch-depth:\\s*0\", k) for k in self.checkout(job)),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"the {job} job checkout has no fetch-depth: 0\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : the check job checkout has no fetch-depth: 0\n\n======================================================================\nFAIL: test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history (tests.test_upgrade_release.FailClosedTest.test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history) (job='os-tests')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_release.py\", line 360, in test_UPGRADE_TEST_AC04_check_and_os_tests_fetch_full_history\n    self.assertTrue(\n    ~~~~~~~~~~~~~~~^\n        any(re.fullmatch(r\"fetch-depth:\\s*0\", k) for k in self.checkout(job)),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        f\"the {job} job checkout has no fetch-depth: 0\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: False is not true : the os-tests job checkout has no fetch-depth: 0\n\n----------------------------------------------------------------------\nRan 8 tests in 7.052s\n\nFAILED (failures=2)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_upgrade_release",
+      "command_sha256": "7d39e6190566080eccf9848c17b8b2b768709591ce640e2dc2d2988f36067a17",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6d3759ff4282cb79762bc22b28b18c13274d6ff3",
+      "dirty": true,
+      "duration_s": 6.515,
+      "started_at": "2026-12-22T16:36:26Z",
+      "output_tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 6.390s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "PYTHONPATH=src ../../.venv/bin/python -m unittest tests.test_upgrade_release",
+      "command_sha256": "7d39e6190566080eccf9848c17b8b2b768709591ce640e2dc2d2988f36067a17",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "407611a64bd10bbf8dc559af26e3edb50e52dd36",
+      "dirty": false,
+      "duration_s": 5.902,
+      "started_at": "2026-12-22T16:38:26Z",
+      "output_tail": ".....previous release v0.31.0; it ships the same skills as HEAD, so every item is unchanged\n...\n----------------------------------------------------------------------\nRan 8 tests in 5.776s\n\nOK\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "407611a64bd10bbf8dc559af26e3edb50e52dd36",
+      "dirty": false,
+      "duration_s": 137.482,
+      "started_at": "2026-12-22T16:39:06Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 156 modules, 4248 tests, 10 workers\n10 slowest tests:\n20.96s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n15.96s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n12.33s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n12.26s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n9.49s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n8.77s cli: tests.test_skill_spec_review.CliContractAC03Test.test_SKILL_SPEC_REVIEW_AC03_reopen_moves_by_state\n7.90s cli: tests.test_skill_implement.CliContractAC05Test.test_SKILL_IMPLEMENT_AC05_green_same_command\n7.71s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n7.28s cli: tests.test_skill_plan.CliContractAC02Test.test_SKILL_PLAN_AC02_revision_rule_never_weaker_than_guard\n7.20s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c7001d69a67a586d349eb0524c27ab73cbee926e",
+      "dirty": false,
+      "duration_s": 197.921,
+      "started_at": "2026-12-22T23:55:34Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_upgrade_release (exit 1) ====\n.....previous release v0.31.0\nF..\n======================================================================\nFAIL: test_UPGRADE_TEST_AC01_previous_release_upgrades_with_update_never_conflict (tests.test_upgrade_release.UpgradeFromPreviousReleaseTest.test_UPGRADE_TEST_AC01_previous_release_upgrades_with_update_never_conflict)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_release.py\", line 295, in test_UPGRADE_TEST_AC01_previous_release_upgrades_with_update_never_conflict\n    self.assertEqual(stray, [], f\"{note}: init changed more than skills and config\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['.specone/.gitignore'] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n'.specone/.gitignore'\n\n- ['.specone/.gitignore']\n+ [] : previous release v0.31.0: init changed more than skills and config\n\n----------------------------------------------------------------------\nRan 8 tests in 9.335s\n\nFAILED (failures=1)\nFAILED: 1 of 170 modules failed (170 modules, 4562 tests, 10 workers)\n10 slowest tests:\n18.20s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n15.09s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n14.79s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n14.57s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n14.49s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n13.27s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n13.05s cli: tests.test_fast_start.FastStartAC02Test.test_FAST_START_AC02_help_errors_and_flags_unchanged\n12.83s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n11.37s review: tests.test_eval_suite.StabilitySequenceTest.test_EVAL_SUITE_AC03_reuse_on_sequence_posts_nothing_new\n11.26s cli: tests.test_review_reuse.NoReuseAC02Test.test_REVIEW_REUSE_AC02_owned_or_folder_change\nmake: *** [test] Error 1\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ff2e7d319944d12f6217982b5bd3db7da61612f2",
+      "dirty": false,
+      "duration_s": 114.457,
+      "started_at": "2026-12-23T00:16:03Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 170 modules, 4562 tests, 10 workers\n10 slowest tests:\n14.87s review: tests.test_eval_suite.RealSpeconeContractTest.test_EVAL_SUITE_AC01_shipped_corpus_reads_with_real_specone\n10.67s cli: tests.test_skill_fix.ScenarioTest.test_SKILL_FIX_AC02_eval_setup_runs\n10.57s cli: tests.test_skill_build.ScenarioTest.test_SKILL_BUILD_AC02_eval_setup_runs\n7.91s cli: tests.test_branch_base.FallbackAC03Test.test_BRANCH_BASE_AC03_malformed_branch_base_uses_merge_base\n7.79s cli: tests.test_done_shared_files.ReviewFollowsReuseAC02Test.test_DONE_SHARED_FILES_AC02_done_guard_agrees_with_scope\n7.75s cli: tests.test_skill_done.ScenarioTest.test_SKILL_DONE_AC04_waiver_scenario_setup_runs\n7.65s review: tests.test_eval_suite.SuiteEdgeTest.test_EVAL_SUITE_AC05_perfect_baseline_does_not_pass_a_failing_primary\n7.60s cli: tests.test_done_shared_files.OtherFilesStaleVerifyAC02Test.test_DONE_SHARED_FILES_AC02_skip_proven_runs_again\n6.22s cli: tests.test_skill_implement.SeedContractTest.test_SKILL_IMPLEMENT_AC02_seeds_validate\n6.11s cli: tests.test_hardening.TestrunLimitsTest.test_CLI_WORKFLOW_AC04_timeout_holds_when_grandchild_keeps_pipe\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "05d568a750eff9ab9eab8839e5e9f69a64411926",
+      "dirty": false,
+      "duration_s": 211.54,
+      "started_at": "2026-12-23T08:44:46Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 194 modules, 4919 tests, 7 workers (load 3.7 on 10 CPUs)\n",
+      "move_index": 18,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-TEST",
+      "command_sha256": "ddaad97798338ad52dcd3f06e1cc60f4b2d0c6dfe57bd36e1220e71b73b6dd05",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "09555c8f7d0d50c81e623d95c475d8c3b79d5f25",
+      "dirty": false,
+      "duration_s": 4.586,
+      "started_at": "2026-12-23T11:40:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-TEST\"\nOK: 2 modules, 16 tests, 7 workers (load 3.9 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-TEST",
+      "command_sha256": "ddaad97798338ad52dcd3f06e1cc60f4b2d0c6dfe57bd36e1220e71b73b6dd05",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6fb3479dfaedbb3f7ba80e63ddc4e3da1f15884e",
+      "dirty": false,
+      "duration_s": 5.026,
+      "started_at": "2026-12-23T18:08:50Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-TEST\"\nOK: 2 modules, 17 tests, 5 workers (load 7.9 on 10 CPUs)\n",
+      "move_index": 30,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "102b6d566501c376e73fc2b4322d8e6042b97a23",
+      "duration_s": 359.012,
+      "started_at": "2026-12-24T00:45:07Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 32,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "7465594eb29e93cf8faa8057921faf4b01faf803",
+      "duration_s": 302.254,
+      "started_at": "2026-12-24T05:43:00Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 32,
+      "proven_by": "AC-HASH-FULL"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-22T13:49:31Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-22T14:02:26Z",
+      "by": "specone",
+      "note": "spec review findings applied",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T14:12:07Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T16:32:40Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T16:32:40Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-22T16:41:28Z",
+      "by": "specone",
+      "note": "review fix F1: test output only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-22T16:41:29Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-22T19:30:33Z",
+      "by": "specone",
+      "note": "owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-22T19:30:54Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-22T23:54:05Z",
+      "by": "specone",
+      "note": "plan",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-22T23:54:05Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T00:18:34Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T00:31:09Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T00:59:40Z",
+      "by": "claude",
+      "note": "CI-FETCH-TAGS: AC04 now names the one-tag fetch (scripts/fetch_release_tag.py) instead of fetch-depth: 0, and the new no-tag message",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "spec_review",
+      "at": "2026-12-23T05:46:41Z",
+      "by": "specone",
+      "note": "AC01: the porcelain list also allows .claude/settings.json, where SECRET-LIST-AC08 appends the new deny rules (owner decision 2026-12-23)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T07:29:29Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T08:44:46Z",
+      "by": "specone",
+      "note": "amended; plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T08:44:46Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T08:48:18Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; full suite green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T09:24:12Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T11:13:07Z",
+      "by": "specone",
+      "note": "AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:07Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T11:40:14Z",
+      "by": "specone",
+      "note": "amended; plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T11:40:14Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T11:40:19Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:14:17Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T17:54:50Z",
+      "by": "specone",
+      "note": "v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T17:55:27Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T18:08:50Z",
+      "by": "specone",
+      "note": "amended; plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T18:08:50Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T18:08:55Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on the final-audit fix branches (failing test commit, then fix; see git log); owner-approved AC amends 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T18:16:55Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:10:58Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "6ee2ca6f5697749f513931d7250ad18d3ebe985a",
+    "at": "2026-12-24T05:36:01Z"
+  },
+  "previous_ac_hashes": {
+    "UPGRADE-TEST-AC01": "08e45479475f8a407a75fa4f695878e1bf83f2513c649174e14e8f397f778fad",
+    "UPGRADE-TEST-AC02": "19486e7bc00c218c2ac52cafb49ca71175b73a21e273f2fb582c5d514583a724",
+    "UPGRADE-TEST-AC03": "ae7c0225837d49566a157ef264349e256a127002aefaa5ad01b41b8fd8d0dd4b",
+    "UPGRADE-TEST-AC04": "8d055e7e4ce8d151d544e8d11112e294cc3c7eff5e4a70c8e7c9064678d2add1"
+  },
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:15:55Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 32
+  }
+}

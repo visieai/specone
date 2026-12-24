@@ -808,7 +808,7 @@ class ReportsIgnoredAC07Test(Case):
         # FIX-DEPS-INIT-AC07: a file that already has every line is left byte-identical.
         root = self.base()
         self.assertEqual(self.init(root)[0], 0, "first init exit code")
-        full = "# mine\nreports/\n*.lock\nstate/\n*.handoff.md\n"
+        full = "# mine\nreports/\n*.lock\nstate/\n*.handoff.md\nbackup/\n"
         (root / GITIGNORE).write_text(full, encoding="utf-8")
         code, payload, _all = self.init(root)
         self.assertEqual(code, 0, "second init exit code")

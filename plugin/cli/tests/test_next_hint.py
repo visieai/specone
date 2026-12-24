@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from tests.test_human_next_step import skill_texts
+from tests.test_human_next_step import next_rule_texts, skill_texts
 
 RULE_START = "end every reply with exactly one `Next:` line"
 
@@ -42,9 +42,10 @@ def closing_sentence(paragraph: str) -> str:
 
 class NextHintTest(unittest.TestCase):
     def rules(self) -> dict[str, str]:
-        texts = skill_texts()
-        # NEXT-HINT-AC01: every copy is checked, the 6 user skills and their portable copies.
-        self.assertEqual(len(texts), 12)
+        texts = next_rule_texts()
+        # NEXT-HINT-AC01: every copy is checked, the user skills and their portable copies
+        # (help writes no `Next:` line, WAIVE-ONE-AC06).
+        self.assertEqual(len(texts), 10)
         out = {name: closing_rule(text) for name, text in texts.items()}
         for name, rule in out.items():
             self.assertTrue(rule, f"{name}: no closing `Next:` rule paragraph")

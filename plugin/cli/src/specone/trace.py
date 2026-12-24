@@ -12,7 +12,7 @@ import argparse
 import ast
 import fnmatch
 import re
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Collection, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 from typing import Any, Literal, cast
@@ -20,7 +20,7 @@ from typing import Any, Literal, cast
 from specone.command import Result, SpeconeError, Subparsers, add_command
 from specone.project import Project
 from specone.secrets import read_bounded, walk_files
-from specone.spec import Spec, load_specs, relative, root_id, select
+from specone.spec import Spec, amended_by, load_specs, relative, root_id, select
 from specone.validate import PIPELINE, CheckContext, Issue, Severity, register_check
 
 SCHEMA = "specone.trace/1"
@@ -815,12 +815,13 @@ def _trace_check(ctx: CheckContext) -> list[Issue]:
 register_check(_trace_check)
 
 
-def _report(specs: Sequence[Spec], scan: Scan) -> dict[str, Any]:
+def _report(specs: Sequence[Spec], scan: Scan, spec_ids: Collection[str]) -> dict[str, Any]:
     """Builds the `specone.trace/1` data fields.
 
     Args:
         specs: The selected specs.
         scan: The scan result.
+        spec_ids: The project's spec IDs, for `amended_by` (AMENDED-BY-AC03).
 
     Returns:
         The `specs`, `skipped` and `counts` fields.
@@ -835,11 +836,13 @@ def _report(specs: Sequence[Spec], scan: Scan) -> dict[str, Any]:
     all_total = 0
     for spec in specs:
         acs: list[dict[str, Any]] = []
+        amends = amended_by(spec, spec_ids)
         for ac in spec.acs:
             if ac.id is None:
                 continue
             tests = [{"file": file, "line": line} for file, line in sorted(by_ac.get(ac.id, []))]
-            acs.append({"id": ac.id, "title": ac.title, "tests": tests})
+            row = {"id": ac.id, "title": ac.title, "tests": tests}
+            acs.append({**row, "amended_by": amends.get(ac.id, [])})
         tested = sum(1 for ac_row in acs if ac_row["tests"])
         all_tested += tested
         all_total += len(acs)
@@ -874,7 +877,9 @@ def _text_report(data: dict[str, Any]) -> str:
         lines.append(f"{spec['id']}: {spec['tested']}/{spec['total']} tested ({spec['file']})")
         for ac in spec["acs"]:
             where = ", ".join(f"{t['file']}:{t['line']}" for t in ac["tests"]) or "no tests"
-            lines.append(f"  {ac['id']} {ac['title']}: {where}")
+            amends = ac.get("amended_by")
+            tail = f" (amended by {', '.join(amends)})" if amends else ""
+            lines.append(f"  {ac['id']} {ac['title']}: {where}{tail}")
     for skipped in data["skipped"]:
         lines.append(f"warning: {skipped['file']}: not scanned ({skipped['reason']})")
     counts = data["counts"]
@@ -913,5 +918,6 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         raise SpeconeError("unknown spec: " + ", ".join(unknown))
     scan = scan_tests(project, specs)
     unloaded = [SkippedFile(f.rel_path, f.reason) for f in selected_failures]
-    data = _report(selected, Scan(scan.files, scan.mentions, scan.skipped + unloaded))
+    ids = {spec.id for spec in specs if spec.id is not None}
+    data = _report(selected, Scan(scan.files, scan.mentions, scan.skipped + unloaded), ids)
     return Result(SCHEMA, data, 0, _text_report(data))

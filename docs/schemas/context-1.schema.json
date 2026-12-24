@@ -50,12 +50,19 @@
               "line": {
                 "type": "integer",
                 "minimum": 1
+              },
+              "amended_by": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             "required": [
               "id",
               "title",
-              "line"
+              "line",
+              "amended_by"
             ],
             "additionalProperties": false
           }
@@ -115,6 +122,14 @@
             },
             "ac_hashes": {
               "type": "object"
+            },
+            "baseline": {
+              "type": "boolean",
+              "description": "A baseline approval of a legacy spec (LEGACY-BASELINE-AC01): recorded without moving the spec."
+            },
+            "hash_version": {
+              "type": "integer",
+              "description": "The AC hash rule of this approval: 2 hashes whole clauses (AC-HASH-FULL); absent means 1, the keyword-line rule."
             },
             "test_hash": {
               "type": "string"
@@ -235,12 +250,24 @@
               "description": "SHA-256 of the stripped raw command (RUN-HASH-AC01).",
               "type": "string"
             },
+            "scope": {
+              "description": "`spec` when the run used the app's `test` narrowed to the spec's own test files (RUN-SCOPE-AC01).",
+              "type": "string"
+            },
+            "checkout": {
+              "description": "`clean` when the run used a clean checkout of HEAD (CLEAN-RUN-AC01).",
+              "type": "string"
+            },
             "move_index": {
               "type": "integer",
               "minimum": 0
             },
             "collection_error": {
               "type": "boolean"
+            },
+            "proven_by": {
+              "description": "The spec whose clean passing run this reused verify run copies (VERIFY-ONCE-AC01).",
+              "type": "string"
             }
           },
           "required": [

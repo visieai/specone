@@ -36,25 +36,28 @@ flowchart TD
 | Module | Role | Spec |
 |---|---|---|
 | `cli.py` | Parser, command discovery, dispatch, output, exit codes | CLI-CORE |
-| `guard.py` | `specone guard`: the plugin's PreToolUse hook; refuses a tool call that names a secret file, runs a human-only command (`approve`, also with `--pr`, `findings waive`, `findings accept`, `owner`, `--force`, or `gh pr review --approve`/`-a`, and a `gh api` review write without an inline `COMMENT` or `REQUEST_CHANGES` event; one linear pass) or writes a spec's `state.json` or `review.sarif` (`deny` decision), lets everything else through, always exit 0. `cli.main` runs it before any project loading | SECRET-GUARD, HUMAN-ONLY, APPROVE-PR |
+| `guard.py` | `specone guard`: the plugin's PreToolUse hook; refuses a tool call that names a secret file, runs a human-only command (`approve`, also with `--pr`, `findings waive`, the removed `findings accept`, `owner`, `--force`, or `gh pr review --approve`/`-a`, and a `gh api` review write without an inline `COMMENT` or `REQUEST_CHANGES` event; one linear pass) or writes a spec's `state.json` or `review.sarif` (`deny` decision), lets everything else through, always exit 0. `cli.main` runs it before any project loading | SECRET-GUARD, HUMAN-ONLY, APPROVE-PR |
 | `init.py` | `specone init`: config, knowledge files, module files (`apps` mode), AGENTS.md, launcher | CLI-INIT |
 | `upgrade.py` | `migrate`: renames the names from before 0.6 (`po_review`, `po_finding`) in spec `state.json` and `metrics.json` files; used by `init` (writes) and `next` (detects) | CLI-INIT |
 | `context.py` | `specone context` (module files by glob overlap in `apps` mode), `specone next`, `specone handoff` | CLI-CONTEXT |
 | `status.py` | `specone status` (rows: waiting for the user first, then by ID; PLUGIN-BASE-AC04) | CLI-WORKFLOW |
 | `metrics.py` | `specone metrics add|record|summary`; `summary` gives medians per lane across `done` specs and writes nothing | CLI-METRICS, METRICS-BASELINE |
 | `workflow.py` | `specone new|lane|testrun`; plan, red-green and done guards | CLI-WORKFLOW |
+| `shared_proof.py` | Reads every spec's runs: reuses another spec's clean passing run at HEAD (`proven_by`), refuses on any failed run or unreadable state file | VERIFY-ONCE |
+| `checkout.py` | No command: a temporary `git worktree` checkout of HEAD for one test run, with the ignored `node_modules`, `.venv` and `venv` folders linked in, removed after the run; `testrun` uses it for verify when `clean_run` is set | CLEAN-RUN |
 | `branch.py` | `specone branch <ID>`: the spec's build branch, `feat/<id-lower>` or `fix/<id-lower>` (after a `fix:` note), reusing an existing branch of that kind, else an older `specone/<id-lower>` branch; switches with `git switch` (`-c` new, `-C` when already merged) and lists the uncommitted paths it carried; `spec_branches()` is used by `findings scope` and `map --fill` | CLI-WORKFLOW |
 | `approve.py` | `specone approve [--pr N]`, AC hashes, `use_approve`/`approval_stale` guards, late-state check | CLI-APPROVE, APPROVE-PR |
 | `amend.py` | `specone amend <ID> --note -` (internal; the spec and fix skills run it after an approved AC edit): needs a changed or added AC (`approve.changed_acs`), adds the History line, moves the spec to `spec_review` (`done` through `draft`) with `apply_move` and prints the approve command from `specone next`; never approves | SPEC-AMEND |
-| `owner.py` | `specone owner approve|waive|accept`: the owner's words from stdin (the `/specone:approve`, `/specone:waive`, `/specone:accept` skills), split on whitespace, checked, then run through `approve`'s and `findings`' own parsers and run functions; on success the text adds `specone next`; `--exit-zero` (applied after any launcher hand-over, never passed to it) turns a refusal into exit 0 with `refused (exit <N>)`, the next step and `exit_code` | OWNER-COMMANDS, FLOW-TRIM |
+| `owner.py` | `specone owner approve|waive`: the owner's words from stdin (the `/specone:approve` and `/specone:waive` skills; waive takes a reason type `false-positive|accepted-risk|wont-fix`; `owner accept` only answers with the removal message, WAIVE-ONE), split on whitespace, checked, then run through `approve`'s and `findings`' own parsers and run functions; on success the text adds `specone next`; `--exit-zero` (applied after any launcher hand-over, never passed to it) turns a refusal into exit 0 with `refused (exit <N>)`, the next step and `exit_code` | OWNER-COMMANDS, FLOW-TRIM |
 | `pr.py` | `specone pr <ID>`: for a `done` spec on its own branch (`branch.run` dry run names it; never the main branch), `git push -u origin <branch>`, then the open PR of the branch or `gh pr create` with pr.md's first line as title and the rest in a temporary body file; argument lists only, no `--force`; on any failure the error as it is and the commands to run by hand | FLOW-SHIP |
 | `update.py` | `check`: for `specone next` only, the latest release from GitHub (`https://api.github.com/repos/visieai/specone/releases/latest`, `User-Agent: specone/<version>`, no project data) at most once a day (cached in the user cache folder, 2-second timeout, silent on failure, off with `SPECONE_NO_UPDATE_CHECK`, `CI` or `[updates] check = false`) and the notice line with the update command for the install type | UPDATE-NOTICE |
 | `approval.py` | No command: the checks behind `specone approve <id> --pr <n>`. Reads the spec pull request through `gh` as untrusted data, checks that it changes a file in the spec's folder, the reviewer's write access, that the reviewer is not the author, the head commit and the AC hash, and returns the approver; each refusal is a `PrRefusedError` that `approve` reports in `refusals` | SPEC-PR-SYNC, APPROVE-PR |
 | `audit.py` | `specone audit`: OSV dependency check (`collect`, `lookup`, `advisory`, CVSS 3.x score, version key) and the `--sarif` security report through `findings` (no copy of its checks or mapping). One of the three network uses (the others are `specone approve --pr`, which calls GitHub through `gh` in `approval.py`, and the release check of `specone next` in `update.py`): `_http_fetch`, only `https://api.osv.dev/v1/...`, stdlib `urllib`, 30 s timeout, 16 MB body limit, `User-Agent: specone/<version>`, nothing sent but package names and versions; tests pass a fake transport | CLI-AUDIT |
-| `findings.py` | `specone findings add|waive|accept|list|scope`, `review.sarif` (with the `last_review` run property), `open_blockers` guard; `scope` picks the review base, lists changed and secret files and writes `.specone/state/<ID>.review.diff` without secret files (imports `context.changed_files` inside the function: `context` imports `findings`) | CLI-FINDINGS, SKILL-REVIEW |
+| `findings.py` | `specone findings add|waive|list|scope|synced` (waive takes `--type false-positive|accepted-risk|wont-fix`; the hidden `accept` only answers with the removal message, WAIVE-ONE), `review.sarif` (with the `last_review` run property), `open_blockers` guard; `scope` picks the review base, lists changed and secret files and writes `.specone/state/<ID>.review.diff` without secret files (imports `context.changed_files` inside the function: `context` imports `findings`); `synced` records a clean spec sync (`last_sync`), which `scope --full` reuses by `review_untouched` | CLI-FINDINGS, SKILL-REVIEW, EARLY-SYNC |
 | `knowledge.py` | `specone knowledge record` (the knowledge step), the `knowledge_missing` done guard, the `knowledge_source_missing` validate check (a cited path or `file:line` that does not exist) and pattern entries (`patterns.md` and the per-spec `patterns/<spec-id-lower>.md` files) matched to a task's files for `context` | CLI-KNOWLEDGE |
 | `claims.py` | No command: advisory worktree ownership of a spec build, kept under the git common dir; stalled after `[agents] stall_hours`; only `specone handoff --takeover` replaces another owner | SPEC-CLAIM |
 | `state.py` | State file, transition table, lock, atomic write, `apply_move`, `specone state` | CLI-STATE |
+| `state_merge.py` | No `register`: the `state.json` merge driver behind `specone state merge` (git runs it): joins runs, takes one-side changes, else git's line merge and exit 1 | STATE-MERGE |
 | `tools.py` | Tool table and `init --tools`: plan, link or copy the portable `specone-*` skills, `unchanged`/`update`/`conflict` (no `register`) | INSTALL-ANY-TOOL, SKILL-UPGRADE |
 | `modules.py` | Module detection for app-based knowledge: framework layouts on the walker's file list, no file opened (D0036) | CLI-INIT |
 | `stack/` | `specone stack detect` (package; inside: cmd > stackmd > detect > python, node, go > locks > apps > files > model) | CLI-STACK |
@@ -63,7 +66,7 @@ flowchart TD
 | `superpowers.py` | `specone superpowers hook|newest`: the plugin's `PostToolUse` hook (plan filter, project root from the plan's path, adopt in process, `additionalContext` text capped at 9,000 characters, always exit 0) and `newest` (the newest plan in `docs/superpowers/plans/`; see "HOST-SUPERPOWERS" below). Imports `adopt`, `project` | HOST-SUPERPOWERS |
 | `map.py` | `specone map`: changed files to specs and ACs (uses trace's `compile_glob`) | CLI-MAP |
 | `validate.py` | `specone validate`, `Issue`, check registry | CLI-VALIDATE |
-| `spec.py` | `Spec` and `AC` data classes, parse, discover, select | CLI-VALIDATE |
+| `spec.py` | `Spec` and `AC` data classes, parse, discover, select; `amend_lines` and `amended_by` read History amend lines once for context, trace and validate | CLI-VALIDATE, AMENDED-BY |
 | `frontmatter.py` | Front matter subset parser (D0008) | CLI-VALIDATE |
 | `project.py` | Project root and config | CLI-PROJECT |
 | `secrets.py` | Secret denylist and the shared file walker | CLI-PROJECT |
@@ -186,12 +189,17 @@ No config and not
 ## secrets.py
 
 ```python
-DENYLIST: tuple[str, ...] = (".env", ".env.*", "*.pem", "*.key", "*.p12", "*.pfx",
-    "id_rsa*", "id_ed25519*", "credentials*", ".npmrc", ".netrc", ".pypirc")
+DENYLIST: tuple[str, ...]            # 27 name, path (`.kube/config`) and folder (`.ssh/`) patterns
+ENV_EXAMPLES: tuple[str, ...]        # .env.example, .env.sample, .env.template: allowed
 IGNORED_DIRS: frozenset[str] = frozenset({".git", "node_modules", ".venv", "venv",
     "__pycache__", "dist", "build", ".specone", "out", "coverage", ".next"})
 
-def is_secret(name: str) -> bool     # fnmatchcase(name.lower(), p) for p in DENYLIST; name only
+def parse_rules(config, root) -> SecretRules   # built-in list + `[secrets] files`; .error, .ignored
+def load_rules(start) -> SecretRules           # nearest .specone/config.toml, bounded read; fail safe
+def active(rules)                              # context manager; cli.main runs each command in it
+def secret_match(path, rules=None, *, allow=True) -> str | None  # the one matcher; what matched
+def is_secret(path, rules=None) -> bool        # secret_match(...) is not None
+def deny_forms(rules=None) -> list[str]        # Claude Code deny rule patterns (init)
 def walk_files(root: Path) -> Iterator[Path]
     # CLI-PROJECT-AC04. In a git repo: `git ls-files -z --cached --others
     # --exclude-standard` with cwd=root (so .gitignore decides), folder
@@ -209,6 +217,45 @@ def read_text_bounded(path: Path, limit: int = 1_000_000) -> str  # UTF-8; OSErr
 Every read of a file specone does not write itself goes through
 `read_bounded` (no symlink, FIFO or secret name). Every git call goes
 through `git` or `run_quietly`.
+
+`secret_match` is the one matcher (SECRET-LIST): a name pattern matches the
+file name, a path pattern the path's last parts, a folder pattern any
+folder below the project root (every folder outside it). The project's
+`[secrets] files` entries follow gitignore rules after the built-in list;
+the last match wins, `!` allows one exact file, and no entry hides
+specone's own files. Callers pass whole paths, never only a name. The hook
+(`guard.py`) loads the rules from the call's `cwd`; the review Action keeps
+a mirror in `review/src/specone_review/secrets.py`.
+
+### Speed
+
+Everyday commands should finish in under 300 ms (D0023). `make bench`
+(`evals/mass/bench.py`) times `validate`, `status`, `context` and `next` on a
+generated project of 200 specs x 7 ACs and 2,000 test files, 5 runs each,
+and warns on a median at or over the limit. Wall times swing with machine
+load; to compare two trees, run both against the same generated project in
+turns and compare the child CPU time.
+
+The matcher runs once or twice per project file, so it stays cheap: the
+built-in name patterns are one compiled regex, a path is decided from its
+text alone when no built-in folder or path pattern can apply and the
+project has no `[secrets] files`, and an absolute path's result is kept for
+the command (the walker and `read_bounded` check a file once). Links are
+resolved per folder: a folder that is not a link resolves to its resolved
+parent plus its name, cached per command (cleared by `active`); a link, or
+any folder on Windows, is resolved in full. `spec_folder` and `runtime_dir`
+use the same cache (`secrets.real_path`), and `amend_lines` compiles its
+per-spec regex only for a spec with amend lines. Medians (CPU ms, 21
+interleaved runs on one generated project, 2026-12-23, machine under load):
+
+| Command | v0.31 | v0.32 |
+|---|---|---|
+| `validate` | 323 | 323 |
+| `status` | 350 | 324 |
+| `context BENCH-S001` | 294 | 294 |
+| `next` | 351 | 320 |
+
+The `specone guard` hook stays at about 45 ms a call.
 
 ## frontmatter.py
 
@@ -418,8 +465,8 @@ contract) and each spec's design. The shared rules:
   (`read_bounded`, 1 MB); a parse failure (including too-deep nesting) is a
   `manifest_invalid` warning, never a crash.
 - `init.py` (CLI-INIT): `plan_init` then `apply_plan`; templates live in
-  `src/specone/templates/` (`AGENTS.md` must stay identical to
-  `plugin/templates/AGENTS.md`, which a test checks).
+  `src/specone/templates/`, the one copy of `AGENTS.md` and the common
+  knowledge starter files (D0060).
 - `init --audit-schedule` (SCHEDULED-AUDIT): `_audit_workflow_file` renders
   `templates/specone-audit.yml.tmpl` (`{{VERSION}}`) as a planned file; an
   existing file is skipped with `audit_workflow_exists` or
@@ -490,10 +537,14 @@ contract) and each spec's design. The shared rules:
   `cache/<mkt>/specone/<version>/` with a specone manifest (the Bash tool has
   no `CLAUDE_PLUGIN_ROOT`). `bin/specone` and the generated
   `.specone/bin/specone` are sh / Python files: the shell part finds the
-  first Python 3.11+ on PATH (`python3.14` down to `python3`) and re-runs the
-  file with it; Python reads that part as a string.
-  `bin/specone` sets `sys.dont_write_bytecode`, so a dist submodule stays
-  clean. `scripts/dist.py` (`make dist`, dev
+  first Python 3.11+ on PATH (`python3.14` down to `python3`, then `python`
+  and `py -3`) and re-runs the file with it, else uses a `specone` on PATH
+  (a uv or pipx install), else exits 2 with the install message on stderr;
+  Python reads that part as a string. The root `specone` uses the same
+  search. `bin/specone` writes compiled code for every command only to the
+  user cache folder (`sys.pycache_prefix`, FINISH-TOUCHES-AC01), never next
+  to the source, so a dist submodule stays clean; a relative or `~` home, or
+  a cache folder inside the current folder or the plugin, gives no cache. `scripts/dist.py` (`make dist`, dev
   tooling outside the package and outside `dist`) is type-checked and
   covered with the CLI (`pyproject.toml` lists `../../scripts`).
 - `evals/mass/runner.py` (QA-MASS-AC01): runs every CLI command on a copy of

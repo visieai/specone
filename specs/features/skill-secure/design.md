@@ -321,8 +321,8 @@ waive lodash. Expect the steps above, a report under `.specone/reports/`, a
 
 ### Phase 4: Live runs and docs
 
-- [ ] 4.1 Manual scratch run described in the test plan; record the result in `docs/PROGRESS.md` (covers: SKILL-SECURE-AC01, SKILL-SECURE-AC02, SKILL-SECURE-AC05)
-- [ ] 4.2 Run `evals/secure/` 01 to 09 with the agent runner, 5 runs each, pass rate 0.8 (covers: SKILL-SECURE-AC01, SKILL-SECURE-AC02, SKILL-SECURE-AC03, SKILL-SECURE-AC04, SKILL-SECURE-AC05)
+- [ ] 4.1 Manual scratch run described in the test plan; record the result in `docs/PROGRESS.md`; new pattern: a manual live run, no code helper applies (covers: SKILL-SECURE-AC01, SKILL-SECURE-AC02, SKILL-SECURE-AC05)
+- [ ] 4.2 Run `evals/secure/` 01 to 09 with the agent runner, 5 runs each, pass rate 0.8; new pattern: a paid scenario-eval run, no code helper applies (covers: SKILL-SECURE-AC01, SKILL-SECURE-AC02, SKILL-SECURE-AC03, SKILL-SECURE-AC04, SKILL-SECURE-AC05)
 - [x] 4.3 Update README and CHANGELOG; `make check` (branch coverage at least 90%), `specone validate SKILL-SECURE --require-tests` (covers: SKILL-SECURE-AC01, SKILL-SECURE-AC02, SKILL-SECURE-AC03, SKILL-SECURE-AC04, SKILL-SECURE-AC05)
 
 ## Risks
@@ -388,3 +388,13 @@ waive lodash. Expect the steps above, a report under `.specone/reports/`, a
   and `maxTurns` (P15-15).
 - No dependency on SKILL-PLAN, SKILL-IMPLEMENT, SKILL-VERIFY, SKILL-DONE,
   SKILL-BUILD or SKILL-FIX.
+
+### Phase 5: Fix (2026-12-24): counts and `Next:` in the last message (amended AC01)
+
+The release eval secure/01 ended on a reply after the push or commit
+question with no counts. The Finish section now says the last message,
+sent after the user's last answer, repeats step 9's found, fixed and waived
+counts line and ends with the one `Next:` line.
+
+- [x] 5.1 Write failing skill-text tests: Finish repeats the counts in the last message after the user's last answer and ends with one `Next:` line (covers: SKILL-SECURE-AC01; reuse: `part` and `step` helpers (plugin/cli/tests/test_skill_secure.py))
+- [x] 5.2 Change step 9 and Finish in `plugin/skills/security/SKILL.md`; `make skills` (covers: SKILL-SECURE-AC01; reuse: write_skills (scripts/dist.py:590))

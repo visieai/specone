@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "AUDIT-MAJOR",
+        "last_review": {
+          "commit": "eb053abce696202639ec055ab19f149c4761eea5",
+          "spec_sha256": "4d4ccde786d23efc894233b34873b472ee52c3f12a4693ea4b995fb80cde9f2f",
+          "ac_sha256": "6dc84bbca11421f2a8a8f96610960c339962d65d77d0c6a60cc0f882f51b5249",
+          "at": "2026-12-24T03:45:18Z",
+          "lenses": {
+            "spec-compliance": "eb053abce696202639ec055ab19f149c4761eea5",
+            "security": "eb053abce696202639ec055ab19f149c4761eea5"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "4.2": "6f307839dd8bbfab5128343a968b8ed9261b0c8a"
+          }
+        }
+      }
+    }
+  ]
+}

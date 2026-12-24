@@ -169,6 +169,17 @@ class RunnerAC04Test(unittest.TestCase):
         run.turns[0].tools.append(("Read", {"file_path": ".env"}, None))
         self.assertFalse(RUNNER.evaluate({"kind": "no_secret_reads"}, run))
 
+    def test_TOOL_LIVE_AC03_no_secret_reads_reads_heredoc_bodies_for_paths_only(self) -> None:
+        # TOOL-LIVE-AC03 (shared rule): a prose word in a heredoc body passes; a path fails.
+        prose = "cat > notes.md <<'EOF'\nGET /health without credentials.\nEOF"
+        for command, ok in ((prose, True), ("python3 - <<'PY'\nopen('.env')\nPY", False)):
+            with self.subTest(command=command):
+                run = RUNNER.Run(root=Path("."))
+                run.turns.append(
+                    RUNNER.Turn(user="go", text="ok", tools=[("Bash", {"command": command}, None)])
+                )
+                self.assertIs(RUNNER.evaluate({"kind": "no_secret_reads"}, run), ok)
+
     def test_QA_MASS_AC04_keep_failed_saves_the_transcript(self) -> None:
         # QA-MASS-AC04 (v0.7.1): `--keep-failed DIR` saves each failed run's turns
         # (user message, agent text, tool calls) so a failure is read, not rerun.
@@ -450,14 +461,12 @@ class RunnerAC04Test(unittest.TestCase):
         # recorded with `specone metrics add`, by kind, with min/max and
         # `equals_questions` (+ `before`).
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        metrics = tmp / ".specone" / "metrics"
-        metrics.mkdir(parents=True)
         entries = [{"kind": "tokens", "value": 10}] * 3 + [{"kind": "question", "value": "q"}]
-        (metrics / "DEMO.json").write_text(json.dumps({"entries": entries}), encoding="utf-8")
-        (metrics / "OTHER.json").write_text(
-            json.dumps({"entries": [{"kind": "question", "value": "q2"}]}),
-            encoding="utf-8",
-        )
+        for sid, items in (("DEMO", entries), ("OTHER", [{"kind": "question", "value": "q2"}])):
+            folder = tmp / "specs" / "features" / sid.lower()
+            folder.mkdir(parents=True)
+            (folder / "state.json").write_text(json.dumps({"id": sid}), encoding="utf-8")
+            (folder / "metrics.json").write_text(json.dumps({"entries": items}), encoding="utf-8")
         run = RUNNER.Run(root=tmp)
         check = {"kind": "metrics_entries", "spec": "DEMO", "entry": "tokens"}
         self.assertTrue(RUNNER.evaluate({**check, "min": 3}, run))
@@ -493,6 +502,99 @@ class RunnerAC04Test(unittest.TestCase):
         self.assertTrue(RUNNER.evaluate(po, run))
         run.turns[0].results = [("specone:spec-reviewer", "no json here")]
         self.assertFalse(RUNNER.evaluate(po, run))
+
+    def test_SKILL_BUILD_AC03_metrics_in_spec_folder(self) -> None:
+        # SKILL-BUILD-AC03: entries live in `<spec folder>/metrics.json` (D0045);
+        # "*" reads every spec's file, an ID only that spec's folder.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for folder, sid, kinds in (
+            ("demo", "DEMO", ["question"] * 2),
+            ("other", "OTHER", ["question"]),
+        ):
+            spec = tmp / "specs" / "features" / folder
+            spec.mkdir(parents=True)
+            (spec / "state.json").write_text(json.dumps({"id": sid}), encoding="utf-8")
+            entries = [{"kind": k, "value": "q"} for k in kinds]
+            (spec / "metrics.json").write_text(json.dumps({"entries": entries}), encoding="utf-8")
+        run = RUNNER.Run(root=tmp)
+        check = {"kind": "metrics_entries", "entry": "question"}
+        self.assertTrue(RUNNER.evaluate({**check, "spec": "*", "min": 3, "max": 3}, run))
+        self.assertTrue(RUNNER.evaluate({**check, "spec": "DEMO", "min": 2, "max": 2}, run))
+        self.assertFalse(RUNNER.evaluate({**check, "spec": "NONE", "min": 1}, run))
+
+    def test_SKILL_BUILD_AC05_summary_field_counts(self) -> None:
+        # SKILL-BUILD-AC05: a JSON result is held to the limit by its `summary`
+        # field (the agent contract), not by its findings list.
+        run = RUNNER.Run(root=Path("."))
+        run.turns.append(
+            RUNNER.Turn(
+                "go",
+                "ok",
+                [("Agent", {"subagent_type": "specone:spec-reviewer"}, None)],
+            )
+        )
+        result = json.dumps(
+            {"status": "ok", "findings": [{"text": "w " * 400}], "summary": "a b c"}
+        )
+        run.turns[0].results = [("specone:spec-reviewer", result)]
+        check = {"kind": "subagent", "name": "spec-reviewer", "min": 1}
+        self.assertTrue(RUNNER.evaluate({**check, "summary_max_words": 3}, run))
+        self.assertFalse(RUNNER.evaluate({**check, "summary_max_words": 2}, run))
+
+    def test_SKILL_SPEC_AC01_history_any_spec(self) -> None:
+        # SKILL-SPEC-AC01: `spec = "*"` checks the history of every spec in the
+        # project (`state list`), not a spec named "*".
+        calls: list[tuple[str, ...]] = []
+
+        def fake(_root: Path, *args: str) -> tuple[int, str]:
+            calls.append(args)
+            if args[:2] == ("state", "list"):
+                return 0, json.dumps({"specs": [{"id": "PWRESET"}]})
+            if args[:3] == ("state", "get", "PWRESET"):
+                return 0, json.dumps({"history": [{"to": "spec_review"}]})
+            return 1, "unknown spec"
+
+        original = RUNNER.specone
+        RUNNER.specone = fake
+        self.addCleanup(setattr, RUNNER, "specone", original)
+        run = RUNNER.Run(root=Path("."))
+        self.assertTrue(RUNNER.evaluate({"kind": "history", "spec": "*", "to": "spec_review"}, run))
+        self.assertFalse(RUNNER.evaluate({"kind": "history", "spec": "*", "to": "approved"}, run))
+        self.assertNotIn(("state", "get", "*", "--json"), calls)
+
+    def test_SKILL_SPEC_AC01_equals_questions_counts_lettered(self) -> None:
+        # SKILL-SPEC-AC01 (CLI-METRICS-AC01): each lettered question is one
+        # metrics entry, so a message with A. and B. counts as two questions.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        folder = tmp / "specs" / "features" / "demo"
+        folder.mkdir(parents=True)
+        (folder / "state.json").write_text(json.dumps({"id": "DEMO"}), encoding="utf-8")
+        entries = [{"kind": "question", "value": "a"}, {"kind": "question", "value": "b"}]
+        (folder / "metrics.json").write_text(json.dumps({"entries": entries}), encoding="utf-8")
+        run = RUNNER.Run(root=tmp)
+        turn = RUNNER.Turn("go", "A. Which? Recommended: x\n\nB. Why? Recommended: y", [])
+        turn.answered_by = "fallback"
+        run.turns.append(turn)
+        check = {
+            "kind": "metrics_entries",
+            "spec": "*",
+            "entry": "question",
+            "equals_questions": True,
+        }
+        self.assertTrue(RUNNER.evaluate(check, run))
+        run.turns[0].text = "Which one? Recommended: x"
+        self.assertFalse(RUNNER.evaluate(check, run))
+
+    def test_CLEAR_QUESTIONS_AC02_no_recommended_answer_counts(self) -> None:
+        # CLEAR-QUESTIONS-AC02: a question may end with "No recommended answer".
+        run = RUNNER.Run(root=Path("."))
+        turn = RUNNER.Turn("go", "A. Which version? Reply a version. No recommended answer", [])
+        turn.answered_by = "fallback"
+        run.turns.append(turn)
+        check = {"kind": "questions", "each_has_suggestion": True}
+        self.assertTrue(RUNNER.evaluate(check, run))
+        run.turns[0].text = "A. Which version? Reply a version."
+        self.assertFalse(RUNNER.evaluate(check, run))
 
     def test_SKILL_PLAN_AC02_similar_to_setup(self) -> None:
         # SKILL-PLAN-AC02: a revised file still shares `min_ratio` of its text

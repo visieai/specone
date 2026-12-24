@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "PARTIAL-RUNS",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "1ef102ba3458a5c83fc8bf717d099426c03e5374ecc238fbaf9476435847b2da",
+    "ac_hashes": {
+      "PARTIAL-RUNS-AC01": "f294df5dc51e1b40da9e459cefd3be46206a7e41aa5f2c258a6f01704b6eb7f1",
+      "PARTIAL-RUNS-AC02": "92cb35c0b0c690941ce38d61ede505d09364fdaf7c1e93dbdc099b70513a66a4",
+      "PARTIAL-RUNS-AC03": "8ac2b140585a33204f0f6d73e1585df813f6304901bd395131a7774308a41f2b"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

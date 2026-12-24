@@ -4,7 +4,7 @@
 
 **Closed 2026-12-20 (proposals audit). Shipped: 1 (MINORS-CLEANUP, one git helper), 2 (`specone branch`, v0.8.0), 3 (SKILL-TRIM). Rejected: 4 (owner, 2026-12-12). Item 5: `MultiEdit` stays in the hook matcher; the plan removed it only once the docs confirm the tool is gone.**
 
-**Status: proposed 2026-12-06; waits for the owner (D0034).** From the
+**Earlier status (closed, see the line above): proposed 2026-12-06; waits for the owner (D0034).** From the
 standards and optimisation review and the security review run for v0.7.0
 (`docs/research/validation-v0.7.0.md`). The items that mattered for a
 stable release were fixed in v0.7.0; these are optional cleanups.

@@ -21,6 +21,8 @@ WarningCode = Literal[
     "ui_test_runner_missing",
     "lock_missing",
     "ignore_apps_invalid",
+    "requirements_include_unread",
+    "requirement_unnamed",
 ]
 
 STACK_FILE = ".specone/knowledge/apps/{name}/stack.md"
@@ -84,6 +86,9 @@ class Dependency:
         source: The declaring file, relative to the app folder.
         line: The declaration's 1-based line, or None.
         resolved_from: The file the resolved version came from, or None.
+        direct_url: A requirements line installed from a URL or VCS
+            reference (AUDIT-INPUTS-AC03); never a registry version and not
+            in the JSON form.
     """
 
     name: str
@@ -94,10 +99,13 @@ class Dependency:
     source: str
     line: int | None
     resolved_from: str | None
+    direct_url: bool = False
 
     def to_dict(self) -> dict[str, Any]:
-        """Returns the JSON form."""
-        return asdict(self)
+        """Returns the JSON form (without `direct_url`)."""
+        data = asdict(self)
+        del data["direct_url"]
+        return data
 
 
 @dataclass(frozen=True)

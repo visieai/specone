@@ -80,20 +80,52 @@ def load_event(env: Mapping[str, str]) -> Event:
             payload = json.load(handle)
     except (OSError, ValueError) as err:
         raise ReviewError(f"cannot read the event payload: {err}") from None
+    if not isinstance(payload, dict):  # INPUT-ROBUST-AC09: one error line, no traceback
+        raise ReviewError("cannot read the event payload: it is not a JSON object") from None
     pull = payload.get("pull_request")
     if not isinstance(pull, dict):
         head_sha = env.get("GITHUB_SHA", "")
         workflow_run = payload.get("workflow_run") if name == "workflow_run" else None
         return Event(name, repo, None, None, head_sha, repo, False, workflow_run)
+    head, base, number = _pull_parts(pull)
     # A deleted fork has no head repository; treat it as a fork.
-    head_repo = (pull["head"].get("repo") or {}).get("full_name", "")
+    head_repo_obj = head.get("repo")
+    head_repo = head_repo_obj.get("full_name", "") if isinstance(head_repo_obj, dict) else ""
     return Event(
         name=name,
         repo=repo,
-        pr_number=int(pull["number"]),
-        base_sha=pull["base"]["sha"],
-        head_sha=pull["head"]["sha"],
+        pr_number=number,
+        base_sha=base["sha"],
+        head_sha=head["sha"],
         head_repo=head_repo,
         is_fork=head_repo != repo,
         workflow_run=None,
     )
+
+
+def _pull_parts(pull: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], int]:
+    """Checks the `pull_request` fields the review reads (INPUT-ROBUST-AC09).
+
+    Args:
+        pull: The payload's `pull_request` object.
+
+    Returns:
+        Its `head`, its `base` and its `number`.
+
+    Raises:
+        ReviewError: (exit 1) naming what is missing or wrong.
+    """
+    parts: list[dict[str, Any]] = []
+    for side in ("head", "base"):
+        value = pull.get(side)
+        if not isinstance(value, dict):
+            raise ReviewError(f"cannot read the event payload: pull_request has no {side}")
+        if not isinstance(value.get("sha"), str) or not value["sha"]:
+            raise ReviewError(f"cannot read the event payload: pull_request.{side} has no sha")
+        parts.append(value)
+    number = pull.get("number")
+    if isinstance(number, bool) or not isinstance(number, int) or number < 1:
+        raise ReviewError(
+            "cannot read the event payload: pull_request.number is not a whole number"
+        )
+    return parts[0], parts[1], number

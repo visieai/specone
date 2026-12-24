@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "id": "SKILL-SECURE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T12:05:04Z",
+    "hash": "fba152ddf459af5c3e049dd1d4cad9e175b1e759088f6b46908f0e5fb0ef5689",
+    "ac_hashes": {
+      "SKILL-SECURE-AC01": "31be00a14b68df352b0e7caab24b565ada2f9746a15b77cf55a6ee184f600473",
+      "SKILL-SECURE-AC02": "3a00df2f876292641a848225951adeb046bf1e8270f5e3fbca8c1bac9f853a06",
+      "SKILL-SECURE-AC03": "5367e08da305e2d75fcdaecb9486bb20e00827b9aab454dfec9fcbfb1f8d9b00",
+      "SKILL-SECURE-AC04": "98b2b6613f9e1c81b34e19ac3d597a8d1674393a9f757b0ded2273e749208c2a",
+      "SKILL-SECURE-AC05": "c31fe0237d297cb1ec01d7c3ed483da2f7a3bf9fc675c3bec1d75f6373ae90c0"
+    },
+    "hash_version": 2,
+    "test_hash": "0d0282e3fdd85c2a83bf5363337914e8983a8b2d3d243e7afa16413b1287e690",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "0784175c252ce8a1730324b804fe2357608c29f8eaa69255855b6971ea3ec539"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-SECURE",
+      "command_sha256": "daf6b965ff833a91ba0ff2293fbc246523279b715573de783970f807d5bc64a4",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b9868c2e32a8b00224cbe019c13328d16774897e",
+      "dirty": false,
+      "duration_s": 5.856,
+      "started_at": "2026-12-23T11:39:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-SECURE\"\nOK: 3 modules, 104 tests, 5 workers (load 5.4 on 10 CPUs)\n",
+      "move_index": 2,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-SECURE",
+      "command_sha256": "daf6b965ff833a91ba0ff2293fbc246523279b715573de783970f807d5bc64a4",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bccf870474d302e3ee9a815c876e6daa2c6886c7",
+      "dirty": false,
+      "duration_s": 9.704,
+      "started_at": "2026-12-23T12:10:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-SECURE\"\nOK: 3 modules, 104 tests, 1 workers (load 14.7 on 10 CPUs)\n",
+      "move_index": 4,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "102b6d566501c376e73fc2b4322d8e6042b97a23",
+      "duration_s": 359.012,
+      "started_at": "2026-12-24T00:45:07Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 6,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "7465594eb29e93cf8faa8057921faf4b01faf803",
+      "duration_s": 302.254,
+      "started_at": "2026-12-24T05:43:00Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 6,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SKILL-SECURE",
+      "command_sha256": "daf6b965ff833a91ba0ff2293fbc246523279b715573de783970f807d5bc64a4",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9f66892acbe243cd8b1618880df801aea84e4f3a",
+      "dirty": true,
+      "duration_s": 6.257,
+      "started_at": "2026-12-24T12:08:28Z",
+      "output_tail": "xt`. For each spec branch whose spec reached `done` in this run, ask \"Push `<branch>` and open a PR? Recommended: yes\" and run `specone pr <ID> --json` only on the user\\'s yes and show its output; on a no, say \"Branch `<branch>` is ready: push it and open a PR titled with the first line of `specs/features/<id-lower>/pr.md`, the rest as the description.\" Then, only with the branch `fix/secure-<YYYYMMDD>` when step 6 made it, end with \"Look over each spec branch, then commit the branch `fix/secure-<YYYYMMDD>`\" (its real name). Otherwise: A human-only step (approve, developer review, a waive) is shown as in **Tell the human the next step**; never offer to run it. Run `specone next --json`. End with exactly one next step: its reason and its command. Offer to run it. Never make up a different step.'\n\n======================================================================\nFAIL: test_SKILL_SECURE_AC01_last_message_has_counts_and_next (tests.test_skill_secure.SkillTextAC01Test.test_SKILL_SECURE_AC01_last_message_has_counts_and_next)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_skill_secure.py\", line 405, in test_SKILL_SECURE_AC01_last_message_has_counts_and_next\n    self.assertIn(\"one line `Found <n>, fixed <n>, waived <n>.`\", step(9))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'one line `Found <n>, fixed <n>, waived <n>.`' not found in '**Summary.** Counts of found (code findings and advisories), fixed and waived; the report path, or why there is none; when a report was written, on the line after the report path, step 5\\'s mapping prefixed `Levels: ` (never when there is no report); each spec branch and the `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item (found, not fixed or waived in this run), most severe first by shown severity (critical, high, unknown, medium, low, as in step 5), with its shown severity word and one fix command: a code finding as `/specone:fix <summary> (<file>:<line>)`; an advisory with an `upgrade_to` as `/specone:fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an advisory with none (not picked and not waived, or picked but unanswered, failed or stopped) as `/specone:fix <advisory ID> in <package> <version> has no fixed version: replace, remove or mitigate (<apps[0].source>:<line>)` (no line: the source alone). A Go `stdlib` advisory whose `go_stdlib` items have directive `config` and an `upgrade_to` gets `/specone:fix build with Go <upgrade_to> or later, then set [audit] go_version to <upgrade_to> (<advisory ID>)`, not the `upgrade <package>` text. For a Go `stdlib` row with no `upgrade_to` (any directive, `config` too) it ends `has no fixed version: mitigate (...)`; for a row with `transitive: true` and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`. `<version>` is the version installed after step 6 (a mixed row whose upgrade ran), else the original one. Show a mitigated advisory as \"Mitigated by <SPEC-ID>-ACnn (still open in the report)\", counted apart from fixed items and from open items; it is not the `Next:` command. An advisory with a stored waiver counts as waived, not open, and it is never the `Next:` command. When the user waived advisories in this run, list them under `Kept in this report only. To keep a waiver for 30 days, type:` with one line per advisory: in Claude Code `/specone:waive <ID> <their reason>`, in other tools `specone audit waive <ID> --reason \\'<their reason>\\'`, the reason being the user\\'s typed words in single quotes, each `\\'` in it written as `\\'\\\\\\'\\'`. The `Next:` line follows its own rules.'\n\n----------------------------------------------------------------------\nRan 60 tests in 5.741s\n\nFAILED (failures=2)\nFAILED: 1 of 3 modules failed (3 modules, 110 tests, 6 workers (load 4.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 12,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SKILL-SECURE",
+      "command_sha256": "daf6b965ff833a91ba0ff2293fbc246523279b715573de783970f807d5bc64a4",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9f66892acbe243cd8b1618880df801aea84e4f3a",
+      "dirty": true,
+      "duration_s": 6.73,
+      "started_at": "2026-12-24T12:09:57Z",
+      "output_tail": "python3 scripts/test_spec.py \"SKILL-SECURE\"\nOK: 3 modules, 110 tests, 5 workers (load 7.9 on 10 CPUs)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "59cefe4f6763b2e64053cded2eeed20471d453e1",
+      "dirty": false,
+      "duration_s": 900.041,
+      "started_at": "2026-12-24T12:44:11Z",
+      "output_tail": "",
+      "move_index": 14,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2a135e3ea2060551c9f581731074e62da44059ae",
+      "dirty": false,
+      "duration_s": 1124.994,
+      "started_at": "2026-12-24T13:05:20Z",
+      "output_tail": "e_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md:128: warning amend_line_no_ac: History line amended by CI-FAST names no AC of CLI-WINDOWS\n  hint: Name the ACs it changes, such as `CLI-WINDOWS-AC01`, or write `no AC changed`.\nspecs/features/docs-site/spec.md:78: warning untested_ac: DOCS-SITE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC01.\nspecs/features/docs-site/spec.md:94: warning untested_ac: DOCS-SITE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC02.\nspecs/features/docs-site/spec.md:114: warning untested_ac: DOCS-SITE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC03.\nspecs/features/docs-site/spec.md:128: warning untested_ac: DOCS-SITE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC04.\nspecs/features/docs-site/spec.md:150: warning untested_ac: DOCS-SITE-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC05.\nspecs/features/docs-site/spec.md:164: warning untested_ac: DOCS-SITE-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC06.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-windows/spec.md:38: warning untested_ac: GUARD-WINDOWS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-WINDOWS-AC01.\nspecs/features/guard-windows/spec.md:47: warning untested_ac: GUARD-WINDOWS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-WINDOWS-AC02.\nspecs/features/guard-windows/spec.md:54: warning untested_ac: GUARD-WINDOWS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-WINDOWS-AC03.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/tool-live-more/spec.md:40: warning untested_ac: TOOL-LIVE-MORE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains TOOL-LIVE-MORE-AC01.\nspecs/features/tool-live-more/spec.md:51: warning untested_ac: TOOL-LIVE-MORE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains TOOL-LIVE-MORE-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 213 spec(s)\n",
+      "move_index": 14,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T10:10:40Z",
+      "by": "specone",
+      "note": "WAIVER-HUMAN: a new advisory waiver is stored only through the owner's command (AC05)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T11:21:06Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T12:07:52Z",
+      "by": "specone",
+      "note": "amended; plan revised",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T12:07:53Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T12:10:59Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text proven by the amending specs; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T12:12:16Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:10:40Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-24T11:52:20Z",
+      "by": "specone",
+      "note": "fix: final message misses counts and Next line (release eval secure/01-no-spec-needed)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-24T11:52:20Z",
+      "by": "specone",
+      "note": "fix: final message misses counts and Next line (release eval secure/01-no-spec-needed)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T12:05:04Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T12:07:30Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T12:07:30Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T12:10:36Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T12:13:07Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T13:25:41Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "previous_ac_hashes": {
+    "SKILL-SECURE-AC01": "5f8fc921e3cb6b4d5142fcd7d27809178c961e13e3845a439925e2d844124f88",
+    "SKILL-SECURE-AC02": "3a00df2f876292641a848225951adeb046bf1e8270f5e3fbca8c1bac9f853a06",
+    "SKILL-SECURE-AC03": "5367e08da305e2d75fcdaecb9486bb20e00827b9aab454dfec9fcbfb1f8d9b00",
+    "SKILL-SECURE-AC04": "98b2b6613f9e1c81b34e19ac3d597a8d1674393a9f757b0ded2273e749208c2a",
+    "SKILL-SECURE-AC05": "c31fe0237d297cb1ec01d7c3ed483da2f7a3bf9fc675c3bec1d75f6373ae90c0"
+  },
+  "previous_hash_version": 2,
+  "last_review": {
+    "commit": "5cbd1600abe7dd57c39cef04db89afe4e5a5ca43",
+    "at": "2026-12-24T13:25:38Z"
+  },
+  "knowledge": {
+    "at": "2026-12-24T13:04:51Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "skill wording only (last message repeats the counts and ends with one Next: line); no app knowledge changes",
+    "move_index": 14
+  },
+  "last_sync": {
+    "commit": "2a135e3ea2060551c9f581731074e62da44059ae",
+    "ac_sha256": "c8b83eba6618cefe225b78371bab0df2ebff45c5d26a0678c42e1db24c0ab0f8",
+    "at": "2026-12-24T13:24:31Z"
+  }
+}

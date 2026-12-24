@@ -66,3 +66,7 @@ None.
 ### Phase 5: docs
 
 - [x] 5.1 Document `rule` and the `CLAUDE.md` entry in docs/cli-json.md, add the `[init] rule` row to docs/guide.md, add the CLI-INIT History line; reuse: the existing init section and settings table (covers: INIT-NUDGE-AC01, INIT-NUDGE-AC03)
+
+### Amend (2026-12-24)
+
+- [x] 9.1 The AGENTS.md tests follow amended INIT-NUDGE-AC02: the section is appended to an existing AGENTS.md (covers: INIT-NUDGE-AC02; reuse: `test_INIT_NUDGE_AC02_shown_section_has_sentence_existing_file_unchanged` (plugin/cli/tests/test_init_nudge.py:95); code in INIT-AGENTS task 1.3)

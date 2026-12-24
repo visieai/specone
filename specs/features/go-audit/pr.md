@@ -2,7 +2,7 @@ feat(GO-AUDIT): specone audit checks Go modules
 
 ## What changed
 
-`specone audit` queries OSV (ecosystem `Go`) for every go.mod require (direct and `// indirect`), versions from go.sum when present, sent as written. `replace => Y vZ` checks Y vZ; local replaces are not checkable; no go.sum gives `lock_missing`; odd lines give `manifest_invalid`. Go dependencies also appear in stack-deps.md. Schemas gain only additions.
+Amended in v0.32 only. AC01 changed by AUDIT-INPUTS: a Go module's `upgrade_to` keeps its `v` prefix. AUDIT-GO-STDLIB adds a standard-library check from the go.mod `go`/`toolchain` line; the checked modules stay the `require` lines (Constraints, AC text unchanged).
 
 ## Acceptance criteria
 
@@ -15,16 +15,12 @@ feat(GO-AUDIT): specone audit checks Go modules
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red (first) | `make -C ../.. test` | 2 | 2026-12-13T00:40:10Z |
-| green (last) | `make -C ../.. test` | 0 | 2026-12-13T04:09:51Z |
-
-Verify: `make -C ../.. check` passed (exit 0).
+| red | `make -C ../.. test` | 2 | 2026-12-13T03:45:08Z |
+| green | `make -C ../.. test` | 0 | 2026-12-23T10:12:49Z |
 
 ## Review
 
-- By severity: 0 blocker, 1 major, 2 minor, 5 nit.
-- By lens: spec-compliance 7, security 1.
-- 8 fixed, 0 open, 0 waived.
+Review: no findings.
 
 ## Waivers
 
@@ -32,4 +28,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-13-go-audit.md](changes/2026-12-13-go-audit.md)
+[changes/2026-12-24-go-audit.md](changes/2026-12-24-go-audit.md)

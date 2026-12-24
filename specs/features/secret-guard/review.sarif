@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "security/bash-ansi-c-quote-bypass"
+            },
+            {
+              "id": "security/bash-brace-expansion-bypass"
+            },
+            {
+              "id": "security/config-removal-not-guarded"
+            },
+            {
+              "id": "security/config-write-via-link"
+            },
+            {
+              "id": "security/folder-glob-bypass"
+            },
+            {
+              "id": "spec-compliance/ac03-other-config-read-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/spec-stale-env-example-and-one-list"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/spec-stale-env-example-and-one-list",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The spec's decision text still says `.env.example`/`.env.sample` stay blocked, and its Constraints call the list just `secrets.DENYLIST`, but the code allows the env example files and adds the project's `[secrets] files`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/secret-guard/spec.md"
+                },
+                "region": {
+                  "startLine": 92
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "spec-stale-env-example-and-one-list",
+            "file": "specs/features/secret-guard/spec.md",
+            "line": 92,
+            "ac": null,
+            "summary": "The spec's decision text still says `.env.example`/`.env.sample` stay blocked, and its Constraints call the list just `secrets.DENYLIST`, but the code allows the env example files and adds the project's `[secrets] files`.",
+            "evidence": "spec.md:92 'keep them blocked'; spec.md:72-73 'One secret list: ... (`secrets.DENYLIST`)'; secrets.py ENV_EXAMPLES exception; guard.py load_rules.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:16:14Z",
+            "fixed_at": "2026-12-23T06:21:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9906ab310029fead0e102b9197f8871dec15d84a",
+              "at": "2026-12-23T06:21:31Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "62bed462bde81d0346eb73f70aa4c96f457e38daa430fb984845dba84826e2a0"
+            }
+          }
+        },
+        {
+          "ruleId": "security/bash-ansi-c-quote-bypass",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "$'...' escapes are decoded only for commands up to MAX_COMMAND; a padded longer command passes an escaped secret name."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 236
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "bash-ansi-c-quote-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 236,
+            "ac": "SECRET-GUARD-AC02",
+            "summary": "$'...' escapes are decoded only for commands up to MAX_COMMAND; a padded longer command passes an escaped secret name.",
+            "evidence": "guard.py:236 decodes only when len(command) <= MAX_COMMAND.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:16:52Z",
+            "fixed_at": "2026-12-23T06:27:34Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "dc81c921ea919759e3abea2d72b36a839c0f7972",
+              "at": "2026-12-23T06:27:34Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "01869eb5bbb8f4df1e65f16befb25efeb7120bf1588f19e2cb7e7ef6969049fe"
+            }
+          }
+        },
+        {
+          "ruleId": "security/bash-brace-expansion-bypass",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "In pattern mode a braced part over MAX_BRACE_PART is checked only for a sample as an unbroken substring after {}, are removed; a long item between the pieces of a secret name hides it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 318
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "major",
+            "slug": "bash-brace-expansion-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 318,
+            "ac": "SECRET-GUARD-AC02",
+            "summary": "In pattern mode a braced part over MAX_BRACE_PART is checked only for a sample as an unbroken substring after {}, are removed; a long item between the pieces of a secret name hides it.",
+            "evidence": "guard.py:318-320 substring check on the flattened part.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:16:52Z",
+            "fixed_at": "2026-12-23T06:33:38Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "3d714af7bb86f0ab21c888937cbd5a837e120c5d",
+              "at": "2026-12-23T06:33:38Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1c76205d9cb2fcece02698737b4b085f387c693e276bda0bef8d86f8ee861d1a"
+            }
+          }
+        },
+        {
+          "ruleId": "security/folder-glob-bypass",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A wildcard inside a folder part is not checked, so ~/.kub?/config or ~/.ss?/config reaches a path or folder secret."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 117
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "security",
+            "severity": "major",
+            "slug": "folder-glob-bypass",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 117,
+            "ac": "SECRET-GUARD-AC02",
+            "summary": "A wildcard inside a folder part is not checked, so ~/.kub?/config or ~/.ss?/config reaches a path or folder secret.",
+            "evidence": "The wildcard check takes only the last name; SECRET_SAMPLES leaves out every pattern with a /.",
+            "verified": false,
+            "cwe": "CWE-184",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:16:52Z",
+            "fixed_at": "2026-12-23T06:23:11Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9906ab310029fead0e102b9197f8871dec15d84a",
+              "at": "2026-12-23T06:23:11Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "df21c56e9430acc80d165aae8145367f1b01fed1d7e73acce0ae76731b4f44bc"
+            }
+          }
+        },
+        {
+          "ruleId": "security/config-write-via-link",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A glob for the .specone folder in a link source (ln -s .speco?e s && printf x >> s/config.toml) is not caught."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1226
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "config-write-via-link",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1226,
+            "ac": "SECRET-GUARD-AC01",
+            "summary": "A glob for the .specone folder in a link source (ln -s .speco?e s && printf x >> s/config.toml) is not caught.",
+            "evidence": "_holds_config resolves the literal glob text.",
+            "verified": false,
+            "cwe": "CWE-59",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:16:52Z",
+            "fixed_at": "2026-12-23T06:30:44Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "23d06b5cbed0784b3efabfafc4e74a2200199c01",
+              "at": "2026-12-23T06:30:44Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fda37763aafefa12ad6e40ab1b640e1a769c42ecd49f9ce8fe795094ab209b6f"
+            }
+          }
+        },
+        {
+          "ruleId": "security/config-removal-not-guarded",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Moving or emptying the project config (mv source, truncate, git checkout) is not refused, which drops the project's [secrets] files entries."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 942
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "config-removal-not-guarded",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 942,
+            "ac": "SECRET-GUARD-AC03",
+            "summary": "Moving or emptying the project config (mv source, truncate, git checkout) is not refused, which drops the project's [secrets] files entries.",
+            "evidence": "_copy_targets checks only the target of mv and cp; load_rules falls back to built-in rules when the config is missing.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:16:52Z",
+            "fixed_at": "2026-12-23T06:23:11Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "9906ab310029fead0e102b9197f8871dec15d84a",
+              "at": "2026-12-23T06:23:11Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "df21c56e9430acc80d165aae8145367f1b01fed1d7e73acce0ae76731b4f44bc"
+            }
+          }
+        },
+        {
+          "ruleId": "security/config-removal-not-guarded",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Removing or moving the config folder with a glob (rm -rf .speco?e, mv .speco?e old) is not refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1145
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "config-removal-not-guarded",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1145,
+            "ac": "SECRET-GUARD-AC01",
+            "summary": "Removing or moving the config folder with a glob (rm -rf .speco?e, mv .speco?e old) is not refused.",
+            "evidence": "_holds_config resolves the literal glob text.",
+            "verified": false,
+            "cwe": "CWE-284",
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:23:11Z",
+            "fixed_at": "2026-12-23T06:30:44Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "23d06b5cbed0784b3efabfafc4e74a2200199c01",
+              "at": "2026-12-23T06:30:44Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fda37763aafefa12ad6e40ab1b640e1a769c42ecd49f9ce8fe795094ab209b6f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/ac03-other-config-read-not-in-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The hook now also reads another project's .specone/config.toml when an Edit or Write names it (review F15 of SECRET-LIST), but SECRET-GUARD-AC03 still says it reads only the hook input and the project's own config, and its History has no line for this change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1402
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "ac03-other-config-read-not-in-spec",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1402,
+            "ac": "SECRET-GUARD-AC03",
+            "summary": "The hook now also reads another project's .specone/config.toml when an Edit or Write names it (review F15 of SECRET-LIST), but SECRET-GUARD-AC03 still says it reads only the hook input and the project's own config, and its History has no line for this change.",
+            "evidence": "guard.py:1402 `read = _other_config(path, cwd)` and guard.py:1416 `_other_config` calls secrets.load_rules(root) for the named config's project; SECRET-GUARD-AC03 Then: 'it reads only the hook input and the project's `.specone/config.toml` (SECRET-LIST-AC06)'. SECRET-LIST-AC06 (spec line 116) names the extra read; the SECRET-GUARD spec does not.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T08:19:42Z",
+            "fixed_at": "2026-12-24T01:39:21Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+              "at": "2026-12-24T01:39:21Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "756fd85cb9c011e4b6de3735d361b0ee7ea87b7a41e1bc8d3dfb27ca016152d9"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECRET-GUARD",
+        "last_review": {
+          "commit": "cf92bc699fc1353ba4c0ffda01eefe3439e4b71b",
+          "spec_sha256": "fb1d48a1e412325358f8979c14be6b804cfc28e23c4c405a5265deca41ad3ec3",
+          "ac_sha256": "9a146fe44ab508292c618f9c48f0f2f957059bcb09bb7185f473fdc2ecd4cd34",
+          "at": "2026-12-24T06:14:43Z",
+          "lenses": {
+            "spec-compliance": "cf92bc699fc1353ba4c0ffda01eefe3439e4b71b",
+            "security": "cf92bc699fc1353ba4c0ffda01eefe3439e4b71b"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

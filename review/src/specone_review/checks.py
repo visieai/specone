@@ -144,6 +144,69 @@ def deterministic(review_map: ReviewMap) -> list[Finding]:
     return found
 
 
+SECRETS_CONFIG = ".specone/config.toml"
+HIDES_RULE = "secret-entry-hides-files"
+_LISTED_PATHS = 20
+
+
+def secret_entry_hides(entry: str, files: Sequence[str], diff: Sequence[FileDiff]) -> Finding:
+    """Returns the major finding for a head-only `[secrets] files` entry (SECRET-LIST-AC07).
+
+    The entry still hides the files from the model; the finding names the
+    entry and the files (count and paths, never their contents) so a
+    reviewer sees what the model did not. It points at the added config
+    line that holds the entry, else at the config file's first added hunk,
+    else at line 1 of the config (a rename or a deletion-only change):
+    `screen` never drops it for its place; off the diff it is summary only.
+
+    Args:
+        entry: The adding entry that only the head config has.
+        files: The changed files it alone hides, sorted.
+        diff: Every changed file.
+    """
+    location = _entry_line(entry, diff)
+    shown = ", ".join(files[:_LISTED_PATHS])
+    more = f" and {len(files) - _LISTED_PATHS} more" if len(files) > _LISTED_PATHS else ""
+    count = f"{len(files)} changed file{'s' if len(files) != 1 else ''}"
+    return _finished(
+        Finding(
+            lens="unrequested-change",
+            rule=HIDES_RULE,
+            severity=Severity.MAJOR,
+            summary=(
+                f"The `[secrets] files` entry `{entry}`, added by this pull request, hides "
+                f"{count} from the model review: {shown}{more}. Review them by hand, "
+                "or move the entry to its own pull request."
+            ),
+            evidence=(
+                f"entry `{entry}` is in the head config only; files it alone hides: "
+                + ", ".join(files)
+            ),
+            origin="deterministic",
+            ac_id=None,
+            location=location,
+            spec_path=None,
+            ac_hash=None,
+            passes=1,
+            fingerprint="",
+        )
+    )
+
+
+def _entry_line(entry: str, diff: Sequence[FileDiff]) -> Location:
+    """Returns the added config line that holds `entry`, else the config's first hunk anchor.
+
+    With neither, line 1 of the config, which `screen` keeps (SECRET-LIST-AC07).
+    """
+    hunks = [h for f in diff if f.path == SECRETS_CONFIG for h in f.hunks]
+    quoted = (f'"{entry}"', f"'{entry}'")
+    for line, text in _added_lines(diff).get(SECRETS_CONFIG, {}).items():
+        if any(q in text for q in quoted):
+            return Location(SECRETS_CONFIG, line, line, text)
+    anchor = next((a for a in map(_hunk_anchor, hunks) if a is not None), None)
+    return anchor or Location(SECRETS_CONFIG, 1, 1, f"[secrets] files = [{quoted[0]}]")
+
+
 def checked(review_map: ReviewMap) -> frozenset[tuple[str, str]]:
     """Returns the `(lens, AC ID)` pairs `deterministic` evaluated.
 
@@ -524,7 +587,8 @@ def _drop_reason(f: Finding, diff: Sequence[FileDiff]) -> str | None:
         return NO_EVIDENCE
     if f.location is None and not f.ac_id:
         return NO_PLACE
-    if f.location is not None and not _in_diff(f.location, diff):
+    # A head-only `[secrets]` entry is reported even off the diff (SECRET-LIST-AC07).
+    if f.location is not None and f.rule != HIDES_RULE and not _in_diff(f.location, diff):
         return OUTSIDE_DIFF
     if findings_format_problems(f):
         return BAD_FORMAT

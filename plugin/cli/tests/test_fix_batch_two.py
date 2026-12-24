@@ -11,7 +11,7 @@ from typing import Any
 
 from tests.flow_support import _run, json_out, read_state, write_state
 from tests.schema_check import check, load_schema
-from tests.test_human_next_step import PORTABLE, REPO, skill_texts
+from tests.test_human_next_step import PORTABLE, REPO, next_rule_texts
 from tests.test_next_hint import CLOSING_START, closing_rule, closing_sentence
 from tests.test_workflow import SPEC, WorkflowCase
 
@@ -22,17 +22,18 @@ class SkipProvenPhaseFirstAC01Test(WorkflowCase):
     """FIX-BATCH-TWO-AC01: the `--skip-proven` phase rule is checked before the test command."""
 
     def test_FIX_BATCH_TWO_AC01_phase_rule_before_missing_test_command(self) -> None:
-        # FIX-BATCH-TWO-AC01: an app with no test command; `--phase green --skip-proven`
-        # exits 2 with the `--phase verify` only usage error, does not report a missing
-        # test command, and records no run.
+        # FIX-BATCH-TWO-AC01: an app with no test command; `--skip-proven` with a phase
+        # it does not support exits 2 with the phase usage error, does not report a
+        # missing test command, and records no run. GREEN-ONCE-AC01 made `green`
+        # supported, so the unsupported phase is now `red`.
         root = self.project()
         runs = [_run("red", 1, 0)]
         write_state(root, SPEC, state="implementing", runs=runs)
-        argv = ["testrun", SPEC, "--phase", "green", "--skip-proven", "--root", str(root)]
+        argv = ["testrun", SPEC, "--phase", "red", "--skip-proven", "--root", str(root)]
         code, payload = json_out(argv)
         self.assertEqual(code, 2, payload)
         text = str(payload)
-        self.assertIn("--skip-proven works with --phase verify only", text)
+        self.assertIn("--skip-proven works with --phase green or verify only", text)
         self.assertNotIn("no test command", text)
         self.assertNotIn("skipped", payload)
         self.assertEqual(read_state(root, SPEC)["runs"], runs)
@@ -178,8 +179,8 @@ class ClosingSentenceAC04Test(unittest.TestCase):
     def test_FIX_BATCH_TWO_AC04_every_copy_names_claude_code_in_closing_sentence(self) -> None:
         # FIX-BATCH-TWO-AC04: all 12 copies say "in Claude Code" in the sentence
         # starting "Always end every reply".
-        texts = skill_texts()
-        self.assertEqual(len(texts), 12)
+        texts = next_rule_texts()  # help writes no `Next:` line (WAIVE-ONE-AC06)
+        self.assertEqual(len(texts), 10)
         for name, text in texts.items():
             with self.subTest(copy=name):
                 sentence = closing_sentence(closing_rule(text))

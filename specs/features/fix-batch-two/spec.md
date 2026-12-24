@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/workflow.py, plugin/skills/done/SKILL.md, plugin/c
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [INSTALL-ANY-TOOL, DONE-LEAN, NEXT-HINT, SKILL-DONE]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-24
 ---
 
 # Small fixes and improvements found while building v0.22.0
@@ -49,10 +49,10 @@ each makes an existing behavior correct, clearer or cheaper.
 ### FIX-BATCH-TWO-AC01: The phase rule comes first
 
 - **Given** an app with no test command
-- **When** `specone testrun <id> --phase green --skip-proven` runs
+- **When** `specone testrun <id> --phase red --skip-proven` runs
 - **Then** it exits 2 with the usage error that `--skip-proven` works with
-  `--phase verify` only, does not report a missing test command, and records
-  no run
+  `--phase green` or `verify` only, does not report a missing test command,
+  and records no run
 
 ### FIX-BATCH-TWO-AC02: Shown commands stay on one line
 
@@ -105,3 +105,6 @@ each makes an existing behavior correct, clearer or cheaper.
 - 2026-12-14: Spec review applied: item count, Glossary, testable Thens for
   AC01-AC05, portable done copy in `code:`, Requirement 5 narrowed.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-fix-batch-two.md.
+- 2026-12-23: AC01: GREEN-ONCE-AC01 made `--skip-proven` work with `--phase green`, so the unsupported phase is now `red` and the usage error names green or verify.
+- 2026-12-23: FIX-BATCH-TWO-AC01 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-fix-batch-two.md.

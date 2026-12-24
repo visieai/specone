@@ -110,3 +110,4 @@ specone release and update it, while edited copies are still left alone.
 - 2026-12-09: Spec review applied: method `update`, the INSTALL-ANY-TOOL-AC03 change named for the owner's decision, the hash list's file, format and failure cases, comparison edge cases, plain `specone init` included, glossary.
 - 2026-12-09: Constraints (owner, after verify's spec sync): the re-check before replacing, a kept old copy when its removal fails, `make dist` refusing a stale list, and what counts as an earlier release.
 - 2026-12-09: Done (full lane); change note changes/2026-12-09-skill-upgrade.md.
+- 2026-12-22: SKILL-UPGRADE-AC02 amended by INIT-CONFLICT-HELP (owner approval): "no file in it changes" holds only without `--replace-skills`, which moves a conflicting copy to `.specone/backup/skills/` and copies the current skill in. AC text unchanged.

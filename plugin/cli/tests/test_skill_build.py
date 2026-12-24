@@ -151,6 +151,22 @@ def scenarios() -> dict[str, dict[str, Any]]:
     return {path.stem: tomllib.loads(read(path)) for path in sorted(EVALS.glob("*.toml"))}
 
 
+def build_scenarios() -> dict[str, dict[str, Any]]:
+    """Loads the build eval scenarios that cover this spec's ACs.
+
+    Other specs may add scenarios to the folder (GO-FIXTURE-AC05 adds
+    13-go-quick-lane); their rules are checked by those specs' own tests.
+
+    Returns:
+        File stem to the parsed TOML, only scenarios covering SKILL-BUILD ACs.
+    """
+    return {
+        stem: data
+        for stem, data in scenarios().items()
+        if any(str(ac).startswith("SKILL-BUILD-") for ac in data["covers"])
+    }
+
+
 def checks(name: str, kind: str) -> list[dict[str, Any]]:
     """Lists the checks of one kind in one scenario.
 
@@ -322,7 +338,7 @@ class SkillTextAC01Test(unittest.TestCase):
             "verify still failing after 3 rounds",
             "Otherwise continue without asking.",
             "at most 4",
-            "`Suggested:`",
+            "Ask a step's question as the step wrote it",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, stop)
@@ -488,7 +504,7 @@ class CliAC02Test(BuildCase):
         self.bring_to("implementing")
         self.block()
         cmd = self.ok("next", SPEC)["cli_command"]
-        self.assertEqual(cmd, f"specone state set {SPEC} implementing --by <name> --note <answer>")
+        self.assertEqual(cmd, f"specone state set {SPEC} implementing --note <answer>")
         self.setUp()
         self.bring_to("approved")
         self.block()
@@ -604,7 +620,7 @@ class SkillTextAC04Test(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, out)
-        self.assertNotIn("Suggested", out)
+        self.assertNotIn("Recommended:", out)
         implement = normalize(read(SKILLS / "implement" / "SKILL.md"))
         # CLI-WORKFLOW-AC08 (item 15): implement reads `specone lane <ID> quick --check`.
         self.assertIn("return `outgrown` with the `exceeded` rows", implement)
@@ -654,7 +670,9 @@ class SkillTextAC05Test(unittest.TestCase):
         # a handoff result restarts the step, resume from context + note alone.
         after = part("After each step")
         self.assertIn(HANDOFF_CALL, after)
-        hand = part("Handoff and summaries only")
+        # SKILL-TRIM: a `handoff` result's steps live in build-exceptions.md.
+        exceptions = read(SKILL.parent / "build-exceptions.md")
+        hand = part("Handoff and summaries only") + " " + normalize(section(exceptions, "Handoff"))
         for needle in (
             "Never paste a subagent's transcript or a step's tool output into this session",
             "`specone handoff <ID> --note - --json` (stdin: <its notes>), then run the step again",
@@ -662,7 +680,10 @@ class SkillTextAC05Test(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, hand)
-        alone = part("Without subagents or hooks")
+        # SKILL-TRIM: the fallback lives in build-exceptions.md.
+        alone = normalize(
+            section(read(SKILL.parent / "build-exceptions.md"), "Without subagents or hooks")
+        )
         self.assertIn("in the same order", alone)
         self.assertIn("handoff", alone)
 
@@ -696,7 +717,7 @@ class ScenarioTest(unittest.TestCase):
         # only this spec's ACs, 5 runs at 0.8, no draft note, existing fixtures,
         # seeds and tools, only runner setup fields and check kinds; every max
         # has a min (runner default minimum is 1).
-        found = scenarios()
+        found = build_scenarios()
         self.assertEqual(len(found), 12)
         ids = set(spec_ac_ids())
         self.assertEqual(len(ids), 6)  # AC06 (v0.8.0): grounded claims
@@ -732,7 +753,7 @@ class ScenarioTest(unittest.TestCase):
     def test_SKILL_BUILD_AC01_every_ac_has_a_scenario(self) -> None:
         # SKILL-BUILD-AC01..AC05: the scenarios cover every AC; 11 runs without
         # subagents and checks the handoff note.
-        covered = {ac for data in scenarios().values() for ac in data["covers"]}
+        covered = {ac for data in build_scenarios().values() for ac in data["covers"]}
         self.assertEqual(covered, set(spec_ac_ids()))
         off = scenarios()["11-subagents-off"]
         self.assertFalse(off["host"]["subagents"])

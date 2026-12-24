@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.findings-sync/1",
+  "description": "Output of `specone findings synced <id> --json`: the clean spec sync recorded in `state.json` (EARLY-SYNC-AC02).",
+  "type": "object",
+  "properties": {
+    "claim": {
+      "type": "object",
+      "required": [
+        "folder",
+        "branch",
+        "tool",
+        "at",
+        "stalled",
+        "history"
+      ],
+      "properties": {
+        "folder": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "stalled": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "schema": {
+      "const": "specone.findings-sync/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "last_sync": {
+      "type": "object",
+      "properties": {
+        "commit": {
+          "type": "string"
+        },
+        "ac_sha256": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "commit",
+        "ac_sha256",
+        "at"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "last_sync"
+  ],
+  "additionalProperties": false
+}

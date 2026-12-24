@@ -1,7 +1,7 @@
 ---
 id: FRONTEND-READY
 title: Frontend-ready specone
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/stack/, plugin/skills/init/, plugin/cli/src/specone/workflow.py, plugin/skills/spec/, plugin/skills/init/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md]
@@ -118,3 +118,4 @@ runners report a test file that does not load as an ordinary failure.
 - 2026-12-07: Spec review applied: trigger tied to `frontend-web`, wider
   runner list and `test` script check, warning order and message, when the
   skills check, exact load-error forms (Mocha dropped), partial loads.
+- 2026-12-22: Changed by CLEAR-QUESTIONS (AC02's question ends with `Recommended:`); AC text unchanged.

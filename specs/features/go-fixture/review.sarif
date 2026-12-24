@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/stack-md-modules-in-stack-deps"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/stack-md-modules-in-stack-deps",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "AC02 says stack.md names both required modules; init writes them to stack-deps.md (CLI-STACK), which stack.md points to, so the test reads stack-deps.md for the modules. Owner to confirm the AC wording or ask for the modules in stack.md."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/mass/tests/test_go_fixture.py"
+                },
+                "region": {
+                  "startLine": 160
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "stack-md-modules-in-stack-deps",
+            "file": "evals/mass/tests/test_go_fixture.py",
+            "line": 160,
+            "ac": "GO-FIXTURE-AC02",
+            "summary": "AC02 says stack.md names both required modules; init writes them to stack-deps.md (CLI-STACK), which stack.md points to, so the test reads stack-deps.md for the modules. Owner to confirm the AC wording or ask for the modules in stack.md.",
+            "evidence": "stack.md: 'The 2 dependencies, with versions and sources, are in stack-deps.md next to this file'; stack-deps.md lists github.com/google/uuid and golang.org/x/sys.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T09:58:17Z",
+            "fixed_at": "2026-12-23T12:12:40Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+              "at": "2026-12-23T12:12:40Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ebf3820a2c1ded8cd950f235822f348481e5733c187da102a1b1ff66c063a23b"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GO-FIXTURE",
+        "last_review": {
+          "commit": "1cdf139b2047e1599c586339b82fec42b98ccd23",
+          "spec_sha256": "c1efbb72461ad7fa9312f5e06059c621a35dbf31ae6e33947ecd9a4c3bb33e2a",
+          "ac_sha256": "bb9b58c3e0caaa6335bd5851706ed53bb09161061c258bba0c0b6e24d80cae84",
+          "at": "2026-12-24T02:06:57Z",
+          "lenses": {
+            "security": "1cdf139b2047e1599c586339b82fec42b98ccd23",
+            "spec-compliance": "1cdf139b2047e1599c586339b82fec42b98ccd23"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "64f385818e19605a4f5a563fe619c159142d3b0c",
+            "2.2": "3e57397902111198438dcee2684ad6974846a062",
+            "2.3": "0d862e6d49b53f34b51e308cb1abe38b85bd4918"
+          }
+        }
+      }
+    }
+  ]
+}

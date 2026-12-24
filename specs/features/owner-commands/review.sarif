@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/owner-baseline-untested"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/owner-baseline-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The amended --baseline clause of AC01 is tested only by the usage string; no test runs `specone owner approve` with --baseline end to end."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_owner_commands_cli.py"
+                },
+                "region": {
+                  "startLine": 86
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "owner-baseline-untested",
+            "file": "plugin/cli/tests/test_owner_commands_cli.py",
+            "line": 86,
+            "ac": "OWNER-COMMANDS-AC01",
+            "summary": "The amended --baseline clause of AC01 is tested only by the usage string; no test runs `specone owner approve` with --baseline end to end.",
+            "evidence": "test_OWNER_COMMANDS_AC01_usage_names_several_ids asserts USAGES only; approve_argv('A B --baseline --pr 3') builds ['approve','A','B','--baseline','--pr=3'] correctly (checked by hand), so behavior is right.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T12:12:39Z",
+            "seen_commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+            "fixed_at": "2026-12-23T17:15:08Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+              "at": "2026-12-23T17:15:08Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "52fa6b429c217c95af5e8c56fc72715b784b7b1108bf6594af6ca78bf924fa26"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "OWNER-COMMANDS",
+        "last_review": {
+          "commit": "b0a85a1ff1c1152f3a38a2c3efff40b7ee69a837",
+          "spec_sha256": "4bb84d72c7aed4a1dcb41455c5621bf7119f89d238990476ee8d7ddf83339985",
+          "ac_sha256": "112705db991069e0791f9dac6491409d0c8b6e3d13481cbc50162358f6f59068",
+          "at": "2026-12-24T06:14:24Z",
+          "lenses": {
+            "spec-compliance": "b0a85a1ff1c1152f3a38a2c3efff40b7ee69a837",
+            "security": "b0a85a1ff1c1152f3a38a2c3efff40b7ee69a837"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

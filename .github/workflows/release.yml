@@ -48,6 +48,9 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
+      # The upgrade tests need the previous release tag (UPGRADE-TEST-AC04).
+      - name: Fetch the previous release tag
+        run: python scripts/fetch_release_tag.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
@@ -107,6 +110,10 @@ jobs:
             git branch dist origin/dist
           fi
           make dist PY=python
+      - name: Smoke-test the built package
+        # DIST-SMOKE-AC03: run the built dist tip in an empty project; a failure
+        # stops the job before the dist push and the release.
+        run: python scripts/dist_smoke.py --version "${TAG#v}"
       - name: Push the dist branch
         env:
           GH_TOKEN: ${{ github.token }}

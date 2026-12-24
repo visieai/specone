@@ -9,6 +9,267 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-24
+
+### Added
+
+- Docs site at https://visieai.github.io/specone/, built from `docs/` with
+  MkDocs Material and deployed from `main`; pull requests run a strict
+  build (DOCS-SITE).
+- `make tool-live` also runs GitHub Copilot CLI, and keeps each tool's
+  output in `build/tool-live/<tool>.log` (TOOL-LIVE-MORE).
+- The `ci` workflow can be started by hand to run the macOS and Windows
+  tests on a branch before the merge queue (GUARD-WINDOWS, CI-SPEED,
+  CI-FAST).
+- A plain `specone init` finds the agents a project already uses (`.codex/`,
+  `.cursor/`, `.gemini/`, `.github/copilot-instructions.md`, `.windsurf/`,
+  `.clinerules` or `.cline/`, `opencode.json` or `.opencode/`), sets up
+  their skills and prints `detected: ...`; `--tools` or a recorded tool list
+  turns detection off. An existing `AGENTS.md` gets the specone section
+  appended between `<!-- specone -->` lines; your own lines stay as they
+  are (INIT-AGENTS).
+- README: a quick start per agent, one end-to-end example from idea to pull
+  request, and an agent compatibility table.
+- `specone init --replace-skills`: a skill copy you edited is moved to
+  `.specone/backup/` and the release's skill is placed; init names the
+  backup. `backup/` is in `.specone/.gitignore` (INIT-CONFLICT-HELP).
+- `specone init` removes an untouched `specone-*` skill that the release no
+  longer ships; an edited one is kept and reported (SKILL-CLEANUP).
+- `[audit] private_packages`: package names that are never sent to OSV.
+  GOPRIVATE (from `go env`) is read too, and an app with a private registry
+  setting never sends packages whose lockfile does not record their source
+  (AUDIT-PRIVATE).
+- `specone audit` checks the Go standard library against the toolchain or
+  `go` version (AUDIT-GO-STDLIB).
+- An advisory with no fixed version offers three choices: replace, mitigate
+  or waive with a reason (AUDIT-NO-FIX).
+- `[secrets] files`: add your own secret files and folders; `!<path>`
+  allows one exact file. Agents' tool calls, specone's own reads, review
+  diffs and `init` deny rules all use it (SECRET-LIST).
+- Advisory waivers are kept in `.specone/audit-waivers.toml` for 30 days,
+  so `/specone:security` stops asking about a waived advisory until the
+  waiver expires (WAIVER-STORE). Only the owner stores one, with
+  `specone audit waive <ID> --reason <text>` or `/specone:waive <advisory ID>
+  <reason>`; the report run keeps a typed waiver in that report only, and
+  the guard refuses an agent's `audit waive` (WAIVER-HUMAN).
+- `[[apps]] clean_run = true`: verify runs, and green runs with
+  `--skip-proven`, run in a clean temporary checkout of HEAD, so another
+  agent's uncommitted edits never take part (CLEAN-RUN).
+- `specone init` in a git project sets up a merge driver for `state.json`
+  (a `.gitattributes` line and the local git config): runs added on both
+  sides are joined and a change made on one side is kept; real
+  disagreements stay a conflict; the plugin hook stops an agent from
+  running the driver itself (STATE-MERGE).
+- `specone amend <ID> --source <SPEC>`: an AC amended to match behavior
+  another spec built reuses that spec's proof and goes straight to
+  `verifying` after approval (AMEND-PROOF).
+- `specone testrun --phase green --skip-proven`: a clean passing full run of
+  another spec at the same commit is reused as this spec's green run
+  (GREEN-ONCE).
+- `specone approve --baseline`: the owner records AC hashes for an old
+  `legacy` spec without moving it, so the stability guards and
+  `specone amend` work for it (LEGACY-BASELINE).
+- `specone metrics summary --since <ref>`: medians and totals for the specs
+  finished since a tag, for batch targets; `map --fill` notes when it
+  refuses an old branch (METRICS-SINCE).
+- `[audit] go_version`: the Go version the stdlib check uses instead of the
+  one in `go.mod` (GO-VERSION-OVERRIDE).
+- `specone audit` reads `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml`
+  (MORE-LOCKFILES).
+- `specone context` and `specone trace` list `amended_by` for each AC, read
+  from History lines; `specone validate` warns about an amend line it cannot
+  tie to an AC (AMENDED-BY).
+- `[[apps]] test_spec`: the command red and green runs use to run one
+  spec's tests (RUN-SCOPE, see Changed).
+- `SPECONE_TEST_JOBS` sets the number of test workers for `make test` and
+  `make check`; a busy machine gets fewer by default, CI keeps one per CPU
+  (TEST-WORKERS).
+- `make release-eval` runs six agent scenarios on the built dist once per
+  release, a Go quick-lane build among them, and blocks a scenario that
+  passed before and fails now (RELEASE-EVAL, GO-FIXTURE). The fixture
+  matrix gains two Go projects (GO-FIXTURE).
+- `make release-check` runs every release check in one command
+  (RELEASE-CHECK); CI tests the built `dist` copy before publishing
+  (DIST-SMOKE) and upgrades a project from the previous release
+  (UPGRADE-TEST).
+
+### Changed
+
+- One owner command closes review findings: `/specone:waive <ID>
+  <finding>... <false-positive|accepted-risk|wont-fix> <reason>` (several
+  findings, one reason type); `/specone:help` lists commands only
+  (WAIVE-ONE).
+- **Behavior change:** the secret list grows from 12 to 34 patterns, among
+  them `pip.conf`, `*.tfvars`, `*.tfstate`, `.yarnrc`, `.pgpass`,
+  `.kube/config` and the `.ssh/`, `.aws/` and `secrets/` folders. Agents
+  can no longer read these files; add `!<path>` to `[secrets] files` for a
+  harmless tracked file. `.env.example`, `.env.sample` and `.env.template`
+  are now allowed (SECRET-LIST, SECRET-LIST-MORE).
+- **Behavior change:** red and green runs run only the test files that cite
+  the spec's ACs (`test_spec`); the full suite runs once in verify
+  (RUN-SCOPE).
+- **Behavior change:** free text (`--summary`, `--question`, `--note` and
+  the like) over 10,000 characters, a title over 200, non-UTF-8 input or a
+  control character is refused with a usage error (exit 2) and nothing is
+  written; the run history in `state.json` stays bounded (STATE-SIZE).
+- **Behavior change:** new approvals hash each whole AC clause, wrapped lines
+  included; older approvals keep the old check until the spec is approved
+  again (AC-HASH-FULL).
+- **Behavior change:** a spec ID used by two folders is refused by every
+  per-spec command; a spec with a UTF-8 BOM is read; one unreadable spec no
+  longer stops `status` and `next`, which name it in `warnings`; usage
+  messages name the real cause (INPUT-ROBUST).
+- `specone audit`: an npm alias is checked under its real name, included
+  requirements files and URL lines are read or named, `--sarif` refuses a
+  folder before any network call and overwrites only a report specone wrote,
+  a missing `[[apps]]` folder warns, and Go upgrades keep their `v`
+  (AUDIT-INPUTS).
+- The guard also refuses `python -m specone.__main__ approve`, a
+  differently cased `state.json` and proof-file writes with `dd`,
+  `truncate`, `ln -sf`, `rsync` or `git mv`; `guard --json` prints one JSON
+  document (GUARD-GAPS-TWO).
+- `docs/security.md`, the security skill and `specone audit --sarif` state one
+  mapping between critical/high/medium/low and blocker/major/minor/nit
+  (SEVERITY-ONE).
+- Questions use the tool's picker, or lettered text with `Recommended:`;
+  `yes`, `y`, `ok` or `recommended` accepts every recommendation
+  (CLEAR-QUESTIONS).
+- The security report uses critical, high, medium and low, and says what
+  each item means for you (SECURITY-CLARITY, README-SECURITY).
+- Node fixes install with `--ignore-scripts`; unsupported or missing
+  lockfiles get a warning (AUDIT-SAFE-INSTALL).
+- A passing check run proves every spec it covers at that commit, so verify
+  runs it once per round (VERIFY-ONCE). A review, the verify run and the
+  spec sync stay current while only other specs' files change
+  (REVIEW-REUSE, DONE-SHARED-FILES, EARLY-SYNC).
+- After `/specone:approve`, the `Next:` line names the spec just acted on
+  (OWNER-NEXT).
+- Reviews: the review diff holds only the spec's own files and counts the
+  rest in `left_out` (REVIEW-SCOPE); the review lists other specs whose
+  files the change touches, and an AC that no longer matches is recorded as
+  a non-blocking `drift_ac` finding for the owner to amend or revert
+  (DRIFT-CHECK); a re-review is skipped when none of the spec's files
+  changed (REVIEW-SKIP); a finding fixed before it was recorded closes after
+  a full two-lens review (FIX-FIRST); the task fix loop stops after 3
+  rounds, and a fourth move from `reviewing` back to `implementing` is
+  refused with `review_round_limit` (REVIEW-LOOP).
+- `pr.md` takes its review counts from the recorded metrics
+  (PR-TEXT-FROM-METRICS).
+- `specone map --fill` refuses a branch that is behind the main branch
+  (MAP-FILL-BRANCH); `specone trace` stays fast on long files (TRACE-TIMING).
+- `make check` can run twice at once (PARALLEL-CHECK); CI lists the 10
+  slowest tests (SLOW-TESTS).
+- Docs: specone pushes only after your yes and never merges or deploys
+  (D0058); the owner commands are recorded in D0059.
+- Every specone command, the guard hook included, keeps its compiled
+  Python code in the user cache folder (an absolute path outside the
+  project and the plugin), so a call no longer compiles specone again;
+  startup is about 2x faster (`--version` 235 to 133 ms) (FINISH-TOUCHES).
+- The launchers look for Python 3.11+ as `python3.x`, `python3`, `python`
+  and `py -3`; with none they run a `specone` on PATH (a uv or pipx
+  install), else exit 2 with an install message on stderr, so the guard
+  hook blocks (PLUGIN-BASE).
+- `specone next` reads every spec's runs once per process until a state
+  file changes: `next` on this repo takes 4.4 s, was 10.4 s (VERIFY-ONCE).
+- `SPECONE_TEST_JOBS` default: a busy machine still starts at least half
+  the CPUs as test workers (TEST-WORKERS).
+- The plugin ships only the two templates a skill reads; the CLI's copies
+  of `AGENTS.md`, the common knowledge files and the spec template are the
+  one source, and the decision template moved to `docs/decisions/TEMPLATE.md`
+  (D0060, FINISH-TOUCHES).
+- `specone --help` lists `next` under "used by the skills"; people use
+  `status` (FINISH-TOUCHES).
+- A `--skip-proven` run that cannot reuse another spec's run because of
+  uncommitted feature files says so, and the JSON names every refusal in
+  `reuse_refused` (FINISH-TOUCHES).
+
+### Removed
+
+- `/specone:accept`, `specone findings accept` and `specone owner accept`
+  (added in 0.31.0) are removed without a deprecation release (an
+  owner-approved pre-1.0 exception, see `docs/contract.md`). They exit 2,
+  change nothing and name the waive form: `specone findings waive <ID>
+  <finding>... --type accepted-risk --reason <text>` (or `/specone:waive <ID>
+  <finding>... accepted-risk <reason>`). Findings accepted with them still
+  load, as `accepted-risk` waivers (WAIVE-ONE).
+
+### Fixed
+
+- On Windows, the secret guard reads drive paths (`C:\...`) and backslash
+  paths like POSIX ones: `!` allow entries work, glob deletes of
+  `.specone` and writes through links to proof files are refused
+  (GUARD-WINDOWS).
+- Free-text questions also end with a recommended answer
+  (CLEAR-QUESTIONS); the security audit's last message always has the
+  found/fixed/waived counts and one `Next:` line (SKILL-SECURE).
+- A failed write or flush leaves an existing `AGENTS.md` unchanged
+  (INIT-AGENTS); a change only to `plugin/cli/tests/` no longer makes the
+  release eval table stale (RELEASE-EVAL).
+- `make tool-live` no longer fails a tool for a secret-file name in prose
+  it writes through a heredoc (only a path counts; the eval runner shares
+  the rule), and skips a tool whose account hit its quota as
+  `skipped (quota exceeded)` (TOOL-LIVE).
+- `--json` outputs match their schemas with every field set; `superpowers
+  hook` exits 0 with an invalid config and `findings add` writes nothing
+  when it fails (JSON-CONTRACT).
+- A `make` "no rule to make target" error is a run that could not run,
+  never red or green (CLI-WORKFLOW); the review Action anchors a
+  `[secrets] files` entry with one leading slash as the CLI does
+  (REVIEW-HARDEN); the fix skill resumes with the bug and its AC source
+  (FLOW-SHIP).
+- The release smoke's Windows launcher form is stated once, with
+  `sys.executable` (DIST-SMOKE review F3, FINISH-TOUCHES).
+- Review Action: AC hashes use the CLI's version 2 rule (whole clause,
+  wrapped lines included) and fork approvals are compared by
+  `hash_version`. A drift finding you waived before may be posted once
+  more; waive it again (FINDINGS-STORE).
+- Review Action: a renamed file's old path is checked against head-only
+  `[secrets] files` entries, and a binary file is decided by git's rule on
+  the whole file, so a mid-file change sends no hunk (SECRET-LIST).
+- `specone audit`: `-i` with an attached URL counts as a private index;
+  `--sarif .` is a folder and exits 2; a `pylock.toml` entry with a local
+  sdist or wheel path is not a registry entry; the Go stdlib fix text names
+  the Go version to install (AUDIT-PRIVATE, AUDIT-INPUTS, MORE-LOCKFILES,
+  AUDIT-GO-STDLIB, GO-VERSION-OVERRIDE).
+- A clean run with a linked `.venv` or `node_modules` records the work
+  tree's dirty state, as an editable install can load uncommitted code
+  (CLEAN-RUN); the bytecode cache stays on when it is on another Windows
+  drive than the project (FINISH-TOUCHES); `--skip-proven` green with a narrowed `--cmd`
+  records scope `spec` (RUN-SCOPE); a marker line with no newline does not
+  end a drift hunk (DRIFT-CHECK); `help` names `specone`, never the
+  `specone next` command (HUMAN-NEXT-STEP).
+
+### Internal
+
+- CI: a pull request runs lint, types and the Linux tests; macOS, Windows
+  (2 shards), the fixture matrix, the tool check and the benchmark run only
+  in the merge queue, and a new push cancels the older pull request run
+  (CI-SPEED, CI-DOCS-FAST).
+- `make tool-live` runs one live scenario in Gemini CLI, OpenCode, Codex
+  and Antigravity CLI and writes the results to `docs/install.md`
+  (TOOL-LIVE, TOOL-LIVE-AGY); `make security-bench` scores the security
+  audit on a seeded benchmark app (SECURITY-BENCH). Both are paid owner
+  runs.
+- CI and the release workflow fetch only the previous release tag for the
+  upgrade tests (CI-FETCH-TAGS); `init --replace-skills` backups use less
+  code with the same paths and output (BACKUP-LIGHT). Approved specs
+  amended for the above: AUDIT-MAJOR, AUDIT-TRANSITIVE, CLI-APPROVE,
+  CLI-PROJECT, HUMAN-ONLY, SCHEDULED-AUDIT, SECRET-GUARD, SECURITY-NEXT,
+  SPEC-AMEND.
+
+### Evals
+
+Built dist from a464279217b7, 1 run per scenario, model main.
+
+| Scenario | Result | Agent calls | Previous result | Previous calls |
+|---|---|---|---|---|
+| init/01-confirm-stack | FAIL | 6 | - | - |
+| spec/05-valid-draft | pass | 3 | - | - |
+| spec-review/01-po-review | pass | 3 | - | - |
+| fix/01-new-owning-spec | pass | 2 | - | - |
+| secure/01-no-spec-needed | pass | 4 | - | - |
+| build/13-go-quick-lane | skipped | 0 | - | - |
+
 ## [0.31.0] - 2026-12-22
 
 ### Added

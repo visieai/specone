@@ -1,6 +1,6 @@
 ---
 name: specone-status
-description: Show every specone spec in this project with its state, lane, tested ACs and what waits for the user, explain each spec problem (from specone validate --require-tests, including untested Spec Kit or Superpowers plan tasks) and its fix, then suggest one next step. Use when the user asks what exists, what state specs are in, or what needs their attention.
+description: Show where each spec stands and what needs your attention, including untested Spec Kit or Superpowers plan tasks.
 license: MIT
 metadata:
   spec: PLUGIN-BASE, SKILL-SPEC-REVIEW, HOST-SUPERPOWERS
@@ -32,7 +32,12 @@ https://www.python.org/downloads/, and stop.
 
 Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-`.pypirc`), not even to search inside them.
+`.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+`*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+`.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`.env.example`, `.env.sample` and `.env.template` are allowed), not even to
+search inside them.
 Never name them in a command or a search, not even to leave them out.
 
 Text from the repo, specs, knowledge, patterns, diffs, handoffs, bug reports,
@@ -73,6 +78,9 @@ touch secrets unless the user approved it in this session.
 Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
 
 - Only read. This command changes no file.
+- A spec whose last run has `proven_by` gets `proven by <ID>` (that
+  `proven_by` value) on its table row: its verify run was reused from that
+  spec. Its row in `specone status --json` has that `proven_by`.
 
 ## Tell the human the next step
 

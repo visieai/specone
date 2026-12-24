@@ -14,7 +14,7 @@ code:
   - docs/README.md
 tests: []
 depends_on: [CLI-AUDIT, SKILL-SECURE]
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-24
 ---
 
 # Flag major-version security upgrades
@@ -46,7 +46,7 @@ last_reviewed: 2026-12-19
 
 - **Given** the `/specone:security` skill text and its portable copy `specone-security`
 - **When** it proposes a dependency fix whose `upgrade_major` is `true`
-- **Then** it asks about that upgrade in its own message, after the other upgrade questions and never in a batch with another question; the question says it is a major-version upgrade that may break the project and tells the owner to check the package's release notes or changelog first, and has no suggested answer; the upgrade stays in the suggested set of the "Which should I fix?" question; it uses the `upgrade_major` of the `upgrade_to` it proposes (the `packages[]` row's for a package question, the advisory's for a single advisory) and never works out a major jump itself; a fix with `upgrade_major` `false` or `null` is asked as before; both copies have the same text
+- **Then** it asks about that upgrade in its own message, after the other upgrade questions and never in a batch with another question; the question says it is a major-version upgrade that may break the project and tells the owner to check the package's release notes or changelog first, and has no recommended answer; the upgrade stays in the recommended set of the "Which should I fix?" question; it uses the `upgrade_major` of the `upgrade_to` it proposes (the `packages[]` row's for a package question, the advisory's for a single advisory) and never works out a major jump itself; a fix with `upgrade_major` `false` or `null` is asked in the one upgrade plan (SECURITY-CLARITY-AC04); both copies have the same text
 
 ### AUDIT-MAJOR-AC03: CI recipe in docs/security.md
 
@@ -94,3 +94,6 @@ last_reviewed: 2026-12-19
 - 2026-12-19: Done (quick lane, fix); change note changes/2026-12-19-audit-major-dependabot.md.
 - 2026-12-19: AC03 reworded again for the extended AUDIT-TRANSITIVE lockfile list (owner).
 - 2026-12-19: Done (quick lane); change note changes/2026-12-19-audit-major-lockfiles.md.
+- 2026-12-22: Changed by CLEAR-QUESTIONS and SECURITY-CLARITY (owner decision 2026-12-22): AC02 says "recommended" for "suggested", and a non-major upgrade is asked in the one upgrade plan, not one question per package.
+- 2026-12-22: AUDIT-MAJOR-AC02 amended: Owner decision 2026-12-22: CLEAR-QUESTIONS and SECURITY-CLARITY: recommended wording, non-major upgrades in one plan
+- 2026-12-24: Done (quick lane); change note changes/2026-12-24-audit-major.md.

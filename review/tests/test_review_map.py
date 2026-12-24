@@ -69,6 +69,7 @@ from specone_review.llm import LlmReply
 from specone_review.specone_cli import SpeconeCli, SpeconeStateError
 from specone_review.workspace import materialize
 from tests.support.ac import ac_id, under
+from tests.support.cli_hash import cli_ac_hashes
 from tests.support.fake_git import FakeGit
 from tests.support.fake_specone import Handler, TreeSpeconeRunner
 from tests.support.real_specone import SPECONE_ARGV
@@ -281,8 +282,13 @@ BROKEN_STATE: Mapping[str, str] = {"broken": "state file"}
 STATE_FILE_ERROR = "state file .specone/state/LOGIN.json: schema_version None is not supported"
 
 
-def state_handler(approvals: Mapping[str, Mapping[str, str] | None]) -> Handler:
-    """Returns a `specone state get` handler; unknown IDs answer with an error."""
+def state_handler(
+    approvals: Mapping[str, Mapping[str, str] | None], versions: Mapping[str, int] | None = None
+) -> Handler:
+    """Returns a `specone state get` handler; unknown IDs answer with an error.
+
+    `versions` gives an approval's `hash_version`; without one the key is absent.
+    """
 
     def handle(args: Sequence[str]) -> dict[str, Any] | None:
         spec_id = args[-1]
@@ -291,11 +297,13 @@ def state_handler(approvals: Mapping[str, Mapping[str, str] | None]) -> Handler:
         hashes = approvals[spec_id]
         if hashes is BROKEN_STATE:
             return {"schema": "specone.error/1", "ok": False, "error": STATE_FILE_ERROR}
-        approval = (
+        approval: dict[str, Any] | None = (
             None
             if hashes is None
             else {"by": "owner", "at": "2026-11-01T00:00:00Z", "hash": "h", "ac_hashes": hashes}
         )
+        if approval is not None and versions and spec_id in versions:
+            approval["hash_version"] = versions[spec_id]
         return {
             "schema": "specone.state/1",
             "ok": True,
@@ -353,6 +361,7 @@ class MapCase(unittest.TestCase):
         head_links: Mapping[str, Mapping[str, Sequence[str]]] = DEFAULT_LINKS,
         approvals: Mapping[str, Mapping[str, str] | None] | None = None,
         head_issues: Sequence[Mapping[str, Any]] = (),
+        hash_versions: Mapping[str, int] | None = None,
     ) -> dict[str, dict[str, Any]]:
         states = approvals if approvals is not None else {"LOGIN": None, "SIGNUP": None}
         common = {"stack": {"schema": "specone.stack/1", "ok": True, "stacks": []}}
@@ -360,13 +369,13 @@ class MapCase(unittest.TestCase):
             **common,
             "validate": validate_payload(head_issues),
             "trace": trace_payload(head_links),
-            "state": state_handler(states),
+            "state": state_handler(states, hash_versions),
         }
         base_tree: dict[str, Any] = {
             **common,
             "validate": validate_payload(),
             "trace": trace_payload(base_links),
-            "state": state_handler(states),
+            "state": state_handler(states, hash_versions),
         }
         if with_map:
             head_tree["map"] = map_handler(head, owners)
@@ -657,6 +666,11 @@ AC02_NEW: AcSpec = (
     "Bad password",
     ["Given a user", "When the password is wrong", "Then locked"],
 )
+AC02_WRAPPED: AcSpec = (
+    "02",
+    "Bad password",
+    ["Given a user", "When the password is wrong", "Then refused\n  with a fixed message"],
+)
 AC03_OLD: AcSpec = ("03", "Logout", ["Given a session", "When they log out", "Then it ends"])
 AC04_NEW: AcSpec = ("04", "Reset", ["Given a user", "When they reset", "Then an email is sent"])
 
@@ -813,6 +827,45 @@ class ChangedSpecTest(MapCase):
         approved = specdoc.ac_hashes(login_md([LOGIN_ACS[0], AC02_NEW]))
         change = self.reapproved(approved, head_approvals=False)
         self.assertFalse(change.approval_stale)
+
+    def wrapped(self, version: int | None) -> tuple[mapping.ReviewMap, mapping.SpecChange]:
+        """A fork edits only the wrapped line of LOGIN's approved AC02 (v0.32 final audit)."""
+        base_text = login_md([LOGIN_ACS[0], AC02_WRAPPED])
+        head_text = base_text.replace("a fixed message", "a changed message")
+        base = base_files()
+        base[LOGIN_SPEC] = base_text.encode()
+        head = dict(base)
+        head[LOGIN_SPEC] = head_text.encode()
+        hashes = cli_ac_hashes(base_text, version or 1)
+        result, _runner, _b, _h = self.build(
+            base,
+            head,
+            approvals={"LOGIN": hashes, "SIGNUP": None},
+            hash_versions={"LOGIN": version} if version else None,
+            head_approvals=False,
+        )
+        return result, self.change(result)
+
+    def test_FORK_SECURITY_AC03_wrapped_line_edit_of_approved_ac_is_spec_drift(self) -> None:
+        result, change = self.wrapped(2)
+        self.assertEqual(change.changed, (ac_id("LOGIN", 2),))
+        self.assertTrue(change.approval_stale)
+        drift = [f for f in checks.deterministic(result) if f.lens == "spec-drift"]
+        self.assertEqual(
+            [(f.ac_id, f.severity.label) for f in drift], [(ac_id("LOGIN", 2), "blocker")]
+        )
+
+    def test_AC_HASH_FULL_AC03_wrapped_line_edit_keeps_a_version_1_approval(self) -> None:
+        # The CLI checks an approval without `hash_version` with the version 1
+        # rule, which does not cover continuation lines: no drift either.
+        for version in (None, 1):
+            with self.subTest(version=version):
+                _result, change = self.wrapped(version)
+                self.assertFalse(change.approval_stale)
+
+    def test_AC_HASH_FULL_AC03_unknown_hash_version_counts_as_stale(self) -> None:
+        _result, change = self.wrapped(3)
+        self.assertTrue(change.approval_stale)
 
     def test_REVIEW_CHECKS_AC04_unapproved_renamed_spec_is_not_stale(self) -> None:
         result, _runner = self.renamed("LOGINX", {"LOGIN": None, "SIGNUP": None})

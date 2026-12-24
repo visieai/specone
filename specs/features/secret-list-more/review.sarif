@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/skill-fallback-moved-not-in-spec"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/skill-fallback-moved-not-in-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The change also moves the 'Without subagents or hooks' sections of the implement and spec skills into when-stuck.md and build-exceptions.md and updates SKILL-TRIM and SKILL-SPEC-REVIEW tests; the spec does not describe this."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/implement/SKILL.md"
+                },
+                "region": {
+                  "startLine": 182
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "skill-fallback-moved-not-in-spec",
+            "file": "plugin/skills/implement/SKILL.md",
+            "line": 182,
+            "ac": "SECRET-LIST-MORE-AC01",
+            "summary": "The change also moves the 'Without subagents or hooks' sections of the implement and spec skills into when-stuck.md and build-exceptions.md and updates SKILL-TRIM and SKILL-SPEC-REVIEW tests; the spec does not describe this.",
+            "evidence": "plugin/skills/implement/SKILL.md:182 and plugin/skills/spec/SKILL.md:253 now point to the part files; spec Purpose: 'Nothing else changes.'",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:48:07Z",
+            "fixed_at": "2026-12-23T08:20:09Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8878667e0dc4cfa26b6c924089e295251b72d81e",
+              "at": "2026-12-23T08:20:09Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "5b853f311ae2d4c15d4883efa5171c57983411be06f81dbbe5e559a61826d045"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECRET-LIST-MORE",
+        "last_review": {
+          "commit": "11e161390e7b70d3e9a03937883443b3cd311afb",
+          "spec_sha256": "5807ce109008772a5bf506adb69bcb91c130e17bb71cd28c227f9bfe5f6db3be",
+          "ac_sha256": "1c3d8795b2f4dad1adb96649bfd00b2e388ae2f7dc0103cadd8be2de0def191b",
+          "at": "2026-12-24T06:14:42Z",
+          "lenses": {
+            "spec-compliance": "11e161390e7b70d3e9a03937883443b3cd311afb",
+            "security": "11e161390e7b70d3e9a03937883443b3cd311afb"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "a69370dae88caae37a7eb2064966b6b9a364624e",
+            "2.2": "a69370dae88caae37a7eb2064966b6b9a364624e"
+          }
+        }
+      }
+    }
+  ]
+}

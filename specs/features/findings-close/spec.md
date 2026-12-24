@@ -1,13 +1,13 @@
 ---
 id: FINDINGS-CLOSE
 title: A finding closes only when its code changed, and says which review closed it
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, docs/schemas/findings-1.schema.json, docs/cli-json.md]
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, PROOF-INPUTS]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-24
 ---
 
 # A finding closes only when its code changed, and says which review closed it
@@ -49,6 +49,11 @@ D0051, item 2).
   baseline
 - **Then** the finding stays open, and the command's JSON lists it in
   `kept_open` as `{"id": "F1", "reason": "file unchanged"}`
+- **And** a finding with `drift_ac` is marked fixed instead when the text
+  of that AC changed since it was last reported (DRIFT-CHECK-AC03)
+- **And** a finding the reviewer claims fixed (`"fixed": true` with
+  evidence) at a newer commit is marked fixed instead once both lenses have
+  a clean end review at that commit (FIX-FIRST-AC01)
 
 ### FINDINGS-CLOSE-AC02: Changed code closes a finding
 
@@ -70,10 +75,10 @@ D0051, item 2).
 
 - **Given** a finding marked fixed by a `specone findings add` run
 - **When** `review.sarif` or the `findings` list of `specone findings
-  add|waive|accept --json` is read
+  add|waive --json` is read
 - **Then** the finding has `fixed_by: {"lens", "task", "at", "commit"}`:
   the lens, the task or null, the same time as `fixed_at`, and HEAD or null
-  outside git; an open, waived or accepted finding has `fixed_by: null`
+  outside git; an open or waived finding has `fixed_by: null`
 
 ### FINDINGS-CLOSE-AC05: The baseline moves with each report
 
@@ -151,3 +156,11 @@ D0051, item 2).
   git, or with no such commit, it is marked fixed"; FIX-BATCH-THREE-AC03:
   a folder or other unreadable path is not "gone" (AC02), so the finding
   stays open with `baseline unknown`.
+- 2026-12-23: Amended by DRIFT-CHECK-AC03: FINDINGS-CLOSE-AC01: an unreported `drift_ac` finding also closes when that AC's text changed since it was last reported. Applies only through `specone amend` after the owner approves DRIFT-CHECK. AC text unchanged.
+- 2026-12-23: Changed by DRIFT-CHECK-AC03: FINDINGS-CLOSE-AC01 gets an And: a `drift_ac` finding closes when that AC's text changed since it was last reported.
+- 2026-12-23: Amended by FIX-FIRST-AC01: FINDINGS-CLOSE-AC01: a finding kept open as `file unchanged` closes on a fixed claim confirmed by a full two-lens review at a newer commit. Applies only through `specone amend` after the owner approves FIX-FIRST. AC text unchanged.
+- 2026-12-23: FINDINGS-CLOSE-AC01 amended: DRIFT-CHECK-AC03: an unreported drift_ac finding also closes when that AC's text changed since it was last reported.
+- 2026-12-23: Changed by FIX-FIRST-AC01: FINDINGS-CLOSE-AC01 gets an And: an unchanged-file finding closes on a fixed claim confirmed by a full two-lens review at a newer commit.
+- 2026-12-23: FINDINGS-CLOSE-AC04 amended: WAIVE-ONE: findings accept removed; old accepted findings read as waived
+- 2026-12-23: FINDINGS-CLOSE-AC04 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-findings-close.md.

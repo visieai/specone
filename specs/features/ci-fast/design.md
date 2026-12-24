@@ -65,3 +65,8 @@ None.
 ### Phase 3: evidence
 
 - [ ] 3.1 On the pull request: both `os-tests` jobs green, log shows `OK: <n> modules, <n> tests, <n> workers`, pip cache step ran; fix any OS-only strict warning and add its files to `code:`; record macOS and Windows job times before and after in the change note (covers: CI-FAST-AC01, CI-FAST-AC02; reuse: summary line (scripts/par_tests.py:101))
+
+### Phase 4: Amended AC03 (GUARD-WINDOWS-AC03, v0.32)
+
+- [x] 4.1 Change the AC03 trigger test: `on:` is `pull_request` to `main`, `merge_group` and `workflow_dispatch`, and no `push` (covers: CI-FAST-AC03; reuse: on_events (plugin/cli/tests/test_ci_fast.py:52))
+- [x] 4.2 `ci.yml` already has the `workflow_dispatch` trigger (GUARD-WINDOWS-AC03); no workflow change here (covers: CI-FAST-AC03; reuse: the trigger block (.github/workflows/ci.yml:3))

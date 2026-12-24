@@ -132,9 +132,41 @@
           "url": {
             "type": "string"
           },
+          "alias": {
+            "type": "string",
+            "description": "The npm alias the package is installed under (AUDIT-INPUTS-AC01); present only for an aliased npm package, whose name is the real one"
+          },
           "transitive": {
             "type": "boolean",
             "description": "True for a package locked only because a direct dependency pulls it in, or a Go // indirect module (AUDIT-TRANSITIVE-AC01, AC02)"
+          },
+          "waiver": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "by": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "by",
+              "at",
+              "reason",
+              "until"
+            ],
+            "additionalProperties": false,
+            "description": "The active stored waiver from .specone/audit-waivers.toml (WAIVER-STORE-AC02): by, at, reason and until (YYYY-MM-DD, UTC); null when none. Always set by the CLI"
           },
           "via": {
             "type": "array",
@@ -358,6 +390,10 @@
             ],
             "description": "Whether the row's upgrade_to is a major-version jump from its version (AUDIT-MAJOR-AC01); null when upgrade_to is null"
           },
+          "alias": {
+            "type": "string",
+            "description": "The npm alias the package is installed under (AUDIT-INPUTS-AC01); present only for an aliased npm package, whose name is the real one"
+          },
           "transitive": {
             "type": "boolean",
             "description": "True for a package locked only because a direct dependency pulls it in, or a Go // indirect module (AUDIT-TRANSITIVE-AC01, AC02)"
@@ -382,6 +418,55 @@
         ],
         "additionalProperties": false
       }
+    },
+    "go_stdlib": {
+      "type": "array",
+      "description": "One item per Go app: the Go standard library version sent to OSV as the package `stdlib` (AUDIT-GO-STDLIB-AC01), sorted by app; an app with no usable version has a `not_checkable` row instead.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "The version sent: `<major>.<minor>.<patch>`."
+          },
+          "directive": {
+            "enum": [
+              "toolchain",
+              "go",
+              "config"
+            ],
+            "description": "Where the version came from; `config` is `[audit] go_version` (GO-VERSION-OVERRIDE-AC01)."
+          },
+          "written": {
+            "type": "string",
+            "description": "The value as written in go.mod, or in `.specone/config.toml` for `config`."
+          },
+          "source": {
+            "type": "string",
+            "description": "The root-relative go.mod, or `.specone/config.toml` for `config`."
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "The go.mod line; null only for `config`."
+          }
+        },
+        "required": [
+          "app",
+          "version",
+          "directive",
+          "written",
+          "source",
+          "line"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
@@ -390,6 +475,7 @@
     "checked",
     "advisories",
     "packages",
+    "go_stdlib",
     "not_checkable",
     "warnings",
     "errors",

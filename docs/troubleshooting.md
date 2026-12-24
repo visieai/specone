@@ -19,7 +19,7 @@ uv puts tools in a folder that may not be on your `PATH` yet. Run
 ## The Claude Code commands are missing or old after an update
 
 Claude Code loads a plugin when it starts, so restart Claude Code after any
-update. A tag install (such as `#dist-v0.31.0`) does not move on `claude plugin
+update. A tag install (such as `#dist-v0.32.0`) does not move on `claude plugin
 update`: reinstall with the new tag
 ([install.md](install.md#claude-code-plugin)), then restart. The commands
 are named `/specone:<name>` (with a colon); see "`/specone:fix`,
@@ -36,8 +36,17 @@ files.
 ## "skill folder(s) exist and differ from specone's"
 
 `specone init --tools <tool>` never overwrites a skill folder that differs
-from the bundled one, because it may hold your changes. If you did not
-change it, remove that folder and run `specone init --tools <tool>` again.
+from the bundled one on its own, because it may hold your changes. The
+warning names the exact command that replaces it, for example
+`.specone/bin/specone init --tools codex --replace-skills`: each conflicting
+`specone-*` folder is moved whole to `.specone/backup/skills/<time>/` and the
+current skill is copied in, so nothing is lost. Init lists `backup/` in
+`.specone/.gitignore`, so backups are never committed. Delete the backup when
+you no longer need it. Add `--dry-run` first to see what would change. Or remove
+the folder by hand (after saving your changes) and run init again.
+
+A link, a plain file or a tool folder outside the project is never replaced;
+the warning says why and what to do by hand.
 
 ## The test command fails before any test runs
 
@@ -53,7 +62,7 @@ One specone, three ways to call it. In Claude Code chat it is `/specone:fix`
 (Claude Code names plugin commands `/<plugin>:<name>`). In other AI tools
 you ask for the skill `specone-fix`. In a terminal, `specone <command>` is
 the CLI the agent runs for you; there is no `specone fix` there, because a
-fix needs the agent. See [where you type what](../README.md#where-you-type-what).
+fix needs the agent. See [where you type what](https://github.com/visieai/specone/blob/main/README.md#where-you-type-what).
 
 ## Done is refused: `done_uncommitted`
 
@@ -75,16 +84,19 @@ CI runs, for example `check = "make check"` (it runs from the app's folder).
 
 ## "is a human-only command" or "written only by the specone CLI"
 
-In Claude Code, the specone plugin's hook stops an agent from running
-`specone approve` (also with `--pr`), `specone findings waive`,
-`specone findings accept`, `specone owner` or any specone command with `--force`, from
-approving a pull request with `gh pr review --approve` or `gh api`, and from editing a spec's `state.json`
-or `review.sarif` by hand. These are your decisions. Run the command the
+In Claude Code, the specone plugin's hook stops an agent from three
+things. It cannot run `specone approve` (also with `--pr`),
+`specone findings waive`, `specone audit
+waive`, `specone owner`, `specone state merge` (git's merge driver for
+`state.json`: run `git merge` and git calls it) or any specone command
+with `--force`. It cannot approve a pull request with
+`gh pr review --approve` or `gh api`. It cannot edit a spec's `state.json`,
+its `review.sarif` or `.specone/audit-waivers.toml` by hand. These are your decisions. Run the command the
 agent shows you yourself: in Claude Code the slash command (for example
-`/specone:approve CHECKOUT`, `/specone:waive` or `/specone:accept`, which
+`/specone:approve CHECKOUT` or `/specone:waive`, which
 only a person can start), or the CLI command in a terminal. The hook is a
 safety net, not a sandbox: a script that calls the CLI itself is not
-caught.
+caught (see [what the hook does not stop](security.md#stored-waivers)).
 
 The hook reads the command as bash would: brace lists (`{--force,}`) and
 `$'...'` escapes are expanded, and `specone.cmd`, `.exe`, `.bat` and `.py`,
@@ -113,15 +125,36 @@ refusal code says why:
 - `gh_bad_output`: `gh` gave an answer specone could not read. Update `gh`
   and run it again.
 
+## Skill folders and init warnings
+
+- Running `init` again changes nothing that is already in place
+  (`unchanged`). A skill folder that differs from specone's (your edit, or
+  a copy from an older specone) is a `conflict` and is left as it is
+  ([above](#skill-folders-exist-and-differ-from-specones)).
+- `init` only touches `specone-*` entries. Spec Kit's `speckit-*` skills,
+  Superpowers and your own skills stay as they are.
+- Cursor, Copilot, Cline and OpenCode also read `.claude/skills/`. With
+  `claude` plus one of them, each skill shows twice there; init warns
+  `skills_duplicated`.
+- In a git repository init warns `tools_ignored` when a `.gitignore` rule
+  hides the skills, `.specone` or `AGENTS.md`.
+- When your project already has an `AGENTS.md`, init prints the specone
+  section to add. Keep the line `<!-- specone -->` in it, so a later init
+  knows the section is there.
+- A linked skill is specone's own file. To customise one, replace the link
+  with a copy first.
+
 ## Is my email stored?
 
-When you approve a spec, specone records the approver name (your git
-`user.name`, or the name you pass with `--by` to approve under another
-name) and the `user.name` and `user.email` from your git config, in the spec's
-`state.json`, which you commit. Every git commit already carries the same
+When you approve a spec, specone records the approver name in the spec's
+`state.json`, which you commit. The name is your git `user.name`, or the
+name you pass with `--by` to approve under another name. It also records `user.name` and `user.email`
+from your git config. Every git commit already carries the same
 email, so this shows nothing new. To keep your email private, use GitHub's
 noreply address in git (`git config user.email
 <id>+<user>@users.noreply.github.com`); specone then stores that one.
+Free text (`--note`, waiver reasons, questions, knowledge summaries) is
+stored and committed as typed; only secret values are masked.
 
 ## Everyday situations
 
@@ -141,6 +174,9 @@ First uninstall the plugin or the CLI
   if specone created it, delete it;
 - in `.claude/settings.json`, delete only the specone deny rules (the ones
   that keep secret files out of reach); keep your own settings.
+- in `.gitattributes`, delete only the `merge=specone-state` line; if
+  specone created the file, delete it; then run
+  `git config --local --remove-section merge.specone-state`.
 
 Keep `specs/features/` (the specs and their proof: approvals and test runs)
 unless you want them gone.
@@ -177,7 +213,7 @@ Uninstall and install the plugin again, and for the CLI run
 [install.md](install.md#claude-code-plugin) and
 [install.md](install.md#one-person-uv-or-pipx)). Then restart Claude Code.
 
-## `specone audit` lists every package as `private registry`
+## `specone audit` lists every package as `private registry` or warns `registry_unrecorded`
 
 Your lockfile resolves packages from a host that is not a public registry,
 often a company proxy (Artifactory, Nexus) that mirrors npm or PyPI. specone
@@ -190,6 +226,22 @@ public_registries = ["npm.acme.example"]
 ```
 
 Only the host name: no `https://`, path, port or `@`.
+
+The same goes for a `registry_unrecorded` warning: your project config
+names a registry or index that is not public, and your lockfile does not
+record where each package came from, so specone sends none of them. When
+that index is a trusted public one (for example `download.pytorch.org`)
+or a company proxy, add its host to `public_registries`: the packages with
+no recorded source are then sent again. Naming packages in
+`private_packages` alone does not do that; while the config names the
+non-public index, every unrecorded package stays withheld. So when some
+packages are truly private, add the index host to `public_registries` and
+list those names in `private_packages`, which are then never sent:
+
+```toml
+[audit]
+private_packages = ["@acme/*", "acme-core"]
+```
 
 ## Something else
 

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/glossary-names-removed-accept"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/glossary-names-removed-accept",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Glossary still defines an owner command as `/specone:approve`, `/specone:waive` or `/specone:accept`, but WAIVE-ONE removed the accept skill (plugin/skills has no accept folder) and AC01 now names only approve and waive."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/flow-trim/spec.md"
+                },
+                "region": {
+                  "startLine": 29
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "glossary-names-removed-accept",
+            "file": "specs/features/flow-trim/spec.md",
+            "line": 29,
+            "ac": null,
+            "summary": "The Glossary still defines an owner command as `/specone:approve`, `/specone:waive` or `/specone:accept`, but WAIVE-ONE removed the accept skill (plugin/skills has no accept folder) and AC01 now names only approve and waive.",
+            "evidence": "spec.md:29 `- **Owner command**: ... or `/specone:accept`, which run `specone owner`.`; plugin/skills/ lists approve and waive only; owner.py:321 refuses `accept` as removed (WAIVE-ONE-AC03).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T17:16:02Z",
+            "seen_commit": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
+            "fixed_at": "2026-12-24T01:39:17Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+              "at": "2026-12-24T01:39:17Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "9a2bd0ddc0a1ee415e3e1171a0b260d699abe997f23b8c3bacc68ddfb95a3a6a"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "FLOW-TRIM",
+        "last_review": {
+          "commit": "e05c5f809fb4304c2d930222cd77437e6e499245",
+          "spec_sha256": "f254cdcc75815dab167ec75de1cc49ff9e5fd462264f3b0cf5af7c3429ac1e2f",
+          "ac_sha256": "4f9ce91863a72dbe8b179350c116b2f4abab0d0b7dcb33d71880263c50a512d2",
+          "at": "2026-12-24T06:14:17Z",
+          "lenses": {
+            "spec-compliance": "e05c5f809fb4304c2d930222cd77437e6e499245",
+            "security": "e05c5f809fb4304c2d930222cd77437e6e499245"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

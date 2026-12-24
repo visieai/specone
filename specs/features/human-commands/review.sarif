@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.30.0",
+          "version": "0.31.0",
           "rules": [
             {
               "id": "spec-compliance/finish-text-cancelled-no-command"
@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/finish-text-cancelled-no-command",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The spec skill's Finish section still says a cancelled spec has no `command` from `specone next <ID>`; since AC03 it has `/specone:spec <idea>`. The behavior is still right (global next is also fine), but the wording is out of date. The file is outside the plan."
           },
@@ -56,7 +57,6 @@
               "at": "2026-12-21T13:39:15Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "dfc80797c20d58a574c687c896157107890c38e3e59ba27fccd71803b9f832fe"
             }
@@ -66,17 +66,16 @@
       "properties": {
         "spec_id": "HUMAN-COMMANDS",
         "last_review": {
-          "commit": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0",
-          "spec_sha256": "45fbdac86751686d54211c15cfa51ccc2cddbb9b5ebb566f2000ac53f42fba9c",
-          "ac_sha256": "3df676aab76bf776687c57e0612e5973cd6e2907aa0d18cca4cf8df8a9cc5f76",
-          "at": "2026-12-21T13:39:15Z",
+          "commit": "48b86a852ddc0a1cdc477bdf6a6a4e49540eae0d",
+          "spec_sha256": "25ef2e7a323605d3a8cfe98d5c3f5e1672f76a701dfb8a5bdba9188114ad9ed8",
+          "ac_sha256": "8efa2eee9ed6e6a28cb7ca444af7f4ad3b68a6d481eaedd20db8e34d25e7d037",
+          "at": "2026-12-24T02:59:30Z",
           "lenses": {
-            "security": "d5bd253e656d2d6dfe80d5009dfee411f1d4e28c",
-            "spec-compliance": "1d6b9bdd6d49d1d497d597466c914e4b5905d1b0"
+            "security": "48b86a852ddc0a1cdc477bdf6a6a4e49540eae0d",
+            "spec-compliance": "48b86a852ddc0a1cdc477bdf6a6a4e49540eae0d"
           },
-          "dirty_lenses": [
-            "spec-compliance"
-          ]
+          "base_from": "last_review",
+          "dirty_lenses": []
         }
       }
     }

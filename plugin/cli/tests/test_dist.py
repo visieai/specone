@@ -178,7 +178,7 @@ class DistFileRuleTest(unittest.TestCase):
             "plugin/cli/src/specone/cli.py",
             "plugin/cli/pyproject.toml",
             "plugin/skills/status/SKILL.md",
-            "plugin/templates/AGENTS.md",
+            "plugin/templates/design.md",
         )
         outside = (
             "plugin/cli/tests/test_x.py",
@@ -960,11 +960,14 @@ class ReleaseWorkflowTest(unittest.TestCase):
         want = [
             "Tag is on main",
             "Tag matches the version",
+            "Fetch the previous release tag",
             "Install dev tools",
             "make check",
             "make mass",
             "Release notes from CHANGELOG.md",
             "make dist",
+            # DIST-SMOKE-AC03: the built tip is smoke-tested before anything is pushed.
+            "Smoke-test the built package",
             "Push the dist branch",
             "Create the GitHub Release",
         ]
@@ -1012,8 +1015,9 @@ class ReleaseWorkflowTest(unittest.TestCase):
             with self.subTest(job=job):
                 self.assertRegex(text, rf"(?m)^  {job}:$")
         # CLI-WINDOWS ends the D0041 Windows waiver: the os-tests job runs the test
-        # suites on macOS and Windows (not a required check until green).
-        self.assertIn("os: [macos-latest, windows-latest]", text)
+        # suites on macOS and Windows (in the merge queue, CI-SPEED-AC02).
+        self.assertIn("- os: macos-latest", text)
+        self.assertIn("- os: windows-latest", text)
 
     def test_DEPENDABOT_PIP_AC01_dependabot_watches_actions_and_pip_dev_tools(self) -> None:
         # DEPENDABOT-PIP-AC01: a pip entry for the root (requirements-dev.txt), weekly with a
@@ -1022,15 +1026,17 @@ class ReleaseWorkflowTest(unittest.TestCase):
         yaml_shape(text)
         self.assertTrue((REPO / "requirements-dev.txt").is_file())
         entries = re.split(r"(?m)^  - ", text)[1:]
-        by_ecosystem = {
-            re.match(r"package-ecosystem:\s*(\S+)", entry).group(1): entry  # type: ignore[union-attr]
-            for entry in entries
-        }
+        by_ecosystem: dict[str, list[str]] = {}
+        for entry in entries:
+            name = re.match(r"package-ecosystem:\s*(\S+)", entry).group(1)  # type: ignore[union-attr]
+            by_ecosystem.setdefault(name, []).append(entry)
         self.assertEqual(sorted(by_ecosystem), ["github-actions", "pip"])
-        self.assertIn('directories: ["/", "/review"]', by_ecosystem["github-actions"])
-        pip = by_ecosystem["pip"]
-        self.assertRegex(pip, r'(?m)^    directory: "/"\s*$')
-        for entry in by_ecosystem.values():
+        self.assertEqual(len(by_ecosystem["github-actions"]), 1)
+        self.assertIn('directories: ["/", "/review"]', by_ecosystem["github-actions"][0])
+        # DOCS-SITE-AC05 adds a second pip entry for /docs; the root entry stays.
+        roots = [e for e in by_ecosystem["pip"] if re.search(r'(?m)^    directory: "/"\s*$', e)]
+        self.assertEqual(len(roots), 1)
+        for entry in entries:
             self.assertRegex(entry, r"(?m)^      interval: weekly\s*$")
             self.assertRegex(entry, r"(?m)^      default-days: 14\b")
 

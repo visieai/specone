@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.30.0",
+          "version": "0.31.0",
           "rules": []
         }
       },
@@ -14,14 +14,15 @@
       "properties": {
         "spec_id": "SIMPLE-NEXT",
         "last_review": {
-          "commit": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4",
-          "spec_sha256": "312abb75ae2a648bc45ac82a453cb849f93571d58b9b4cc13d5c006f50add95c",
-          "ac_sha256": "fead039fd0f0f3cf7c705dc893795f7322ea7f8325463ff3eeebb1b43a281052",
-          "at": "2026-12-21T19:33:36Z",
+          "commit": "398c34cc1099458f7d91b024fbc637af77c75d40",
+          "spec_sha256": "121bbd03e6149d51b9115f861675a0899d8a0b7b1b0acc6304b69a88ff3602a8",
+          "ac_sha256": "5f99d5ae7192e0e5e09bf7bad55a64d11980ee7c4198f2938fbdf9539da91ac8",
+          "at": "2026-12-24T06:14:44Z",
           "lenses": {
-            "spec-compliance": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4",
-            "security": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4"
+            "spec-compliance": "398c34cc1099458f7d91b024fbc637af77c75d40",
+            "security": "398c34cc1099458f7d91b024fbc637af77c75d40"
           },
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "1.1": "96d64f2731ea439e6139b9bab4f88f6d2b1167b4",

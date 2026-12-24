@@ -81,19 +81,23 @@ class Git:
         return done.returncode == 0
 
     def diff(self, a: str, b: str) -> str:
-        """Returns the unified diff from `a` to `b`, without external tools."""
-        return self._git(
-            "diff",
-            "--no-color",
-            "--no-ext-diff",
-            "--no-textconv",
-            "--src-prefix=a/",
-            "--dst-prefix=b/",
-            "-U3",
-            "-M",
-            a,
-            b,
-        )
+        """Returns the unified diff from `a` to `b`, without external tools.
+
+        `--text` keeps the pull request's own `.gitattributes` (`-diff`,
+        `binary`) from removing a file's hunks (SECRET-LIST-AC07); bytes that
+        are not UTF-8 are replaced; `parse_diff` treats a file with a NUL
+        in its first 8000 bytes as binary, as git does, and leaves out only
+        the hunks that hold a later NUL, with a note.
+
+        Raises:
+            ReviewError: git failed.
+        """
+        argv = ["git", "-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff"]
+        argv += ["--no-textconv", "--text", "--src-prefix=a/", "--dst-prefix=b/", "-U3", "-M"]
+        code, out = self._bytes_runner([*argv, a, b], cwd=self.repo, timeout=TIMEOUT_S, stdin=b"")
+        if code != 0:
+            raise ReviewError("git diff failed")
+        return out.decode("utf-8", errors="replace")
 
     def tree(self, sha: str) -> Iterator[tuple[str, str, str]]:
         """Yields (mode, object SHA, path) for every entry of a commit's tree."""

@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/stack/locks.py, plugin/cli/src/specone/audit.py, d
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_private_registry.py]
 depends_on: [FIX-DEPS-INIT, AUDIT-TRANSITIVE, CLI-AUDIT, GO-AUDIT]
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-24
 ---
 
 # Keep private-registry packages out of OSV
@@ -46,8 +46,10 @@ already does for git, path, file and URL entries.
 
 ### PRIVATE-REGISTRY-AC01: Private npm and yarn entries are not sent
 
-- **Given** an app whose `package-lock.json` (v1, v2 or v3) or `yarn.lock`
-  v1 has an entry whose `resolved` URL host is not a public host
+- **Given** an app whose `package-lock.json` or `npm-shrinkwrap.json` (v1,
+  v2 or v3) or `yarn.lock` v1 has an entry whose `resolved` URL host is not
+  a public host, or whose `bun.lock` entry's registry item (its second
+  item; `""` records none) is a URL whose host is not a public host
 - **When** the developer runs `specone audit --json`
 - **Then** that entry is in no OSV query; a direct one is listed in
   `not_checkable` with `"reason": "private registry"`; an entry with no
@@ -58,7 +60,8 @@ already does for git, path, file and URL entries.
 - **Given** an app whose `uv.lock` entry has `source.registry` (a URL or a
   path), whose `poetry.lock` entry has a `legacy` source with a `url`, or
   whose `Pipfile.lock` entry's `index` (else the first `_meta.sources` entry)
-  has a `url`, and that host is not a public host or is a path
+  has a `url`, or whose `pylock.toml` entry has an `index` (else `sdist` and
+  `wheels` file URLs), and that host is not a public host or is a path
 - **When** the developer runs `specone audit --json`
 - **Then** that entry is in no OSV query; a direct one is listed in
   `not_checkable` with `"reason": "private registry"`; an entry with no
@@ -146,3 +149,7 @@ None.
 ## History
 - 2026-12-21: Review fixes, no AC change: a Pipfile `index` that names no source with a URL counts as private unless it is `pypi` (fails closed); an npm `npm:` alias from a private host is kept out under its folder name, for direct dependencies only.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-private-registry.md.
+- 2026-12-23: MORE-LOCKFILES (draft) changes AC01 and AC02: `bun.lock`'s registry field and `pylock.toml`'s `index` and file URLs are read as recorded sources; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
+- 2026-12-23: PRIVATE-REGISTRY-AC01 and AC02 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json`, `bun.lock`'s registry item and `pylock.toml`'s `index` and file URLs are read as recorded sources.
+- 2026-12-23: PRIVATE-REGISTRY-AC01 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-private-registry.md.

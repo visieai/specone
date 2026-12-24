@@ -1,0 +1,76 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "AMENDED-BY",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01's When named an internal parser step, not a caller action; now `specone trace CLI-TRACE --json` reads the spec",
+      "step": null,
+      "at": "2026-12-23T00:41:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: a spec with two History sections or none was not covered; the first section counts and no History gives no amend lines",
+      "step": null,
+      "at": "2026-12-23T00:41:32Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: the 14 warning lines are a count on one date; the Expected outcome now says 14 on 2026-12-23",
+      "step": null,
+      "at": "2026-12-23T00:41:33Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC04 did not say what happens when the source state.json cannot be read; such a source gives no warning, as REQ-WORDING",
+      "step": null,
+      "at": "2026-12-23T00:41:33Z"
+    }
+  ],
+  "summary": {
+    "recorded_at": "2026-12-24T01:12:39Z",
+    "questions": 0,
+    "spec_findings": 4,
+    "tokens": null,
+    "findings": {
+      "by_severity": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 0,
+        "nit": 0
+      },
+      "by_lens": {},
+      "by_status": {
+        "open": 0,
+        "fixed": 0,
+        "waived": 0
+      },
+      "waived_by_type": {
+        "false-positive": 0,
+        "accepted-risk": 0,
+        "wont-fix": 0,
+        "untyped": 0
+      }
+    },
+    "rework_loops": 1,
+    "forced_moves": 0,
+    "seconds_per_state": {
+      "draft": 106.0,
+      "spec_review": 379.0,
+      "approved": 15616.0,
+      "planned": 3.0,
+      "implementing": 2932.0,
+      "reviewing": 621.0,
+      "verifying": 4147.0
+    },
+    "acs": 4,
+    "tested_acs": 4,
+    "ac_coverage": 1.0,
+    "lane": "full",
+    "tokens_by_step": null,
+    "agent_runs": null,
+    "build_seconds": 23319.0,
+    "verify_rounds_total": 0
+  }
+}

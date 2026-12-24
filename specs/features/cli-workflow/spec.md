@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/status.py]
 tests: [plugin/cli/tests/test_workflow.py]
 depends_on: [CLI-STATE, CLI-APPROVE, CLI-TRACE, CLI-FINDINGS]
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-24
 ---
 
 # Workflow commands: new, lane, testrun, guards, status
@@ -39,7 +39,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 
 - **Given** a new spec ID that follows D0010 and a title
 - **When** `specone new <ID> --title <title>` runs
-- **Then** `specs/features/<id-lower>/spec.md` is created from the template, with `owner` taken from `git config user.name` when it is set, else the OS user name, and a state file in `draft`, lane `full`; and an ID that breaks D0010 or already exists is refused and no file is written, with an existing ID error suggesting `specone next <ID>` or another ID
+- **Then** `specs/features/<id-lower>/spec.md` is created from the template, with `owner` taken from `git config user.name` when it is set, else the OS user name, and a state file in `draft`, lane `full`; an ID that breaks D0010 or already exists is refused and no file is written, with an existing ID error suggesting `specone next <ID>` or another ID; and a title over 200 characters after trimming, or with a control character, is a usage error (exit 2) and no file is written (STATE-SIZE-AC02, STATE-SIZE-AC03)
 
 ### CLI-WORKFLOW-AC02: Choose the lane
 
@@ -57,19 +57,19 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 
 - **Given** a spec whose front matter sets `test: "<command>"`, or whose app has `test` configured in `[[apps]]`, or a command given with `--cmd`
 - **When** `specone testrun <id> --phase red|green|verify [--cmd <command>] [--timeout <seconds>]` runs
-- **Then** the command (`--cmd`, else the spec's `test`, else the app's `test`) runs in the app's path, and a run is added to the state with `phase`, `command`, `exit_code`, `commit` (null outside git), `dirty`, `duration_s`, `started_at` (UTC ISO 8601) the last 4,000 characters of output and `collection_error`, with secret values in the command and the output masked as `***` (CLI-FINDINGS-AC01 patterns; the state file is committed); a failing run stopped at collection or import (pytest exit 2 to 5, or output with `ERROR collecting`, `errors during collection`, `Failed to import test module`, `Cannot find module`, `ERR_MODULE_NOT_FOUND` or `Test suite failed to run`, or a test file that does not compile: a unittest `loadTestsFromName` traceback, or a node `wrapSafe` or `compileSourceTextModule` frame) has `collection_error` true and never matches as red; a run whose command could not start (exit 126 or 127, or shell output such as `command not found` or `cd: ...: No such file or directory`) never matches as red or green; the exit code is 0 when the result matches the phase (red fails, green and verify pass) and 1 otherwise; with no test command and no `--cmd` it exits 2 naming the missing `[[apps]].test`; and a run longer than the timeout (default 900 seconds) is stopped, recorded as `timed_out`, and exits 1
+- **Then** the command (`--cmd`, else the spec's `test`, else the app's `test`; for red and green with no `--cmd` and no spec `test`, the app's `test` narrowed to the spec's own test files when it is a known runner, RUN-SCOPE-AC01) runs in the app's path (for an app with `clean_run = true`, a verify run, and a green run with `--skip-proven`, run in the app's folder inside a clean checkout of HEAD, CLEAN-RUN-AC01), and a run is added to the state (old runs no guard needs are trimmed in the same write, STATE-SIZE-AC04) with `phase`, `command`, `exit_code`, `commit` (null outside git), `dirty`, `duration_s`, `started_at` (UTC ISO 8601) the last 4,000 characters of output, `collection_error` and, for a narrowed run, `scope: "spec"`, and, for a run in a clean checkout, `checkout: "clean"`, with secret values in the command and the output masked as `***` (CLI-FINDINGS-AC01 patterns; the state file is committed); a failing run stopped at collection or import (pytest exit 2 to 5, or output with `ERROR collecting`, `errors during collection`, `Failed to import test module`, `Cannot find module`, `ERR_MODULE_NOT_FOUND` or `Test suite failed to run`, or a test file that does not compile: a unittest `loadTestsFromName` traceback, or a node `wrapSafe` or `compileSourceTextModule` frame) has `collection_error` true and never matches as red; a run whose command could not start (exit 126 or 127, or shell output such as `command not found` or `cd: ...: No such file or directory`, or make's missing-target error: `No rule to make target` from GNU make or gmake, `don't know how to make` from BSD make or nmake) never matches as red or green; the exit code is 0 when the result matches the phase (red fails, green and verify pass) and 1 otherwise; with no test command and no `--cmd` it exits 2 naming the missing `[[apps]].test`; and a run longer than the timeout (default 900 seconds) is stopped, recorded as `timed_out`, and exits 1
 
 ### CLI-WORKFLOW-AC05: Red before green
 
 - **Given** a spec in `implementing`
 - **When** it is moved to `reviewing` or `verifying`
-- **Then** the move is refused unless, since the spec last entered `implementing`, a failing red run was recorded and a later green run passed with the same command as that red run or a configured test command (the spec's front matter `test` or the app's `test`); when a test command is configured, a red run counts only when it used one of them; `verify` runs do not count as red or green
+- **Then** the move is refused unless, since the spec last entered `implementing`, a failing red run was recorded and a later green run passed with the same command as that red run, a configured test command (the spec's front matter `test` or the app's `test`) or `scope: "spec"` (RUN-SCOPE-AC02); when a test command is configured, a red run counts only when it used one of them or has `scope: "spec"`; `verify` runs do not count as red or green
 
 ### CLI-WORKFLOW-AC06: Status
 
 - **Given** a project with specs in different states
 - **When** `specone status --json` runs
-- **Then** it prints `specone.status/1` with, per spec: `id`, `title`, `status`, `state`, `lane`, `acs`, `tested_acs`, `open_questions` (count of `- [ ]` lines under Open questions), `tasks_done` (count of `- [x]` lines under Tasks in `design.md`), `tasks_total` (count of `- [x]` and `- [ ]` lines there; both null without `design.md`), `waiting_for` and `adopted`; an approved spec has `waiting_for` `build`, matching `next`'s `start build` action; a generated spec (`generated: specone adopt`, ADOPT-AC04) has `adopted` true and `waiting_for` `none`, and the text output marks it adopted with its host tool instead of a pipeline step; the text output shows each other spec's workflow `state` next to its front-matter `status`; and with no specs, `specs` is empty and the exit code is 0
+- **Then** it prints `specone.status/1` with, per spec: `id`, `title`, `status`, `state`, `lane`, `acs`, `tested_acs`, `open_questions` (count of `- [ ]` lines under Open questions), `tasks_done` (count of `- [x]` lines under Tasks in `design.md`), `tasks_total` (count of `- [x]` and `- [ ]` lines there; both null without `design.md`), `waiting_for` and `adopted`; an approved spec has `waiting_for` `build`, matching `next`'s `start build` action; a generated spec (`generated: specone adopt`, ADOPT-AC04) has `adopted` true and `waiting_for` `none`, and the text output marks it adopted with its host tool instead of a pipeline step; the text output shows each other spec's workflow `state` next to its front-matter `status`; and with no specs, `specs` is empty and the exit code is 0; `warnings` lists one `spec_unreadable` warning per spec it cannot show (no `id`, an invalid `id`, unreadable, not UTF-8 or over 1 MB) and one `spec_id_duplicate` warning per ID two specs share, and is left out when there is none (INPUT-ROBUST-AC02)
 
 ### CLI-WORKFLOW-AC07: Size check in the lane result
 
@@ -142,3 +142,17 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-13: CLI-HARDENING-AC08 masks local paths in the stored `command` and `output_tail` (`<project>`, `~`); AC text unchanged.
 - 2026-12-20: CLI-WORKFLOW-AC04 amended by FIX-BATCH-FOUR-AC04 (owner approval of FIX-BATCH-FOUR, D0034).
 - 2026-12-20: CLI-WORKFLOW-AC09 amended by FIX-BATCH-FOUR-AC06 (owner approval of FIX-BATCH-FOUR, D0034).
+- 2026-12-22: Amended by DONE-SHARED-FILES: AC03's "counts as at HEAD" also allows commits of only shared batch files, and the at-HEAD diff turns off rename detection (owner approval of DONE-SHARED-FILES, D0034). AC text unchanged.
+- 2026-12-22: Amended by REVIEW-REUSE: AC03's "counts as at HEAD" for the end review also allows changes outside the spec's `code`, `tests` and folder, per lens, by the rule `findings scope` reuses by (owner approval of REVIEW-REUSE, D0034). AC text unchanged.
+- 2026-12-22: Changed by DONE-SHARED-FILES (owner decision 2026-12-22): CLI-WORKFLOW-AC03: shared batch files (no longer `docs/PROGRESS.md`) count for the verify run only; the review follows REVIEW-REUSE-AC03. AC text unchanged.
+- 2026-12-23: STATE-SIZE (draft) refuses titles over 200 characters or with control characters (AC01) and trims old test runs when one is added (AC04); the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
+- 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC06 `specone.status/1` gets `warnings` for specs it cannot show and for duplicate IDs.
+- 2026-12-23: CLI-WORKFLOW-AC01, CLI-WORKFLOW-AC04 amended: STATE-SIZE: text and title limits, run trimming, size refusal
+- 2026-12-23: CLI-WORKFLOW-AC06 amended by INPUT-ROBUST-AC02 (`specone.status/1` gets `warnings`); `specone amend` cannot run while the spec is in spec_review, so the owner re-approves it with INPUT-ROBUST.
+- 2026-12-23: CLI-WORKFLOW-AC04, CLI-WORKFLOW-AC05 amended: Amended by RUN-SCOPE: AC04 red and green may run the app's test narrowed to the spec's own test files and record scope: spec; AC05 a red or green run with scope: spec counts
+- 2026-12-23: Amended by AC-HASH-FULL-AC04: AC02 compares with `previous_ac_hashes` by the rule of `previous_hash_version` (absent means version 1). AC text unchanged.
+- 2026-12-23: AC04: make's missing-target error (`No rule to make target`, `don't know how to make`) counts as a command that could not run, never red or green, like exit 127 (owner decision 2026-12-23).
+- 2026-12-23: To be amended by CLEAN-RUN (CLEAN-RUN-AC01): with an app's `clean_run`, CLI-WORKFLOW-AC04's verify runs run in a clean checkout of HEAD and the record may have `checkout`. Applies only through `specone amend` after the owner approves CLEAN-RUN; AC text unchanged now.
+- 2026-12-23: Amended by CLEAN-RUN (CLEAN-RUN-AC01): AC04's command runs in a clean checkout of HEAD for a verify run (and a green run with `--skip-proven`) of an app with `clean_run = true`, and the run then has `checkout: "clean"` (owner approval of CLEAN-RUN, D0034).
+- 2026-12-23: CLI-WORKFLOW-AC04 amended: CLEAN-RUN: verify runs of an app with clean_run run in a clean checkout of HEAD (CLEAN-RUN-AC01)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-workflow.md.

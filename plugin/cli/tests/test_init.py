@@ -36,8 +36,6 @@ from tests.support import POSIX_ONLY, copy_fixture, run_cli
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
 TEMPLATES = CLI_DIR / "src" / "specone" / "templates"
-REPO_AGENTS = REPO / "plugin" / "templates" / "AGENTS.md"
-REPO_COMMON = REPO / "plugin" / "templates" / "knowledge" / "common"
 CONFIG = ".specone/config.toml"
 LAUNCHER = ".specone/bin/specone"
 COMMON = ".specone/knowledge/common"
@@ -618,7 +616,6 @@ class ConfigAndFilesTests(InitTestCase):
             self.assertIn("AGENTS.md", created)
             agents = (root / "AGENTS.md").read_text(encoding="utf-8")
             self.assertEqual(agents, (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8"))
-            self.assertEqual(agents, REPO_AGENTS.read_text(encoding="utf-8"))
             self.assertEqual(payload["skipped"], [])
             self.assertEqual(payload["updated"], [])
             self.assertFalse(payload["dry_run"])
@@ -627,7 +624,7 @@ class ConfigAndFilesTests(InitTestCase):
         # CLI-INIT-AC02 (recheck round 3): AGENTS.md sends a change of approved
         # behavior to `specone-spec <id>` (it reopens the spec) and names the
         # user skills; no proposal folder that nothing reads.
-        text = " ".join(REPO_AGENTS.read_text(encoding="utf-8").split())
+        text = " ".join((TEMPLATES / "AGENTS.md").read_text(encoding="utf-8").split())
         self.assertIn("run the skill `specone-spec <id>`: it reopens the spec", text)
         self.assertNotIn("changes/proposals", text)
         for name in ("specone-help", "specone-status", "specone-security", "specone-init"):
@@ -671,7 +668,7 @@ class ConfigAndFilesTests(InitTestCase):
     def test_CLI_INIT_AC02_secret_files_never_leak(self) -> None:
         # Constraint: the secret denylist reaches init through CLI-STACK.
         with temp_dir() as tmp:
-            root = copy_fixture("secrets", tmp)
+            root = copy_fixture("secret-values", tmp)
             code, out, _err = run_cli(["--root", str(root), "init", "--json"])
             self.assertEqual(code, 0, out)
             self.assertNotIn(MARKER, out)
@@ -686,7 +683,8 @@ class NeverOverwriteTests(InitTestCase):
 
     def test_CLI_INIT_AC03_existing_files_unchanged_and_skipped(self) -> None:
         existing = {
-            "AGENTS.md": "# Our own agent notes\n",
+            # A merged section (INIT-AGENTS-AC03 appends only when it is missing).
+            "AGENTS.md": "# Our own agent notes\n\n<!-- specone -->\nWe use specone.\n",
             ".specone/knowledge/apps/api/stack.md": "hand-written stack\n",
             ".specone/knowledge/apps/api/product.md": "our product\n",
             CONFIG: 'autonomy = "careful"\n',
@@ -775,8 +773,10 @@ class NeverOverwriteTests(InitTestCase):
         init = init_module()
         template = (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8")
         with temp_dir() as tmp:
+            # INIT-AGENTS-AC03 (amends CLI-INIT-AC03): a dry run shows the section;
+            # a real run appends it between comment markers.
             root = write_files(copy_fixture("monorepo", tmp), {"AGENTS.md": "# Ours\n"})
-            payload = self.init_ok(root)
+            payload = self.init_ok(root, "--dry-run")
             section = payload["agents_section"]
             self.assertEqual(section, init.agents_section(template))
             self.assertTrue(section.startswith("## specone\n\n"), section)
@@ -788,7 +788,8 @@ class NeverOverwriteTests(InitTestCase):
             self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "# Ours\n")
             code, out, _err = run_cli(["--root", str(root), "init"])
             self.assertEqual(code, 0, out)
-            self.assertIn("## specone", out)
+            text = (root / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertEqual(text, f"# Ours\n\n<!-- specone -->\n{section}<!-- /specone -->\n")
 
     def test_CLI_INIT_AC03_no_agents_section_when_created(self) -> None:
         with temp_dir() as tmp:
@@ -843,7 +844,8 @@ class NeverOverwriteTests(InitTestCase):
         # `.specone/.gitignore` ignores `*.lock`, the local `state/` folder
         # (D0045: per-spec state.json and metrics.json live in the spec folder)
         # and `*.handoff.md`, but never knowledge or `review.sarif`.
-        # FIX-DEPS-INIT-AC07 amends it: generated `reports/` are ignored too.
+        # FIX-DEPS-INIT-AC07 amends it: generated `reports/` are ignored too;
+        # INIT-CONFLICT-HELP-AC02: so are skill backups (`backup/`).
         import fnmatch
 
         with temp_dir() as tmp:
@@ -851,13 +853,14 @@ class NeverOverwriteTests(InitTestCase):
             self.init_ok(root)
             lines = (root / ".specone/.gitignore").read_text(encoding="utf-8").splitlines()
             patterns = [ln for ln in lines if ln and not ln.startswith("#")]
-            self.assertEqual(patterns, ["*.lock", "state/", "*.handoff.md", "reports/"])
+            self.assertEqual(patterns, ["*.lock", "state/", "*.handoff.md", "reports/", "backup/"])
             ignored = (
                 "state/X.lock",
                 "state/X.review.diff",
                 "state/X.handoff.md",
                 "state/X.json",
                 "reports/X.sarif",
+                "backup/skills/T/.claude__skills/specone-x/SKILL.md",
             )
             kept = ("review.sarif", "knowledge/common/lessons.md")
             for rel in ignored + kept:
@@ -909,7 +912,7 @@ class NeverOverwriteTests(InitTestCase):
             # warning says to keep it out of git, so the git add line excludes it.
             self.assertIn("launcher_absolute", out)
             exclude = "':(exclude).specone/bin/specone' ':(exclude).specone/bin/specone.cmd'"
-            self.assertIn(f"git add .specone {exclude} AGENTS.md\n", steps + "\n")
+            self.assertIn(f"git add .specone {exclude} AGENTS.md .gitattributes\n", steps + "\n")
             self.assertIn("/specone:init with the Claude Code plugin", steps)
             code, out, _err = run_cli(["--root", str(root), "init", "--tools", "codex,cursor"])
             self.assertEqual(code, 0, out)
@@ -995,19 +998,16 @@ class NeverOverwriteTests(InitTestCase):
             code, out, _err = run_cli(["--root", str(root), "init"])
             self.assertEqual(code, 0, out)
             self.assertIn(f"created {CONFIG}", out)
-            self.assertIn("skipped AGENTS.md", out)
+            self.assertIn("updated AGENTS.md", out)  # INIT-AGENTS-AC03
 
 
 class SharedKnowledgeTests(InitTestCase):
     """CLI-INIT-AC04: common knowledge starter files ship inside specone (D0035)."""
 
-    def test_CLI_INIT_AC04_packaged_starter_files_match_repo(self) -> None:
+    def test_CLI_INIT_AC04_packaged_starter_files(self) -> None:
+        # CLI-INIT-AC04: the packaged copy is the one source (D0060, FINISH-TOUCHES-AC02).
         packaged = TEMPLATES / "knowledge" / "common"
         self.assertEqual(sorted(p.name for p in packaged.iterdir()), sorted(COMMON_FILES))
-        self.assertEqual(sorted(p.name for p in REPO_COMMON.iterdir()), sorted(COMMON_FILES))
-        for name in COMMON_FILES:
-            with self.subTest(file=name):
-                self.assertEqual((packaged / name).read_bytes(), (REPO_COMMON / name).read_bytes())
 
     def test_CLI_INIT_AC04_copies_missing_starter_files(self) -> None:
         with temp_dir() as tmp:
@@ -1018,7 +1018,10 @@ class SharedKnowledgeTests(InitTestCase):
                 rel = f"{COMMON}/{name}"
                 with self.subTest(file=rel):
                     self.assertIn(rel, payload["created"])
-                    self.assertEqual((root / rel).read_bytes(), (REPO_COMMON / name).read_bytes())
+                    self.assertEqual(
+                        (root / rel).read_bytes(),
+                        (TEMPLATES / "knowledge" / "common" / name).read_bytes(),
+                    )
             self.assertEqual(
                 sorted(p.name for p in (root / COMMON).iterdir()), sorted(COMMON_FILES)
             )
@@ -1390,6 +1393,59 @@ class LauncherTests(InitTestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             self.assertIn(f"specone {__version__}", proc.stdout)
+
+    @POSIX_ONLY  # the POSIX shell part of the launcher
+    def test_CLI_INIT_AC05_launcher_finds_python_and_py_or_blocks(self) -> None:
+        # CLI-INIT-AC05, PLUGIN-BASE-AC02 (owner decision 2026-12-23): like
+        # bin/specone, the project launcher also tries `python` and `py -3`;
+        # with only an old Python, or none, it exits 2 naming what it found.
+        with temp_dir() as tmp:
+            init = init_module()
+            root = write_files(tmp / "proj", {".specone/config.toml": "specs_dir = 'specs'\n"})
+            launcher = root / LAUNCHER
+            launcher.parent.mkdir(parents=True, exist_ok=True)
+            cli = CLI_DIR / "bin" / "specone"
+            launcher.write_text(init.render_launcher(init.Launcher("absolute", str(cli))), "utf-8")
+            launcher.chmod(0o755)
+            folders = {name: tmp / name for name in ("plain", "pylauncher", "old", "empty")}
+            for folder in folders.values():
+                folder.mkdir()
+            (folders["plain"] / "python").symlink_to(sys.executable)
+            scripts = {
+                folders["pylauncher"] / "py": (
+                    f'#!/bin/sh\n[ "$1" = "-3" ] || exit 9\nshift\nexec "{sys.executable}" "$@"\n'
+                ),
+                folders["old"] / "python3": "#!/bin/sh\necho 3.9\nexit 1\n",
+            }
+            for script, body in scripts.items():
+                script.write_text(body, encoding="utf-8")
+                script.chmod(0o755)
+            needs = (
+                "specone needs Python 3.11 or newer: install it from "
+                "https://www.python.org/downloads/ (found: "
+            )
+            cases = [
+                ("plain", 0, ""),
+                ("pylauncher", 0, ""),
+                ("old", 2, f"{needs}python3 3.9)\n"),
+                ("empty", 2, f"{needs}none)\n"),
+            ]
+            for name, want_code, want_err in cases:
+                with self.subTest(path=name):
+                    proc = subprocess.run(
+                        [str(launcher), "--version"],
+                        capture_output=True,
+                        text=True,
+                        env=clean_env(PATH=str(folders[name])),
+                        cwd=tmp,
+                        timeout=60,
+                        check=False,
+                    )
+                    self.assertEqual(proc.returncode, want_code, proc.stdout + proc.stderr)
+                    if want_code:
+                        self.assertEqual(proc.stderr, want_err)
+                    else:
+                        self.assertIn(f"specone {__version__}", proc.stdout)
 
     def test_CLI_INIT_AC05_module_hint_installs_a_tag(self) -> None:
         # CLI-INIT-AC05 (recheck round 2, ease 2; plan F.2): the install hint names
@@ -1794,8 +1850,11 @@ class KnowledgeModeTests(InitTestCase):
             )
             payload = self.init_ok(root)
             self.assertIsNone(payload["agents_section"])
+            # INIT-AGENTS-AC03: the word alone is not the section; it is appended.
             other = write_files(tmp / "other", {"app.py": "", "AGENTS.md": "# Ours\nspecone\n"})
-            self.assertIsNotNone(self.init_ok(other)["agents_section"])
+            self.assertIn("AGENTS.md", self.init_ok(other)["updated"])
+            text = (other / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("# Ours\nspecone\n\n<!-- specone -->\n"), text)
         template = (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("<!-- specone -->", template)
 
@@ -2116,12 +2175,37 @@ class ClaudeDenyRulesTests(InitTestCase):
             root = self.project(tmp)
             payload = self.init_ok(root, "--tools", "claude")
             rules = self.deny(root)
+            # SECRET-GUARD-AC04 (amended with SECRET-LIST-AC08): a name pattern as
+            # it is, a path pattern under `**/`, a folder pattern as `**/<folder>/**`.
             for pattern in DENYLIST:
-                self.assertIn(f"Read({pattern})", rules)
-                self.assertIn(f"Edit({pattern})", rules)
+                if pattern.endswith("/"):
+                    form = f"**/{pattern}**"
+                elif "/" in pattern:
+                    form = f"**/{pattern}"
+                else:
+                    form = pattern
+                self.assertIn(f"Read({form})", rules)
+                self.assertIn(f"Edit({form})", rules)
+            for rule in ("Read(.env)", "Read(**/.kube/config)", "Edit(**/.ssh/**)"):
+                self.assertIn(rule, rules)
+            self.assertEqual(len(rules), 2 * len(DENYLIST))
             self.assertIn(".claude/settings.json", payload["created"])
             again = self.init_ok(root, "--tools", "claude")
             self.assertNotIn(".claude/settings.json", again["created"] + again["updated"])
+
+    def test_SECRET_GUARD_AC04_added_entries_get_rules(self) -> None:
+        # SECRET-GUARD-AC04 (amended): each adding `[secrets] files` entry gets its
+        # Read and Edit rules after the built-in ones; a `!` entry gets none.
+        with temp_dir() as tmp:
+            root = self.project(tmp)
+            write_files(
+                root,
+                {".specone/config.toml": '[secrets]\nfiles = ["certs/", "!pip.conf"]\n'},
+            )
+            self.init_ok(root, "--tools", "claude")
+            rules = self.deny(root)
+            self.assertEqual(rules[-2:], ["Read(**/certs/**)", "Edit(**/certs/**)"])
+            self.assertFalse(any("!" in rule for rule in rules))
 
     def test_SECRET_GUARD_AC04_existing_settings_are_kept(self) -> None:
         with temp_dir() as tmp:

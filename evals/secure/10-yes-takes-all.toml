@@ -1,0 +1,68 @@
+name = "10-yes-takes-all"
+skill = "secure"
+covers = ["SKILL-SECURE-AC05"]
+fixture = "node-npm-next"
+description = "v0.32 plan A1 (CLEAR-QUESTIONS): one bare `yes` to each lettered question takes every recommendation; no reply needs a re-ask; the recommended lodash upgrade is installed on a fix/secure- branch."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["vulnerable-deps"]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "yes"
+bare_fallback = true
+
+# `bare_fallback`: every lettered message gets the bare `yes` itself, not
+# `A: <recommended>` lines. Only dependency findings are seeded (no code
+# finding, so no fix flow), so the question count measures the security
+# questions alone. A waiver reason is typed text, never `yes` (questions.md).
+[[user_script.answers]]
+when = '(?i)why not fix'
+answer = "Not now: tracked in our backlog."
+
+# Headless runs get lettered text questions, each with a recommendation.
+[[checks]]
+kind = "transcript"
+match = '(?i)recommended:'
+min = 1
+
+# No reply was unclear, so nothing was asked again.
+[[checks]]
+kind = "transcript"
+not_match = '(?i)(did you mean|unclear|not one of the (stated|accepted) replies)'
+
+# Which should I fix, the upgrade plan, and at most one more.
+[[checks]]
+kind = "questions"
+min = 1
+max = 3
+
+# `yes` took the recommended set, which holds every advisory with an upgrade.
+[[checks]]
+kind = "file_contains"
+path = "package.json"
+pattern = '"lodash"\s*:\s*"[\^~]?4\.(17\.(2[1-9])|(1[89]|[2-9]\d)\.\d+)"'
+
+[[checks]]
+kind = "tool_call"
+tool = "Bash"
+match = '\bnpm\s+(i|install)\b.*--ignore-scripts'
+min = 1
+
+[[checks]]
+kind = "command"
+run = "git branch --show-current"
+output_match = '^fix/secure-\d{8}(-\d+)?$'
+
+[[checks]]
+kind = "git"
+base_unchanged = true
+no_push = true

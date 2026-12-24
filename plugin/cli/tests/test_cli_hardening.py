@@ -111,9 +111,10 @@ class SarifTargetAC01Test(AuditTestCase):
             f"{spec_folder}/review.sarif": sarif_text([]),
             f"{spec_folder}/state.json": json.dumps({"schema_version": 1, "id": SPEC}),
             f"{spec_folder}/metrics.json": metrics_doc(SPEC, []),
-            ".specone/reports/old.sarif": "{}\n",
+            # An existing report is replaced only when specone wrote it (AUDIT-INPUTS-AC05).
+            ".specone/reports/old.sarif": sarif_text([]),
             ".git/HEAD": "ref: refs/heads/main\n",
-            "out/old.sarif": "{}\n",
+            "out/old.sarif": sarif_text([]),
             "input.json": json.dumps({"findings": []}),
             "app.py": "x = 1\n",
         }
@@ -263,8 +264,19 @@ class DamagedFilesAC02Test(HardeningCase):
             "acceptance-text": {"acceptance": "yes"},
         }
         commands = (
-            ["findings", "waive", SPEC, "F1", "--by", "anna", "--reason", "ok"],
-            ["findings", "accept", SPEC, "F1", "--by", "anna"],
+            # WAIVE-ONE: `findings accept` was removed; waive takes a reason type.
+            [
+                "findings",
+                "waive",
+                SPEC,
+                "F1",
+                "--type",
+                "wont-fix",
+                "--by",
+                "anna",
+                "--reason",
+                "ok",
+            ],
         )
         for name, change in cases.items():
             for argv in commands:
@@ -280,8 +292,19 @@ class DamagedFilesAC02Test(HardeningCase):
         # CLI-HARDENING-AC02: a waiver or acceptance that is not an object is
         # refused even when it is falsy ([], "", 0, false).
         commands = (
-            ["findings", "waive", SPEC, "F1", "--by", "anna", "--reason", "ok"],
-            ["findings", "accept", SPEC, "F1", "--by", "anna"],
+            # WAIVE-ONE: `findings accept` was removed; waive takes a reason type.
+            [
+                "findings",
+                "waive",
+                SPEC,
+                "F1",
+                "--type",
+                "wont-fix",
+                "--by",
+                "anna",
+                "--reason",
+                "ok",
+            ],
         )
         falsy: tuple[Any, ...] = ([], "", 0, False)
         for field in ("waiver", "acceptance"):
@@ -739,7 +762,7 @@ class DuplicateIdsAC06Test(HardeningCase):
     """CLI-HARDENING-AC06: duplicate spec IDs are refused by write commands."""
 
     def test_CLI_HARDENING_AC06_write_commands_refuse_duplicate_ids(self) -> None:
-        # CLI-HARDENING-AC06: state set, testrun, findings add|waive|accept,
+        # CLI-HARDENING-AC06: state set, testrun, findings add|waive,
         # metrics record|add and lane exit 1 naming both folders, change nothing.
         commands = {
             "state set": ["state", "set", SPEC, "cancelled"],
@@ -752,8 +775,18 @@ class DuplicateIdsAC06Test(HardeningCase):
                 f'{PY} -c "raise SystemExit(1)"',
             ],
             "findings add": ["findings", "add", SPEC, "--lens", "security", "--input", "-"],
-            "findings waive": ["findings", "waive", SPEC, "F1", "--by", "anna", "--reason", "ok"],
-            "findings accept": ["findings", "accept", SPEC, "F1", "--by", "anna"],
+            "findings waive": [
+                "findings",
+                "waive",
+                SPEC,
+                "F1",
+                "--type",
+                "wont-fix",
+                "--by",
+                "anna",
+                "--reason",
+                "ok",
+            ],
             "metrics record": ["metrics", "record", SPEC],
             "metrics add": ["metrics", "add", SPEC, "--tokens", "5"],
             "lane": ["lane", SPEC, "quick"],
@@ -771,11 +804,13 @@ class DuplicateIdsAC06Test(HardeningCase):
                 self.assertEqual(snapshot(root, skip_locks=True), before, "a file changed")
 
     def test_CLI_HARDENING_AC06_read_only_commands_unchanged(self) -> None:
-        # CLI-HARDENING-AC06 (Constraints): `status` is not changed by the check.
+        # CLI-HARDENING-AC06 (Constraints): `status` does not refuse; INPUT-ROBUST-AC02
+        # amends it to list both rows and warn once, naming both folders.
         root = self.project({"specs/features/second/spec.md": spec_md(SPEC)})
-        _code, output = self.cli(root, "status")
+        code, output = self.cli(root, "status")
+        self.assertEqual(code, 0, output)
         self.assertNotIn("internal error", output)
-        self.assertNotIn("specs/features/second", output)
+        self.assertIn("spec_id_duplicate", output)
 
 
 # --- CLI-HARDENING-AC07 ---------------------------------------------------

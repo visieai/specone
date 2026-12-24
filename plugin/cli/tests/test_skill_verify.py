@@ -72,7 +72,8 @@ SYNC_CALL = (
     "`specone state set <ID> implementing --by specone --note - --json`"
     " (stdin: spec sync: <AC ID or file:line>)"
 )
-GREEN_CALL = "`specone testrun <ID> --phase green --json`"
+# GREEN-ONCE-AC04: the no-behavior fix green run reuses a clean full run at HEAD.
+GREEN_CALL = "`specone testrun <ID> --phase green --skip-proven --json`"
 # NO-BEHAVIOR-CHANGE-AC05 amends SKILL-VERIFY-AC03: the fix leaves with the flag, not --force.
 FORCE_CALL = (
     "`specone state set <ID> <next> --by specone --no-behavior-change --note - --json`"
@@ -475,7 +476,8 @@ class SkillTextAC01Test(unittest.TestCase):
 
 # --- VERIFY-CHECK-AC02: verify runs the app's check command ------------------
 
-CHECK_CALL = '`specone testrun <ID> --phase verify --cmd "<check>" --json`'
+# VERIFY-ONCE-AC04 amends VERIFY-CHECK-AC02: the check call passes --skip-proven.
+CHECK_CALL = '`specone testrun <ID> --phase verify --cmd "<check>" --skip-proven --json`'
 
 
 class SkillTextCheckTest(unittest.TestCase):
@@ -590,7 +592,7 @@ class SkillTextAC02Test(unittest.TestCase):
         for needle in (
             "change the code or change the spec",
             "up to 4 per message",
-            "Suggested:",
+            "Recommended:",
             "`review.sarif`",
             SYNC_CALL,
             "`/specone:spec <ID>`",
@@ -833,7 +835,7 @@ class SkillTextAC03Test(unittest.TestCase):
             "keep fixing",
             "change the AC",
             "cancel",
-            "Suggested:",
+            "Recommended:",
             QUESTION_CALL,
             CANCEL_CALL,
         ):

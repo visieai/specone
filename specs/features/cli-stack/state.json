@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "CLI-STACK",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T07:29:31Z",
+    "hash": "4e9c56c908075bf1d6ab1694aed29014f0d0d4bc1d7f038f78b007e13bb263d5",
+    "ac_hashes": {
+      "CLI-STACK-AC01": "ccb718bf42859ce9ba6d6d24c3db373a1a24a3abf3e037252c574131273401d5",
+      "CLI-STACK-AC02": "7720f256dcaac8fb57c587df99e17b9815386c2138b5ad060ae4af1681e27f18",
+      "CLI-STACK-AC03": "59f9517710e7924a28858247a3b4fbd859aee376b886d2b785da24b60b6e4492",
+      "CLI-STACK-AC04": "e3eddcd4be680ff0b8d4a04dd9f5c7e6c1d0e4bb5582c3d0d54fd45ac7e0ca2d",
+      "CLI-STACK-AC07": "5a0e58f3c0dd0e1a39648783a94430f3b172c1c9d62777a29ef749f317f45701",
+      "CLI-STACK-AC05": "1450283e5cee21ccc9183a08ae9384aa1ac09e345e9b74113c1cbd2e0368a8f1",
+      "CLI-STACK-AC06": "315859617d798b882a65955d0f83923a74e0d4f81f68f19705c37c62f858a0e1"
+    },
+    "hash_version": 2,
+    "test_hash": "d0298a5319f112a2f121b8ebe75c261eaa8bf2a9377f5f4c1717bfdd43008be8",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "1a0185d76a9a08cf07ff62a1d154ce520d112078d2d44f981afa6c484906f76d"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

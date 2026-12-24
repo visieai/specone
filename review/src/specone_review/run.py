@@ -36,10 +36,11 @@ from specone_review import (
     noise,
     publish,
     sarif,
+    secrets,
     specdoc,
     summary,
 )
-from specone_review.diff import FileDiff, parse_diff
+from specone_review.diff import FileDiff, parse_diff, without_binary
 from specone_review.errors import ReviewError, log_line
 from specone_review.event import Event
 from specone_review.findings import Finding, Severity
@@ -201,6 +202,7 @@ def run(
         return 0
 
     notes = [NO_KEY_NOTE] if inputs.mode in LLM_MODES and not inputs.api_key else []
+    notes += summary.nul_hunk_notes(diff)
     if analyze:
         notes.append(summary.FORK_GATE_NOTE)
     # Fork content never reaches the LLM in a job that holds the key (FORK-SECURITY-AC08).
@@ -590,15 +592,30 @@ def _build(
     only when the head has specs.
     """
     head = materialize(git, event.head_sha, workdir / "head")
+    secrets.use_entries(secrets.config_entries(head), inputs.specs_path)
     if not any((head / inputs.specs_path).rglob("spec.md")):
         return _Sources(event, merge_base, head, [], None)
     base_dir = materialize(git, merge_base, workdir / "base")
-    diff = parse_diff(diff_text())
+    # SECRET-LIST-AC07: the base and head `[secrets] files` adding entries both
+    # apply, so a pull request can never drop one; a `!` entry never applies.
+    base_entries, head_entries = secrets.config_entries(base_dir), secrets.config_entries(head)
+    secrets.use_entries([*base_entries, *head_entries], inputs.specs_path)
+    diff = without_binary(parse_diff(diff_text()), base_dir, head)
     # A fork's own state file cannot re-approve an AC (REVIEW-CHECKS-AC04).
     review_map = build_map(
         base_dir, head, diff, specone, inputs.specs_path, head_approvals=not event.is_fork
     )
-    found, dropped = checks.screen(checks.deterministic(review_map), diff)
+    # SECRET-LIST-AC07: a head-only entry still hides files, but is reported.
+    hidden = secrets.head_only_hidden(
+        base_entries, head_entries, ((d.path, d.old_path) for d in diff)
+    )
+    found, dropped = checks.screen(
+        [
+            *checks.deterministic(review_map),
+            *(checks.secret_entry_hides(e, files, diff) for e, files in hidden.items()),
+        ],
+        diff,
+    )
     return _Sources(event, merge_base, head, diff, review_map, tuple(found), dropped)
 
 

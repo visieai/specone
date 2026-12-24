@@ -435,9 +435,7 @@ class StaleAC02Test(ApproveCase):
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["action"], "re-approve")
-        self.assertEqual(
-            payload["cli_command"], f"specone state set {SPEC} spec_review --by <name>"
-        )
+        self.assertEqual(payload["cli_command"], f"specone state set {SPEC} spec_review")
 
     def test_CLI_APPROVE_AC01_refusal_messages_say_what_to_do(self) -> None:
         root = self.approved_project()
@@ -475,12 +473,10 @@ class StaleAC02Test(ApproveCase):
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(code, 0, payload)
         self.assertEqual(payload["action"], "re-approve")
-        self.assertNotEqual(
-            payload["cli_command"], f"specone state set {SPEC} spec_review --by <name>"
-        )
+        self.assertNotEqual(payload["cli_command"], f"specone state set {SPEC} spec_review")
         code, out, _err = run_cli(["approve", SPEC, "--by", "bob", "--root", str(root)])
         self.assertEqual(code, 1, out)
-        self.assertNotIn(f"run `specone state set {SPEC} spec_review --by <name>`, then", out)
+        self.assertNotIn(f"run `specone state set {SPEC} spec_review`, then", out)
         self.assertIn(f"specone state set {SPEC} draft", out)
 
     def test_CLI_APPROVE_AC02_done_stale_reopen_path_works(self) -> None:
@@ -810,7 +806,7 @@ class AcceptedRecommendationsTest(ApproveCase):
         self.assertIn("approved", payload["allowed_next"])
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(
-            payload["cli_command"], f"specone state set {SPEC} approved --by <name> --note <answer>"
+            payload["cli_command"], f"specone state set {SPEC} approved --note <answer>"
         )
         code, payload = self.cli(root, "state", "set", SPEC, "approved", "--note", "answered")
         self.assertEqual(code, 0, payload)
@@ -830,7 +826,7 @@ class AcceptedRecommendationsTest(ApproveCase):
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(
             payload["cli_command"],
-            f"specone state set {SPEC} spec_review --by <name> --note <answer>",
+            f"specone state set {SPEC} spec_review --note <answer>",
         )
 
     def test_CLI_APPROVE_AC01_use_approve_without_blocked(self) -> None:
@@ -883,7 +879,7 @@ class AcceptedRecommendationsTest(ApproveCase):
         self.assertNotIn("undo", stale[0]["hint"])
         self.assertIn(f"specone state set {SPEC} draft", stale[0]["hint"])
         code, payload = self.cli(root, "next", SPEC)
-        self.assertEqual(payload["cli_command"], f"specone state set {SPEC} draft --by <name>")
+        self.assertEqual(payload["cli_command"], f"specone state set {SPEC} draft")
         self.assertNotIn("undo", payload["reason"])
         code, payload = self.cli(root, "state", "set", SPEC, "draft", "--note", "reopen")
         self.assertEqual(code, 0, payload)

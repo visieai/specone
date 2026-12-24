@@ -2,7 +2,7 @@
 
 **Closed 2026-12-20 (proposals audit): not built; kept as a frozen idea in PROGRESS. D0055 labels cover the current `specone init --tools` route.**
 
-**Status: proposed, 2026-12-08. For the next checkpoint (D0034).**
+**Earlier status (closed, see the line above): proposed, 2026-12-08. For the next checkpoint (D0034).**
 All facts come from vendor docs read on 2026-12-08. "Unknown" means the
 page read did not say. Nothing here was tested.
 

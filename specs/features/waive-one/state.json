@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "id": "WAIVE-ONE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:58:58Z",
+    "hash": "1b9fac417bb0d25ca5aefeb5b47320e4b536ef68807606860b319da125dc537d",
+    "ac_hashes": {
+      "WAIVE-ONE-AC01": "2a8bf9974402259e9547b21e49c3e2d32ba8b800b42fc50d09215d83b9f18271",
+      "WAIVE-ONE-AC02": "2a80971521c784194c2a201555ac489b4bea3e49dc4b4b54237cf39c9b00221b",
+      "WAIVE-ONE-AC03": "93405e942958019c80aa75903466dc5b832b4875dad75fe44556336908acf821",
+      "WAIVE-ONE-AC04": "bad463b5d7dbc563560daa5bd63caef90cfc7a80493889c803324d725f45f9f7",
+      "WAIVE-ONE-AC05": "e4d511f1c2ac5ebe602f8ed787d32fe7d7f778587911291abdf67622c7ace61f",
+      "WAIVE-ONE-AC06": "ec1fa3ad5c7979bec5e3f7281303fcf0106b5bd2a15f2b5ab8144f9bb9cb698c",
+      "WAIVE-ONE-AC07": "f6ab02d948777e7ded2abd55a70b13932a64bb00be8cf8cc11764d4a2b5fce47"
+    },
+    "hash_version": 2,
+    "test_hash": "74775437b1bf4d7db1a106c323405899e1d54f3071ad8e9f8144f89267fe0ca9",
+    "test_field_hashes": {
+      "test": "6edcce31b8a23080e4e7bb6b3a0dadd792e2fc19e12cfa92747b820ef0ddfa48",
+      "tests": "8fbf2c0cd874aad4c062c900acb5a90b33d258178cf88bc0f7797e90af619dd0"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=WAIVE-ONE",
+      "command_sha256": "9e197b5b3caba58921d68ccb5825ba387fcf40b01ac75de1db447944844557d2",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3622365d1001125c5de0a2a4e0a45ef2681ca248",
+      "dirty": true,
+      "duration_s": 7.022,
+      "started_at": "2026-12-23T16:10:36Z",
+      "output_tail": "ull\"]}, \"tokens_by_step\": {\"type\": [\"object\", \"null\"], \"additionalProperties\": {\"type\": \"integer\", \"minimum\": 0}}, \"agent_runs\": {\"type\": [\"integer\", \"null\"], \"minimum\": 0}, \"build_seconds\": {\"type\": [\"number\", \"null\"]}, \"verify_rounds_total\": {\"type\": \"integer\", \"minimum\": 0}}, \"required\": [\"recorded_at\", \"questions\", \"spec_findings\", \"tokens\", \"findings\", \"rework_loops\", \"forced_moves\", \"seconds_per_state\", \"acs\", \"tested_acs\", \"ac_coverage\"], \"additionalProperties\": false}}, \"required\": [\"schema\", \"schema_version\", \"id\", \"entries\", \"summary\"], \"additionalProperties\": false}'\n\n======================================================================\nFAIL: test_WAIVE_ONE_AC01_all_or_nothing (tests.test_waive_one.WaiveTypeAC01Test.test_WAIVE_ONE_AC01_all_or_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waive_one.py\", line 149, in test_WAIVE_ONE_AC01_all_or_nothing\n    self.ok(\"findings\", \"waive\", SPEC, \"F1\", \"--type\", \"wont-fix\", \"--by\", \"A\", \"--reason\", \"x\")\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_skill_done.py\", line 235, in ok\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: --type wont-fix'}\n\n======================================================================\nFAIL: test_WAIVE_ONE_AC01_bad_type_exits_2_writes_nothing (tests.test_waive_one.WaiveTypeAC01Test.test_WAIVE_ONE_AC01_bad_type_exits_2_writes_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waive_one.py\", line 119, in test_WAIVE_ONE_AC01_bad_type_exits_2_writes_nothing\n    self.assertEqual(code, 2, (extra, out, err))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 0 != 2 : ((), 'DEMO: F1 waived by Ann\\nDEMO: 2 open finding(s)\\n', '')\n\n======================================================================\nFAIL: test_WAIVE_ONE_AC01_owner_bad_words_show_usage (tests.test_waive_one.WaiveTypeAC01Test.test_WAIVE_ONE_AC01_owner_bad_words_show_usage)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waive_one.py\", line 135, in test_WAIVE_ONE_AC01_owner_bad_words_show_usage\n    self.assertEqual(owner_mod.USAGES[\"waive\"], USAGE)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '/spe[15 chars] <finding> <reason>' != '/spe[15 chars] <finding>... <false-positive|accepted-risk|wont-fix> <reason>'\n- /specone:waive <ID> <finding> <reason>\n+ /specone:waive <ID> <finding>... <false-positive|accepted-risk|wont-fix> <reason>\n\n\n======================================================================\nFAIL: test_WAIVE_ONE_AC01_several_findings_one_type (tests.test_waive_one.WaiveTypeAC01Test.test_WAIVE_ONE_AC01_several_findings_one_type)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waive_one.py\", line 88, in test_WAIVE_ONE_AC01_several_findings_one_type\n    payload = self.ok(\n        \"findings\", \"waive\", SPEC, \"F1\", \"F2\", \"--type\", \"wont-fix\",\n        \"--by\", \"Ann\", \"--reason\", \"Old page goes away.\",\n    )  # fmt: skip\n  File \"<project>/plugin/cli/tests/test_skill_done.py\", line 235, in ok\n    self.assertEqual(code, 0, payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nAssertionError: 2 != 0 : {'schema': 'specone.error/1', 'ok': False, 'error': 'unrecognized arguments: F2 --type wont-fix'}\n\n----------------------------------------------------------------------\nRan 26 tests in 6.461s\n\nFAILED (failures=19, errors=3)\nFAILED: 1 of 1 modules failed (1 modules, 26 tests, 1 workers (load 32.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WAIVE-ONE",
+      "command_sha256": "9e197b5b3caba58921d68ccb5825ba387fcf40b01ac75de1db447944844557d2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "af1dfa4505daa77c797e6eda0c20b834afbe8a29",
+      "dirty": true,
+      "duration_s": 65.944,
+      "started_at": "2026-12-23T16:34:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVE-ONE\"\nOK: 14 modules, 328 tests, 1 workers (load 9.7 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WAIVE-ONE",
+      "command_sha256": "9e197b5b3caba58921d68ccb5825ba387fcf40b01ac75de1db447944844557d2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "aa720a07b334054bf2991801d573a56cdb041f5f",
+      "dirty": false,
+      "duration_s": 24.426,
+      "started_at": "2026-12-23T17:06:27Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVE-ONE\"\nOK: 19 modules, 373 tests, 3 workers (load 7.3 on 10 CPUs)\n",
+      "move_index": 10,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "102b6d566501c376e73fc2b4322d8e6042b97a23",
+      "duration_s": 359.012,
+      "started_at": "2026-12-24T00:45:07Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 12,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=WAIVE-ONE",
+      "command_sha256": "9e197b5b3caba58921d68ccb5825ba387fcf40b01ac75de1db447944844557d2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "102b6d566501c376e73fc2b4322d8e6042b97a23",
+      "dirty": false,
+      "duration_s": 14.76,
+      "started_at": "2026-12-24T01:10:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVE-ONE\"\nOK: 19 modules, 373 tests, 6 workers (load 4.3 on 10 CPUs)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "7465594eb29e93cf8faa8057921faf4b01faf803",
+      "duration_s": 302.254,
+      "started_at": "2026-12-24T05:43:00Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 12,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=WAIVE-ONE",
+      "command_sha256": "9e197b5b3caba58921d68ccb5825ba387fcf40b01ac75de1db447944844557d2",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7465594eb29e93cf8faa8057921faf4b01faf803",
+      "dirty": false,
+      "duration_s": 15.586,
+      "started_at": "2026-12-24T06:06:57Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVE-ONE\"\nOK: 19 modules, 373 tests, 7 workers (load 3.7 on 10 CPUs)\n",
+      "move_index": 12,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T15:47:43Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T15:52:14Z",
+      "by": "specone",
+      "note": "ready for owner approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:04:32Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T16:07:55Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T16:08:04Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:36:06Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "spec_review",
+      "at": "2026-12-23T16:57:03Z",
+      "by": "specone",
+      "note": "review and build findings (2026-12-23): AC wording follows the owner decisions; owner re-approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:58:58Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T17:06:27Z",
+      "by": "specone",
+      "note": "amended; plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T17:06:27Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T17:06:52Z",
+      "by": "specone",
+      "note": "behavior fixes landed test-first on their fix branches (failing test commit, then fix; see git log); amended ACs owner-approved 2026-12-23; spec tests green",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:15:18Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:46Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "945734ea7cd29292ef8852cd67ce4bafedf208d7",
+    "at": "2026-12-24T06:14:44Z"
+  },
+  "previous_ac_hashes": {
+    "WAIVE-ONE-AC01": "2a8bf9974402259e9547b21e49c3e2d32ba8b800b42fc50d09215d83b9f18271",
+    "WAIVE-ONE-AC02": "c9b0c59525e7636396dc2f8922757f1e430f9225b98c88fbd561e584c7801f0a",
+    "WAIVE-ONE-AC03": "93405e942958019c80aa75903466dc5b832b4875dad75fe44556336908acf821",
+    "WAIVE-ONE-AC04": "bad463b5d7dbc563560daa5bd63caef90cfc7a80493889c803324d725f45f9f7",
+    "WAIVE-ONE-AC05": "e4d511f1c2ac5ebe602f8ed787d32fe7d7f778587911291abdf67622c7ace61f",
+    "WAIVE-ONE-AC06": "ec1fa3ad5c7979bec5e3f7281303fcf0106b5bd2a15f2b5ab8144f9bb9cb698c",
+    "WAIVE-ONE-AC07": "f6ab02d948777e7ded2abd55a70b13932a64bb00be8cf8cc11764d4a2b5fce47"
+  },
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:16:18Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 12
+  }
+}

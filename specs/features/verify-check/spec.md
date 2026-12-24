@@ -79,8 +79,9 @@ flow (D0050).
 - `check` must include the project's tests; the docs say so. The CLI does
   not inspect what the command runs.
 - The red and green runs keep using the test command (the spec's front
-  matter `test` or the app's `test`); `check` never counts as a red or
-  green run.
+  matter `test` or the app's `test`), or the app's `test` narrowed to the
+  spec's own test files (`scope: "spec"`, RUN-SCOPE-AC02); `check` never
+  counts as a red or green run.
 - An app without `check` keeps SKILL-VERIFY-AC01 and CLI-WORKFLOW-AC03
   exactly as they are.
 - A fix after review or a failed verify returns through verify, so the
@@ -125,3 +126,6 @@ flow (D0050).
 - 2026-12-06: Owner confirmed: the spec's own `test` also runs in verify; `check` keeps the 900 s timeout. ACs approved with the SKILL-VERIFY-AC01 and CLI-WORKFLOW-AC03 pointers.
 - 2026-12-06: Done (full lane); change note changes/2026-12-06-verify-check.md.
 - 2026-12-12: Changed by RUN-HASH (owner-approved): AC03 matches `check` and `test` runs by `command_sha256`, and by masked text only for runs recorded before it.
+- 2026-12-22: Amended by VERIFY-ONCE: AC02 the verify skill passes `--skip-proven` with `check` (owner approval of VERIFY-ONCE, D0034). AC text unchanged.
+- 2026-12-23: AC02 and AC03 amended by DONE-LEAN (owner-approved with that spec). AC text unchanged.
+- 2026-12-23: Constraints line amended by RUN-SCOPE: red and green may also be the app's `test` narrowed to the spec's own test files (`scope: "spec"`). The owner re-approves with RUN-SCOPE (D0034).

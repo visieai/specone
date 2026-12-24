@@ -41,7 +41,7 @@ approval is in SKILL-BUILD (owner plan 2026-12-02, section B).
 
 - **Given** the eval fixture idea "Add export", which names no format, no user and no trigger
 - **When** `/specone:spec Add export` runs
-- **Then** at least one question is asked before `spec.md` is written. Each question has a suggested answer. Independent questions are asked together, up to 4 in one message; a question that depends on an earlier answer comes after it (D0023). Each question is recorded with `specone metrics add <id> --question <text>`.
+- **Then** at least one question is asked before `spec.md` is written. Each question has a suggested answer. Independent questions are asked together, up to 4 in one message; a question that depends on an earlier answer comes after it (D0023). Each question is recorded with `specone metrics add <id> --question -` (the text on stdin).
 - **And** for an eval fixture idea where every template field can be answered from the idea and the knowledge base, `spec.md` is written after at most one question.
 
 ### SKILL-SPEC-AC02: Brainstorm mode
@@ -60,13 +60,13 @@ approval is in SKILL-BUILD (owner plan 2026-12-02, section B).
 
 - **Given** a new idea
 - **When** drafting finishes
-- **Then** the spec was created with `specone new <ID> --title <title>` (CLI-WORKFLOW-AC01), it has one AC per behaviour (differences between channels, variants or edge cases of the same behaviour go under that AC or into Constraints), `specone validate <id>` reports no errors, anything still unknown is listed under Open questions, and the spec is moved to `spec_review` through the CLI.
+- **Then** the spec was created with `specone new <ID> --title - --app <app>` (the title on stdin, CLI-WORKFLOW-AC01), it has one AC per behaviour (differences between channels, variants or edge cases of the same behaviour go under that AC or into Constraints), `specone validate <id>` reports no errors, anything still unknown is listed under Open questions, and the spec is moved to `spec_review` through the CLI.
 
 ### SKILL-SPEC-AC05: Lane, size and next step
 
 - **Given** a drafted spec
 - **When** the lane is proposed
-- **Then** specone names the lane it picks and each `[quick]` limit (D0017) with its value, and runs `specone lane <id> <lane>` for it without a question (the owner sees the lane at approval and can change it there). If the draft has more than `size.max_acs` ACs, more than `size.max_estimated_files` estimated files, or more than `size.max_apps` apps, specone names each exceeded limit with its value and suggests splitting by hand; approval is still possible. When the run stops before approval, the last message is exactly one next step from `specone next --json`, with an offer to run it (D0023).
+- **Then** specone names the lane it picks and each `[quick]` limit (D0017) with its value, and runs `specone lane <id> <lane>` for it without a question (the owner sees the lane at approval and can change it there). If the draft has more than `size.max_acs` ACs, more than `size.max_estimated_files` estimated files, or more than `size.max_apps` apps, specone names each exceeded limit with its value and suggests splitting by hand; approval is still possible. When the run stops before approval, the last message is exactly one next step from `specone next --json`, with an offer to run it (D0023); a human-only step (approve, developer review, a waive) is only shown, never offered.
 
 ## Constraints and non-goals
 
@@ -102,4 +102,7 @@ approval is in SKILL-BUILD (owner plan 2026-12-02, section B).
 - 2026-12-05: Changed by owner approval of `docs/proposals/2026-12-05-fewer-agent-calls.md` item 0: AC04 the draft has one AC per behaviour.
 - 2026-12-06: Renamed the state `po_review` to `spec_review` and the metrics kind `po_finding` to `spec_finding` (owner decision D0048), name only.
 - 2026-12-11: Front matter `app: plugin` (not an app in `.specone/config.toml`, warning `app_unknown`) changed to `app: cli`, which owns the skill text and its tests (front matter only, no AC change). The other `app: plugin` specs are unchanged.
-- 2026-12-22: Amended by FLOW-SHIP-AC02: after a spec reaches done, the spec and fix skills ask to push and open the PR and run `specone pr <ID>` only on yes. AC text unchanged.
+- 2026-12-22: Amended by FLOW-SHIP-AC02: after a spec reaches done, the spec and fix skills ask to push and open the PR and run `specone pr <ID>` only on yes. AC text unchanged. No AC changed.
+- 2026-12-22: Changed by CLEAR-QUESTIONS (AC01 questions use the picker or lettered form and end with `Recommended:`, not `Suggested:`); AC text unchanged.
+- 2026-12-23: SKILL-SPEC-AC01 and SKILL-SPEC-AC04 updated to today's behavior before baseline approval: question and title text go on stdin (`--question -`, `--title - --app <app>`, SKILL-WORDING).
+- 2026-12-23: SKILL-SPEC-AC05 updated to today's behavior before baseline approval: a human-only next step (such as the owner's approval) is only shown, never offered to run (HUMAN-ONLY).

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/entry-match-not-compared-with-cli"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/entry-match-not-compared-with-cli",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test compares the Action's matching of `[secrets] files` entries with the CLI's; anchored, folder and `**` entries could drift unnoticed (the Action strips every leading slash, the CLI one)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "review/tests/test_review_secrets.py"
+                },
+                "region": {
+                  "startLine": 241
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "entry-match-not-compared-with-cli",
+            "file": "review/tests/test_review_secrets.py",
+            "line": 241,
+            "ac": "REVIEW-HARDEN-AC08",
+            "summary": "No test compares the Action's matching of `[secrets] files` entries with the CLI's; anchored, folder and `**` entries could drift unnoticed (the Action strips every leading slash, the CLI one).",
+            "evidence": "test_review_secrets.py:252-254 compares built-in results only; review secrets.py:192 `body.lstrip(\"/\")` vs plugin/cli/src/specone/secrets.py:473.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:16:13Z",
+            "fixed_at": "2026-12-23T06:21:32Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9906ab310029fead0e102b9197f8871dec15d84a",
+              "at": "2026-12-23T06:21:32Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fce91353bdc0b22f96b16b06d71062569a122f3e0da2db1cadbfdb83b3295610"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "REVIEW-HARDEN",
+        "last_review": {
+          "commit": "e3ab13bc056a2d785df619230ed5f158e3857180",
+          "spec_sha256": "b17d1a6f2f5be8bcab37db82b16df7ee4a3745bb6d14a25cfbfa8224ab965854",
+          "ac_sha256": "4567cffce046961b5bf53f24f176e010ad407fa7104644dc29eb889769132d00",
+          "at": "2026-12-24T02:59:32Z",
+          "lenses": {
+            "spec-compliance": "e3ab13bc056a2d785df619230ed5f158e3857180",
+            "security": "e3ab13bc056a2d785df619230ed5f158e3857180"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

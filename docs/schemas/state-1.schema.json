@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "specone.state/1",
-  "description": "Output of `specone state get <id> --json` (CLI-STATE-AC04). Same fields as the state file `<spec folder>/state.json`, without `schema_version`. `verify_rounds` (CLI-STATE-AC06) is computed by `state get`; `last_review` is written by `specone findings add` (CLI-FINDINGS-AC03).",
+  "description": "Output of `specone state get <id> --json` (CLI-STATE-AC04). Same fields as the state file `<spec folder>/state.json`, without `schema_version`. `verify_rounds` (CLI-STATE-AC06) and `review_fix_rounds` (REVIEW-LOOP-AC02) are computed by `state get`; `last_review` is written by `specone findings add` (CLI-FINDINGS-AC03).",
   "type": "object",
   "properties": {
     "schema": {
@@ -58,6 +58,10 @@
         "ac_hashes": {
           "type": "object"
         },
+        "hash_version": {
+          "type": "integer",
+          "description": "The AC hash rule of this approval: 2 hashes whole clauses (AC-HASH-FULL); absent means 1, the keyword-line rule."
+        },
         "test_hash": {
           "type": "string"
         },
@@ -88,6 +92,10 @@
             "email"
           ],
           "additionalProperties": false
+        },
+        "baseline": {
+          "type": "boolean",
+          "description": "A baseline approval of a legacy spec (LEGACY-BASELINE-AC01): recorded without moving the spec."
         }
       },
       "required": [
@@ -104,6 +112,10 @@
         "null"
       ],
       "description": "The per-AC hashes of the approval a move to spec_review cleared (CLI-APPROVE-AC02); used by `specone lane` (CLI-WORKFLOW-AC02)."
+    },
+    "previous_hash_version": {
+      "type": "integer",
+      "description": "The hash_version of the approval whose per-AC hashes are in previous_ac_hashes; absent for a version 1 approval (AC-HASH-FULL-AC04)."
     },
     "blocked_from": {
       "enum": [
@@ -182,12 +194,24 @@
             "description": "SHA-256 of the stripped raw command (RUN-HASH-AC01).",
             "type": "string"
           },
+          "scope": {
+            "description": "`spec` when the run used the app's `test` narrowed to the spec's own test files (RUN-SCOPE-AC01).",
+            "type": "string"
+          },
+          "checkout": {
+            "description": "`clean` when the run used a clean checkout of HEAD (CLEAN-RUN-AC01).",
+            "type": "string"
+          },
           "move_index": {
             "type": "integer",
             "minimum": 0
           },
           "collection_error": {
             "type": "boolean"
+          },
+          "proven_by": {
+            "description": "The spec whose clean passing run this reused verify run copies (VERIFY-ONCE-AC01).",
+            "type": "string"
           },
           "ignored_loaders": {
             "description": "Git-ignored files a test runner loads (HARDENING-AC02).",
@@ -265,6 +289,10 @@
           },
           "no_behavior_change": {
             "type": "boolean"
+          },
+          "amend_source": {
+            "type": "string",
+            "description": "AMEND-PROOF: on the move into `spec_review` made by `specone amend --source`, and on the amend path move `approved` to `verifying`: the spec whose proof counts."
           }
         },
         "required": [
@@ -305,10 +333,42 @@
       ],
       "additionalProperties": false
     },
+    "last_sync": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The last clean spec sync, written by `specone findings synced` at HEAD (EARLY-SYNC-AC02)",
+      "properties": {
+        "ac_sha256": {
+          "type": "string"
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ac_sha256",
+        "commit",
+        "at"
+      ],
+      "additionalProperties": false
+    },
     "verify_rounds": {
       "type": "integer",
       "minimum": 0,
       "description": "Failed verify rounds since the last approval and the last verify question (CLI-STATE-AC06); `state get` only"
+    },
+    "review_fix_rounds": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "`reviewing -> implementing` moves since the last approval and the last metrics question with step `review` (REVIEW-LOOP-AC02); `state get` only"
     },
     "knowledge": {
       "type": [
@@ -363,7 +423,8 @@
     "blocked_from",
     "question",
     "runs",
-    "history"
+    "history",
+    "review_fix_rounds"
   ],
   "additionalProperties": false
 }

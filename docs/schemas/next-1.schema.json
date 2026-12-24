@@ -39,9 +39,18 @@
       }
     },
     "warnings": {
+      "description": "INPUT-ROBUST-AC02: the same spec_unreadable and spec_id_duplicate items as specone.status/1, and build_elsewhere (code and message) when another worktree holds the spec's build claim (SPEC-CLAIM-AC02); left out when there is none",
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "code": {"enum": ["spec_unreadable", "spec_id_duplicate", "build_elsewhere"]},
+          "file": {"type": "string"},
+          "folders": {"type": "array", "items": {"type": "string"}},
+          "message": {"type": "string"}
+        },
+        "required": ["code", "message"],
+        "additionalProperties": false
       }
     },
     "schema": {
@@ -94,7 +103,7 @@
         "string",
         "null"
       ],
-      "description": "The owner's slash command for an owner step: /specone:approve [<ID>] or /specone:waive <ID> <finding> <reason>; null otherwise (OWNER-COMMANDS-AC03)"
+      "description": "The owner's slash command for an owner step: /specone:approve [<ID>] or /specone:waive <ID> <finding> <type> <reason>; null otherwise (OWNER-COMMANDS-AC03, WAIVE-ONE-AC01)"
     },
     "step": {
       "enum": [

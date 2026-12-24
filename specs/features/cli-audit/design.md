@@ -259,6 +259,7 @@ None (stdlib only; D0003).
 - [x] 4.1 Update `docs/cli-json.md`, `plugin/cli/ARCHITECTURE.md`, `README.md`, `CHANGELOG.md` (covers: CLI-AUDIT-AC01, CLI-AUDIT-AC02)
 - [x] 4.2 Manual live check once, in the session scratchpad: a fixture with `lodash` 4.17.20 and a pinned old Python package, `specone audit --json` against the real OSV API; record the result (IDs found, time taken) in `docs/PROGRESS.md`. Not part of `make check` (covers: CLI-AUDIT-AC01)
 - [x] 4.3 `make check` (branch coverage at least 90%), `specone validate CLI-AUDIT --require-tests` (covers: CLI-AUDIT-AC01, CLI-AUDIT-AC02)
+- [x] 4.4 `packages` list with one `upgrade_to` per package: built in `plugin/cli/src/specone/audit.py:2444` (`packages`), proven by `test_CLI_AUDIT_AC03_upgrade_to_fixes_all_advisories` and `test_CLI_AUDIT_AC03_json_packages_and_text_line` in `plugin/cli/tests/test_audit.py` (covers: CLI-AUDIT-AC03)
 
 ## Risks
 

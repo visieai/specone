@@ -4,7 +4,7 @@ title: specone approve without an ID approves the one spec waiting
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/context.py, plugin/skills/, docs/cli-json.md, README.md, docs/guide.md, docs/schemas/approve-1.schema.json, plugin/cli/src/specone/state.py, plugin/cli/src/specone/templates/skills/specone-approve/SKILL.md, plugin/hooks/hooks.json, plugin/hooks/skill-user-only.sh]
+code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/context.py, plugin/skills/, docs/cli-json.md, README.md, docs/guide.md, docs/schemas/approve-1.schema.json, plugin/cli/src/specone/state.py, plugin/hooks/hooks.json]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-APPROVE, APPROVE-BY-DEFAULT, APPROVE-PR, HUMAN-ONLY]

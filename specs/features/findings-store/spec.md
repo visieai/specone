@@ -83,7 +83,7 @@ code or the same AC text (decision 0004, specone D0034).
 - **Given** comments on the pull request that hold `<!-- specone-review:... -->` markers
 - **When** any run reads markers (for statuses, duplicate checks, the last reviewed SHA or the reuse key)
 - **Then** only markers in comments whose author ID is the account the action posts as (`github-actions[bot]` for the job token) are read; a user comment that holds a valid marker is ignored
-- **And** when the state ref is missing or cannot be read, statuses are rebuilt from those trusted markers and their thread states, and the summary says the store was not used
+- **And** when the state ref is missing or cannot be read, statuses are rebuilt from those trusted markers and their thread states, and the summary says the store was not used; a read that is still rate limited, or still meets a server error (500 to 599) or no response, after 3 retries instead ends the run before the LLM step as a partial run (PARTIAL-RUNS-AC02, REVIEW-HARDEN-AC02)
 
 ### FINDINGS-STORE-AC07: Concurrent writes
 
@@ -121,3 +121,4 @@ code or the same AC text (decision 0004, specone D0034).
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-21: FINDINGS-STORE-AC06 narrowed by REVIEW-HARDEN-AC02 (owner approval of REVIEW-HARDEN, D0034): a state ref read that still meets a server error (500 to 599) or no response after 3 retries ends the run before the LLM step with the `github_error` partial, as a rate limit that stays (PARTIAL-RUNS-AC02); the fallback to trusted markers stays for a missing ref, a refused read (403) and an unreadable store. AC text unchanged.
+- 2026-12-23: AC06 updated to today's behavior before baseline approval: a state ref read still rate limited, or still meeting a server error or no response, after 3 retries ends the run as partial instead of falling back to the markers (REVIEW-HARDEN-AC02).

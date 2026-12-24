@@ -8,6 +8,7 @@ compared with all whitespace collapsed, so line breaks may differ.
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -39,6 +40,9 @@ MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
 PLUGIN_BIN = PLUGIN / "cli" / "bin" / "specone"
 ROOT_LAUNCHER = REPO / "specone"
 PYTHON_LINK = "https://www.python.org/downloads/"
+NEEDS_PYTHON = (
+    "specone needs Python 3.11 or newer: install it from https://www.python.org/downloads/ (found: "
+)
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 AGENT_SKILLS_FIELDS = {
     "name",
@@ -307,14 +311,16 @@ class BundledCliAC02Test(unittest.TestCase):
     def test_PLUGIN_BASE_AC02_old_python_names_311_and_link(self) -> None:
         # PLUGIN-BASE-AC02: Python older than 3.11 gets the CLI-CORE-AC01 message
         # plus the download link, before any specone code runs.
+        # Owner decision 2026-12-23: exit 2, so the guard hook blocks.
+        err = io.StringIO()
         with (
             mock.patch.object(sys, "version_info", (3, 10, 12, "final", 0)),
+            mock.patch.object(sys, "stderr", err),
             self.assertRaises(SystemExit) as exit_info,
         ):
             runpy.run_path(str(PLUGIN_BIN), run_name="__main__")
-        message = str(exit_info.exception.code)
-        self.assertIn("Python 3.11 or newer (found 3.10)", message)
-        self.assertIn(PYTHON_LINK, message)
+        self.assertEqual(exit_info.exception.code, 2)
+        self.assertEqual(err.getvalue(), NEEDS_PYTHON + "3.10)\n")
 
     @POSIX_ONLY
     def test_PLUGIN_BASE_AC02_old_python3_falls_back_to_newer_or_installed(self) -> None:
@@ -339,6 +345,92 @@ class BundledCliAC02Test(unittest.TestCase):
         (tool / "specone").chmod(0o755)
         proc = run_with_path([str(PLUGIN_BIN), "--version"], f"{old}:{tool}", work, as_given=True)
         self.assertEqual(proc.stdout.strip(), "from-uv-tool", proc.stderr)
+
+    @POSIX_ONLY
+    def test_PLUGIN_BASE_AC02_project_launcher_falls_back_to_specone_on_path(self) -> None:
+        # PLUGIN-BASE-AC02 (v0.32 end review F1): the project launcher, like the
+        # plugin launcher, uses a `specone` on PATH when it finds no Python 3.11+.
+        work = self.tmp()
+        launcher = work / "launcher"
+        shutil.copyfile(CLI_DIR / "src" / "specone" / "templates" / "launcher.tmpl", launcher)
+        old = work / "old"
+        old.mkdir()
+        (old / "python3").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        (old / "python3").chmod(0o755)
+        tool = work / "tool"
+        tool.mkdir()
+        (tool / "specone").write_text("#!/bin/sh\necho from-uv-tool\n", encoding="utf-8")
+        (tool / "specone").chmod(0o755)
+        proc = run_with_path(
+            ["/bin/sh", str(launcher), "--version"], f"{old}:{tool}", work, as_given=True
+        )
+        self.assertEqual(proc.stdout.strip(), "from-uv-tool", proc.stderr)
+
+    @POSIX_ONLY
+    def test_PLUGIN_BASE_AC02_root_launcher_searches_like_plugin(self) -> None:
+        # PLUGIN-BASE-AC02 (v0.32 final re-audit): the root launcher finds the same
+        # Pythons as plugin/cli/bin/specone: with python3 3.9 and a good `python`
+        # it runs, and with only an old one it names what it found.
+        work = self.tmp()
+        old = work / "old"
+        old.mkdir()
+        fake = old / "python3"
+        fake.write_text("#!/bin/sh\necho 3.9\nexit 1\n", encoding="utf-8")
+        fake.chmod(0o755)
+        plain = work / "plain"
+        plain.mkdir()
+        (plain / "python").symlink_to(sys.executable)
+        proc = run_with_path(
+            [str(ROOT_LAUNCHER), "--version"], f"{old}:{plain}", work, as_given=True
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(proc.stdout.strip(), f"specone {__version__}")
+        proc = run_with_path([str(ROOT_LAUNCHER), "guard"], str(old), work, as_given=True)
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        self.assertEqual(proc.stderr, f"{NEEDS_PYTHON}python3 3.9)\n")
+
+    @POSIX_ONLY
+    def test_PLUGIN_BASE_AC02_finds_python_and_py_launcher(self) -> None:
+        # PLUGIN-BASE-AC02 (owner decision 2026-12-23): with no python3.x, the
+        # plugin CLI also tries `python` and `py -3` (python.org on Windows).
+        work = self.tmp()
+        plain = work / "plain"
+        plain.mkdir()
+        (plain / "python").symlink_to(sys.executable)
+        launcher = work / "launcher"
+        launcher.mkdir()
+        fake_py = launcher / "py"
+        fake_py.write_text(
+            f'#!/bin/sh\n[ "$1" = "-3" ] || exit 9\nshift\nexec "{sys.executable}" "$@"\n',
+            encoding="utf-8",
+        )
+        fake_py.chmod(0o755)
+        for folder in (plain, launcher):
+            with self.subTest(folder=folder.name):
+                proc = run_with_path(
+                    [str(PLUGIN_BIN), "--version"], str(folder), work, as_given=True
+                )
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                self.assertEqual(proc.stdout.strip(), f"specone {__version__}")
+
+    @POSIX_ONLY
+    def test_PLUGIN_BASE_AC02_old_or_no_python_blocks_the_guard(self) -> None:
+        # PLUGIN-BASE-AC02 (owner decision 2026-12-23): only an old Python, or
+        # none, exits 2 (the guard hook blocks) with one message naming what was found.
+        work = self.tmp()
+        old = work / "old"
+        old.mkdir()
+        fake = old / "python3"
+        fake.write_text("#!/bin/sh\necho 3.9\nexit 1\n", encoding="utf-8")
+        fake.chmod(0o755)
+        empty = work / "empty"
+        empty.mkdir()
+        for folder, found in ((old, "python3 3.9"), (empty, "none")):
+            with self.subTest(found=found):
+                proc = run_with_path([str(PLUGIN_BIN), "guard"], str(folder), work, as_given=True)
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                self.assertEqual(proc.stderr, f"{NEEDS_PYTHON}{found})\n")
+                self.assertEqual(proc.stdout, "")
 
     @POSIX_ONLY
     def test_PLUGIN_BASE_AC02_launcher_still_runs_under_python(self) -> None:
@@ -519,8 +611,10 @@ class SharedBlocksAC06Test(unittest.TestCase):
 
     def test_PLUGIN_BASE_AC06_secret_list_equals_cli_denylist(self) -> None:
         # PLUGIN-BASE-AC06: the secret-files block copies CLI-PROJECT-AC03 exactly.
+        # SECRET-LIST-AC09: the 27 patterns come first, then the allowed example
+        # env files and the project's `[secrets] files` setting.
         patterns = re.findall(r"`([^`]+)`", shared_blocks()["secret-files"])
-        self.assertEqual(patterns, list(DENYLIST))
+        self.assertEqual(patterns[: len(DENYLIST)], list(DENYLIST))
 
 
 INTERPRETER_RULE = (

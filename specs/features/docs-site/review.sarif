@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/edit-uri-unused"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/edit-uri-unused",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "edit_uri is set but no AC requires it and the content.action.edit feature is off, so it has no effect: dead config."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "mkdocs.yml"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "edit-uri-unused",
+            "file": "mkdocs.yml",
+            "line": 10,
+            "ac": "DOCS-SITE-AC01",
+            "summary": "edit_uri is set but no AC requires it and the content.action.edit feature is off, so it has no effect: dead config.",
+            "evidence": "mkdocs.yml:10 `edit_uri: edit/main/docs/`; theme features list only content.code.copy and navigation.sections",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T12:14:10Z",
+            "seen_commit": "2b4bd95303b225852383b02cbc1d8c54489caf50",
+            "fixed_at": "2026-12-24T12:22:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1d8be5430fed5980e2c86e7961a23abe202a3230",
+              "at": "2026-12-24T12:22:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d72d34afe40823babb988955af66ef303a46db4b6ef761521d79e3c40cc022e6"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DOCS-SITE",
+        "last_review": {
+          "commit": "1d8be5430fed5980e2c86e7961a23abe202a3230",
+          "spec_sha256": "ca131bd53c7a07775dacf9c1e2d8ea0e3939235a052df348cffd36cd0912aef3",
+          "ac_sha256": "13fbf805e40671270e69feb57ff4a52975dbfa30d2d455338c0d90eb96dfd87d",
+          "at": "2026-12-24T12:22:25Z",
+          "lenses": {
+            "spec-compliance": "1d8be5430fed5980e2c86e7961a23abe202a3230",
+            "security": "1d8be5430fed5980e2c86e7961a23abe202a3230"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

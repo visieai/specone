@@ -106,6 +106,11 @@ None.
 - [x] 3.2 Test that every error payload satisfies `error-1.schema.json`, every schema file is valid JSON with `$schema` 2020-12, and every name in `command_names()` has a row in `docs/cli-json.md` linking `schemas/<name>-<n>.schema.json` that exists (covers: CLI-CORE-AC03)
 - [x] 3.3 Run `make check` (covers: CLI-CORE-AC01, CLI-CORE-AC02, CLI-CORE-AC03)
 
+### Amend (2026-12-23)
+
+- [x] 4.1 CLI-CORE-AC04: the stdin list names `amend --note` and `audit waive --reason`; the generic free-text option handling already reads them (reuse: FREE_TEXT_OPTIONS (plugin/cli/src/specone/cli.py:348)); tests updated in FINISH-TOUCHES (covers: CLI-CORE-AC04)
+- [x] 4.2 CLI-CORE-AC05: help groups "you use", "you decide" and "used by the skills", `next` with the skills (reuse: USER_COMMANDS (plugin/cli/src/specone/cli.py:112)); tests updated in FINISH-TOUCHES (covers: CLI-CORE-AC05)
+
 ## Risks
 
 - `argparse` behavior with `SUPPRESS` defaults in parents differs between

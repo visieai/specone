@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "security/drive-form-skips-link"
+            },
+            {
+              "id": "task/links-first-drops-drive-at-root"
+            },
+            {
+              "id": "task/links-first-other-drive-root"
+            },
+            {
+              "id": "task/links-first-rooted-target-drive"
+            },
+            {
+              "id": "task/links-first-skips-junctions"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/drive-form-skips-link",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "On Linux and macOS a path in drive form (C:/x) is no longer resolved through links, so a real folder named C: holding a link to a secret file lets a Read of C:/notes.txt through; before the change it was refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 135
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "major",
+            "slug": "drive-form-skips-link",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 135,
+            "ac": "GUARD-WINDOWS-AC01",
+            "summary": "On Linux and macOS a path in drive form (C:/x) is no longer resolved through links, so a real folder named C: holding a link to a secret file lets a Read of C:/notes.txt through; before the change it was refused.",
+            "evidence": "_realpath returns the unresolved drive path when not WINDOWS, and named_secret passes the drive path to it instead of joining it with cwd; a scratch project with C:/notes.txt linking to a [secrets] entry gives a refusal on the old code and None on the new.",
+            "verified": false,
+            "cwe": "CWE-59",
+            "fix": "On other OSes keep the drive form only when no entry named like the drive (C:) exists in the folder the path is read from; otherwise resolve as before.",
+            "status": "fixed",
+            "first_seen": "2026-12-24T12:15:23Z",
+            "seen_commit": "5e0ae0c974c869f4c018ea95db8e665771642556",
+            "fixed_at": "2026-12-24T12:18:14Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a619a6ec9d8c3ec1e76759c1bf580e6ee1ca7710",
+              "at": "2026-12-24T12:18:14Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "46ad683511324162fb4c6b91d523a3ffe0c6a4e81750692a6ade7e95fad2983c"
+            }
+          }
+        },
+        {
+          "ruleId": "task/links-first-skips-junctions",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_links_first follows a step only when os.path.islink is true, which is False for Windows directory junctions, so a write to `dj/../login/state.json` with `dj` a junction (mklink /J, no admin needed) to a spec folder still gets through on Windows."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1592
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "links-first-skips-junctions",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1592,
+            "ac": "GUARD-WINDOWS-AC02",
+            "summary": "_links_first follows a step only when os.path.islink is true, which is False for Windows directory junctions, so a write to `dj/../login/state.json` with `dj` a junction (mklink /J, no admin needed) to a spec folder still gets through on Windows.",
+            "evidence": "guard.py:1592 `if not os.path.islink(step):` treats a junction as a plain folder; Python 3.8 What's New: os.readlink reads junctions but islink() returns False for them; os.path.realpath (the other check) applies `..` lexically first on Windows, so neither check sees the junction. Not reproduced on a real Windows runner (macOS here). Fix idea: also follow a step whose os.lstat st_reparse_tag is IO_REPARSE_TAG_MOUNT_POINT (os.readlink works on it), and add a junction case to the Windows test.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T15:19:30Z",
+            "seen_commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
+            "fixed_at": "2026-12-24T15:22:11Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+              "at": "2026-12-24T15:22:11Z"
+            },
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "c04c8588e0b973103cbe970d578299f7e5ad51132160259b52448eb897f1bf20"
+            }
+          }
+        },
+        {
+          "ruleId": "task/links-first-drops-drive-at-root",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A `..` at a drive root drops the drive: `_links_first('C:/../proj/x')` returns `/proj/x` (and `C:\\a\\..\\..\\b` gives `/b`), because posixpath.dirname('C:') is '' and `or \"/\"` runs before the drive check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1589
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "links-first-drops-drive-at-root",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1589,
+            "ac": "GUARD-WINDOWS-AC02",
+            "summary": "A `..` at a drive root drops the drive: `_links_first('C:/../proj/x')` returns `/proj/x` (and `C:\\a\\..\\..\\b` gives `/b`), because posixpath.dirname('C:') is '' and `or \"/\"` runs before the drive check.",
+            "evidence": "Reproduced with os.path.splitdrive patched to ntpath.splitdrive: _links_first('C:/../proj/x') -> '/proj/x', _links_first('C:/a/../b') -> 'C:/b'. Later islink calls then use the current drive, not the path's; the `specs` name check still matches, so no write seen getting through.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T15:19:30Z",
+            "seen_commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
+            "fixed_at": "2026-12-24T15:22:11Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+              "at": "2026-12-24T15:22:11Z"
+            },
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "c04c8588e0b973103cbe970d578299f7e5ad51132160259b52448eb897f1bf20"
+            }
+          }
+        },
+        {
+          "ruleId": "task/links-first-other-drive-root",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "After a link or junction to another drive, `..` at that drive's root jumps to the start path's drive: with `C:/jd` -> `D:\\a`, `_links_first('C:/jd/../../proj/x')` returns `C:/proj/x` while bash resolves `D:/proj/x`. `root` is fixed to the first drive, and `up in (..., drive)` misses the new drive (current becomes a bare `D:`). Only matters for proof files found by a sibling spec.md, since the `specs` name check is drive-blind."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1591
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "links-first-other-drive-root",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1591,
+            "ac": "GUARD-WINDOWS-AC02",
+            "summary": "After a link or junction to another drive, `..` at that drive's root jumps to the start path's drive: with `C:/jd` -> `D:\\a`, `_links_first('C:/jd/../../proj/x')` returns `C:/proj/x` while bash resolves `D:/proj/x`. `root` is fixed to the first drive, and `up in (..., drive)` misses the new drive (current becomes a bare `D:`). Only matters for proof files found by a sibling spec.md, since the `specs` name check is drive-blind.",
+            "evidence": "Simulated with _is_link/readlink mocked: C:/jd/../../proj/x -> C:/proj/x; C:/jd/../proj/x -> D:/proj/x",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T15:22:07Z",
+            "seen_commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+            "fixed_at": "2026-12-24T15:24:15Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.4",
+              "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+              "at": "2026-12-24T15:24:15Z"
+            },
+            "waiver": null,
+            "task": "5.4",
+            "baseline": {
+              "file_sha256": "f486906766945ad43a43fabe45d63db30b25f0b5572dae02358203702ad6b43a"
+            }
+          }
+        },
+        {
+          "ruleId": "task/links-first-rooted-target-drive",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "A link with a rooted target that has no drive (`\\x`) found after a link to another drive is resolved on the start path's drive: `current = (target_drive or drive) + \"/\"` uses the first drive, not the drive of `current`, so with `C:/jd` -> `D:\\a` and `D:/a/l` -> `\\x`, `_links_first('C:/jd/l/y')` returns `C:/x/y` where Windows resolves `D:/x/y`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1605
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "links-first-rooted-target-drive",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1605,
+            "ac": "GUARD-WINDOWS-AC01",
+            "summary": "A link with a rooted target that has no drive (`\\x`) found after a link to another drive is resolved on the start path's drive: `current = (target_drive or drive) + \"/\"` uses the first drive, not the drive of `current`, so with `C:/jd` -> `D:\\a` and `D:/a/l` -> `\\x`, `_links_first('C:/jd/l/y')` returns `C:/x/y` where Windows resolves `D:/x/y`.",
+            "evidence": "guard.py:1605 `current = (target_drive or drive) + \"/\"`; probed with mocked _is_link/readlink: returns C:/x/y. The `..` branch was fixed to use the drive of `current` (F4); this branch still uses `drive`. Rare (rooted drive-less symlink targets; junctions always carry a drive) and only reached via the sibling spec.md check.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-24T15:24:15Z",
+            "seen_commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+            "fixed_at": "2026-12-24T15:25:27Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.6",
+              "commit": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+              "at": "2026-12-24T15:25:27Z"
+            },
+            "waiver": null,
+            "task": "5.6",
+            "baseline": {
+              "file_sha256": "9b77de1b7585180715074b88fd0eb21ed235a6c337f9c33c9c35324ee5697574"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GUARD-WINDOWS",
+        "last_review": {
+          "commit": "2d7f361a149468a3474617d1badabcd9ecc772c7",
+          "spec_sha256": "4e1e08618b57b4bdd3e54a551c176ead5054e878fad38fd2f122914d88642add",
+          "ac_sha256": "504e26cb1313a51fd780cc0bc98ad6bd6263a0125f9bf9c6754b2cdba450aa67",
+          "at": "2026-12-24T15:39:21Z",
+          "lenses": {
+            "spec-compliance": "2d7f361a149468a3474617d1badabcd9ecc772c7",
+            "security": "2d7f361a149468a3474617d1badabcd9ecc772c7"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "5.1": "11a98eaa3d0f4fb4170a15f069678d8155347841",
+            "5.2": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+            "5.3": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+            "5.4": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+            "5.5": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+            "5.6": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+            "5.7": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+            "5.8": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af"
+          },
+          "task_rounds": {
+            "5.1": [
+              {
+                "commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
+                "at": "2026-12-24T15:19:26Z"
+              }
+            ],
+            "5.2": [
+              {
+                "commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
+                "at": "2026-12-24T15:19:30Z"
+              },
+              {
+                "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+                "at": "2026-12-24T15:22:11Z"
+              }
+            ],
+            "5.3": [
+              {
+                "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+                "at": "2026-12-24T15:22:07Z"
+              }
+            ],
+            "5.4": [
+              {
+                "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+                "at": "2026-12-24T15:22:07Z"
+              },
+              {
+                "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+                "at": "2026-12-24T15:24:14Z"
+              }
+            ],
+            "5.5": [
+              {
+                "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+                "at": "2026-12-24T15:24:15Z"
+              }
+            ],
+            "5.6": [
+              {
+                "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+                "at": "2026-12-24T15:24:15Z"
+              },
+              {
+                "commit": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+                "at": "2026-12-24T15:25:27Z"
+              }
+            ],
+            "5.7": [
+              {
+                "commit": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+                "at": "2026-12-24T15:25:27Z"
+              }
+            ],
+            "5.8": [
+              {
+                "commit": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+                "at": "2026-12-24T15:25:27Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

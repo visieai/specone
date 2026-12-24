@@ -1,13 +1,13 @@
 ---
 id: CLI-METRICS
 title: Metrics: add entries and record a summary
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/metrics.py]
 tests: [plugin/cli/tests/test_metrics.py]
 depends_on: [CLI-STATE, CLI-FINDINGS, CLI-TRACE, CLI-APPROVE]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-24
 ---
 
 # Metrics: add entries and record a summary
@@ -34,7 +34,7 @@ specone counts a few things per spec so the team can see how well the process wo
 
 - **Given** an existing spec
 - **When** `specone metrics add <id> --question <text>`, `specone metrics add <id> --spec-finding <text>` or `specone metrics add <id> --tokens <n> --step <step>` runs
-- **Then** one entry with its kind, value, step (if given) and time (UTC ISO 8601) is appended to `<spec folder>/metrics.json`, creating the file if needed; none of `--question`, `--spec-finding` or `--tokens`, more than one of them, or `--tokens` that is not a whole number of 0 or more, is a usage error (exit 2); and an unknown ID exits 1 and nothing is written
+- **Then** one entry with its kind, value, step (if given) and time (UTC ISO 8601) is appended to `<spec folder>/metrics.json`, creating the file if needed; none of `--question`, `--spec-finding` or `--tokens`, more than one of them, or `--tokens` (or `--agents`) that is not a whole number of 0 or more, or is above 10^15, is a usage error (exit 2); a `--question` or `--spec-finding` text over 10,000 characters is a usage error (exit 2, STATE-SIZE-AC01); a write that would make `metrics.json` larger than 1,000,000 bytes exits 1 and leaves the file unchanged (STATE-SIZE-AC06); and an unknown ID exits 1 and nothing is written
 
 ### CLI-METRICS-AC02: Record the summary
 
@@ -74,3 +74,9 @@ specone counts a few things per spec so the team can see how well the process wo
 - 2026-12-12: Changed by METRICS-BASELINE (owner-approved): AC01 tokens entries gain `agents` (`--agents`); AC02 the summary gains lane, tokens_by_step, agent_runs, build_seconds, findings.by_status and verify_rounds_total; `specone metrics summary` gives medians per lane (the project summary is no longer deferred).
 - 2026-12-13: CLI-HARDENING-AC02 makes a non-object history or runs item a clean error (exit 1 naming the file); AC text unchanged.
 - 2026-12-20: CLI-METRICS-AC01 amended by FIX-BATCH-FOUR-AC02 (owner approval of FIX-BATCH-FOUR, D0034).
+- 2026-12-23: Amended by PR-TEXT-FROM-METRICS-AC01: CLI-METRICS-AC02: the `metrics record` result adds `review_text` (not stored in the file). AC text unchanged.
+- 2026-12-23: STATE-SIZE (draft) adds a 10,000-character text limit to AC01 and refuses a write that would make metrics.json unreadable; the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
+- 2026-12-23: CLI-METRICS-AC01 amended by STATE-SIZE-AC01 and STATE-SIZE-AC06 (text limit, size refusal); `specone amend` cannot run on this spec (no state file), so the owner re-approves it with STATE-SIZE.
+- 2026-12-23: CLI-METRICS-AC01 amended: FINISH-TOUCHES: `--tokens` and `--agents` above 10^15 exit 2, as the code does (METRICS-BASELINE added `--agents`).
+- 2026-12-23: CLI-METRICS-AC01 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-metrics.md.

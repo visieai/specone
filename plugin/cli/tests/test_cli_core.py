@@ -66,9 +66,9 @@ def run_json(argv: list[str]) -> tuple[int, dict[str, Any], str]:
 class CliCoreAC01Test(unittest.TestCase):
     def test_CLI_CORE_AC01_version_flag_prints_version(self) -> None:
         out = io.StringIO()
-        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as exit_info:
-            main(["--version"])
-        self.assertEqual(exit_info.exception.code, 0)
+        with contextlib.redirect_stdout(out):
+            code = main(["--version"])
+        self.assertEqual(code, 0)
         self.assertEqual(out.getvalue().strip(), f"specone {__version__}")
 
     def test_CLI_CORE_AC01_launcher_runs_without_install(self) -> None:
@@ -84,14 +84,17 @@ class CliCoreAC01Test(unittest.TestCase):
     def test_CLI_CORE_AC01_launcher_rejects_old_python(self) -> None:
         # CLI-CORE-AC01: with Python older than 3.11 the launcher exits non-zero
         # with a message naming the required version.
+        # PLUGIN-BASE-AC02 (v0.32): the message goes to stderr and the exit is 2.
+        err = io.StringIO()
         with (
             mock.patch.object(sys, "version_info", (3, 10, 12, "final", 0)),
+            contextlib.redirect_stderr(err),
             self.assertRaises(SystemExit) as exit_info,
         ):
             runpy.run_path(str(BIN), run_name="__main__")
         code = exit_info.exception.code
         self.assertNotIn(code, (0, None))
-        self.assertIn("3.11", str(code))
+        self.assertIn("3.11", f"{code} {err.getvalue()}")
 
 
 class CliCoreAC02Test(unittest.TestCase):
@@ -308,7 +311,8 @@ class CliCoreAC02Test(unittest.TestCase):
 
         code, out, _err = run_cli(["--help"])
         self.assertEqual(code, 0)
-        self.assertEqual(USER_COMMANDS, ("init", "status", "next", "validate", "audit"))
+        # CLI-CORE-AC05 (amended by FINISH-TOUCHES-AC03): `next` is a skills command.
+        self.assertEqual(USER_COMMANDS, ("init", "status", "validate", "audit"))
         head, sep, rest = out.partition("\nyou use:\n")
         self.assertTrue(sep, out)
         # COMMAND-CONSISTENCY-AC04: "you decide" (approve) sits between the two groups.
@@ -541,11 +545,12 @@ class _ClosedPipe(io.StringIO):
 
 
 class CliCoreOutputRobustnessTest(unittest.TestCase):
-    def test_CLI_CORE_AC02_json_without_command_prints_error_payload(self) -> None:
+    def test_CLI_CORE_AC02_json_without_command_prints_version_payload(self) -> None:
+        # INPUT-ROBUST-AC07 amends this: `--json` alone prints `specone.version/1`, exit 0.
         with fake_cli():
             code, payload, err = run_json(["--json"])
-        self.assertEqual(code, 2)
-        self.assertEqual(payload, error_payload("no command given"))
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["schema"], "specone.version/1")
         self.assertEqual(err, "")
 
     def test_CLI_CORE_AC02_closed_stdout_pipe_exits_without_traceback(self) -> None:
@@ -645,6 +650,8 @@ class StdinTextAC04Test(unittest.TestCase):
             "waive",
             "DEMO",
             "F1",
+            "--type",
+            "wont-fix",
             "--by",
             "Ann",
             "--reason",
@@ -680,6 +687,33 @@ class StdinTextAC04Test(unittest.TestCase):
         self.assertIn("a rename only", json.dumps(state))
         code, payload = self.run_stdin("", "knowledge", "record", "DEMO", "--summary", "-", *r)
         self.assertEqual(code, 2, payload)
+
+    def test_CLI_CORE_AC04_amend_note_and_audit_waive_reason_from_stdin(self) -> None:
+        # CLI-CORE-AC04 (amended by FINISH-TOUCHES): `amend --note -` and
+        # `audit waive --reason -` read stdin too.
+        root = self.project()
+        r = ("--root", str(root))
+        self.run_stdin("x\n", "state", "set", "DEMO", "spec_review", "--note", "-", *r)
+        self.run_stdin("ok\n", "approve", "DEMO", "--by", "Ann", "--note", "-", *r)
+        spec = root / "specs/features/demo/spec.md"
+        spec.write_text(spec.read_text("utf-8").replace("**Then**", "**Then** now", 1), "utf-8")
+        code, payload = self.run_stdin("AC text changed\n", "amend", "DEMO", "--note", "-", *r)
+        self.assertEqual(code, 0, payload)
+        state = (root / "specs/features/demo/state.json").read_text(encoding="utf-8")
+        self.assertIn("AC text changed", state)
+        code, payload = self.run_stdin(
+            "no fix yet\n",
+            "audit",
+            "waive",
+            "GHSA-xxxx-yyyy-0001",
+            "--reason",
+            "-",
+            "--by",
+            "t",
+            *r,
+        )
+        self.assertEqual(code, 0, payload)
+        self.assertIn("no fix yet", json.dumps(payload))
 
     def test_CLI_CORE_AC04_empty_stdin_or_two_dashes_exit_2(self) -> None:
         root = self.project()

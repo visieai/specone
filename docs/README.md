@@ -2,10 +2,12 @@
 
 ## For users
 
+- [Docs site](https://visieai.github.io/specone/): the user pages below,
+  built from this folder, with search
 - [README](../README.md): what specone is, quick start, commands
 - [Guide](guide.md): spec-driven development with AI agents, one page
-- [Install details](install.md): uv, pipx, Claude Code plugin, team
-  submodule, Windows, each AI tool, CI, Spec Kit and Superpowers
+- [Install](install.md): quick install, then Claude Code plugin, uv,
+  pipx, team submodule, Windows, each AI tool, CI, Spec Kit and Superpowers
 - [Use cases](USE_CASES.md): the seven jobs specone does
 - [CLI package README](../plugin/cli/README.md): install and first commands
   of the `specone` command alone
@@ -28,8 +30,9 @@
 - [Project brief](PROJECT_BRIEF.md): what specone is and how it works
 - [Roadmap](ROADMAP.md): the phases
 - [Progress](PROGRESS.md): where we are now and what is next
-  ([full history](archive/PROGRESS-history-2026-12.md) up to 2026-12-11)
-- [Decisions](decisions/): accepted decisions; newer ones override older
+  (older: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md),
+  [history up to 2026-12-11](archive/PROGRESS-history-2026-12.md))
+- [Decisions](decisions/README.md) (index): accepted decisions; newer ones override older
   text. The review Action's own early decisions are in
   [decisions/review](decisions/review/). Number 0052 is unused (withdrawn).
 - [Proposals](proposals/): changes waiting for the owner (D0034)

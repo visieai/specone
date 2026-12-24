@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [CLI-AUDIT, CLI-INIT]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # A weekly dependency check in GitHub Actions
@@ -51,14 +51,14 @@ last_reviewed: 2026-12-22
 
 - **Given** `specone audit --issue` (new option)
 - **When** it runs
-- **Then** it prints Markdown: a line with the number of packages checked and the number that could not be checked, then one table row per advisory with package, version, advisory ID and fixed version (`none` when OSV gives none); with no advisories, the line `No known advisories.`; with `--json` the payload also has `issue` (that Markdown)
-- **And** every cell has `|` escaped and line breaks replaced by spaces, and package names and IDs are in backticks; above 60,000 characters the table is cut with the line `... and <N> more; run specone audit locally`; the exit code is the same as without `--issue`
+- **Then** it prints Markdown: a line with the number of packages checked and the number that could not be checked, then one table row per advisory with package, version, advisory ID and fixed version (`none` when OSV gives none); with no advisories, the line `No known advisories.`; advisories with a stored waiver (WAIVER-STORE-AC02) are left out of the table and counted in the line `<N> waived in .specone/audit-waivers.toml until their dates.` when N > 0, and with every advisory waived the table gives way to `No known advisories.` plus that line; with `--json` the payload also has `issue` (that Markdown)
+- **And** every cell has `|` escaped and line breaks replaced by spaces, and package names and IDs are in backticks; when the whole text (the "How to fix" section included) would pass 60,000 characters the table is cut with the line `... and <N> more; run specone audit locally`; the exit code is the same as without `--issue`
 
 ### SCHEDULED-AUDIT-AC04: Setup offers it once
 
 - **Given** the init skill in a project with a `.github` folder or a GitHub `origin` remote, no audit workflow and no `[audit] schedule` key in `.specone/config.toml`
 - **When** it sets the project up when the user runs it directly (not the automatic setup on a first `/specone:spec` or `/specone:fix`, which asks nothing about CI and ends with one line naming the init skill for the CI checks)
-- **Then** it asks once "Add a weekly dependency check in GitHub Actions? Suggested: yes"; on yes it runs `specone init --audit-schedule`; on no it runs `specone init --no-audit-schedule`, which writes `[audit] schedule = false`; later runs do not ask while that key or the workflow exists; other projects are not asked
+- **Then** it asks once "Add a weekly dependency check in GitHub Actions?" with `yes` as the recommended answer (CLEAR-QUESTIONS); on yes it runs `specone init --audit-schedule`; on no it runs `specone init --no-audit-schedule`, which writes `[audit] schedule = false`; later runs do not ask while that key or the workflow exists; other projects are not asked
 - **And** docs/install.md and README say how to turn it on and that GitHub pauses scheduled workflows in a public repository after 60 days without activity
 
 ## Constraints and non-goals
@@ -78,3 +78,9 @@ last_reviewed: 2026-12-22
 - 2026-12-22: AC04 amended (final check): the automatic first-run setup asks no CI question and names the init skill for it, so a first feature has fewer questions.
 - 2026-12-22: SCHEDULED-AUDIT-AC01 amended: verify spec sync: the AC now names behavior the code already has (owner, v0.31)
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-scheduled-audit.md.
+- 2026-12-22: Changed by CLEAR-QUESTIONS (owner decision 2026-12-22): AC04's question ends with the recommended answer `yes` in the CLEAR-QUESTIONS form, not `Suggested: yes`.
+- 2026-12-22: SCHEDULED-AUDIT-AC04 amended: Owner decision 2026-12-22: CLEAR-QUESTIONS: question ends with recommended yes, not Suggested: yes
+- 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC03 (the 60,000-character cap counts the whole text, the "How to fix" section included). AC text unchanged until `specone amend` and the owner's approval.
+- 2026-12-23: SCHEDULED-AUDIT-AC03 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
+- 2026-12-23: SCHEDULED-AUDIT-AC03 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; the issue table leaves waived advisories out and counts them in one line.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-scheduled-audit.md.

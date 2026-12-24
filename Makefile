@@ -7,7 +7,10 @@ REVIEW := review
 # Where the dev tools live. CI installs them on PATH and runs `make ... BIN=`.
 BIN ?= $(CURDIR)/$(VENV)/bin/
 
-.PHONY: setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check
+.PHONY: help setup test test-spec lint format typecheck coverage check validate-specs dist skills skill-releases release plugin-check mass bench tool-check release-check release-eval tool-live security-bench security-bench-audit
+
+help:             ## List the make targets with one line each
+	@grep -E '^[a-z][a-z-]*:.*## ' $(firstword $(MAKEFILE_LIST)) | sed 's/:[^#]*## /\t/' | expand -t 22
 
 setup:            ## Create .venv with the approved dev tools
 	$(PY) -m venv $(VENV)
@@ -47,21 +50,31 @@ typecheck:        ## Strict type check
 	cd $(CLI) && $(BIN)mypy
 	cd $(REVIEW) && $(BIN)mypy
 
-# GUARD-COVERAGE: the CLI run also measures child `specone` processes (patch =
-# ["subprocess"]); they find the config and data file through absolute paths,
-# `combine` merges (and deletes) their .coverage.* files, and guard.py has its own floor.
-CLI_COV := COVERAGE_RCFILE=$(CURDIR)/$(CLI)/pyproject.toml COVERAGE_FILE=$(CURDIR)/$(CLI)/.coverage
+# PARALLEL-CHECK: one shell command. Each run keeps its coverage data in its own
+# `mktemp -d` folder, which the trap deletes on every exit (INT and TERM included),
+# so two runs in one folder do not touch each other. The `&&` chain stops at the
+# first failing step, whose status is the target's. GUARD-COVERAGE: the CLI run also
+# measures child `specone` processes (patch = ["subprocess"]); they find the config
+# and data file through absolute paths, `combine` merges (and deletes) their
+# .coverage.* files, and guard.py has its own floor.
+CLI_COV = COVERAGE_RCFILE=$(abspath $(CLI))/pyproject.toml COVERAGE_FILE="$$dir/cli/.coverage"
+REVIEW_COV = COVERAGE_FILE="$$dir/review/.coverage"
 
 coverage:         ## Tests with branch coverage; a 90% floor in each pyproject.toml (D0025)
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage erase
-	cd $(CLI) && $(CLI_COV) $(BIN)python ../../scripts/par_tests.py --coverage .
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage combine -q
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage report
-	cd $(CLI) && $(CLI_COV) $(BIN)coverage report --include=*/guard.py --fail-under=90
-	cd $(REVIEW) && $(BIN)coverage erase
-	cd $(REVIEW) && $(BIN)python ../scripts/par_tests.py --coverage .
-	cd $(REVIEW) && $(BIN)coverage combine -q
-	cd $(REVIEW) && $(BIN)coverage report
+	@dir=$$(mktemp -d "$${TMPDIR:-/tmp}/specone-coverage.XXXXXX") || exit 1; \
+	trap 'rm -rf "$$dir"' EXIT; trap 'rm -rf "$$dir"; exit 130' INT; trap 'rm -rf "$$dir"; exit 143' TERM; \
+	mkdir "$$dir/cli" "$$dir/review" && \
+	cd $(abspath $(CLI)) && \
+	$(CLI_COV) $(BIN)coverage erase && \
+	$(CLI_COV) $(BIN)python $(CURDIR)/scripts/par_tests.py --coverage . && \
+	$(CLI_COV) $(BIN)coverage combine -q && \
+	$(CLI_COV) $(BIN)coverage report && \
+	$(CLI_COV) $(BIN)coverage report --include=*/guard.py --fail-under=90 && \
+	cd $(abspath $(REVIEW)) && \
+	$(REVIEW_COV) $(BIN)coverage erase && \
+	$(REVIEW_COV) $(BIN)python $(CURDIR)/scripts/par_tests.py --coverage . && \
+	$(REVIEW_COV) $(BIN)coverage combine -q && \
+	$(REVIEW_COV) $(BIN)coverage report
 
 # TEST-FAST-AC02: lint, type checks, the tests and the spec check run at the same time
 # (portable sh jobs); each log is printed when its job ends and the target fails if any job failed.
@@ -107,3 +120,29 @@ bench:            ## Speed benchmark (QA-MASS-AC05); slow medians warn, never fa
 
 tool-check:       ## init + hand-written spec + validate for each AI tool (no model)
 	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_check.py
+
+# RELEASE-CHECK: before the release push, run every CI check that can run locally,
+# one after another; scripts/release_check.py prints failed logs and a summary.
+release-check:    ## check, mass, tool-check, the two stale checks, the changelog and the eval table: make release-check
+	$(PY) scripts/release_check.py --bin "$(BIN)" --py "$(PY)"
+
+# RELEASE-EVAL: owner only, after the release commit (a live run costs money; no CI
+# job, other target or skill runs it). Builds the dist from HEAD and writes the
+# eval table into the version's CHANGELOG.md section.
+release-eval:     ## Six eval scenarios once on the built dist; table into CHANGELOG.md (owner)
+	$(PY) scripts/release_eval.py --py "$(PY)"
+
+# TOOL-LIVE: owner only, once per release (a live run costs money; no CI job, other
+# target, release check or skill runs it). Result rows go into docs/install.md.
+tool-live:        ## Live scenario in Gemini CLI, OpenCode, Codex, Antigravity and Copilot CLI; table into docs/install.md (owner)
+	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_live.py
+
+# SECURITY-BENCH: owner only (a live run costs money; no CI job, other target or skill
+# runs it) and uses the main model. DRY=1 prints the plan and the cost; MODEL=<name>
+# names that main model in the result (a label only).
+security-bench:   ## Security audit once on the seeded app; recall and precision into docs/security.md (owner)
+	$(PY) scripts/security_bench.py run --py "$(PY)" $(if $(MODEL),--model "$(MODEL)") $(if $(DRY),--dry-run)
+
+# The free part: specone audit on the seeded app, no model; needs the network for OSV.
+security-bench-audit: ## Dependency part of the security benchmark (no model, needs OSV)
+	$(PY) scripts/security_bench.py audit --py "$(PY)"

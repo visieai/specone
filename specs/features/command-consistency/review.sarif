@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/ac04-help-step-number"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/ac04-help-step-number",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "AC04 names plugin/skills/help/SKILL.md step 6, but WAIVE-ONE renumbered the help steps: the three CLI groups are now in step 3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/command-consistency/spec.md"
+                },
+                "region": {
+                  "startLine": 57
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "ac04-help-step-number",
+            "file": "specs/features/command-consistency/spec.md",
+            "line": 57,
+            "ac": "COMMAND-CONSISTENCY-AC04",
+            "summary": "AC04 names plugin/skills/help/SKILL.md step 6, but WAIVE-ONE renumbered the help steps: the three CLI groups are now in step 3.",
+            "evidence": "plugin/skills/help/SKILL.md step 3 'All commands' holds the three CLI groups; there is no step 6. AC04 Given: 'plugin/skills/help/SKILL.md step 6'. Content matches; only the step number is stale.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T17:15:45Z",
+            "seen_commit": "da1de850d3d3880e00dda428591b59ac85736c24",
+            "fixed_at": "2026-12-23T18:16:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+              "at": "2026-12-23T18:16:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2c5d3eaf7cdb15770cbf3b1110714b0e6f4aa077e299d182183b7891f967ce01"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "COMMAND-CONSISTENCY",
+        "last_review": {
+          "commit": "175ac6a937e9ec32fb1b077d193f781466b2157c",
+          "spec_sha256": "e915df1b627aa94c182a4f197ef5ede5f4768b3ba7b940b3dc5b6160176a6c03",
+          "ac_sha256": "31b4c362f70a2baad6340346cb0bde20999c5d9cf81177557c9b9ece4ca13227",
+          "at": "2026-12-24T02:06:55Z",
+          "lenses": {
+            "spec-compliance": "175ac6a937e9ec32fb1b077d193f781466b2157c",
+            "security": "175ac6a937e9ec32fb1b077d193f781466b2157c"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

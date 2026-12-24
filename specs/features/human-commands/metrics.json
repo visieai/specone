@@ -4,7 +4,7 @@
   "id": "HUMAN-COMMANDS",
   "entries": [],
   "summary": {
-    "recorded_at": "2026-12-21T01:22:48Z",
+    "recorded_at": "2026-12-24T01:14:52Z",
     "questions": 0,
     "spec_findings": 0,
     "tokens": null,
@@ -19,21 +19,28 @@
         "spec-compliance": 1
       },
       "by_status": {
-        "open": 1,
-        "fixed": 0,
-        "waived": 0,
-        "accepted": 0
+        "open": 0,
+        "fixed": 1,
+        "waived": 0
+      },
+      "waived_by_type": {
+        "false-positive": 0,
+        "accepted-risk": 0,
+        "wont-fix": 0,
+        "untyped": 0
       }
     },
-    "rework_loops": 0,
+    "rework_loops": 1,
     "forced_moves": 0,
     "seconds_per_state": {
       "draft": 778.0,
-      "spec_review": 635.0,
-      "approved": 39279.0,
+      "spec_review": 1389.0,
+      "approved": 42321.0,
       "planned": 4.0,
-      "implementing": 1812.0,
-      "reviewing": 17.0
+      "implementing": 1827.0,
+      "reviewing": 1246.0,
+      "verifying": 773.0,
+      "done": 224933.0
     },
     "acs": 3,
     "tested_acs": 3,
@@ -41,7 +48,7 @@
     "lane": "full",
     "tokens_by_step": null,
     "agent_runs": null,
-    "build_seconds": 41112.0,
+    "build_seconds": 4286.0,
     "verify_rounds_total": 0
   }
 }

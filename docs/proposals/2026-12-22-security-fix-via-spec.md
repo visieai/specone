@@ -1,6 +1,6 @@
 # Proposal: security audit fixes go through the spec flow (v0.31)
 
-Status: accepted for v0.31.0 (owner, 2026-12-22, with faster Windows CI and the skill size trim).
+Status: done in v0.31.0 (SECURE-VIA-SPEC; accepted by the owner 2026-12-22).
 
 Owner, 2026-12-22: "do which is simple for the user ... specone-based fix preferred ... do what is standard."
 

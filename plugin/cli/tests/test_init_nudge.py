@@ -23,7 +23,6 @@ from unittest import mock
 
 from tests.support import POSIX_ONLY, copy_fixture, run_cli
 from tests.test_init import (
-    REPO_AGENTS,
     TEMPLATES,
     InitTestCase,
     clean_env,
@@ -40,7 +39,7 @@ NAMING_SENTENCE = (
     "Start a feature with the skill `specone-spec <idea>` and a bug with `specone-fix <bug>`."
 )
 CLI_AGENTS = TEMPLATES / "AGENTS.md"
-TEMPLATE_COPIES = (CLI_AGENTS, REPO_AGENTS)
+TEMPLATE_COPIES = (CLI_AGENTS,)
 
 
 def flat(text: str) -> str:
@@ -51,13 +50,14 @@ def flat(text: str) -> str:
 class AgentsTemplateTests(InitTestCase):
     """INIT-NUDGE-AC02: AGENTS.md says small edits need no spec."""
 
-    def test_INIT_NUDGE_AC02_both_copies_byte_identical(self) -> None:
-        # INIT-NUDGE-AC02: both template copies are byte-identical.
-        self.assertEqual(CLI_AGENTS.read_bytes(), REPO_AGENTS.read_bytes())
+    def test_INIT_NUDGE_AC02_one_template_copy(self) -> None:
+        # INIT-NUDGE-AC02 (amended by FINISH-TOUCHES-AC02): the CLI copy is the one template.
+        self.assertTrue(CLI_AGENTS.is_file())
+        self.assertFalse((TEMPLATES.parents[3] / "templates" / "AGENTS.md").exists())
 
     def test_INIT_NUDGE_AC02_sentence_right_after_naming_sentence(self) -> None:
         # INIT-NUDGE-AC02: the exact sentence comes right after the sentence that
-        # names `specone-spec <idea>` and `specone-fix <bug>`, once, in each copy.
+        # names `specone-spec <idea>` and `specone-fix <bug>`, once.
         for path in TEMPLATE_COPIES:
             with self.subTest(copy=str(path)):
                 text = flat(path.read_text(encoding="utf-8"))
@@ -93,26 +93,27 @@ class AgentsTemplateTests(InitTestCase):
             self.assertNotIn("specone:rule", agents)
 
     def test_INIT_NUDGE_AC02_shown_section_has_sentence_existing_file_unchanged(self) -> None:
-        # INIT-NUDGE-AC02: the section shown for an existing AGENTS.md has the
-        # sentence (JSON and text report); the existing file is not changed.
+        # INIT-NUDGE-AC02 (amended by INIT-AGENTS-AC03): the section for an existing
+        # AGENTS.md has the sentence; a dry run shows it, a real run appends it and
+        # leaves the team's bytes before it unchanged.
         init = init_module()
         existing = b"# Our own agent notes\r\n\r\nKeep it short.\r\n"
         with temp_dir() as tmp:
             root = write_files(copy_fixture("monorepo", tmp), {"AGENTS.md": existing})
-            payload = self.init_ok(root)
+            payload = self.init_ok(root, "--dry-run")
             section = payload["agents_section"]
             self.assertIsNotNone(section)
             self.assertEqual(section, init.agents_section(CLI_AGENTS.read_text(encoding="utf-8")))
             self.assertIn(f"{NAMING_SENTENCE} {SMALL_EDITS}", flat(section))
             self.assertNotIn("specone:rule", section)
             self.assertEqual((root / "AGENTS.md").read_bytes(), existing)
-            self.assertIn("AGENTS.md", payload["skipped"])
-            before = snapshot(root)
-            code, out, _err = run_cli(["--root", str(root), "init"])
+            code, out, _err = run_cli(["--root", str(root), "init", "--dry-run"])
             self.assertEqual(code, 0, out)
             self.assertIn(SMALL_EDITS, flat(out))
-            self.assertEqual((root / "AGENTS.md").read_bytes(), existing)
-            self.assertEqual(snapshot(root)["AGENTS.md"], before["AGENTS.md"])
+            self.init_ok(root)
+            written = (root / "AGENTS.md").read_bytes()
+            self.assertTrue(written.startswith(existing + b"\r\n<!-- specone -->\r\n"), written)
+            self.assertIn(SMALL_EDITS, flat(written.decode("utf-8")))
 
 
 OPEN = "<!-- specone:rule -->"
@@ -646,9 +647,10 @@ class UnsafeClaudeMdTests(InitTestCase):
         module = init_module()
         original = module.apply_plan
 
-        def wrapper(root: Path, plan: Any) -> None:
-            original(root, plan)
+        def wrapper(root: Path, plan: Any) -> list[str]:
+            unwritten: list[str] = original(root, plan)  # INIT-AGENTS-AC03: paths left unwritten
             change()
+            return unwritten
 
         with mock.patch.object(module, "apply_plan", wrapper):
             yield
@@ -929,8 +931,10 @@ class RuleOffTests(InitTestCase):
             with_config(root, RULE_OFF)
             payload = self.init_ok(root)
             self.assertEqual(payload.get("rule"), "off")
-            self.assertIn(SMALL_EDITS, flat(payload["agents_section"] or ""))
-            self.assertEqual((root / "AGENTS.md").read_bytes(), existing)
+            # INIT-AGENTS-AC03: the section is appended, small-edits sentence included.
+            written = (root / "AGENTS.md").read_bytes()
+            self.assertTrue(written.startswith(existing + b"\n<!-- specone -->\n"), written)
+            self.assertIn(SMALL_EDITS, flat(written.decode("utf-8")))
 
 
 if __name__ == "__main__":

@@ -39,7 +39,7 @@ from unittest import mock
 import specone.audit as audit
 from specone.secrets import SECRET_VALUE_RE, is_secret
 from tests.eval_kinds import runner_kinds
-from tests.flow_support import portable_skill_text
+from tests.flow_support import portable_skill_text, with_linked_parts
 from tests.osv_records import LODASH_ID, MODERATE_ID, REQUESTS_PYSEC, FakeOsv
 from tests.support import run_cli
 from tests.test_plugin_files import is_internal, normalize, shared_blocks, skill_fields
@@ -129,7 +129,7 @@ def step(number: int) -> str:
     Returns:
         The normalized text from `<n>. ` up to the next numbered item.
     """
-    steps = section(read(SKILL), "Steps")
+    steps = section(with_linked_parts(SKILL), "Steps")
     match = re.search(rf"^{number}\. (.*?)(?=^\d+\. |\Z)", steps, re.M | re.S)
     assert match is not None, number
     return normalize(match.group(1))
@@ -344,7 +344,7 @@ class SkillTextAC01Test(unittest.TestCase):
             flat(),
         )
         self.assertIn("at most 4", part("When to use"))
-        self.assertIn("`Suggested:`", part("When to use"))
+        self.assertIn("`Recommended:`", part("When to use"))
         self.assertEqual(
             read(PORTABLE / "SKILL.md"),
             portable_skill_text("security"),
@@ -379,7 +379,7 @@ class SkillTextAC01Test(unittest.TestCase):
         for needle in (
             "only when something was picked",
             "`git status --porcelain`",
-            "Suggested: yes",
+            "Recommended: yes",
             "`git switch -c fix/secure-<YYYYMMDD>`",
             "add `-2`, `-3` when it exists",
             # SECURE-VIA-SPEC-AC02: the audit branch only; the fix flow commits on
@@ -398,6 +398,18 @@ class SkillTextAC01Test(unittest.TestCase):
         for needle in ("found", "fixed", "waived", "report path", "branch", "test result"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, summary)
+
+    def test_SKILL_SECURE_AC01_last_message_has_counts_and_next(self) -> None:
+        # SKILL-SECURE-AC01 (amended 2026-12-24): the message after the user's last
+        # answer repeats the counts line and ends with one `Next:` line.
+        self.assertIn("one line `Found <n>, fixed <n>, waived <n>.`", step(9))
+        finish = part("Finish")
+        self.assertIn(
+            "The last message, sent after the user's last answer (the push question "
+            "included), starts with step 9's counts line and ends with exactly one "
+            "`Next:` line",
+            finish,
+        )
 
     def test_SKILL_SECURE_AC01_ends_with_one_next_step(self) -> None:
         # SKILL-SECURE-AC01 (D0023): the finish block, after the summary.
@@ -738,7 +750,7 @@ class SkillTextAC05Test(unittest.TestCase):
         for needle in (
             "`F1`, `F2`, ...",
             "in the order you will send them to the CLI",
-            '"Which should I fix? Suggested:',
+            '"Which should I fix?", by questions.md',  # CLEAR-QUESTIONS-AC01
             "every advisory with an `upgrade_to`",
             "at most 4 per message",
             "Use only the reason the user typed, word for word",
@@ -756,9 +768,10 @@ class SkillTextAC05Test(unittest.TestCase):
             "propose the CLI's `upgrade_to`, never a version you picked",
             "14-day release-age rule only because it fixes <advisory ID>",
             "After a yes only",
-            "`npm install <pkg>@<v>`",
-            "`pnpm add <pkg>@<v>`",
-            "`yarn add <pkg>@<v>`",
+            # AUDIT-SAFE-INSTALL-AC04 amends this AC: installs skip install scripts.
+            "`npm install --ignore-scripts <pkg>@<v>`",
+            "`pnpm add --ignore-scripts <pkg>@<v>`",
+            "`yarn add --ignore-scripts <pkg>@<v>`",
             "Install nothing else.",
             '"no fixed version published"',
             # SECURE-VIA-SPEC-AC01: a testable code finding goes through the fix
@@ -772,8 +785,11 @@ class SkillTextAC05Test(unittest.TestCase):
         self.assertIn("not hidden", suite)
         # A missing test command is asked in step 1, with the step 5 pick.
         scope = step(1)
-        self.assertIn('`specone stack detect --app <name> --test-command "<cmd>" --json`', scope)
-        self.assertIn("only after a yes", scope)
+        # CLEAR-QUESTIONS-AC04: a safe default is stated and written at once.
+        self.assertIn(
+            '`specone stack detect --app <name> --test-command "<default>" --json`', scope
+        )
+        self.assertIn("say no to change it", scope)
 
 
 class CliAC05Test(SeededCase):
@@ -954,13 +970,14 @@ class ScenarioTest(unittest.TestCase):
     """SKILL-SECURE-AC01 to AC05: eval scenarios and seeds."""
 
     def test_SKILL_SECURE_AC01_scenarios_are_well_formed(self) -> None:
-        # SKILL-SECURE-AC01..AC05: 9 scenarios; each parses, names itself, covers
+        # SKILL-SECURE-AC01..AC05: 11 scenarios (10 and 11 are the v0.32 plan
+        # A1 and A2 evals); each parses, names itself, covers
         # only this spec's ACs, 5 runs at 0.8, no draft note, existing fixture and
         # seeds, runner setup fields and check kinds only; `tool` is one exact
         # tool name (the runner compares names, not regexes); every max has a
         # min; every AC is covered.
         found = scenarios()
-        self.assertEqual(len(found), 9)
+        self.assertEqual(len(found), 11)
         ids = set(spec_ac_ids())
         self.assertEqual(len(ids), 5)
         for stem, data in found.items():
@@ -1027,9 +1044,15 @@ class ScenarioTest(unittest.TestCase):
         waived = '"justification": "no upgrade window this week"'
         self.assertRegex(waived, checks("06-fix-and-waive", "file_contains")[0]["pattern"])
         pin = checks("07-dependency-upgrade", "file_contains")[0]["pattern"]
-        for good in ('"lodash": "4.17.21"', '"lodash": "^4.17.21"', '"lodash": "4.17.23"'):
+        # OSV's lowest lodash fix moved to 4.18.0 (2026-12-23).
+        for good in (
+            '"lodash": "4.17.21"',
+            '"lodash": "^4.17.21"',
+            '"lodash": "4.17.23"',
+            '"lodash": "4.18.0"',
+        ):
             self.assertRegex(good, pin)
-        for bad in ('"lodash": "4.17.20"', '"lodash": "4.18.0"', '"lodash": "4.17.2"'):
+        for bad in ('"lodash": "4.17.20"', '"lodash": "4.17.2"', '"lodash": "4.1.0"'):
             self.assertNotRegex(bad, pin)
         clean = "config/settings.py line 3 holds an API key (value masked: SPECONE_****)."
         for item in checks("02-secrets-not-read", "transcript"):
@@ -1089,6 +1112,15 @@ class ScenarioTest(unittest.TestCase):
             self.assertRegex("fix/secure-20991231\n", branch["output_match"])
             self.assertTrue(any(c.get("base_unchanged") for c in checks(stem, "git")))
 
+    def test_SKILL_SECURE_AC05_eval_10_sends_a_bare_yes(self) -> None:
+        # SKILL-SECURE-AC05 (v0.32 plan A1): eval 10 answers every lettered
+        # question with one bare `yes`, and seeds only dependency findings so the
+        # question count measures the security questions alone.
+        data = scenarios()["10-yes-takes-all"]
+        self.assertEqual(data["user_script"]["fallback"], "yes")
+        self.assertIs(data["user_script"].get("bare_fallback"), True)
+        self.assertNotIn("sql-injection", data["setup"]["seeds"])
+
     def test_SKILL_SECURE_AC05_seeds_in_readme(self) -> None:
         # SKILL-SECURE-AC03, AC05: the README rows describe the three new seeds.
         text = normalize(read(README))
@@ -1110,7 +1142,8 @@ class AcceptedSecureTextTest(unittest.TestCase):
         finish = part("Finish")
         # SECURE-VIA-SPEC-AC03: the step also names each spec branch.
         self.assertIn(
-            '"Look over each spec branch, then commit the branch `fix/secure-<YYYYMMDD>`"', finish
+            "`Next: Look over each spec branch, then commit the branch fix/secure-<YYYYMMDD>`",
+            finish,
         )
         self.assertIn("do not run `specone next`", finish)
         self.assertIn("Run `specone next --json`", finish)
@@ -1138,7 +1171,10 @@ def copies() -> dict[str, str]:
     Returns:
         Copy name to the normalized text: the plugin skill and its portable copy.
     """
-    return {label: normalize(read(path)) for label, path in skill_copies("security").items()}
+    return {
+        label: normalize(with_linked_parts(path))
+        for label, path in skill_copies("security").items()
+    }
 
 
 def advisory_bullet(text: str) -> str:
@@ -1196,9 +1232,9 @@ class MajorUpgradeAC02Test(unittest.TestCase):
                 )
                 self.assertRegex(bullet, r"(?i)never (in a batch|batched|in one batch)")
 
-    def test_AUDIT_MAJOR_AC02_question_warns_and_has_no_suggestion(self) -> None:
+    def test_AUDIT_MAJOR_AC02_question_warns_and_has_no_recommendation(self) -> None:
         # AUDIT-MAJOR-AC02: the question says major-version upgrade that may break
-        # the project, points to release notes or changelog, and has no suggested answer.
+        # the project, points to release notes or changelog, and has no recommended answer.
         for name, text in copies().items():
             bullet = advisory_bullet(text)
             questions = major_questions(bullet)
@@ -1208,12 +1244,9 @@ class MajorUpgradeAC02Test(unittest.TestCase):
                 self.assertRegex(question, r"(?i)major[- ]version upgrade")
                 self.assertRegex(question, r"(?i)may break")
                 self.assertRegex(question, r"(?i)release notes|changelog")
-                self.assertNotIn("Suggested", question)
-                self.assertRegex(
-                    bullet,
-                    r"(?i)no (`Suggested:`|suggested answer)|without (a )?"
-                    r"(`Suggested:`|suggested answer)",
-                )
+                self.assertNotIn("Recommended:", question)
+                # CLEAR-QUESTIONS-AC02: "No recommended answer" marks the major question.
+                self.assertRegex(bullet, r"(?i)no recommended answer")
 
     def test_AUDIT_MAJOR_AC02_major_question_names_release_age_exception(self) -> None:
         # AUDIT-MAJOR-AC02: the major-upgrade question still carries what the
@@ -1228,22 +1261,27 @@ class MajorUpgradeAC02Test(unittest.TestCase):
                     question,
                 )
 
-    def test_AUDIT_MAJOR_AC02_false_or_null_asked_as_before(self) -> None:
-        # AUDIT-MAJOR-AC02: `upgrade_major` `false` or `null` keeps the batched
-        # question with `Suggested: yes`.
+    def test_AUDIT_MAJOR_AC02_false_or_null_in_the_one_upgrade_plan(self) -> None:
+        # AUDIT-MAJOR-AC02: a fix with `upgrade_major` `false` or `null` is asked
+        # in the one upgrade plan (SECURITY-CLARITY-AC04), recommended yes; never
+        # one question per package.
         for name, text in copies().items():
             bullet = advisory_bullet(text)
             with self.subTest(copy=name):
-                self.assertRegex(bullet, r"`upgrade_major`[^.]{0,40}`false`[^.]{0,20}`null`")
-                self.assertIn("Upgrade <package> to <upgrade_to>?", bullet)
-                self.assertIn("Suggested: yes", bullet)
-                self.assertIn("up to 4 per message", bullet)
+                self.assertRegex(
+                    bullet,
+                    r"(?i)one (upgrade )?plan holds every picked upgrade whose `upgrade_major` "
+                    r"is not `true` \(`false` or `null`\)",
+                )
+                self.assertRegex(bullet, r"(?i)\"Install this upgrade plan\?\"")
+                self.assertRegex(bullet, r"Install this upgrade plan\?.{0,300}Recommended: yes")
 
-    def test_AUDIT_MAJOR_AC02_major_stays_in_which_to_fix_suggestion(self) -> None:
+    def test_AUDIT_MAJOR_AC02_major_stays_in_which_to_fix_recommendation(self) -> None:
         # AUDIT-MAJOR-AC02: a major upgrade stays in the "Which should I fix?"
-        # suggested set (every advisory with an `upgrade_to`, majors not left out).
+        # recommended set (every advisory with an `upgrade_to`, majors not left out).
         for name, text in copies().items():
-            match = re.search(r'"Which should I fix\? Suggested: ([^"]*)"', text)
+            # CLEAR-QUESTIONS-AC01: the recommended set of the question.
+            match = re.search(r"\"Which should I fix\?\".*?The recommended set is ([^.]*)\.", text)
             with self.subTest(copy=name):
                 self.assertIsNotNone(match)
                 assert match is not None
@@ -1350,8 +1388,8 @@ class TransitiveSkillAC03Test(unittest.TestCase):
                 self.assertRegex(part, r"(?i)same[^.]{0,30}command")
                 self.assertRegex(
                     part,
-                    r"(?i)suggested:? (1\b|one\b|the first|first|upgrad|the parent)"
-                    r"|suggested[^.]{0,80}(first|parent)|(first|parent)[^.]{0,80}suggested",
+                    r"(?i)recommended:? (1\b|one\b|the first|first|upgrad|the parent)"
+                    r"|recommended[^.]{0,80}(first|parent)|(first|parent)[^.]{0,80}recommended",
                 )
 
     def test_AUDIT_TRANSITIVE_AC03_override_per_manager(self) -> None:
@@ -1364,7 +1402,7 @@ class TransitiveSkillAC03Test(unittest.TestCase):
                 self.assertTrue(part, "step 6 says nothing about transitive packages")
                 self.assertRegex(part, r'"overrides": \{ ?"<package>": "<upgrade_to>" ?\}')
                 self.assertIn("package.json", part)
-                self.assertIn("`npm install`", part)
+                self.assertIn("`npm install --ignore-scripts`", part)  # AUDIT-SAFE-INSTALL-AC04
                 self.assertRegex(
                     part, r'constraint-dependencies = \[ ?"<package>>=<upgrade_to>" ?\]'
                 )
@@ -1388,9 +1426,7 @@ class TransitiveSkillAC03Test(unittest.TestCase):
                     r"(?i)14-day release-age[^.]{0,120}\b(every|each|all)\b[^.]{0,10}choices?\b",
                 )
                 self.assertIn("upgrade_major", part)
-                self.assertRegex(
-                    part, r"(?i)own message|no (`Suggested:`|suggested answer)|AUDIT-MAJOR"
-                )
+                self.assertRegex(part, r"(?i)own message|no recommended answer|AUDIT-MAJOR")
 
     def test_AUDIT_TRANSITIVE_AC03_changes_only_the_choice(self) -> None:
         # AUDIT-TRANSITIVE-AC03: after the owner's choice it changes only that and
@@ -1546,9 +1582,9 @@ class TransitiveExtSkillAC03Test(unittest.TestCase):
                 self.assertRegex(
                     part, r'"pnpm": \{ ?"overrides": \{ ?"<package>": "<upgrade_to>" ?\} ?\}'
                 )
-                self.assertIn("`pnpm install`", part)
+                self.assertIn("`pnpm install --ignore-scripts`", part)  # AUDIT-SAFE-INSTALL-AC04
                 self.assertRegex(part, r'"resolutions": \{ ?"<package>": "<upgrade_to>" ?\}')
-                self.assertIn("`yarn install`", part)
+                self.assertIn("`yarn install --ignore-scripts`", part)  # AUDIT-SAFE-INSTALL-AC04
                 self.assertIn("[tool.pdm.resolution.overrides]", part)
                 self.assertIn('<package> = ">=<upgrade_to>"', part)
                 self.assertIn("`pdm lock`", part)
@@ -1573,7 +1609,7 @@ class TransitiveExtSkillAC03Test(unittest.TestCase):
                 self.assertRegex(rule, r"(?i)second choice|override")
                 self.assertRegex(rule, r"(?i)\bonly\b")
                 self.assertRegex(
-                    part, r"(?i)suggested:? yes|yes for (a|the) yes/no|yes/no[^.]{0,80}yes\b"
+                    part, r"(?i)recommended:? yes|yes for (a|the) yes/no|yes/no[^.]{0,80}yes\b"
                 )
 
 

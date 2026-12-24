@@ -118,9 +118,9 @@ def speed_test_functions() -> dict[str, ast.FunctionDef]:
     }
 
 
-def module_numbers() -> dict[str, float]:
-    """Returns module-level `NAME = <number>` constants of test_human_only.py."""
-    tree = ast.parse(HUMAN_ONLY_TESTS.read_text(encoding="utf-8"))
+def module_numbers(path: Path = HUMAN_ONLY_TESTS) -> dict[str, float]:
+    """Returns the module-level `NAME = <number>` constants of `path`."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
     numbers: dict[str, float] = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
@@ -300,11 +300,6 @@ def make_recipe(target: str) -> list[str]:
     return lines
 
 
-def suite_lines(target: str) -> list[str]:
-    """Returns the recipe lines of a target that run a test suite (`discover`)."""
-    return [line for line in make_recipe(target) if "discover" in line]
-
-
 SCRATCH_CLEAN = """import unittest
 
 
@@ -430,7 +425,10 @@ class StrictTestRunTest(unittest.TestCase):
         # TEST-HYGIENE-AC04: `make coverage` (what `make check` runs) does the same.
         self.assert_target_is_strict("coverage")
         self.assert_parallel_runner_is_strict()
-        for line in suite_lines("coverage"):
+        text = " ".join(line.rstrip("\\") for line in make_recipe("coverage"))
+        runs = [c for c in re.split(r"&&|;", text) if "par_tests.py" in c]
+        self.assertEqual(len(runs), 2, "each suite runs once through the strict runner")
+        for line in runs:
             with self.subTest(line=line):
                 self.assertIn("--coverage", line, "coverage target no longer measures coverage")
 

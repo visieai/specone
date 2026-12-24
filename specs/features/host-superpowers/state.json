@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "HOST-SUPERPOWERS",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "10c22ffb1174de9bfd11ffe3b9be65c93234c22f39e7563c1402a41e8a80bb12",
+    "ac_hashes": {
+      "HOST-SUPERPOWERS-AC01": "ecc7742453f2018a6b6d503a817d0cfed343e7650629ae91d7338897235f4b42",
+      "HOST-SUPERPOWERS-AC02": "86b922c2e32002bb47137c83e1925db512dcd022143985a1a6368a65121adba8",
+      "HOST-SUPERPOWERS-AC03": "a57b2d79dd16b9b916894f57d75972ebf793dc83d0d469c05e4e586de7fa92f5",
+      "HOST-SUPERPOWERS-AC04": "f2efdb478e4c483ecbbe2d8f60b4dd9b439af13749699ebc336a310f1503ba29"
+    },
+    "hash_version": 2,
+    "test_hash": "66087adac25e8709d84c31c223b856e5598d73b20f9c0c392fae2c631d3eb8a4",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "b1740fc5fce3117faa3c1b1ccdbfb3d1bc96c3b1c3d4bdb88fe545a20f797679"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

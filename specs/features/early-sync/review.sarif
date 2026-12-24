@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/cli-text-sync-reused-line"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/cli-text-sync-reused-line",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "`_scope` adds the text line \"spec sync reused (no change since the clean sync)\" whenever `sync_reuse` is true, including right after `--synced` records a new sync, where it misleads; the ACs give this line to the skills (AC03, AC04), not the CLI."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 2231
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "cli-text-sync-reused-line",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 2231,
+            "ac": "EARLY-SYNC-AC02",
+            "summary": "`_scope` adds the text line \"spec sync reused (no change since the clean sync)\" whenever `sync_reuse` is true, including right after `--synced` records a new sync, where it misleads; the ACs give this line to the skills (AC03, AC04), not the CLI.",
+            "evidence": "findings.py:2231-2232 `if sync_reuse: lines.append(\"spec sync reused (no change since the clean sync)\")`. Fix: after `--synced` print \"clean spec sync recorded\" instead.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T17:04:48Z",
+            "fixed_at": "2026-12-22T17:15:52Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1ff5a57c55c4d86e0d3ff0d78e0897ca8008aa42",
+              "at": "2026-12-22T17:15:52Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f7869b740ee35660b75002b1e46f153bedcacd9996d166e9f57aa1c7fb0a5de6"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "EARLY-SYNC",
+        "last_review": {
+          "commit": "86f98951eabccf91148489c64b66add778f1474e",
+          "spec_sha256": "53aa05cac25e116091055640373a871c826b491166a970b50b16c1609a948d5f",
+          "ac_sha256": "3581d736074dd8e9f17d7ae403479da9fdbfaa8480ff6fe0216442a44fea0987",
+          "at": "2026-12-24T02:06:23Z",
+          "lenses": {
+            "spec-compliance": "86f98951eabccf91148489c64b66add778f1474e",
+            "security": "86f98951eabccf91148489c64b66add778f1474e"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.2": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
+            "2.3": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d"
+          }
+        }
+      }
+    }
+  ]
+}

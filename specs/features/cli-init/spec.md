@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/modules.py, plugin/cli/src/specone/templates/]
 tests: [plugin/cli/tests/test_init.py]
 depends_on: [CLI-STACK]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Initialize specone in a project
@@ -43,13 +43,13 @@ Files that already exist are left alone.
 
 - **Given** detected apps in a project with none of the specone files yet
 - **When** `specone init` runs
-- **Then** `.specone/config.toml` parses with `tomllib`, holds the defaults from brief section 10 including `[quick]` with `max_acs = 2`, `max_apps = 1`, `max_files = 3` and `allow_new_dependencies = false` (D0017), and has one `[[apps]]` entry per app with `name`, `path`, `kind` (CLI-STACK-AC06) and the `test`, `lint` and `typecheck` commands from CLI-STACK-AC02/AC03 (a key is left out when no command was detected, and an app without a test command gets the warning `no_test_command` naming the app); each app gets `product.md`, `workflow.md`, `stack.md` (written by CLI-STACK-AC04), `architecture.md`, `domain.md`, `integrations.md` and `lessons.md` under `.specone/knowledge/apps/<app>/`, each with a source and date comment; the folders `.specone/state/` (local working files, git-ignored, D0045), `.specone/reports/` and `specs/features/` exist; `AGENTS.md` is created from the template
+- **Then** `.specone/config.toml` parses with `tomllib`, holds the defaults from brief section 10 including `[quick]` with `max_acs = 2`, `max_apps = 1`, `max_files = 3` and `allow_new_dependencies = false` (D0017), and has one `[[apps]]` entry per app with `name`, `path`, `kind` (CLI-STACK-AC06) and the `test`, `lint` and `typecheck` commands from CLI-STACK-AC02/AC03 (a key is left out when no command was detected, and an app without a test command gets the warning `no_test_command` naming the app); each app gets `product.md`, `workflow.md`, `stack.md` (written by CLI-STACK-AC04), `architecture.md`, `domain.md`, `integrations.md` and `lessons.md` under `.specone/knowledge/apps/<app>/`, each with a source and date comment; the folders `.specone/state/` (local working files, git-ignored, D0045), `.specone/reports/` and `specs/features/` exist; `AGENTS.md` is created from the template; `.gitattributes` has the line `<specs_dir>/*/state.json merge=specone-state` and the local git config sets the `specone-state` merge driver (STATE-MERGE-AC04)
 
 ### CLI-INIT-AC03: Never overwrite
 
 - **Given** a project where some of these files already exist, including `AGENTS.md` and `stack.md`
 - **When** `specone init` runs
-- **Then** existing files are unchanged and listed as skipped (refreshing `stack.md` is `specone stack detect --write`); for an existing `AGENTS.md` the output shows the specone section to add to it, unless the file already has the `## specone` heading or a `<!-- specone -->` marker line (the user merged the section in their own words); without a `speckit_found` warning, the first next step is to write a spec and the second is to review and confirm the detected stack; the only files ever rewritten are a broken launcher or a specone-written absolute launcher (CLI-INIT-AC05), the `[knowledge] mode` line of the config (CLI-INIT-AC06) the config's `tools` line (INSTALL-ANY-TOOL-AC03) and new `[[apps]]` blocks: with `--app <name>=<path>` on an existing config, each named app not yet in `[[apps]]` is appended (name, path, kind and detected commands, as in AC02), its missing knowledge files are created as in AC02, and the config is listed as updated, while existing lines never change; with `--dry-run`, nothing is written and the output lists what would be created
+- **Then** existing files are unchanged and listed as skipped (refreshing `stack.md` is `specone stack detect --write`); for an existing `AGENTS.md` init appends the specone section between markers (INIT-AGENTS-AC03; the output shows the section to add when the file is a link or not UTF-8), unless the file already has the `## specone` heading, a `<!-- specone -->` marker line (the user merged the section in their own words) or names `.specone/bin/specone`; without a `speckit_found` warning, the first next step is to write a spec and the second is to review and confirm the detected stack; the only files ever rewritten are a broken launcher or a specone-written absolute launcher (CLI-INIT-AC05), the `[knowledge] mode` line of the config (CLI-INIT-AC06) the config's `tools` line (INSTALL-ANY-TOOL-AC03), new `[[apps]]` blocks, an existing `AGENTS.md` without the specone section, which gets the marked section appended (INIT-AGENTS-AC03), and an existing `.gitattributes`, which gets the `merge=specone-state` line added at the end when missing (STATE-MERGE-AC04): with `--app <name>=<path>` on an existing config, each named app not yet in `[[apps]]` is appended (name, path, kind and detected commands, as in AC02), its missing knowledge files are created as in AC02, and the config is listed as updated, while existing lines never change; an `--app <name>=<path>` whose name `[[apps]]` already lists with another path is not added and gives the warning `app_name_taken` (INPUT-ROBUST-AC08); with `--dry-run`, nothing is written and the output lists what would be created
 
 ### CLI-INIT-AC04: Common knowledge starter files
 
@@ -133,6 +133,16 @@ Files that already exist are left alone.
 - 2026-12-20: Constraints (`.specone/.gitignore`) amended by FIX-DEPS-INIT-AC07: it also ignores `reports/` (owner approval of FIX-DEPS-INIT, D0034).
 - 2026-12-22: fix: AC08 added and AC01 points to it: a Django app folder inside a Python app was detected as an app of its own.
 - 2026-12-22: AC01 amended: the root app always takes the project folder's name, so a template default `name` in package.json (such as `my-app`) no longer names it; sub-folder apps keep their package.json name.
-- 2026-12-22: Amended by UPDATE-NOTICE and SCHEDULED-AUDIT (84c748df): when specs already exist, init's first next step is `specone next`. No AC text changed.
-- 2026-12-22: Amended by FLOW-SHIP-AC03: `specone init --no-pr-check` writes `[ci] pr_check = false` in `.specone/config.toml`. No AC text changed.
+- 2026-12-22: Amended by UPDATE-NOTICE and SCHEDULED-AUDIT (84c748df): CLI-INIT-AC03: when specs already exist, init's first next step is `specone next`. No AC text changed.
+- 2026-12-22: Amended by FLOW-SHIP-AC03: CLI-INIT-AC02: `specone init --no-pr-check` writes `[ci] pr_check = false` in `.specone/config.toml`. No AC text changed.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-cli-init.md.
+- 2026-12-22: Constraints (`.specone/.gitignore`) amended by INIT-CONFLICT-HELP-AC02: it also ignores `backup/` (owner decision 2026-12-22, D0034). AC text unchanged.
+- 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC03 `--app NAME=PATH` with a name already in `[[apps]]` at another path warns `app_name_taken`.
+- 2026-12-23: CLI-INIT-AC03 amended: INPUT-ROBUST: robust input and clear errors
+- 2026-12-23: To be amended by STATE-MERGE (STATE-MERGE-AC04): CLI-INIT-AC02 also writes the `.gitattributes` merge-driver line and the local git config; CLI-INIT-AC03 adds that line to an existing `.gitattributes`. Applies only through `specone amend` after the owner approves STATE-MERGE; AC text unchanged now.
+- 2026-12-23: CLI-INIT-AC02 and CLI-INIT-AC03 amended by STATE-MERGE-AC04: init writes the `.gitattributes` merge-driver line (appended to an existing file) and sets the driver in the local git config.
+- 2026-12-23: CLI-INIT-AC02, CLI-INIT-AC03 amended: STATE-MERGE-AC04: init also writes the .gitattributes merge-driver line (added to an existing file) and the local git config
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-init.md.
+- 2026-12-24: CLI-INIT-AC03 amended by INIT-AGENTS-AC03 (owner decision 2026-12-24): an existing `AGENTS.md` without the specone section gets it appended between markers.
+- 2026-12-24: CLI-INIT-AC03 amended: INIT-AGENTS-AC03: an existing AGENTS.md without the specone section gets it appended (owner decision 2026-12-24)
+- 2026-12-24: Done again after the INIT-AGENTS-AC03 amend; change note changes/2026-12-24-cli-init.md.

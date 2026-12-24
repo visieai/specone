@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "specone.audit-waive/1",
+  "description": "Output of `specone audit waive <advisory ID> --reason <reason> [--by <name>] --json` (WAIVER-HUMAN-AC01): the advisory waiver stored in .specone/audit-waivers.toml. Human-only: the guard refuses it from an agent; the owner runs it or types /specone:waive <advisory ID> <reason>.",
+  "type": "object",
+  "properties": {
+    "schema": {"const": "specone.audit-waive/1"},
+    "ok": {"const": true},
+    "waiver": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "description": "The advisory ID as typed."},
+        "by": {"type": "string", "description": "--by, else git config user.name; secrets masked."},
+        "at": {"type": "string", "description": "Today, UTC, YYYY-MM-DD."},
+        "reason": {"type": "string", "description": "The typed reason; secrets masked."},
+        "until": {"type": "string", "description": "Today + 30 days, UTC, YYYY-MM-DD."}
+      },
+      "required": ["id", "by", "at", "reason", "until"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["schema", "ok", "waiver"],
+  "additionalProperties": false
+}

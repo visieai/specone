@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "REVIEW-INCREMENTAL",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:04Z",
+    "hash": "780401e55e1188d5b9ad95b39b7598ad616a02f706dddecfa4871ebfa0f8c1f6",
+    "ac_hashes": {
+      "REVIEW-INCREMENTAL-AC01": "5858ca278985f6ddc5051b3424a85819a92e26e85bb10dd7f426541058634d64",
+      "REVIEW-INCREMENTAL-AC02": "b286a0b32f40cab0dbd4ae5cd192d6d4310d6dd76f204f7bef5528f622938c90",
+      "REVIEW-INCREMENTAL-AC03": "5dd1c0ee79c49e7bfab8e2b0615e50da40fb148d3287cded4e5ac911f70f36ae",
+      "REVIEW-INCREMENTAL-AC04": "b219559e607e518a2af0dea3b356626c812622636632969db7b44dd3c0f2f828",
+      "REVIEW-INCREMENTAL-AC05": "ce1ef47f70497284342c833c2451df62c5960520d87d022e48c15044cdaa775b",
+      "REVIEW-INCREMENTAL-AC06": "258252a84f9e14b174cde048fe76c20898c6d3aecd2c6735586cec834dcdbfc2",
+      "REVIEW-INCREMENTAL-AC07": "7c5776ec3d803e9f46c8c3c6ba9e4b5d48a8c131933e6d68bd7dfcefed0789ce"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

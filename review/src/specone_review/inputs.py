@@ -110,6 +110,9 @@ def config_specs_dir(root: Path) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
+MAX_DIGITS = 9
+
+
 def _invalid(name: str, value: str, allowed: str) -> InputError:
     return InputError(f"invalid input `{name}`: {value!r}; allowed: {allowed}")
 
@@ -122,7 +125,9 @@ def _choice(name: str, value: str, choices: tuple[str, ...]) -> str:
 
 def _integer(name: str, value: str, minimum: int) -> int:
     allowed = f"a whole number of at least {minimum}"
-    if not (value.isascii() and value.isdigit()):
+    # INPUT-ROBUST-AC09: no real limit needs more than 9 digits, and int() refuses
+    # strings over 4,300 digits with a ValueError.
+    if not (value.isascii() and value.isdigit()) or len(value) > MAX_DIGITS:
         raise _invalid(name, value, allowed)
     number = int(value)
     if number < minimum:

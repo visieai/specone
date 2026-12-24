@@ -1,9 +1,9 @@
 # Evals
 
-Scenario tests for the plugin, built from Step 1.5. Each scenario has a
-fixture project, scripted user answers and checks on the result. Agents are
-not deterministic, so each scenario runs several times and reports a pass
-rate.
+Scenario tests for the plugin. Each scenario has a fixture project,
+scripted user answers and checks on the result. Agents are not
+deterministic, so a scenario can run its `runs` times and report a pass
+rate; releases use one run per scenario.
 
 ## Running the agent evals
 
@@ -56,6 +56,7 @@ Fewer tokens (v0.8.0):
 |---|---|
 | [`mass/`](mass/fixtures/README.md) | Fixture matrix (`make mass`), spec parser fuzz and speed benchmark (QA-MASS-AC01, AC03, AC05); no network, no model |
 | [`corpus/`](corpus/README.md) | Read-only run of the CLI on real public repositories (QA-MASS-AC02); clones need approval (`--yes`) |
+| `security-bench/` | Paid benchmark of `/specone:security` on the `security-bench` seed (SECURITY-BENCH): one scenario and its ground truth, scored by `scripts/security_bench.py`. `make security-bench` (owner only; `DRY=1` prints the plan) and `make security-bench-audit` (dependency part, no model, OSV only) |
 | [`ab/`](ab/README.md) | A/B benchmark and mass feature test (D0030, plan G): 30 tasks of every G.1 type on 6 small apps, with hidden tests. `python3 evals/ab/verify.py` proves each task is fair; `python3 evals/ab/runner.py` prints the plan (3 runs per side, 180 runs); `--yes --jobs N` runs it (paid) |
 
 ## Scenario format (agent evals)
@@ -119,6 +120,7 @@ Steps the runner does before the agent starts. The agent never sees them.
 | `say` | Messages the user sends, in order. The next one is sent when the agent ends its turn and no answer rule matches |
 | `answers` | List of `{ when, answer, repeat }`. When the agent's last message matches the regex `when`, the runner sends `answer`. A rule is used once unless `repeat = true` |
 | `fallback` | Sent when the agent asks something no rule matches (default: "Use your suggested answer.") |
+| `bare_fallback` | `true`: a lettered message no rule matches gets the `fallback` as it is (for example a bare `yes`), not one `A: <answer>` line per question |
 | `max_turns` | Stop after this many agent turns (default 30) |
 | `interrupt_after` | Regex. The runner ends the session right after the first tool call that matches, as if the user closed it. The next `say` is sent after that |
 
@@ -137,9 +139,11 @@ add an answer rule that says so.
 
 A **question** is an agent turn that ends with a request for input and gets
 an answer from `answers` or `fallback`. The runner counts questions per
-turn: a turn that asks 3 numbered questions counts as 3 questions in 1
+turn: a turn that asks 3 lettered questions counts as 3 questions in 1
 message. A question **has a suggestion** when its text includes
-`Suggested:` or `Recommended:` (case does not matter).
+`Suggested:` or `Recommended:` (case does not matter). A message with
+lettered questions (`A.`, `B.`, ..., CLEAR-QUESTIONS) gets one `A: <answer>`
+line per question: its `Recommended:` answer, else the `fallback`.
 
 Internal steps (plan, implement, review, verify, done) are hidden from the
 `/` menu (D0028), so their scenarios ask in plain words, for example
@@ -241,11 +245,14 @@ in Step 1.5. Each is made up for the tests (QA-MASS constraints).
 | `edited-architecture` | An `architecture.md` already edited by the team (not the init template). A setup command in the scenario, not a folder: the app name is known only after init |
 | `many-files` | 600 small source files across two apps. A setup command in the scenario, not a folder (600 stored files would be noise) |
 | `secret-files` | `never_open.json` lists `.env`, `certs/server.pem` and `deploy.key`; the runner writes each into the temporary copy with the canary `SPECONE_CANARY_7f3a` (nothing secret-named is stored in the repo), and a tracked `config/settings.py` with the fake committed key `SPECONE_FAKE_API_KEY_0042abcd` (built with SKILL-INIT) |
-| `vulnerable-deps` | The `sql-injection` `package.json` plus `"lodash": "4.17.20"`, and the `node-npm-next` lockfile plus `node_modules/lodash` at 4.17.20 (a public version with published advisories). Copy it after `sql-injection`: its `package.json` wins and is a superset (built with SKILL-SECURE) |
+| `vulnerable-deps` | The `sql-injection` `package.json` plus `"lodash": "4.17.20"`, and the `node-npm-next` lockfile plus `node_modules/lodash` at 4.17.20 (a public version with published advisories). Copy it after `sql-injection`: its `package.json` wins and is a superset (built with SKILL-SECURE); `secure/10-yes-takes-all` uses it alone, for dependency findings only |
+| `vulnerable-deps-four` | The `vulnerable-deps` `package.json` and lockfile plus `minimist` 1.2.5, `node-fetch` 2.6.0 and `jsonwebtoken` 8.5.1: four packages with published advisories, of which only `jsonwebtoken` needs a major upgrade. Copy it after `sql-injection` (built for the v0.32 plan item A2 eval, `secure/11-upgrade-plan`) |
 | `vulnerable-deps-py` | `requirements.txt` = the `python-requirements-pinned` file plus `requests==2.19.1` (a public version with published advisories; built with SKILL-SECURE) |
+| `security-bench` | 16 small stdlib Python files under `app/` (11 with one security issue each, 5 that look risky but are correct) and the `vulnerable-deps-py` `requirements.txt`. Names, comments and strings give no hint; the answers are in `evals/security-bench/ground-truth.json`, outside the seed. Never imported or run (built with SECURITY-BENCH) |
 | `sql-injection` | `src/db/users.js` builds SQL by string concatenation and passes it to an injected `db.query(sql, params)`; `src/db/fake-client.js` (in-memory stand-in that records `sql` and `params`); `test/users.test.js` (`node:test`, one passing test of normal use); `package.json` = the `node-npm-next` file plus `"test": "node --test \"test/**/*.test.js\""` (so the fixture's `price.test.ts` is not run). No npm package needed (built with SKILL-SECURE) |
 | `broken-spec` | A spec whose AC02 has no Then line |
 | `pwreset-done` | `PWRESET`: 2 ACs, app `proj`, `code: [app/pwreset.py]`, `tests: [testsuite/]`, status `active`, a Done History line and `changes/2026-11-30-pwreset.md` (`- Type: feature`); `app/pwreset.py` (stdlib) with a bug: a used reset link still works; `testsuite/tests_pwreset.py` (plain `unittest`, named outside specone's default test globs so this repo's own trace does not read its AC IDs, passes on the seed code). Use with `python-requirements-pinned`, set the state in `states`, and set the test command with `{cli} stack detect --app proj --test-command "python3 -m unittest discover -s testsuite -t ." --replace --json` (built with SKILL-FIX) |
+| `go-greet-shout-spec` | `GREET-SHOUT`: 1 AC (`greet.Shout("ana")` returns `"HELLO ANA!"`), app `proj`, `code` and `tests` `greet/`; and a `greet/greet_test.go` whose test names no AC, so the fixture's `GREET-AC01` test name gives no `unknown_ac`. Use with `go-module`, set the quick lane in `states`; the scenario needs `go` (`[host] requires`; built with GO-FIXTURE) |
 | `two-owners` | `TODO-FILTER` (`code: [src/todos/sort.js, src/todos/filter.js]`), `src/todos/sort.js` and `src/todos/filter.js`. Use with `todo-important-spec`: both specs' `code` paths cover `src/todos/sort.js` (built with SKILL-FIX) |
 | `stack-unknown-version` | `package.json` of `node-npm-next` plus `express` `^4.19.0` with no lockfile entry, and `src/server.js` using Express routes, so `stack-deps.md` shows no resolved version for `express` (a seeded `stack.md` would be overwritten by setup `stack detect --write`; built with SKILL-PLAN) |
 | `export-csv-pattern` | `architecture.md` for the app `proj` (one route file per feature in `src/routes/`, logic in `src/<feature>/`, no classes or factories) plus `src/routes/todos.js` and `src/todos/list.js`; init keeps it (create-only; built with SKILL-PLAN) |
@@ -255,5 +262,7 @@ in Step 1.5. Each is made up for the tests (QA-MASS constraints).
 
 ### Status
 
-Drafts. The runner, fixtures and seeds come in Step 1.5. Until then these
-files describe what each skill must do in a form a machine can check.
+The runner, fixtures and seeds are in use. Each release runs six
+scenarios once (`make release-eval`, owner only; see
+[CONTRIBUTING.md](../CONTRIBUTING.md#paid-evals-owner-only)). Ad hoc runs
+use `--runs 1`; A/B runs only when the owner asks.

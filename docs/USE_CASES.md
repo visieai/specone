@@ -102,7 +102,7 @@ It works in Claude Code (verified), in OpenAI Codex and GitHub Copilot
 - **Who:** a team that wants a reviewer that knows the ACs.
 - **When:** every pull request, in GitHub Actions.
 - **Do:** add the free specone review Action with your own LLM API key
-  ([setup](../review/README.md)).
+  ([setup](https://github.com/visieai/specone/blob/main/review/README.md)).
 - **Get:** a review that says which ACs the change touches, which are
   tested, and where code and spec disagree (likely bugs too, if you turn
   that on). Checks that need no LLM run even without a key. It is free,
@@ -118,4 +118,5 @@ It works in Claude Code (verified), in OpenAI Codex and GitHub Copilot
 - Judging whether a test really checks its AC: the CLI checks that a test
   names each AC and was seen failing, then passing; the review step and you
   judge the rest.
-- Deploying, merging or pushing: specone never does these.
+- Deploying or merging: specone never does these. It never pushes without
+  your yes (`specone pr`).

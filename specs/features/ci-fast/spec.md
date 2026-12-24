@@ -7,7 +7,7 @@ app: cli
 code: [.github/workflows/ci.yml, README.md, specs/features/ci-hygiene/spec.md, specs/features/cli-windows/spec.md]
 tests: []
 depends_on: [CI-HYGIENE, CLI-WINDOWS, TEST-FAST]
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-24
 ---
 
 # Faster CI with no duplicate runs
@@ -67,8 +67,8 @@ run on `main`.
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its `on:` triggers are read
-- **Then** they are `pull_request` to `main` and `merge_group`, and there is
-  no `push` trigger
+- **Then** they are `pull_request` to `main`, `merge_group` and a manual
+  `workflow_dispatch` (GUARD-WINDOWS-AC03), and there is no `push` trigger
 - **And** the README CI badge links to the `merge_group` runs
   (`badge.svg?event=merge_group`), not to `?branch=main`
 - **And** `.github/workflows/release.yml` still runs its own checks on a
@@ -128,4 +128,7 @@ run on `main`.
 - 2026-12-19: CI-CACHE adds a cache-only workflow on push to main (`.github/workflows/cache-warm.yml`); `ci.yml` keeps CI-FAST-AC03's triggers.
 - 2026-12-21: The AC01 test also accepts the CI-QUEUE-MACOS `runs-on` (the macOS entry runs on Linux in the merge queue only). AC text unchanged.
 - 2026-12-22: CI-WINDOWS-FAST-AC02 replaces the default worker count for the Windows os-tests job (8 workers); the other jobs keep the default.
-- 2026-12-22: Changed by CI-DEDUP: the `check` job runs `make check BIN=` on 3.11 and typecheck and coverage in parallel on 3.15, so lint and validate-specs run once (CI-DEDUP-AC01). AC text unchanged.
+- 2026-12-22: Changed by CI-DEDUP: the `check` job runs `make check BIN=` on 3.11 and typecheck and coverage in parallel on 3.15, so lint and validate-specs run once (CI-DEDUP-AC01). No AC changed.
+- 2026-12-22: The AC01 test accepts the CI-DOCS-FAST `runs-on` instead of the CI-QUEUE-MACOS one (the macOS entry also runs on Linux on a docs-only pull request). AC text unchanged.
+- 2026-12-24: CI-FAST-AC03 amended: GUARD-WINDOWS-AC03 adds a manual workflow_dispatch trigger so the Windows and macOS tests can run on a branch before the merge queue (owner: all fixes in v0.32)
+- 2026-12-24: Done (full lane), amended AC03; change note changes/2026-12-24-ci-fast.md.

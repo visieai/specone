@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "GO-VERSION-OVERRIDE",
+        "last_review": {
+          "commit": "ee53849b1dd72d570d6e422270be4544c973bf3e",
+          "spec_sha256": "8a0e478e5267f5f36369ff6153dec5e4e29ea09c8573dcea547f2f426d5f09f1",
+          "ac_sha256": "384a90ccd5a7cf05fb685bf89a3748f71d8244e01572ffe786753342e67e98be",
+          "at": "2026-12-24T06:14:02Z",
+          "lenses": {
+            "spec-compliance": "ee53849b1dd72d570d6e422270be4544c973bf3e",
+            "security": "ee53849b1dd72d570d6e422270be4544c973bf3e"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

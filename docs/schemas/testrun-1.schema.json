@@ -80,12 +80,24 @@
           "description": "SHA-256 of the stripped raw command (RUN-HASH-AC01).",
           "type": "string"
         },
+        "scope": {
+          "description": "`spec` when the run used the app's `test` narrowed to the spec's own test files (RUN-SCOPE-AC01).",
+          "type": "string"
+        },
+        "checkout": {
+          "description": "`clean` when the run used a clean checkout of HEAD (CLEAN-RUN-AC01).",
+          "type": "string"
+        },
         "move_index": {
           "type": "integer",
           "minimum": 0
         },
         "collection_error": {
           "type": "boolean"
+        },
+        "proven_by": {
+          "description": "The spec whose clean passing run this reused verify run copies (VERIFY-ONCE-AC01).",
+          "type": "string"
         },
         "ignored_loaders": {
           "description": "Git-ignored files a test runner loads (HARDENING-AC02).",
@@ -110,7 +122,15 @@
         "move_index"
       ],
       "additionalProperties": false,
-      "description": "The recorded run; absent from the skip payload of `--skip-proven` (DONE-LEAN-AC02)."
+      "description": "The recorded run; absent from the skip payload of `--skip-proven` (DONE-LEAN-AC02), except the `proven_by` run recorded when another spec's run is reused (VERIFY-ONCE-AC01)."
+    },
+    "reuse_refused": {
+      "description": "With `--skip-proven`: why another spec's run was not reused, the text of the `note:` line without `note: ` (uncommitted feature files, an unreadable state file or a failed run); absent when nothing refused reuse (FINISH-TOUCHES-AC04).",
+      "type": "string"
+    },
+    "proven_by": {
+      "description": "With `--skip-proven`: the spec whose clean passing run of the same command, in the same folder, at HEAD was reused; `run` is this spec's new `proven_by` record and `proof` the source run (VERIFY-ONCE-AC01).",
+      "type": "string"
     },
     "skipped": {
       "description": "With `--skip-proven`: present when nothing ran because a run already proves the test (DONE-LEAN-AC02).",
@@ -170,12 +190,24 @@
           "description": "SHA-256 of the stripped raw command (RUN-HASH-AC01).",
           "type": "string"
         },
+        "scope": {
+          "description": "`spec` when the run used the app's `test` narrowed to the spec's own test files (RUN-SCOPE-AC01).",
+          "type": "string"
+        },
+        "checkout": {
+          "description": "`clean` when the run used a clean checkout of HEAD (CLEAN-RUN-AC01).",
+          "type": "string"
+        },
         "move_index": {
           "type": "integer",
           "minimum": 0
         },
         "collection_error": {
           "type": "boolean"
+        },
+        "proven_by": {
+          "description": "The spec whose clean passing run this reused verify run copies (VERIFY-ONCE-AC01).",
+          "type": "string"
         },
         "ignored_loaders": {
           "description": "Git-ignored files a test runner loads (HARDENING-AC02).",
@@ -218,7 +250,8 @@
         "id": {},
         "claim": {},
         "warnings": {},
-        "run": {}
+        "run": {},
+        "reuse_refused": {}
       },
       "required": [
         "run"
@@ -236,6 +269,25 @@
       },
       "required": [
         "skipped",
+        "proof"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "description": "With `--skip-proven`, another spec's run was reused: `skipped`, `proven_by`, the new `run` and the source run as `proof` (VERIFY-ONCE-AC01).",
+      "properties": {
+        "schema": {},
+        "ok": {},
+        "id": {},
+        "skipped": {},
+        "proven_by": {},
+        "run": {},
+        "proof": {}
+      },
+      "required": [
+        "skipped",
+        "proven_by",
+        "run",
         "proof"
       ],
       "additionalProperties": false

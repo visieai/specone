@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "GO-AUDIT",
+        "last_review": {
+          "commit": "02d1ddb0bb6a00962b62ac352b5896e2f09ab6ae",
+          "spec_sha256": "c61385a9b7f057658aca02ece894c02a3da54b1664c58a9c8466073e25d1a893",
+          "ac_sha256": "bf9a8c7888444a07e1353607c448ffba03fc5310571aeea843c71e7db06b50b0",
+          "at": "2026-12-24T06:14:01Z",
+          "lenses": {
+            "spec-compliance": "02d1ddb0bb6a00962b62ac352b5896e2f09ab6ae",
+            "security": "02d1ddb0bb6a00962b62ac352b5896e2f09ab6ae"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

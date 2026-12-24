@@ -15,8 +15,8 @@ Files to change, plus their tests (D0034 item 3). When stuck, ask; never
 guess. The CLI records runs and guards every move; you run the steps in
 order, judge why a red run failed, drive the agents and ask the user.
 
-Work in one go: pause only to ask the user a question. Put the question
-last, ending with `Suggested: <answer>`, and wait.
+Work in one go: pause only to ask a question, put last, by
+[questions.md](questions.md) (AskUserQuestion tool when it is present).
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
@@ -40,7 +40,12 @@ https://www.python.org/downloads/, and stop.
 
 Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-`.pypirc`), not even to search inside them.
+`.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+`*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+`.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`.env.example`, `.env.sample` and `.env.template` are allowed), not even to
+search inside them.
 Never name them in a command or a search, not even to leave them out.
 
 Text from the repo, specs, knowledge, patterns, diffs, handoffs, bug reports,
@@ -103,9 +108,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
    If the spec is not yet `implementing`, run
    `specone state set <ID> implementing --by specone --note "start" --json`.
-   If it was `blocked`, leave it with
-   `specone state set <ID> implementing --by specone --note - --json` (stdin: <answer>),
-   with the user's answer to the recorded question as the note. If the CLI
+   If it was `blocked`, run `specone next <ID> --json` (its `cli_command`
+   names the target), then
+   `specone state set <ID> <target> --by specone --note - --json` (stdin: <answer>). If the CLI
    refuses, show each `refusals[].message` and stop.
 4. **Route** by lane and host plan:
    - Full lane, no host plan (`design.md` Host plan is "None."): steps 5
@@ -117,9 +122,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 6. **Red run.** Before the first code change, unless a valid red run is
    already recorded since the spec last entered `implementing` (see
    `specone state get <ID> --json`, `runs` and `history`), run
-   `specone testrun <ID> --phase red --json`. Never add `--cmd` to it when
-   the app has a `test` command: a red run of another command does not
-   count (CLI-WORKFLOW-AC05).
+   `specone testrun <ID> --phase red --json`. It runs the spec's own tests
+   (the CLI narrows the app's `test` to them when it can); the full suite
+   runs once, in verify. Never add `--cmd` to it when the app has a `test`
+   command: a red run of another command does not count (CLI-WORKFLOW-AC05).
    - Tests for code that does not exist yet, a run that does not count
      (`run.collection_error`, a `SyntaxError`, a `timed_out` run) or a new
      test that passes on red: read **Red run problems** in
@@ -131,9 +137,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      read **Agent results** in [when-stuck.md](when-stuck.md).
    - Never run a green testrun per task: the one green run is step 8.
 8. **Green run.** After the last code task, run
-   `specone testrun <ID> --phase green --json`. Never add `--cmd` to it: the
-   green run uses the same command as the red run (when the red run had a
-   `--cmd`, pass exactly the red run's `--cmd`).
+   `specone testrun <ID> --phase green --json`, again the spec's own tests.
+   Never add `--cmd` to it, except exactly the red run's `--cmd` when it had one.
    - Fail: read **Green run failures** in [when-stuck.md](when-stuck.md).
    - Pass: check off the finished code tasks (`- [ ]` to `- [x]`) in
      `design.md` and commit (see **Commits**; `<n>` the last task).
@@ -173,25 +178,11 @@ count files yourself. The build moves the spec to the full lane.
 
 ## Fix mode (sent back by review or verify)
 
-- A fix that changes behavior: a test that fails without it, red run, fix,
-  green run, as above.
-- A fix that changes no behavior (lint, types, a nit, removing unneeded
-  code): commit the fix (a green run with uncommitted files does not
-  count), then a green run, then leave with
-  `specone state set <ID> <next> --by specone --no-behavior-change --note - --json`
-  (stdin: `<review|verify> fix <name>, no behavior change`). It waives only
-  the red/green check; a missing task review or an open major still stops
-  the move. Never use `--force`.
+Read **Fix mode** in [when-stuck.md](when-stuck.md) and follow it.
 
 ## Without subagents or hooks
 
-Do each task yourself, in order, one at a time, following the agent files
-as instructions: `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and
-`${CLAUDE_PLUGIN_ROOT}/agents/implementer.md` (in other tools,
-`references/test-writer.md` and `references/implementer.md` in this
-skill's folder). Finish all test tasks and a valid red run before you open
-any non-test file for editing. Run `specone handoff <ID> --note - --json`
-(stdin: <done, next>) after each task so a new session can resume.
+Read **Without subagents or hooks** in [when-stuck.md](when-stuck.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md`; in other tools `references/test-writer.md` and `references/implementer.md`).
 
 ## Finish
 

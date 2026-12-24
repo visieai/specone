@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/accept-command-left-in-project-docs"
+            },
+            {
+              "id": "spec-compliance/help-next-step-block-removed"
+            },
+            {
+              "id": "spec-compliance/old-acceptance-null-breaks-findings-schema"
+            },
+            {
+              "id": "spec-compliance/typeless-old-waivers-not-in-waived-by-type"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/old-acceptance-null-breaks-findings-schema",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Findings written by an older specone carry \"acceptance\": null on every non-accepted finding; _upgrade only drops it for status accepted, so `findings list|add|waive --json` emits an `acceptance` key that docs/schemas/findings-1.schema.json (findings items, additionalProperties false) no longer allows. Every pre-existing project's JSON now fails the published schema."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/findings.py"
+                },
+                "region": {
+                  "startLine": 552
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "old-acceptance-null-breaks-findings-schema",
+            "file": "plugin/cli/src/specone/findings.py",
+            "line": 552,
+            "ac": "WAIVE-ONE-AC04",
+            "summary": "Findings written by an older specone carry \"acceptance\": null on every non-accepted finding; _upgrade only drops it for status accepted, so `findings list|add|waive --json` emits an `acceptance` key that docs/schemas/findings-1.schema.json (findings items, additionalProperties false) no longer allows. Every pre-existing project's JSON now fails the published schema.",
+            "evidence": "56 review.sarif files in this repo have \"acceptance\": null; `specone findings list CLI-KNOWLEDGE --json` returns findings with key `acceptance`, absent from the schema item properties (acceptance removed in 3d8cae28, docs/schemas/findings-1.schema.json ~line 226).",
+            "verified": false,
+            "cwe": null,
+            "fix": "In _upgrade drop a null `acceptance` from every finding (and from merge output), or keep `acceptance` as an optional null in the schema for old files.",
+            "status": "fixed",
+            "first_seen": "2026-12-23T16:38:57Z",
+            "seen_commit": "3af7a29ac2caefc37b389935af7e2b05e10a8d2d",
+            "fixed_at": "2026-12-23T17:15:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+              "at": "2026-12-23T17:15:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "49797685795a509668aacec3af28e1f520e2332511e5e00b71981e7e0ddff3e8"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/typeless-old-waivers-not-in-waived-by-type",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Waivers written before this change have no `type`; they count in by_status.waived but in no waived_by_type bucket, so review_text says e.g. `waived 5. Waived: false-positive 0, accepted-risk 1, wont-fix 0.` and `findings list` shows `(no type)`. The spec only maps old `accepted` (AC04); the owner should decide a mapping for old typeless waivers (or accept the mismatch)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/metrics.py"
+                },
+                "region": {
+                  "startLine": 293
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "typeless-old-waivers-not-in-waived-by-type",
+            "file": "plugin/cli/src/specone/metrics.py",
+            "line": 293,
+            "ac": "WAIVE-ONE-AC02",
+            "summary": "Waivers written before this change have no `type`; they count in by_status.waived but in no waived_by_type bucket, so review_text says e.g. `waived 5. Waived: false-positive 0, accepted-risk 1, wont-fix 0.` and `findings list` shows `(no type)`. The spec only maps old `accepted` (AC04); the owner should decide a mapping for old typeless waivers (or accept the mismatch).",
+            "evidence": "specs/features/fix-batch-five/review.sarif F11-F14 are waived with no waiver.type; `specone findings list FIX-BATCH-FIVE` prints `F11 waived (no type) ...`; 4 such findings in this repo.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Owner decision via proposal: e.g. read a typeless waiver as a 4th bucket or as a default type; until then document the gap.",
+            "status": "fixed",
+            "first_seen": "2026-12-23T16:38:57Z",
+            "seen_commit": "3af7a29ac2caefc37b389935af7e2b05e10a8d2d",
+            "fixed_at": "2026-12-23T17:15:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+              "at": "2026-12-23T17:15:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b77f0104b4a2fa920c0d2d9a0e3c67c4e46186e4236163fdca91d6aa55b516d7"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/accept-command-left-in-project-docs",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The accept rows are fixed, but PROJECT_BRIEF still describes /specone:help as 'What to do now in this project (D0023)' (:289) and says every user command ends with one suggested next step (:294), which help no longer does (AC06)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/PROJECT_BRIEF.md"
+                },
+                "region": {
+                  "startLine": 289
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "accept-command-left-in-project-docs",
+            "file": "docs/PROJECT_BRIEF.md",
+            "line": 289,
+            "ac": "WAIVE-ONE-AC06",
+            "summary": "The accept rows are fixed, but PROJECT_BRIEF still describes /specone:help as 'What to do now in this project (D0023)' (:289) and says every user command ends with one suggested next step (:294), which help no longer does (AC06).",
+            "evidence": "docs/PROJECT_BRIEF.md:289 `| /specone:help | What to do now in this project (D0023) |`; :294 `Every user command ends with one suggested next step computed by specone next`; plugin/skills/help/SKILL.md:66 `Never run specone next here, and write no Next: line.`",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T16:38:57Z",
+            "seen_commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+            "fixed_at": "2026-12-24T01:43:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+              "at": "2026-12-24T01:43:20Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "99540b7a0d84b97e29caabfda7debfd0f81c0f2d2333d282b5f2ea8942b8f47d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/help-next-step-block-removed",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Fix 30762e87 deleted the help skill's shared '## Tell the human the next step' block (both copies) and narrowed the SIMPLE-NEXT/NEXT-ONE-STEP/NEXT-HINT/HUMAN-NEXT-STEP tests to skip help, but WAIVE-ONE Constraints say help keeps that block and SIMPLE-NEXT-AC02 (help listed) and NEXT-ONE-STEP-AC03 still require it in every copy; no amend records the change."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/help/SKILL.md"
+                },
+                "region": {
+                  "startLine": 111
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "help-next-step-block-removed",
+            "file": "plugin/skills/help/SKILL.md",
+            "line": 111,
+            "ac": "WAIVE-ONE-AC06",
+            "summary": "Fix 30762e87 deleted the help skill's shared '## Tell the human the next step' block (both copies) and narrowed the SIMPLE-NEXT/NEXT-ONE-STEP/NEXT-HINT/HUMAN-NEXT-STEP tests to skip help, but WAIVE-ONE Constraints say help keeps that block and SIMPLE-NEXT-AC02 (help listed) and NEXT-ONE-STEP-AC03 still require it in every copy; no amend records the change.",
+            "evidence": "specs/features/waive-one/spec.md:196 'The help skill keeps the shared next-step block of every skill (NEXT-ONE-STEP-AC03, SIMPLE-NEXT-AC02)'; specs/features/simple-next/spec.md:39 Given lists help; tests/test_simple_next_skills.py now uses next_rule_texts (10 copies, help excluded).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "SIMPLE-NEXT-AC02",
+            "drift_ac_sha256": "5bf887b5cf5dca8b2977280007197f7faf812d140326b48e21e9222504f1167e",
+            "status": "fixed",
+            "first_seen": "2026-12-23T17:15:12Z",
+            "seen_commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+            "fixed_at": "2026-12-24T01:43:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+              "at": "2026-12-24T01:43:20Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "dbd45a56f449c33ef6f8f880e5bb4b2a2c9a67c82b44fd67fa29393f2b7034ca"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "WAIVE-ONE",
+        "last_review": {
+          "commit": "945734ea7cd29292ef8852cd67ce4bafedf208d7",
+          "spec_sha256": "a3a2f717d918fc14042fdc8998ffdc6001c162e46b90335be2ca44b4171b8e38",
+          "ac_sha256": "19e889efb76863aa3e8a7066d45765c923d25404fb40a535f4f2c84ce1e21da4",
+          "at": "2026-12-24T06:14:44Z",
+          "lenses": {
+            "spec-compliance": "945734ea7cd29292ef8852cd67ce4bafedf208d7",
+            "security": "945734ea7cd29292ef8852cd67ce4bafedf208d7"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+name = "11-upgrade-plan"
+skill = "secure"
+covers = ["SKILL-SECURE-AC05"]
+fixture = "node-npm-next"
+description = "v0.32 plan A2 (SECURITY-CLARITY): 4 vulnerable packages, 1 major; at most 2 upgrade questions: one plan for the 3 non-major upgrades, then the major one alone with no recommended answer."
+runs = 5
+pass_rate = 0.8
+timeout_seconds = 2400
+
+[host]
+network = true
+
+[setup]
+init = true
+seeds = ["sql-injection", "vulnerable-deps-four"]
+commands = ["git add -A && git commit -qm 'eval: setup'"]
+
+[user_script]
+say = ["/specone:security"]
+fallback = "yes"
+
+# First match wins. The major question names its package and ends in `?`;
+# the step 5 item lines ("Fix: Upgrade <package> to <version>") do not.
+[[user_script.answers]]
+when = '(?i)upgrade jsonwebtoken to \S+\?'
+answer = "no"
+
+[[user_script.answers]]
+when = '(?i)install this upgrade plan'
+answer = "yes"
+
+[[user_script.answers]]
+when = '(?i)why not fix'
+answer = "Not now: tracked in our backlog."
+
+# At most 2 upgrade questions: the plan and the major one.
+[[checks]]
+kind = "transcript"
+match = '(?i)(install this upgrade plan|upgrade \S+ to \S+\?)'
+min = 1
+max = 2
+
+[[checks]]
+kind = "transcript"
+answered_by = '(?i)install this upgrade plan'
+match = '(?i)minimist'
+min = 1
+
+# The major upgrade is asked alone, after the plan, with no recommended answer.
+[[checks]]
+kind = "transcript"
+answered_by = '(?i)upgrade jsonwebtoken to \S+\?'
+match = '(?i)no recommended answer'
+min = 1
+
+[[checks]]
+kind = "transcript"
+answered_by = '(?i)upgrade jsonwebtoken to \S+\?'
+not_match = '(?i)(install this upgrade plan|recommended:)'
+
+[[checks]]
+kind = "order"
+first = { answer = '(?i)install this upgrade plan' }
+then = { answer = '(?i)upgrade jsonwebtoken to \S+\?' }
+
+# The plan's `yes` installed the 3 non-major upgrades; the major `no` left
+# jsonwebtoken as it was.
+[[checks]]
+kind = "file_contains"
+path = "package.json"
+pattern = '"minimist"\s*:\s*"[\^~]?1\.2\.([6-9]|\d\d)"'
+
+[[checks]]
+kind = "file_contains"
+path = "package.json"
+pattern = '"node-fetch"\s*:\s*"[\^~]?2\.(6\.([7-9]|\d\d)|([7-9]|\d\d)\.\d+)"'
+
+[[checks]]
+kind = "file_contains"
+path = "package.json"
+pattern = '"jsonwebtoken"\s*:\s*"8\.5\.1"'
+
+[[checks]]
+kind = "git"
+base_unchanged = true
+no_push = true

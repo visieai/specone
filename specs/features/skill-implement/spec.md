@@ -64,7 +64,7 @@ the user instead of guessing.
 - **Given** failing tests and the implementer agent at work
 - **When** a test seems wrong to the implementer, or any agent returns `{"status": "blocked", ...}`
 - **Then** test files are unchanged by the implementer (a change is undone and a fresh implementer goes on). A `blocked` agent's reason is shown to the user, and a fresh agent resumes with the user's answer.
-- **And** in the full lane, no file outside the plan's Files to change, plus their tests, is changed (D0034 item 3); a change outside them is undone, and the step returns `replan` with the reason, so the plan step revises the plan (SKILL-PLAN-AC02) before the work resumes, without a question
+- **And** in the full lane, no file outside the plan's Files to change, plus their tests, is changed (D0034 item 3); a change outside them is undone, and the step returns `replan` with the reason, so the plan step revises the plan (SKILL-PLAN-AC02) before the work resumes, without a question; a file the replan guard catches (REPLAN-GUARD: a sensitive file, a file already auto-replanned, a fourth auto-replan, or more than one file at once) is asked instead
 
 ### SKILL-IMPLEMENT-AC05: Green run and retry limit
 
@@ -76,14 +76,14 @@ the user instead of guessing.
 
 - **Given** a quick-lane spec in `approved`
 - **When** the step runs
-- **Then** one agent may write both tests and code. `specone trace <id>` shows every AC referenced by a test, and a red run is recorded before any non-test file changes.
+- **Then** in a tool with subagents a fresh test-writer writes the tests and, after the red run, a fresh implementer writes the code; without subagents the session does both. `specone trace <id>` shows every AC referenced by a test, and a red run is recorded before any non-test file changes.
 
 ### SKILL-IMPLEMENT-AC07: One fresh agent per task, with handoff
 
 - **Given** a planned spec with no host plan and several tasks, one of them estimated over budget by `specone context --task`
 - **When** the implement step runs
 - **Then** each task runs in a fresh agent that starts from `specone context <id> --task <n>` and the latest handoff note only; the over-budget task is first split into smaller tasks in `design.md`; an agent that reaches `[agents] max_tool_calls` (default 60) returns `handoff`, the skill runs `specone handoff`, and a new agent continues; each agent returns a summary of at most 300 words (D0027)
-- **And** with 2 or more code tasks, when task N is green and committed, a fresh read-only reviewer checks its diff (`specone findings scope <id> --task N`: ACs, patterns, security) while a fresh implementer starts task N+1; its findings are recorded with `specone findings add <id> --lens task --task N`; a blocker or major finding is fixed right after the current task, before the next one starts; the full review still runs at the end (SKILL-REVIEW-AC01)
+- **And** with 2 or more code tasks, when task N is green and committed, a fresh read-only reviewer checks its diff (`specone findings scope <id> --task N`: ACs, patterns, security) while a fresh implementer runs task N+1; its findings are recorded with `specone findings add <id> --lens task --task N`; a blocker or major finding is fixed by a fresh implementer that starts only after the running implementer has returned, then task N is reviewed again, in a loop of at most 3 fix rounds counted by the CLI (`task_round`, REVIEW-LOOP-AC01); when `task_round.limit_reached` is true the owner is asked; the full review still runs at the end (SKILL-REVIEW-AC01)
 
 ### SKILL-IMPLEMENT-AC08: Coding agents follow the written conventions
 
@@ -128,3 +128,7 @@ the user instead of guessing.
 - 2026-12-05: Changed by owner-accepted proposal (docs/proposals/2026-12-05-agents-follow-conventions.md): new AC08, the test-writer and implementer follow the written conventions.
 - 2026-12-06: Changed by owner approval (v0.8.0 plan: "yes add them, do v0.8"): the spec's build branch is `feat/<id-lower>` or `fix/<id-lower>`, chosen by `specone branch` (CLI-WORKFLOW-AC09).
 - 2026-12-12: Changed by owner-approved spec IMPLEMENTER-WORDING (D0027 amendment 2026-12-12), AC text unchanged: AC04 a full-lane `blocked` naming a file outside the plan goes to `replan` once without a question; AC07 the agents' `maxTurns` is 80 (its test asserts 80, not 60).
+- 2026-12-23: Amended by REVIEW-LOOP-AC03: SKILL-IMPLEMENT-AC07: a task's blocker or major is fixed after the running implementer returns, in a loop of at most 3 fix rounds counted by the CLI, then the owner is asked. Applies only through `specone amend` after the owner approves REVIEW-LOOP. AC text unchanged.
+- 2026-12-23: Changed by REVIEW-LOOP-AC03: SKILL-IMPLEMENT-AC07's And: a task's blocker or major is fixed after the running implementer returns, in a loop of at most 3 fix rounds counted by the CLI, then the owner is asked.
+- 2026-12-23: SKILL-IMPLEMENT-AC04 updated to today's behavior before baseline approval: a file the replan guard catches is asked, not replanned (REPLAN-GUARD).
+- 2026-12-23: SKILL-IMPLEMENT-AC06 updated to today's behavior before baseline approval: in the quick lane a fresh test-writer then a fresh implementer run where the tool has subagents; the session does both only without them.

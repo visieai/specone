@@ -1,13 +1,13 @@
 ---
 id: NO-BEHAVIOR-CHANGE
 title: A fix with no behavior change waives only the red/green guard
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/state.py, plugin/cli/src/specone/workflow.py, plugin/skills/implement/SKILL.md, plugin/skills/verify/SKILL.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/schemas/state-1.schema.json, docs/schemas/move-1.schema.json, docs/cli-json.md]
 tests: [plugin/cli/tests/]
 depends_on: [CLI-STATE, CLI-WORKFLOW, CLI-APPROVE, SKILL-IMPLEMENT, SKILL-VERIFY, SKILL-REVIEW]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-24
 ---
 
 # A fix with no behavior change waives only the red/green guard
@@ -67,11 +67,16 @@ item 4).
 
 ### NO-BEHAVIOR-CHANGE-AC03: A passing green run is still needed
 
-- **Given** a spec in `implementing` with no passing green run since it
-  last entered `implementing` (none, or the last one failed)
+- **Given** a spec in `implementing` with no passing counted green run
+  since it last entered `implementing` (none, or the last one failed); a
+  green run counts when it used the configured test command or was
+  spec-scoped (`scope: "spec"` or the resolved `test_spec`, RUN-SCOPE), as
+  the red/green guard counts it
 - **When** the move runs with `--no-behavior-change`
 - **Then** it is refused with the non-forceable refusal `green_missing`,
-  which names the command to run, and nothing is written
+  which names the command to run (`specone testrun <ID> --phase green`
+  with no `--cmd`, as the fix steps of the skills do), and nothing is
+  written
 
 ### NO-BEHAVIOR-CHANGE-AC04: The flag is checked
 
@@ -97,9 +102,10 @@ item 4).
   CLI-APPROVE constraint on the forced override (D0051 item 4): their
   no-behavior fix uses `--no-behavior-change --note`, not `--force`. Each
   amended spec gets a History line.
-- The passing green run must use the configured test command and be
-  recorded with every feature file committed (as for verify runs); with no
-  configured test command, no green run counts, so the flag cannot be used.
+- The passing green run must use the configured test command or be
+  spec-scoped (RUN-SCOPE) and be recorded with every feature file
+  committed (as for verify runs); with neither, no green run counts, so the
+  flag cannot be used.
 - `--force` keeps its meaning for the owner; this spec only stops the fix
   steps from using it.
 - `no_behavior_change` is an optional history entry field in the state
@@ -135,3 +141,5 @@ item 4).
   the review skill and the amended specs named; no `--force` hint; schemas
   in the code list; glossary.
 - 2026-12-12: Changed by RUN-HASH (owner-approved): the passing green run must use the configured test command, matched by `command_sha256` (masked text only for runs recorded before it).
+- 2026-12-23: NO-BEHAVIOR-CHANGE-AC03 amended: Owner decision 2026-12-23 (audit): AC03 - a spec-scoped green run (scope spec or the resolved test_spec) satisfies --no-behavior-change, as the red/green guard counts it; the refusal names the testrun command the skills use.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-no-behavior-change.md.

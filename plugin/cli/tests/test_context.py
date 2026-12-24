@@ -962,9 +962,7 @@ class AcceptedNextTest(ContextCase):
         root = self.spec_project("approved", launcher)
         code, payload = self.cli(root, "next", SPEC)
         self.assertEqual(code, 0, payload)
-        self.assertEqual(
-            payload["cli_command"], f".specone/bin/specone state set {SPEC} planned --by <name>"
-        )
+        self.assertEqual(payload["cli_command"], f".specone/bin/specone state set {SPEC} planned")
         root = self.spec_project(
             "spec_review", {**launcher, spec_rel(SPEC, "review-request.md"): "x"}
         )
@@ -985,6 +983,25 @@ class AcceptedNextTest(ContextCase):
         self.assertEqual(
             payload["cli_command"], "specone stack detect --app web --write --confirmed"
         )
+
+    def test_CLI_CONTEXT_AC02_launcher_from_a_subfolder_runs_as_typed(self) -> None:
+        # CLI-CONTEXT Constraints, CLI-PROJECT-AC01: from `apps/web` the hint
+        # names the launcher relative to that folder, so it runs as typed.
+        import contextlib
+
+        root = self.spec_project("approved", {".specone/bin/specone": "#!/bin/sh\n"})
+        sub = root / "apps" / "web"
+        sub.mkdir(parents=True, exist_ok=True)
+        with contextlib.chdir(sub):
+            code, payload = self.cli(root, "next", SPEC)
+        self.assertEqual(code, 0, payload)
+        self.assertTrue(
+            payload["cli_command"].startswith("../../.specone/bin/specone state set "), payload
+        )
+        self.assertTrue((sub / payload["cli_command"].split()[0]).is_file())
+        with contextlib.chdir(root):
+            code, payload = self.cli(root, "next", SPEC)
+        self.assertTrue(payload["cli_command"].startswith(".specone/bin/specone state set "))
 
 
 # --- CLI-CONTEXT-AC05 to AC07 (Phase 1 checkpoint, owner-accepted) ------------------
@@ -1108,15 +1125,18 @@ class StartStepTest(ContextCase):
 
     def test_FRICTION_FIXES_AC02_verifying_reason_names_step(self) -> None:
         history = [{"from": "reviewing", "to": "verifying", "by": "t", "at": "x", "note": None}]
+        # Amended 2026-12-23: the reason follows `step`, so text and JSON agree.
         cases = (
-            ({"history": history}, "run the review"),
-            ({"history": history, "review": True}, "verify (tests, lint, typecheck"),
+            ("full", {"history": history}, "verify", "verify (tests, lint, typecheck"),
+            ("full", {"history": history, "review": True}, "verify", "verify (tests, lint"),
+            ("quick", {"history": history}, "review", "run the review"),
         )
-        for fields, words in cases:
-            with self.subTest(words=words):
-                self.step_for("verifying", "full", **fields)
+        for lane, fields, step, words in cases:
+            with self.subTest(lane=lane, fields=sorted(fields)):
+                self.step_for("verifying", lane, **fields)
                 root = self.last_root
                 payload = self.cli(root, "next", SPEC)[1]
+                self.assertEqual(payload["step"], step)
                 self.assertIn(words, payload["reason"])
 
     def test_CLI_CONTEXT_AC06_project_next_has_step(self) -> None:

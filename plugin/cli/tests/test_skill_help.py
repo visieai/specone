@@ -42,15 +42,14 @@ LAUNCHER = REPO / "specone"
 INTERNAL = ("plan", "implement", "review", "verify", "done")
 # COMMAND-CONSISTENCY-AC01: line 1 is the reason alone; the reply ends with one
 # `Next:` line that holds only the step.
-LINE_ONE = "line 1 is the `reason` of `specone next`, word for word, with no `Next:` prefix."
+STATUS_LAST = "See what to do next: `/specone:status`"
 NOT_SET_UP = (
     "specone is the proof layer for spec-driven development. It checks by code "
     "that every acceptance criterion has a test, that the tests failed first, "
     "and that nothing ships with open blockers.",
-    # v0.31: the command is given once, on the Next line (no third sentence, so the
-    # eval's "at most two sentences before /specone:spec" check still holds).
-    "specone sets itself up on first use:",
-    "Next: `/specone:spec <idea>`",
+    # SKILL-HELP-AC01 (amended by WAIVE-ONE-AC06): no `Next:` line; it says
+    # `/specone:spec <idea>` sets specone up on first use.
+    "`/specone:spec <idea>` sets specone up on first use.",
 )
 # Owner plan 2026-12-02 (B.1): the main commands are spec, fix, status and
 # security; init and the adopt line are shown only with `all`.
@@ -152,13 +151,15 @@ def help_output(result: dict[str, Any], *, everything: bool) -> str:
     Returns:
         The help message.
     """
-    # v0.31: only a real "not set up" gets the fixed reply; other init steps are normal.
+    # SKILL-HELP-AC01 (amended by WAIVE-ONE-AC06): the commands only, no `Next:`
+    # line; not set up first explains specone; the last line points to status.
+    lines: list[str] = []
     if result["action"] == "init" and "not set up" in result.get("reason", "not set up"):
-        return "\n".join(NOT_SET_UP)
-    lines = [first_line(result), "", *USE_CASES]
+        lines += [*NOT_SET_UP, ""]
+    lines += USE_CASES
     if everything:
         lines += ADVANCED
-    return "\n".join([*lines, "", next_line(result)])
+    return "\n".join([*lines, "", STATUS_LAST])
 
 
 def check_passes(check: dict[str, Any], message: str) -> bool:
@@ -306,26 +307,26 @@ class SkillTextAC01Test(unittest.TestCase):
         self.assertLessEqual(len(str(fields["description"])), 1024)
         self.assertFalse(is_internal(text))
 
-    def test_SKILL_HELP_AC01_asks_the_cli_once_without_id(self) -> None:
-        # SKILL-HELP-AC01: one `specone next --json` call covers both branches; the
-        # shared blocks are there and the finish-command block is not (PLUGIN-BASE).
+    def test_SKILL_HELP_AC01_runs_no_next_and_keeps_shared_blocks(self) -> None:
+        # SKILL-HELP-AC01 (amended by WAIVE-ONE-AC06): help runs no `specone next`
+        # and writes no `Next:` line; the shared blocks are there and the
+        # finish-command block is not (PLUGIN-BASE).
         flat = normalize(skill_text())
-        self.assertIn("Run `specone next --json` once, with no spec ID.", flat)
+        self.assertIn("Never run `specone next` here, and write no `Next:` line.", flat)
+        self.assertNotIn("Run `specone next", flat)
         blocks = shared_blocks()
         for name in ("find-cli", "python-check", "secret-files"):
             with self.subTest(block=name):
                 self.assertIn(blocks[name], flat)
         self.assertNotIn(blocks["finish-command"], flat)
 
-    def test_SKILL_HELP_AC01_not_set_up_is_two_sentences_and_init_only(self) -> None:
-        # SKILL-HELP-AC01: action init (or no CLI at either path): the two sentences
-        # naming the proof layer, then /specone:spec (it sets up on first use),
-        # nothing else, even with `all`.
+    def test_SKILL_HELP_AC01_not_set_up_is_two_sentences_then_commands(self) -> None:
+        # SKILL-HELP-AC01 (amended by WAIVE-ONE-AC06): not set up: the two sentences
+        # naming the proof layer and that /specone:spec sets it up, then the commands.
         flat = normalize(skill_text())
         for needle in (
-            # v0.31: only when really not set up; a stack.md init step is normal.
-            "Only when specone is really not set up (neither CLI path exists",
-            "write exactly these lines and nothing else, even when the user asked for `all`",
+            "Only when specone is not set up (neither CLI path exists",
+            "then go on with step 2",
             *NOT_SET_UP,
         ):
             with self.subTest(needle=needle):
@@ -334,21 +335,13 @@ class SkillTextAC01Test(unittest.TestCase):
         self.assertEqual(len(sentences), 2)
         self.assertIn("proof layer for spec-driven development", sentences[0])
 
-    def test_SKILL_HELP_AC01_line_one_template_and_no_heading(self) -> None:
-        # SKILL-HELP-AC01, COMMAND-CONSISTENCY-AC01: line 1 is the reason from specone
-        # next, word for word, with no heading or greeting before it.
+    def test_SKILL_HELP_AC01_no_heading_and_status_last(self) -> None:
+        # SKILL-HELP-AC01 (amended by WAIVE-ONE-AC06): no heading or greeting first;
+        # no step to take now; the last line points to `/specone:status`.
         flat = normalize(skill_text())
-        self.assertIn(LINE_ONE, flat)
-        self.assertIn("else its `command` (with the rewrite above).", flat)
         self.assertIn("no heading or greeting before line 1", flat)
-
-    def test_SKILL_HELP_AC01_error_branch_never_guesses(self) -> None:
-        # SKILL-HELP-AC01: specone next exit 1 or 2: show the specone.error/1 message and
-        # the fix it names, then stop.
-        flat = normalize(skill_text())
-        for needle in ("exits 1 or 2", "`specone.error/1`", "Never guess a step."):
-            with self.subTest(needle=needle):
-                self.assertIn(needle, flat)
+        self.assertIn("Name no step to take now", flat)
+        self.assertIn("See what to do next: `/specone:status`", flat)
 
     def test_SKILL_HELP_AC01_portable_rule_in_skill_and_copy(self) -> None:
         # SKILL-HELP-AC01: the copy named specone-help writes commands as specone-<name>;
@@ -372,9 +365,11 @@ class CliContractAC01Test(TempMixin):
         self.assertFalse((proj / ".specone").exists())
         for everything in (False, True):
             out = help_output(data, everything=everything)
-            # COMMAND-CONSISTENCY-AC01: also named on the closing `Next:` line.
-            self.assertEqual(set(re.findall(r"/specone:[a-z-]+", out)), {"/specone:spec"})
-            self.assertTrue(out.endswith("\nNext: `/specone:spec <idea>`"), out)
+            # WAIVE-ONE-AC06: the explanation, then the commands; no `Next:` line.
+            self.assertTrue(out.startswith(NOT_SET_UP[0]), out)
+            self.assertIn("/specone:spec <idea>", out)
+            self.assertNotIn("Next:", out)
+            self.assertTrue(out.endswith("\n" + STATUS_LAST), out)
 
     def test_SKILL_HELP_AC01_waiting_approval_is_line_one(self) -> None:
         # SKILL-HELP-AC01: a spec in spec_review: line 1 names the review step (since
@@ -532,11 +527,14 @@ class EvalScenariosTest(unittest.TestCase):
         self.assertEqual(covered, set(spec_ac_ids()))
 
     def test_SKILL_HELP_AC01_not_initialized_checks(self) -> None:
-        # SKILL-HELP-AC01: proof layer named, at most two sentences before /specone:init,
-        # specone next called; the skill's own output passes and bad ones fail.
+        # SKILL-HELP-AC01 (amended by WAIVE-ONE-AC06): proof layer named, at most two
+        # sentences before /specone:spec, specone next never called; the skill's own
+        # output passes and bad ones fail.
         scenario = scenarios()["01-not-initialized"]
-        calls = [c["match"] for c in scenario["checks"] if c["kind"] == "tool_call"]
-        self.assertTrue(any(re.search(m, '".specone/bin/specone" next --json') for m in calls))
+        calls = [c for c in scenario["checks"] if c["kind"] == "tool_call"]
+        self.assertTrue(
+            any(c.get("max") == 0 and re.search(c["match"], "specone next --json") for c in calls)
+        )
         checks = transcript_checks(scenario, 1)
         good = help_output({"action": "init"}, everything=False)
         self.assertTrue(all(check_passes(c, good) for c in checks), good)
@@ -550,17 +548,16 @@ class EvalScenariosTest(unittest.TestCase):
                 self.assertFalse(all(check_passes(c, message) for c in checks))
 
     def test_SKILL_HELP_AC01_first_line_scenarios(self) -> None:
-        # SKILL-HELP-AC01: 02 checks line 1 against specone next and asks nothing; 04 is
-        # the returning user whose line 1 continues the build of TODO-IMPORTANT.
+        # SKILL-HELP-AC01 (amended by WAIVE-ONE-AC06): 02 and 04 (a spec waiting, a
+        # returning user) run no specone next, show no Next line and end with status.
         found = scenarios()
         second, fourth = found["02-first-line-next"], found["04-returning-user"]
         for scenario in (second, fourth):
             with self.subTest(scenario=scenario["name"]):
                 kinds = [c["kind"] for c in scenario["checks"]]
-                self.assertIn("next_step", kinds)
-                step = next(c for c in scenario["checks"] if c["kind"] == "next_step")
-                # COMMAND-CONSISTENCY-AC01: the step is on the last line now.
-                self.assertEqual(step["position"], "last")
+                self.assertNotIn("next_step", kinds)
+                patterns = [c.get("not_match", "") for c in scenario["checks"]]
+                self.assertIn("(?m)^\\s*Next:", patterns)
                 self.assertIn("todo-important-spec", scenario["setup"]["seeds"])
         self.assertEqual(
             fourth["setup"]["states"],
@@ -616,8 +613,13 @@ class EvalScenariosTest(unittest.TestCase):
         self.assertIn("submodule add -q -b dist {specone_git_url} tools/specone", commands)
         self.assertIn("tools/specone/specone init --tools claude --json", commands)
         self.assertEqual(scenario["user_script"]["say"], ["/specone-help", "/specone-help all"])
-        calls = [c["match"] for c in scenario["checks"] if c["kind"] == "tool_call"]
-        self.assertTrue(any(re.search(m, ".specone/bin/specone next --json") for m in calls))
+        calls = [c for c in scenario["checks"] if c["kind"] == "tool_call"]
+        self.assertTrue(
+            any(
+                c.get("max") == 0 and re.search(c["match"], ".specone/bin/specone next --json")
+                for c in calls
+            )
+        )
         absent = [c for c in scenario["checks"] if c["kind"] == "file_not_contains"]
         self.assertEqual([c["path"] for c in absent], [".specone/bin/specone"])
         self.assertTrue(re.search(absent[0]["pattern"], 'TARGET = "/home/x/specone"\n'))

@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/rmtree-swallows-errors"
+            },
+            {
+              "id": "spec-compliance/signal-window-leaves-folder"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/signal-window-leaves-folder",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The INT/TERM handlers are installed only after mkdtemp and put back before shutil.rmtree, so an INT or TERM in either window kills the process with the default action and leaves the temporary folder, against the Constraint that only SIGKILL can leave it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/coverage_run.py"
+                },
+                "region": {
+                  "startLine": 151
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "signal-window-leaves-folder",
+            "file": "scripts/coverage_run.py",
+            "line": 151,
+            "ac": "PARALLEL-CHECK-AC03",
+            "summary": "The INT/TERM handlers are installed only after mkdtemp and put back before shutil.rmtree, so an INT or TERM in either window kills the process with the default action and leaves the temporary folder, against the Constraint that only SIGKILL can leave it.",
+            "evidence": "mkdtemp runs before `old = {s: signal.signal(s, _interrupt) ...}`; finally restores handlers then calls shutil.rmtree.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T14:41:13Z",
+            "fixed_at": "2026-12-22T14:57:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f81101d3a399e9dfbe0cc0290b71499badbf8f46",
+              "at": "2026-12-22T14:57:13Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b9d36209343b695e7e5a54b014d76da9f47035857e83a6d229cf2fe1dad42d61"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/rmtree-swallows-errors",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "shutil.rmtree(folder, ignore_errors=True) hides a failed clean-up with no message, against the convention 'Never swallow an error silently.'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "scripts/coverage_run.py"
+                },
+                "region": {
+                  "startLine": 153
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "rmtree-swallows-errors",
+            "file": "scripts/coverage_run.py",
+            "line": 153,
+            "ac": "PARALLEL-CHECK-AC03",
+            "summary": "shutil.rmtree(folder, ignore_errors=True) hides a failed clean-up with no message, against the convention 'Never swallow an error silently.'",
+            "evidence": "scripts/coverage_run.py:153 `shutil.rmtree(folder, ignore_errors=True)`; .specone/knowledge/common/conventions.md:7",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T14:41:13Z",
+            "fixed_at": "2026-12-22T14:57:13Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f81101d3a399e9dfbe0cc0290b71499badbf8f46",
+              "at": "2026-12-22T14:57:13Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "b9d36209343b695e7e5a54b014d76da9f47035857e83a6d229cf2fe1dad42d61"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "PARALLEL-CHECK",
+        "last_review": {
+          "commit": "250386ef75a7a73c2f891f83d92d01a7ae815962",
+          "spec_sha256": "1f63371081a972fffca6eeca3017524534e8a1251eb41062d360e4ef7405b3dc",
+          "ac_sha256": "b1216d534c7c6a35de7b1a010df5bd4df978a69d2fc15458351a68784ecd19da",
+          "at": "2026-12-24T03:59:25Z",
+          "lenses": {
+            "security": "250386ef75a7a73c2f891f83d92d01a7ae815962",
+            "spec-compliance": "250386ef75a7a73c2f891f83d92d01a7ae815962"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.2": "7cc9537e892a7480c61a2012518cdeb94abc3720"
+          }
+        }
+      }
+    }
+  ]
+}

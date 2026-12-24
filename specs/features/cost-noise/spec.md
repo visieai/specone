@@ -58,16 +58,16 @@ it needs, stops at a budget, and reports what each run cost.
 
 - **Given** a `budget-usd` and a `max-input-tokens` limit
 - **When** the next LLM call is about to be made
-- **Then** its worst-case cost is computed as input tokens (counted before the call) × input price + `max_tokens` × output price, where every call sets `max_tokens` (its output cap)
+- **Then** its worst-case cost is computed as input tokens (counted before the call, scaled up by the largest ratio of reported to counted input tokens seen so far) × the highest input price (base or cache-write) + `max_tokens` × output price, where every call sets `max_tokens` (its output cap)
 - **And** the call is made only if cost spent so far + that worst-case cost ≤ `budget-usd`, and input tokens sent so far + its input tokens ≤ `max-input-tokens`; otherwise it is not made and the review is posted as partial, with a note listing the ACs that were not reviewed
-- **And** so the run's reported cost never exceeds `budget-usd`; for a model missing from the price table only `max-input-tokens` is enforced, and the summary says so
+- **And** so the run's reported cost never exceeds `budget-usd`, except with `llm-provider: openai`, whose input count is an estimate (REVIEW-HARDEN-AC05), so a run may pass either limit by at most one call; for a model missing from the price table only `max-input-tokens` is enforced, and the summary says so
 
 ### COST-NOISE-AC05: Only what is needed goes to the AI
 
 - **Given** a touched AC
 - **When** its prompt is built
-- **Then** the prompt holds only that AC's text, its changed hunks, its linked tests and the stack summary from specone, never whole unrelated files
-- **And** the same stable prefix (instructions and spec text) is sent first, so provider prompt caching can apply
+- **Then** the prompt holds only that AC's text, its spec's changed hunks, its linked tests and the stack summary from specone, never whole unrelated files
+- **And** the same stable prefix (instructions, the spec text and the spec's changed hunks) is sent first, so provider prompt caching can apply
 
 ### COST-NOISE-AC06: Cost reported
 
@@ -98,3 +98,5 @@ it needs, stops at a budget, and reports what each run cost.
 - 2026-12-02: Moved from the fspec-review repo into this repo as `review/` ([D0038](../../../docs/decisions/0038-review-is-free-and-in-specone.md)); front matter paths now start with `review/`; "decision 000N" here means [`docs/decisions/review/`](../../../docs/decisions/review/). ACs unchanged.
 - 2026-12-02: Renamed fspec to specone (D0037), name only.
 - 2026-12-21: Changed by REVIEW-HARDEN ([D0056](../../../docs/decisions/0056-v030-owner-choices.md) item 5): the stable prefix (AC05) is now the instructions, the spec text and the spec's changed hunks; with `llm-provider: openai` the input count for AC04 is an estimate (bytes divided by 3), so a run may pass a limit by at most one call. AC text unchanged.
+- 2026-12-23: AC04 updated to today's behavior before baseline approval: the worst case uses the highest input price and the largest reported-to-counted input ratio seen, and with `llm-provider: openai` a run may pass a limit by at most one call (REVIEW-HARDEN-AC05).
+- 2026-12-23: AC05 updated to today's behavior before baseline approval: the stable prefix holds the spec's changed hunks too (REVIEW-HARDEN-AC04).

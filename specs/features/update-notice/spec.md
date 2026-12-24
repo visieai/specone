@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [CLI-CONTEXT, COMMAND-CONSISTENCY]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # specone tells the user when a newer release is out
@@ -50,7 +50,7 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - **When** `specone next` runs
 - **Then** its JSON has `update` = `{"current", "latest", "text"}`, and its text output shows `text` as one line directly above the next step; `action`, `command`, `cli_command`, `owner_command` and `reason` are unchanged
 - **And** `update` is null when the latest tag is equal or lower, when either version is not three numbers (a `-rc` tag or a dev build), or when the cache is unreadable or dated in the future (such a cache counts as missing)
-- **And** help, status and the spec skill's Finish show `update.text` as the line directly before the `Next:` line when it is set; help's first line stays the reason, and the `Next:` line stays the real next step
+- **And** status and the spec skill's Finish show `update.text` as the line directly before the `Next:` line when it is set, and the `Next:` line stays the real next step; help lists commands only and does not run `specone next` (WAIVE-ONE-AC06)
 
 ### UPDATE-NOTICE-AC04: The update command fits the install
 
@@ -76,3 +76,6 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - 2026-12-22: Created (owner: check GitHub once a day, show in next and help, per-install command; in v0.31).
 - 2026-12-22: AC04 amended (final check): plugin found as init finds it, `#dist` installs update with `claude plugin update`, the submodule path comes from .gitmodules and init runs through the launcher.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-update-notice.md.
+- 2026-12-23: UPDATE-NOTICE-AC03 amended: help no longer shows the notice, since it lists commands only (WAIVE-ONE-AC06).
+- 2026-12-23: UPDATE-NOTICE-AC03 amended: v0.32 next-step check (2026-12-23): AC follows WAIVE-ONE; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-update-notice.md.

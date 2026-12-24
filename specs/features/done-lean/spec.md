@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/workflow.py, plugin/skills/verify/SKILL.md, plugin
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [VERIFY-CHECK, HARDENING, SKILL-DONE]
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-24
 ---
 
 # The done step needs no second review and verify runs tests once
@@ -67,8 +67,9 @@ removes both repeats without weakening the proof.
 - **And** `specone testrun <id> --phase verify --cmd "<test>" --skip-proven`
   exits 0 without running the command and records nothing when such a run
   exists, printing `skipped: "proven"` and the proving run as `proof`; with
-  no such run it runs the command as without the flag; with a phase other
-  than `verify` it is a usage error (exit 2)
+  no such run it runs the command as without the flag; with `--phase green`
+  it works as GREEN-ONCE-AC01 says; with `--phase red` it is a usage error
+  (exit 2)
 
 ## Constraints and non-goals
 
@@ -95,3 +96,10 @@ removes both repeats without weakening the proof.
   and window, skip output, Glossary, Constraints.
 - 2026-12-14: Done (full lane); change note changes/2026-12-14-done-lean.md.
 - 2026-12-22: Amended by FLOW-TRIM-AC04: `testrun --skip-proven` reuses a proven run also when the app sets no `check`; the proof rules stay. AC text unchanged.
+- 2026-12-22: Amended by VERIFY-ONCE: AC02 `testrun --skip-proven` records a `proven_by` verify run when the proof comes from another spec's clean run of the same command and `cwd` at HEAD (owner approval of VERIFY-ONCE, D0034). AC text unchanged.
+- 2026-12-22: Amended by DONE-SHARED-FILES: DONE-LEAN-AC01: shared batch files (`docs/PROGRESS.md`, any spec's `pr.md`, `changes/*.md`, state and metrics, another spec's `spec.md` with unchanged AC and test-field hashes) keep the verify run and end review at HEAD; this replaces the Constraint "only the files the done step itself writes are exempt" (owner approval of DONE-SHARED-FILES, D0034). AC text unchanged.
+- 2026-12-22: Amended by REVIEW-REUSE: AC01's end review counts at HEAD also when no file changed since each lens's commit is under the spec's `code`, `tests` or folder (owner approval of REVIEW-REUSE, D0034). AC text unchanged.
+- 2026-12-22: Changed by DONE-SHARED-FILES (owner decision 2026-12-22): DONE-LEAN-AC01: `docs/PROGRESS.md` is no longer a shared file, and shared batch files keep only the verify run at HEAD; the end review follows REVIEW-REUSE-AC03. AC text unchanged.
+- 2026-12-23: To be amended by GREEN-ONCE (GREEN-ONCE-AC01): DONE-LEAN-AC02's `--skip-proven` also works with `--phase green`. Applies only through `specone amend` after the owner approves GREEN-ONCE; AC text unchanged now.
+- 2026-12-23: Amended by GREEN-ONCE (GREEN-ONCE-AC01): AC02's `--skip-proven` works with `--phase green` as GREEN-ONCE-AC01 says; only `--phase red` stays a usage error (owner approval of GREEN-ONCE, D0034).
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-done-lean.md.

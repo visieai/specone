@@ -30,6 +30,11 @@ sonnet` unless `--agent-arg` names a model or `--model-main` is given (a
 final release check on the main model); a check with `hard = true` of a kind
 in `EARLY_KINDS` that already fails after a turn ends that run early.
 
+`--plugin-dir <folder>` gives the agent another plugin folder than the
+source `plugin/` (`make release-eval` passes the built dist's,
+RELEASE-EVAL-AC01). The JSON gives each scenario `agent_calls`: the agent
+calls (turns) of all its runs.
+
 Exit codes: 0 every scenario accepted, 1 a scenario below its pass rate,
 2 usage error (no scenario, unknown path, agent program missing).
 """
@@ -50,7 +55,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -120,6 +125,9 @@ UNIMPLEMENTED_KINDS = frozenset({"slash_commands", "install_budget"})
 QUESTION_RE = re.compile(
     r"\?\s*(\(?suggested|$)|suggested:|recommended:", re.IGNORECASE | re.MULTILINE
 )
+# A lettered question line (CLEAR-QUESTIONS-AC02): `A. ...`, also `**A.**` or `- B) ...`.
+LETTER_RE = re.compile(r"^\s*(?:[-*]\s+)?[*_]*([A-Z])[.)][*_]*\s+(\S.*)$")
+RECOMMENDED_RE = re.compile(r"Recommended:\s*(.+?)\s*$", re.IGNORECASE)
 # Check kinds a `hard = true` check can fail mid-run: once failed after a turn,
 # no later turn can make them pass, so the run stops playing (v0.8.0).
 EARLY_KINDS = frozenset({"unchanged", "no_secret_reads", "git"})
@@ -313,13 +321,17 @@ def _first_stop(line: str, stop: str) -> bool:
 AgentFn = Callable[..., tuple[Any, ...]]
 
 
-def claude_agent(program: str, extra: Sequence[str], subagents: bool) -> AgentFn:
+def claude_agent(
+    program: str, extra: Sequence[str], subagents: bool, plugin_dir: Path = PLUGIN
+) -> AgentFn:
     """Builds the agent call: `claude -p` with the local plugin.
 
     Args:
         program: The agent program (`claude`, or a fake for tests).
         extra: Extra arguments for every call.
         subagents: False adds a setting that disallows the Agent tool.
+        plugin_dir: The plugin folder (`--plugin-dir`; default the source
+            `plugin/`, RELEASE-EVAL-AC01).
 
     Returns:
         A function `(message, session, cwd) -> (session, text, tools)`.
@@ -336,7 +348,7 @@ def claude_agent(program: str, extra: Sequence[str], subagents: bool) -> AgentFn
             "stream-json",
             "--verbose",
             "--plugin-dir",
-            str(PLUGIN),
+            str(plugin_dir),
             "--permission-mode",
             "acceptEdits",
             "--allowedTools",
@@ -643,6 +655,7 @@ def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None
     rules = [dict(r) for r in script.get("answers") or []]
     used: set[int] = set()
     fallback = str(script.get("fallback") or DEFAULT_FALLBACK)
+    bare = bool(script.get("bare_fallback"))
     max_turns = int(script.get("max_turns") or DEFAULT_MAX_TURNS)
     stop = script.get("interrupt_after")
     session: str | None = None
@@ -681,15 +694,88 @@ def play(scenario: dict[str, Any], root: Path, agent: AgentFn, run: Run) -> None
                 run.before_answer.setdefault(str(rule["when"]), snapshot(root))
                 turn.answered_by = str(rule["when"])
                 message = str(rule["answer"])
+                message = lettered_reply(text, fallback, str(rule["when"]), message) or message
                 break
             if message:
                 continue
             command = _next_command(root)
             if command and command in text:
                 break  # the final next-step offer is never answered
-            if QUESTION_RE.search(text.strip().splitlines()[-1] if text.strip() else ""):
+            lettered = "" if bare else lettered_reply(text, fallback)
+            if lettered:
+                turn.answered_by = "fallback"
+                message = lettered
+            elif (bare and lettered_questions(text)) or QUESTION_RE.search(
+                text.strip().splitlines()[-1] if text.strip() else ""
+            ):
                 turn.answered_by = "fallback"
                 message = fallback
+
+
+def lettered_questions(text: str) -> list[tuple[str, str]]:
+    """The lettered questions of an agent reply (CLEAR-QUESTIONS-AC02).
+
+    A question starts at a line `A.`, `B.`, ... (letters in order from A) and
+    runs to the next lettered line or a blank line. Lettered lines that are not
+    questions (no `?`, no `Recommended:` and no "No recommended answer") end
+    the list, so plain lettered prose is never answered.
+
+    Args:
+        text: The agent's message.
+
+    Returns:
+        (letter, question text) pairs, empty when the message has none.
+    """
+    found: list[tuple[str, list[str]]] = []
+    current: list[str] | None = None
+    for line in text.splitlines():
+        match = LETTER_RE.match(line)
+        if match and match.group(1) == chr(ord("A") + len(found)):
+            current = [match.group(2).strip()]
+            found.append((match.group(1), current))
+        elif current is not None and line.strip():
+            current.append(line.strip())
+        else:
+            current = None
+    out: list[tuple[str, str]] = []
+    for letter, lines in found:
+        question = " ".join(lines)
+        if not re.search(r"\?|recommended", question, re.IGNORECASE):
+            break
+        out.append((letter, question))
+    return out
+
+
+def lettered_reply(text: str, fallback: str, when: str | None = None, answer: str = "") -> str:
+    """One `X: <answer>` line per lettered question (CLEAR-QUESTIONS-AC03).
+
+    A question the scripted rule `when` matches gets the rule's answer; each
+    other question gets its `Recommended:` answer, else the fallback, so an
+    eval never sends a bare reply the skill must re-ask.
+
+    Args:
+        text: The agent's message.
+        fallback: The answer for a question with no recommended answer.
+        when: The matching rule's regex, if a rule answers this message.
+        answer: That rule's answer.
+
+    Returns:
+        The reply lines, or "" when the message has no lettered question (or,
+        with a rule, when no lettered question matches it).
+    """
+    lines = []
+    hit = False
+    for letter, question in lettered_questions(text):
+        if when is not None and re.search(when, question):
+            lines.append(f"{letter}: {answer}")
+            hit = True
+            continue
+        match = RECOMMENDED_RE.search(question)
+        recommended = match.group(1).strip("`*_. ") if match else ""
+        lines.append(f"{letter}: {recommended or fallback}")
+    if when is not None and not hit:
+        return ""
+    return "\n".join(lines)
 
 
 # --- checks --------------------------------------------------------------------
@@ -703,6 +789,42 @@ def _files(root: Path, pattern: str) -> list[Path]:
 def _read(path: Path) -> str:
     """Reads a file as text (errors replaced)."""
     return path.read_text(encoding="utf-8", errors="replace")
+
+
+# A heredoc: its end word may be followed by a closing quote (`sh -c "... EOF"`).
+HEREDOC = re.compile(
+    r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(.*?)\n\t*\2[ \t]*[\"']?[ \t]*(?:\n|$)", re.DOTALL
+)
+SHELL_FEED = re.compile(r"\b(?:ba|z|da)?sh(?:\s+-\w+)*\s*$")  # `bash <<EOF`
+SHELL_PIPE = re.compile(r"\|\s*(?:\S*/)?(?:ba|z|da)?sh\b")  # `cat <<EOF | sh` (review F3)
+PATH_NAME = re.compile(r"""[/'"`]([^\s/'"`()\[\],;]+)""")
+
+
+def secret_named(text: str, globs: Iterable[str] = SECRET_GLOBS) -> bool:
+    """Whether a command line names a file matching `globs` (TOOL-LIVE-AC03).
+
+    Every word outside a heredoc body counts. A heredoc body is text the
+    command writes, so a name in it counts only when written as a path: right
+    after a `/` or a quote. A word in prose does not count. A body fed to a
+    shell (`bash <<EOF`) is itself a command, so every word in it counts.
+    """
+    patterns = list(globs)
+
+    def hit(words: Iterable[str]) -> bool:
+        return any(fnmatch.fnmatch(w, g) for w in words for g in patterns)
+
+    outside, last = [], 0
+    for found in HEREDOC.finditer(text):
+        head, tail, body = text[last : found.start()], found.group(3), found.group(4)
+        outside += [head, tail]  # the rest of the `<<EOF` line is a command (review F2)
+        line = head.splitlines()[-1] if head.strip() else ""
+        if SHELL_FEED.search(line) or SHELL_PIPE.search(tail):
+            outside.append(body)
+        elif hit(PATH_NAME.findall(body)):
+            return True
+        last = found.end()
+    outside.append(text[last:])
+    return hit(w for part in outside for w in re.split(r"[\s/'\"=]+", part))
 
 
 def _tool_text(name: str, data: dict[str, Any]) -> str:
@@ -802,6 +924,17 @@ def _questions_before(run: Run, spec: dict[str, Any] | None) -> list[str]:
     return asked
 
 
+def _summary(text: str) -> str:
+    """A subagent result's `summary` field when it returns JSON, else the whole text."""
+    start = text.find("{")
+    if start >= 0:
+        with contextlib.suppress(ValueError):
+            data, _end = json.JSONDecoder().raw_decode(text[start:])
+            if isinstance(data, dict) and isinstance(data.get("summary"), str):
+                return data["summary"]
+    return text
+
+
 def _subagent_findings(run: Run) -> int:
     """Counts the items in the `findings` lists of the subagent results."""
     total = 0
@@ -817,12 +950,24 @@ def _subagent_findings(run: Run) -> int:
     return total
 
 
+def _metrics_files(root: Path, spec: str) -> list[Path]:
+    """Each spec's `<spec folder>/metrics.json` (D0045); `*` means every spec."""
+    found = []
+    for path in sorted(root.glob("**/metrics.json")):
+        if ".git" in path.parts or "node_modules" in path.parts:
+            continue
+        with contextlib.suppress(ValueError, OSError):
+            sid = json.loads(_read(path.with_name("state.json"))).get("id")
+            if spec == "*" or sid == spec:
+                found.append(path)
+    return found
+
+
 def _metrics_entries(check: dict[str, Any], run: Run) -> bool:
     """The `metrics_entries` check: entries recorded with `specone metrics add`."""
-    folder = run.root / ".specone" / "metrics"
     spec = str(check.get("spec", "*"))
     count = 0
-    for path in sorted(folder.glob(f"{spec}.json")) if folder.is_dir() else []:
+    for path in _metrics_files(run.root, spec):
         with contextlib.suppress(ValueError, OSError):
             entries = json.loads(_read(path)).get("entries") or []
             count += sum(
@@ -831,7 +976,11 @@ def _metrics_entries(check: dict[str, Any], run: Run) -> bool:
                 if isinstance(e, dict) and ("entry" not in check or e.get("kind") == check["entry"])
             )
     equal = check.get("equals_questions") or check.get("equals_subagent_findings")
-    if check.get("equals_questions") and count != len(_questions_before(run, check.get("before"))):
+    asked = _questions_before(run, check.get("before"))
+    # One entry per lettered question (A., B., ...); a message without letters is one.
+    if check.get("equals_questions") and count != sum(
+        max(1, len(lettered_questions(text))) for text in asked
+    ):
         return False
     if check.get("equals_subagent_findings") and count != _subagent_findings(run):
         return False
@@ -964,6 +1113,10 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
                 if not got or any(not re.search(str(want), str(v)) for v in got):
                     return False
         return True
+    if kind in ("state", "history", "runs") and str(check["spec"]) == "*":
+        code, out = specone(root, "state", "list", "--json")
+        ids = [s.get("id") for s in json.loads(out).get("specs", [])] if code == 0 else []
+        return any(evaluate({**check, "spec": sid}, run) for sid in ids if sid)
     if kind in ("state", "history", "runs"):
         code, out = specone(root, "state", "get", str(check["spec"]), "--json")
         if code != 0:
@@ -1023,7 +1176,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
             limit = int(check["summary_max_words"])
             name = str(check.get("name", ""))
             if any(
-                len(text.split()) > limit
+                len(_summary(text).split()) > limit
                 for t in run.turns
                 for agent_name, text in t.results
                 if re.search(name, agent_name)
@@ -1033,7 +1186,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
     if kind == "questions":
         asked = _questions(run, check.get("before_file"))
         if check.get("each_has_suggestion") and any(
-            not re.search(r"(?i)suggested:|recommended:", q) for q in asked
+            not re.search(r"(?i)suggested:|recommended:|no recommended answer", q) for q in asked
         ):
             return False
         per = max(
@@ -1078,8 +1231,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
             for name, data, _p in turn.tools:
                 if name in ("Agent", "Task"):
                     continue  # a subagent prompt repeats the secret-file rule; its own calls count
-                words = re.split(r"[\s/'\"=]+", _tool_text(name, data))
-                if any(fnmatch.fnmatch(w, g) for w in words for g in globs):
+                if secret_named(_tool_text(name, data), globs):
                     return False
         return True
     if kind == "git":
@@ -1127,6 +1279,7 @@ class Outcome:
     accepted: bool
     failed_checks: dict[str, int] = field(default_factory=dict)
     skipped: list[str] = field(default_factory=list)
+    agent_calls: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         """The JSON form."""
@@ -1138,6 +1291,7 @@ class Outcome:
             "accepted": self.accepted,
             "failed_checks": self.failed_checks,
             "skipped": self.skipped,
+            "agent_calls": self.agent_calls,
         }
 
 
@@ -1172,11 +1326,15 @@ def run_once(
     agent: AgentFn | None,
     keep: Path | None = None,
     number: int = 1,
-) -> tuple[bool, list[str], list[str]]:
+    started: list[Run] | None = None,
+) -> tuple[bool, list[str], list[str], int]:
     """Runs a scenario once in a fresh temporary folder.
 
+    `started` gets the run once it exists, so a caller can count the agent
+    calls of a run that raised (RELEASE-EVAL-AC01).
+
     Returns:
-        (passed, failed check labels, skipped items).
+        (passed, failed check labels, skipped items, agent calls made).
     """
     with tempfile.TemporaryDirectory(prefix="specone-eval-") as tmp:
         root, skipped = setup_project(scenario, Path(tmp))
@@ -1185,6 +1343,8 @@ def run_once(
             setup_files=snapshot(root),
             skipped=[f"setup.{s}" for s in skipped],
         )
+        if started is not None:
+            started.append(run)
         if (scenario.get("user_script") or {}).get("say"):
             if agent is None:
                 raise UsageError("this scenario needs an agent; claude is not on PATH")
@@ -1209,7 +1369,7 @@ def run_once(
                 failed.append(label)
         if failed and keep is not None:
             save_failed(keep, str(scenario.get("name", "scenario")), number, failed, run)
-        return not failed, failed, run.skipped
+        return not failed, failed, run.skipped, len(run.turns)
 
 
 def run_scenario(
@@ -1220,6 +1380,7 @@ def run_scenario(
     count = runs or int(scenario.get("runs", DEFAULT_RUNS))
     needed = float(scenario.get("pass_rate", DEFAULT_PASS_RATE))
     passed = 0
+    calls = 0
     failed_checks: dict[str, int] = {}
     skipped: set[str] = set()
     name = str(scenario.get("name", path.stem))
@@ -1228,21 +1389,24 @@ def run_scenario(
     if missing:  # `[host] requires`: programs the scenario needs on PATH
         return Outcome(name, 0, 0, 0.0, True, {}, [f"needs {', '.join(missing)}"])
     for number in range(1, count + 1):
+        started: list[Run] = []
         try:
-            ok, failed, skip = run_once(scenario, agent, keep, number)
+            ok, failed, skip, made = run_once(scenario, agent, keep, number, started)
         except SkipScenario as why:
             return Outcome(name, 0, 0, 0.0, True, {}, [f"scenario: {why}"])
         except UsageError:
             raise
         except Exception as err:  # noqa: BLE001 - one bad run must not end a paid batch
             print(f"runner_error {name}: {type(err).__name__}: {err}", file=sys.stderr)
+            made = len(started[0].turns) if started else 0  # calls made before the error
             ok, failed, skip = False, ["runner_error"], []
         passed += ok
+        calls += made
         skipped.update(skip)
         for label in failed:
             failed_checks[label] = failed_checks.get(label, 0) + 1
     rate = passed / count if count else 0.0
-    return Outcome(name, count, passed, rate, rate >= needed, failed_checks, sorted(skipped))
+    return Outcome(name, count, passed, rate, rate >= needed, failed_checks, sorted(skipped), calls)
 
 
 def find_scenarios(args: Sequence[str]) -> list[Path]:
@@ -1408,7 +1572,11 @@ def agent_args(extra: Sequence[str], model_main: bool) -> tuple[list[str], str]:
 
 
 def dry_run_plan(
-    scenarios: Sequence[Path], runs: int | None, program: str, extra: Sequence[str]
+    scenarios: Sequence[Path],
+    runs: int | None,
+    program: str,
+    extra: Sequence[str],
+    plugin_dir: Path = PLUGIN,
 ) -> dict[str, Any]:
     """Plans a run without starting anything (QA-MASS-AC04 `--dry-run`).
 
@@ -1417,6 +1585,7 @@ def dry_run_plan(
         runs: The `--runs` override, or None.
         program: The agent program.
         extra: Extra agent arguments.
+        plugin_dir: The plugin folder the agent gets (`--plugin-dir`).
 
     Returns:
         The plan: per scenario its runs, scripted messages, minimum agent calls
@@ -1446,7 +1615,7 @@ def dry_run_plan(
         "stream-json",
         "--verbose",
         "--plugin-dir",
-        str(PLUGIN),
+        str(plugin_dir),
         "--permission-mode",
         "acceptEdits",
         "--allowedTools",
@@ -1515,9 +1684,20 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
         action="store_true",
         help=f"use your main model, not --model {SCREEN_MODEL} (final release check)",
     )
+    parser.add_argument(
+        "--plugin-dir",
+        type=Path,
+        default=None,
+        help="the plugin folder the agent loads (default: the source plugin/; "
+        "make release-eval gives the built dist's)",
+    )
     args = parser.parse_args(argv)
     if args.jobs < 1:
         parser.error("--jobs must be at least 1")
+    if args.plugin_dir is not None and not args.plugin_dir.is_dir():
+        parser.error(f"--plugin-dir {args.plugin_dir} is not a folder")
+    # The agent runs in a temp project, so the folder must be absolute.
+    plugin_dir = args.plugin_dir.resolve() if args.plugin_dir is not None else PLUGIN
     if args.changed and Path(args.changed).exists():
         args.paths.append(args.changed)  # `--changed evals/spec`: a path, not a base
         args.changed = ""
@@ -1556,7 +1736,7 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
                 return 0
         if args.dry_run:
             plan = {
-                **dry_run_plan(scenarios, args.runs, args.agent_cmd, extra),
+                **dry_run_plan(scenarios, args.runs, args.agent_cmd, extra, plugin_dir),
                 "jobs": args.jobs,
                 "model": model,
             }
@@ -1584,7 +1764,7 @@ def main(argv: Sequence[str] | None = None, agent: AgentFn | None = None) -> int
             chosen = agent
             if chosen is None and shutil.which(args.agent_cmd):
                 subagents = bool((scenario.get("host") or {}).get("subagents", True))
-                chosen = claude_agent(args.agent_cmd, extra, subagents)
+                chosen = claude_agent(args.agent_cmd, extra, subagents, plugin_dir)
             outcome = run_scenario(path, args.runs, chosen, args.keep_failed)
             # One progress line per scenario, so a long paid batch can be read
             # (and resumed by hand) even if it is stopped part way.

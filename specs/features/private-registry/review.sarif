@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.30.0",
+          "version": "0.31.0",
           "rules": [
             {
               "id": "security/alias-key-hides-public-twin"
@@ -43,6 +43,9 @@
             },
             {
               "id": "spec-compliance/alias-twin-marked-direct"
+            },
+            {
+              "id": "spec-compliance/amended-clauses-cite-other-spec"
             },
             {
               "id": "spec-compliance/audit-non-table-accepted"
@@ -86,7 +89,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/lock-of-duplicates-trees",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_lock_of repeats the lockfile choice _trees makes inline, and the lockfile is read twice, though the design says once."
           },
@@ -125,7 +129,6 @@
               "at": "2026-12-21T14:21:44Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.2",
             "baseline": {
               "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
@@ -134,7 +137,8 @@
         },
         {
           "ruleId": "spec-compliance/audit-non-table-accepted",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A top-level `audit = [...]` list is accepted as public_registries; no AC requires it."
           },
@@ -173,7 +177,6 @@
               "at": "2026-12-21T14:21:44Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.2",
             "baseline": {
               "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
@@ -182,7 +185,8 @@
         },
         {
           "ruleId": "spec-compliance/goprivate-not-path-match",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_go_pattern accepts `[-a]`/`[a-]`, which Go's path.Match rejects, and refuses `[z-a]`, which Go accepts."
           },
@@ -221,7 +225,6 @@
               "at": "2026-12-21T14:21:44Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.2",
             "baseline": {
               "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
@@ -230,7 +233,8 @@
         },
         {
           "ruleId": "spec-compliance/comment-before-any-read",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The comment says 'before any read', but --input is read first with --sarif."
           },
@@ -269,7 +273,6 @@
               "at": "2026-12-21T14:21:44Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.2",
             "baseline": {
               "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
@@ -278,7 +281,8 @@
         },
         {
           "ruleId": "spec-compliance/constraint-cases-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test covers: one name from a public and a private host; a transitive-only private entry with no row; the Pipfile first-source fallback; an empty public_registries list."
           },
@@ -317,7 +321,6 @@
               "at": "2026-12-21T14:21:45Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "a4936d269d53e8d885271fded77c290a2b8c3926f075785bfcb12c1f0cebac30"
             }
@@ -325,7 +328,8 @@
         },
         {
           "ruleId": "spec-compliance/error-schema-not-asserted",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The bad-value tests do not check the output is a specone.error/1 message."
           },
@@ -364,7 +368,6 @@
               "at": "2026-12-21T14:21:45Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "a4936d269d53e8d885271fded77c290a2b8c3926f075785bfcb12c1f0cebac30"
             }
@@ -372,7 +375,8 @@
         },
         {
           "ruleId": "spec-compliance/ac05-test-partial",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The security-doc test misses registry.yarnpkg.com, files.pythonhosted.org, the no-lockfile limit and the unwalked dependencies."
           },
@@ -411,7 +415,6 @@
               "at": "2026-12-21T14:21:45Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "a4936d269d53e8d885271fded77c290a2b8c3926f075785bfcb12c1f0cebac30"
             }
@@ -419,7 +422,8 @@
         },
         {
           "ruleId": "security/npm-alias-private-sent",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "An npm `npm:` alias resolved from a private host is still sent under its alias name: private_entries keys it by the real `name`, the direct reader by the alias folder."
           },
@@ -458,7 +462,6 @@
               "at": "2026-12-21T14:22:30Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "13095ec8070eaba0a0f422d7010e12dad3769db24f56288d492e614cff9ce09e"
@@ -467,7 +470,8 @@
         },
         {
           "ruleId": "security/pipfile-unknown-index-public",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A Pipfile.lock entry whose `index` names no known source is treated as public and sent."
           },
@@ -506,7 +510,6 @@
               "at": "2026-12-21T14:22:30Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "13095ec8070eaba0a0f422d7010e12dad3769db24f56288d492e614cff9ce09e"
@@ -515,7 +518,8 @@
         },
         {
           "ruleId": "security/npm-omitted-resolved-undocumented",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "npm locks written without `resolved` (omit-lockfile-registry-resolved) send private packages; docs/security.md does not list this limit."
           },
@@ -554,7 +558,6 @@
               "at": "2026-12-21T14:22:30Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "13095ec8070eaba0a0f422d7010e12dad3769db24f56288d492e614cff9ce09e"
@@ -563,7 +566,8 @@
         },
         {
           "ruleId": "security/url-host-backslash-parse",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "url_host takes the host after the last `@`, so a hand-edited URL with a backslash before `@` is judged public."
           },
@@ -602,7 +606,6 @@
               "at": "2026-12-21T14:22:30Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "13095ec8070eaba0a0f422d7010e12dad3769db24f56288d492e614cff9ce09e"
@@ -611,7 +614,8 @@
         },
         {
           "ruleId": "security/goprivate-trailing-slash",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A GOPRIVATE item with a trailing `/` matches nothing; Go trims it, so those modules are sent."
           },
@@ -650,7 +654,6 @@
               "at": "2026-12-21T14:22:30Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.2",
             "baseline": {
               "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
@@ -659,7 +662,8 @@
         },
         {
           "ruleId": "security/private-keys-fail-open",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "If private_entries raises (RecursionError in the recursive v1 walk) the lock is skipped and its private direct entries are sent."
           },
@@ -698,7 +702,6 @@
               "at": "2026-12-21T14:22:30Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.2",
             "baseline": {
               "file_sha256": "1ef963f139a5df3793515a60556781dcb8e8e71250667837b1ce89edf3c65b5a"
@@ -707,7 +710,8 @@
         },
         {
           "ruleId": "spec-compliance/pipfile-unknown-index-unspecified",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A Pipfile.lock entry whose index names no known source is private unless named pypi; the spec and design do not describe this rule."
           },
@@ -746,7 +750,6 @@
               "at": "2026-12-21T14:34:43Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "71f3084b93bc9df4c5c76455354dca8934440d5102baa7ec5752869021057089"
@@ -755,7 +758,8 @@
         },
         {
           "ruleId": "spec-compliance/yarn-alias-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The yarn v1 alias keys have no test."
           },
@@ -794,7 +798,6 @@
               "at": "2026-12-21T14:34:43Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "71f3084b93bc9df4c5c76455354dca8934440d5102baa7ec5752869021057089"
@@ -803,7 +806,8 @@
         },
         {
           "ruleId": "spec-compliance/collect-doc-stale-private-keys",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The collect docstring still names the removed private_keys."
           },
@@ -842,7 +846,6 @@
               "at": "2026-12-21T14:34:43Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.2",
             "baseline": {
               "file_sha256": "11f2984e68067780285c9b9d062bd17cc0cb257abccf5f2945f8082e871b8787"
@@ -851,7 +854,8 @@
         },
         {
           "ruleId": "security/alias-key-hides-public-twin",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Alias folder keys are still added for nested and other-workspace private entries, so a public direct dependency with that name and version is hidden."
           },
@@ -890,7 +894,6 @@
               "at": "2026-12-21T14:44:18Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "c734dccda6fdb071784ba42908cf35d92e3d590d1a9300fa5a0174f6a620fbed"
@@ -899,7 +902,8 @@
         },
         {
           "ruleId": "security/alias-twin-wrong-transitive-mark",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "transitive_marks ignores private keys, so the public twin of a private alias is marked transitive false with no via."
           },
@@ -938,7 +942,6 @@
               "at": "2026-12-21T14:44:18Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.2",
             "baseline": {
               "file_sha256": "7fdd9cc03fd0fcc3cb8a01a7f719f650965abe3afced161aab9b977a7a79b6d9"
@@ -947,7 +950,8 @@
         },
         {
           "ruleId": "spec-compliance/alias-twin-marked-direct",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The public twin of an npm alias is marked transitive false, via [], not transitive true with its parents."
           },
@@ -986,7 +990,6 @@
               "at": "2026-12-21T14:44:01Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "7fdd9cc03fd0fcc3cb8a01a7f719f650965abe3afced161aab9b977a7a79b6d9"
             }
@@ -994,7 +997,8 @@
         },
         {
           "ruleId": "spec-compliance/private-entries-returns-doc-stale",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The private_entries docstring still describes a set, not PrivateEntries."
           },
@@ -1033,7 +1037,6 @@
               "at": "2026-12-21T14:44:01Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "c734dccda6fdb071784ba42908cf35d92e3d590d1a9300fa5a0174f6a620fbed"
             }
@@ -1041,7 +1044,8 @@
         },
         {
           "ruleId": "spec-compliance/workspace-alias-path-untested",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "No test covers a private npm alias under a workspace member's own <app_rel>/node_modules entry."
           },
@@ -1080,7 +1084,6 @@
               "at": "2026-12-21T14:52:04Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "d1cc959fb0f34c97220fdcf1170fd07b821c6811d3abf49bda36c4492645b533"
             }
@@ -1088,7 +1091,8 @@
         },
         {
           "ruleId": "spec-compliance/design-private-entries-signature",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "design.md shows the old three-argument private_entries signature."
           },
@@ -1127,7 +1131,6 @@
               "at": "2026-12-21T14:52:04Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "1939b0c481acde8b41d5af050609800c4e9d63d90f071aa7e38177e7f21f7b96"
             }
@@ -1135,7 +1138,8 @@
         },
         {
           "ruleId": "security/workspace-root-alias-hides-sibling-direct",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A private alias hoisted to the root node_modules adds its key for every workspace app, hiding another app's own public package with that name and version."
           },
@@ -1174,7 +1178,6 @@
               "at": "2026-12-21T14:52:18Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "d1cc959fb0f34c97220fdcf1170fd07b821c6811d3abf49bda36c4492645b533"
@@ -1183,7 +1186,8 @@
         },
         {
           "ruleId": "security/alias-own-entry-check-looser-than-reader",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The own-entry check uses key existence, but the reader needs a dict; a non-dict own entry makes the reader use the root private alias while no alias key is added."
           },
@@ -1222,10 +1226,64 @@
               "at": "2026-12-21T15:02:45Z"
             },
             "waiver": null,
-            "acceptance": null,
             "task": "2.1",
             "baseline": {
               "file_sha256": "4f85febd19e830c796d2727640e83e538b3763e56b8c9ee43daf6bf138536751"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/amended-clauses-cite-other-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The amended AC02 clause for a pylock.toml entry with no index whose sdist or wheels file URLs are on a private host has no test; only private index, local path and public file URLs are tested."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_private_registry.py"
+                },
+                "region": {
+                  "startLine": 254
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "amended-clauses-cite-other-spec",
+            "file": "plugin/cli/tests/test_private_registry.py",
+            "line": 254,
+            "ac": "PRIVATE-REGISTRY-AC02",
+            "summary": "The amended AC02 clause for a pylock.toml entry with no index whose sdist or wheels file URLs are on a private host has no test; only private index, local path and public file URLs are tested.",
+            "evidence": "test_more_lockfiles.py PYLOCK fixture uses files.pythonhosted.org sdist/wheels URLs only; test_MORE_LOCKFILES_AC03_recorded_source_and_private_index covers a private index; no test uses a private-host sdist/wheels URL. AC02: 'pylock.toml entry has an index (else sdist and wheels file URLs) ... not a public host'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T10:28:03Z",
+            "fixed_at": "2026-12-24T05:42:07Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "4277e5252dadb573b2e8d93c6b3af6f236c23c31",
+              "at": "2026-12-24T05:42:07Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "002005725feaa98c300d347d2a4915def00551ac8c4b695bb1836d00c7b044a8"
+            },
+            "seen_commit": "90377d022314950d8c0b3e796f4151b799fd18d4",
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "4277e5252dadb573b2e8d93c6b3af6f236c23c31",
+              "evidence": "plugin/cli/tests/test_more_lockfiles.py:505 test_PRIVATE_REGISTRY_AC02_pylock_private_file_urls_not_sent covers pylock entries with no index whose sdist and wheels URLs are on a private host: not sent, listed as private registry; passes.",
+              "at": "2026-12-24T05:42:07Z"
             }
           }
         }
@@ -1233,14 +1291,15 @@
       "properties": {
         "spec_id": "PRIVATE-REGISTRY",
         "last_review": {
-          "commit": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
-          "spec_sha256": "80ab989e772f477c395864caa53c0f16dc62556e831391adad662a75ad5d7e6c",
-          "ac_sha256": "b2f97a86e4a84c2b9bbf6cf2b84bc43776af6067978df6e9cc0778ff3c2701dd",
-          "at": "2026-12-21T15:09:27Z",
+          "commit": "4277e5252dadb573b2e8d93c6b3af6f236c23c31",
+          "spec_sha256": "6770db72ae0d8b119c28972989d6f6551eadb1fc3dc1ab39d72bf8372fd991c8",
+          "ac_sha256": "aa6122c520c1f670b566678ec5d96a04598fd696df76a0b0919a7e6aae067903",
+          "at": "2026-12-24T05:42:07Z",
           "lenses": {
-            "spec-compliance": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
-            "security": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72"
+            "spec-compliance": "4277e5252dadb573b2e8d93c6b3af6f236c23c31",
+            "security": "4277e5252dadb573b2e8d93c6b3af6f236c23c31"
           },
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",

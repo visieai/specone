@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "id": "WAIVER-HUMAN",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:04:33Z",
+    "hash": "97d56976668607ff11fd13e072439281dd528ed2bb7d9135da7dd7418a3d75be",
+    "ac_hashes": {
+      "WAIVER-HUMAN-AC01": "6d74bce6395e0a7fde8c1f33ee0516b46f252c336e50003e3f3615b92d326a7a",
+      "WAIVER-HUMAN-AC02": "41b92a9e7647925e0a8dc9ddcf8e23d2e4c3762d902a7b45351ce1a4830a7553",
+      "WAIVER-HUMAN-AC03": "069853d446ee86ef9765fbc12bf3eee68d0cec9fd03d2d7bd12e7a586d4bb9eb",
+      "WAIVER-HUMAN-AC04": "69f1987b8b4d8d86322d274e1c2bf0fcd0bc6007bde470bd7948d086399cb038",
+      "WAIVER-HUMAN-AC05": "c29d0eef367039ed86fdbc7d2c96fdf108be86b452f04f6e5d839205477ebf1f"
+    },
+    "hash_version": 2,
+    "test_hash": "bec49f39ccb20de1260d1af5cf0ed1cfc4aca2d672ed703c3685c8d22d58c465",
+    "test_field_hashes": {
+      "test": "a4c4cc8840b6c79d5632d7356b70434c19146b4251679f7560dd909ad7e21165",
+      "tests": "144f8fadad07b717c0d53578c204944e3ee16e7329e119034dd79b9cd962ed72"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-HUMAN",
+      "command_sha256": "f9db38f54f974726abfad38a6e035f7ab9a9b2bd38151536d703d9e23800ca3f",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "22e2d5b7336895fe45fe12b758f774fcaa51f88f",
+      "dirty": true,
+      "duration_s": 2.026,
+      "started_at": "2026-12-23T10:05:12Z",
+      "output_tail": "ave directive `config` and an `upgrade_to` gets `/specone:fix build with Go <upgrade_to> or later, then set [audit] go_version to <upgrade_to> (<advisory ID>)`, not the `upgrade <package>` text. For a Go `stdlib` row with no `upgrade_to` (any directive, `config` too) it ends `has no fixed version: mitigate (...)`; for a row with `transitive: true` and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`. `<version>` is the version installed after step 6 (a mixed row whose upgrade ran), else the original one. Show a mitigated advisory as \"Mitigated by <SPEC-ID>-ACnn (still open in the report)\", counted apart from fixed items and from open items; it is not the `Next:` command. An advisory with a stored waiver counts as waived, not open, and it is never the `Next:` command. For each advisory waived in this run, the summary says `Waived until <until>` (the `waiver.until` of the step 8 output). '\n\n======================================================================\nFAIL: test_WAIVER_HUMAN_AC05_step9_lists_the_owner_command (tests.test_waiver_human.SkillAC05.test_WAIVER_HUMAN_AC05_step9_lists_the_owner_command) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waiver_human.py\", line 273, in each\n    check_one(text)\n    ~~~~~~~~~^^^^^^\n  File \"<project>/plugin/cli/tests/test_waiver_human.py\", line 287, in one\n    self.assertIn(\"`Kept in this report only. To keep a waiver for 30 days, type:`\", step9)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`Kept in this report only. To keep a waiver for 30 days, type:`' not found in '9. **Summary.** Counts of found (code findings and advisories), fixed and waived; the report path, or why there is none; when a report was written, on the line after the report path, step 5\\'s mapping prefixed `Levels: ` (never when there is no report); each spec branch and the `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item (found, not fixed or waived in this run), most severe first by shown severity (critical, high, unknown, medium, low, as in step 5), with its shown severity word and one fix command: a code finding as `specone-fix <summary> (<file>:<line>)`; an advisory with an `upgrade_to` as `specone-fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an advisory with none (not picked and not waived, or picked but unanswered, failed or stopped) as `specone-fix <advisory ID> in <package> <version> has no fixed version: replace, remove or mitigate (<apps[0].source>:<line>)` (no line: the source alone). A Go `stdlib` advisory whose `go_stdlib` items have directive `config` and an `upgrade_to` gets `specone-fix build with Go <upgrade_to> or later, then set [audit] go_version to <upgrade_to> (<advisory ID>)`, not the `upgrade <package>` text. For a Go `stdlib` row with no `upgrade_to` (any directive, `config` too) it ends `has no fixed version: mitigate (...)`; for a row with `transitive: true` and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`. `<version>` is the version installed after step 6 (a mixed row whose upgrade ran), else the original one. Show a mitigated advisory as \"Mitigated by <SPEC-ID>-ACnn (still open in the report)\", counted apart from fixed items and from open items; it is not the `Next:` command. An advisory with a stored waiver counts as waived, not open, and it is never the `Next:` command. For each advisory waived in this run, the summary says `Waived until <until>` (the `waiver.until` of the step 8 output). '\n\n----------------------------------------------------------------------\nRan 15 tests in 1.131s\n\nFAILED (failures=22, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 15 tests, 1 workers (load 23.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-HUMAN",
+      "command_sha256": "f9db38f54f974726abfad38a6e035f7ab9a9b2bd38151536d703d9e23800ca3f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f842154d90ff1acebc21cabea021ef93abba495c",
+      "dirty": false,
+      "duration_s": 5.755,
+      "started_at": "2026-12-23T10:12:51Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVER-HUMAN\"\nOK: 2 modules, 21 tests, 1 workers (load 22.7 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-HUMAN",
+      "command_sha256": "f9db38f54f974726abfad38a6e035f7ab9a9b2bd38151536d703d9e23800ca3f",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "659f36272678f9e32e7f1a2f80f5962c02009fc8",
+      "dirty": true,
+      "duration_s": 5.265,
+      "started_at": "2026-12-23T10:15:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVER-HUMAN\"\n==== FAILED cli: tests.test_waiver_human (exit 1) ====\n..............F\n======================================================================\nFAIL: test_WAIVER_HUMAN_AC05_step9_lists_the_owner_command (tests.test_waiver_human.SkillAC05.test_WAIVER_HUMAN_AC05_step9_lists_the_owner_command) (copy='portable')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_waiver_human.py\", line 276, in each\n    check_one(text)\n    ~~~~~~~~~^^^^^^\n  File \"<project>/plugin/cli/tests/test_waiver_human.py\", line 293, in one\n    self.assertIn(\"in Claude Code `/specone:waive <ID> <their reason>`\", step9)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'in Claude Code `/specone:waive <ID> <their reason>`' not found in '9. **Summary.** Counts of found (code findings and advisories), fixed and waived; the report path, or why there is none; when a report was written, on the line after the report path, step 5\\'s mapping prefixed `Levels: ` (never when there is no report); each spec branch and the `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item (found, not fixed or waived in this run), most severe first by shown severity (critical, high, unknown, medium, low, as in step 5), with its shown severity word and one fix command: a code finding as `specone-fix <summary> (<file>:<line>)`; an advisory with an `upgrade_to` as `specone-fix upgrade <package> to <upgrade_to> (<advisory ID>)`; an advisory with none (not picked and not waived, or picked but unanswered, failed or stopped) as `specone-fix <advisory ID> in <package> <version> has no fixed version: replace, remove or mitigate (<apps[0].source>:<line>)` (no line: the source alone). A Go `stdlib` advisory whose `go_stdlib` items have directive `config` and an `upgrade_to` gets `specone-fix build with Go <upgrade_to> or later, then set [audit] go_version to <upgrade_to> (<advisory ID>)`, not the `upgrade <package>` text. For a Go `stdlib` row with no `upgrade_to` (any directive, `config` too) it ends `has no fixed version: mitigate (...)`; for a row with `transitive: true` and a non-empty `via`, `has no fixed version: replace or remove the parent that pulls it in (<via>), or mitigate (...)`. `<version>` is the version installed after step 6 (a mixed row whose upgrade ran), else the original one. Show a mitigated advisory as \"Mitigated by <SPEC-ID>-ACnn (still open in the report)\", counted apart from fixed items and from open items; it is not the `Next:` command. An advisory with a stored waiver counts as waived, not open, and it is never the `Next:` command. When the user waived advisories in this run, list them under `Kept in this report only. To keep a waiver for 30 days, type:` with one line per advisory: in Claude Code `specone-waive <ID> <their reason>`, in other tools `specone audit waive <ID> --reason \\'<their reason>\\'`, the reason being the user\\'s typed words in single quotes, each `\\'` in it written as `\\'\\\\\\'\\'`. The `Next:` line follows its own rules. '\n\n----------------------------------------------------------------------\nRan 15 tests in 1.001s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 21 tests, 1 workers (load 25.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-HUMAN",
+      "command_sha256": "f9db38f54f974726abfad38a6e035f7ab9a9b2bd38151536d703d9e23800ca3f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "659f36272678f9e32e7f1a2f80f5962c02009fc8",
+      "dirty": true,
+      "duration_s": 5.384,
+      "started_at": "2026-12-23T10:15:43Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVER-HUMAN\"\nOK: 2 modules, 21 tests, 1 workers (load 21.8 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-HUMAN",
+      "command_sha256": "f9db38f54f974726abfad38a6e035f7ab9a9b2bd38151536d703d9e23800ca3f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "659f36272678f9e32e7f1a2f80f5962c02009fc8",
+      "dirty": true,
+      "duration_s": 4.53,
+      "started_at": "2026-12-23T10:26:39Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVER-HUMAN\"\nOK: 2 modules, 21 tests, 1 workers (load 45.5 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-HUMAN",
+      "command_sha256": "f9db38f54f974726abfad38a6e035f7ab9a9b2bd38151536d703d9e23800ca3f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "fcc5b51480a53200cf207965990670061d979f1a",
+      "dirty": false,
+      "duration_s": 2.959,
+      "started_at": "2026-12-23T16:56:45Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVER-HUMAN\"\nOK: 2 modules, 22 tests, 4 workers (load 6.6 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "102b6d566501c376e73fc2b4322d8e6042b97a23",
+      "duration_s": 359.012,
+      "started_at": "2026-12-24T00:45:07Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 13,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-HUMAN",
+      "command_sha256": "f9db38f54f974726abfad38a6e035f7ab9a9b2bd38151536d703d9e23800ca3f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "102b6d566501c376e73fc2b4322d8e6042b97a23",
+      "dirty": false,
+      "duration_s": 3.068,
+      "started_at": "2026-12-24T01:11:11Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVER-HUMAN\"\nOK: 2 modules, 22 tests, 6 workers (load 4.3 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "7465594eb29e93cf8faa8057921faf4b01faf803",
+      "duration_s": 302.254,
+      "started_at": "2026-12-24T05:43:00Z",
+      "output_tail": "_form: requirement not in the standard form: - The skills shall ask the owner to run these commands and never run them.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/human-only/spec.md:41: warning requirement_form: requirement not in the standard form: - `specone validate` shall warn about each waived blocker.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/no-behavior-change/spec.md:41: warning requirement_form: requirement not in the standard form: - The fix steps of the implement, review and verify skills shall use\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-commands/spec.md:82: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC01 names no AC of OWNER-COMMANDS\n  hint: Name the ACs it changes, such as `OWNER-COMMANDS-AC01`, or write `no AC changed`.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-done/spec.md:93: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC04 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-done/spec.md:94: warning amend_line_no_ac: History line amended by FLOW-TRIM-AC06 names no AC of SKILL-DONE\n  hint: Name the ACs it changes, such as `SKILL-DONE-AC01`, or write `no AC changed`.\nspecs/features/skill-help/spec.md:60: warning amend_line_no_ac: History line amended by COMMAND-CONSISTENCY-AC01 names no AC of SKILL-HELP\n  hint: Name the ACs it changes, such as `SKILL-HELP-AC01`, or write `no AC changed`.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-spec-review/spec.md:99: warning amend_line_no_ac: History line amended by SKILL-WORDING-AC05 names no AC of SKILL-SPEC-REVIEW\n  hint: Name the ACs it changes, such as `SKILL-SPEC-REVIEW-AC01`, or write `no AC changed`.\nspecs/features/skill-wording/spec.md:34: warning requirement_form: requirement not in the standard form: - When a skill copy names a reference file, the copy shall contain it.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:35: warning requirement_form: requirement not in the standard form: - When a skill tells the agent where free text goes, the rule shall match\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:37: warning requirement_form: requirement not in the standard form: - When verify finds no test command, it shall name both commands it looked\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:39: warning requirement_form: requirement not in the standard form: - When done starts, it shall stop on open major findings before it writes\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-wording/spec.md:41: warning requirement_form: requirement not in the standard form: - When the spec reviewer checks a draft, it shall check that every\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 33 warning(s) in 209 spec(s)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 13,
+      "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. test-spec SPEC=WAIVER-HUMAN",
+      "command_sha256": "f9db38f54f974726abfad38a6e035f7ab9a9b2bd38151536d703d9e23800ca3f",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7465594eb29e93cf8faa8057921faf4b01faf803",
+      "dirty": false,
+      "duration_s": 3.089,
+      "started_at": "2026-12-24T06:07:15Z",
+      "output_tail": "python3 scripts/test_spec.py \"WAIVER-HUMAN\"\nOK: 2 modules, 22 tests, 6 workers (load 4.0 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2026-12-23T09:51:50Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-23T09:56:54Z",
+      "by": "specone",
+      "note": "ready for owner approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T10:00:31Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T10:03:46Z",
+      "by": "specone",
+      "note": "plan",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T10:03:52Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T10:13:01Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T10:14:17Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-23T15:52:02Z",
+      "by": "specone",
+      "note": "WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-23T16:04:33Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-23T16:56:45Z",
+      "by": "specone",
+      "note": "amended; plan unchanged",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-23T16:56:45Z",
+      "by": "specone",
+      "note": "amended ACs: behavior built and proven by the amending specs",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-23T16:56:49Z",
+      "by": "specone",
+      "note": "no behavior change in this spec: amended AC text or review fixes proven by their own red/green; spec tests green (scoped green counts, owner 2026-12-23)",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-23T17:14:54Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:11:02Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "last_review": {
+    "commit": "6f5014141bed0feb43169e20580953c576e5bdc2",
+    "at": "2026-12-24T02:06:32Z"
+  },
+  "previous_ac_hashes": {
+    "WAIVER-HUMAN-AC01": "6d74bce6395e0a7fde8c1f33ee0516b46f252c336e50003e3f3615b92d326a7a",
+    "WAIVER-HUMAN-AC02": "41b92a9e7647925e0a8dc9ddcf8e23d2e4c3762d902a7b45351ce1a4830a7553",
+    "WAIVER-HUMAN-AC03": "1510533322cbffa2f948f21acac2792040cde8dafdb1c04498fc4dda7c004e50",
+    "WAIVER-HUMAN-AC04": "69f1987b8b4d8d86322d274e1c2bf0fcd0bc6007bde470bd7948d086399cb038",
+    "WAIVER-HUMAN-AC05": "c29d0eef367039ed86fdbc7d2c96fdf108be86b452f04f6e5d839205477ebf1f"
+  },
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:15:26Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
+  }
+}

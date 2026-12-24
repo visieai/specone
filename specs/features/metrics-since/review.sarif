@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/old-reason-string-coupling"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/old-reason-string-coupling",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The old-branch check rebuilds the reason text of _not_usable (map.py:314) and compares strings; a wording change there would silently stop the fill_refused entry. A reason kind returned by _not_usable would be sturdier."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/map.py"
+                },
+                "region": {
+                  "startLine": 347
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "old-reason-string-coupling",
+            "file": "plugin/cli/src/specone/map.py",
+            "line": 347,
+            "ac": "METRICS-SINCE-AC04",
+            "summary": "The old-branch check rebuilds the reason text of _not_usable (map.py:314) and compares strings; a wording change there would silently stop the fill_refused entry. A reason kind returned by _not_usable would be sturdier.",
+            "evidence": "map.py:314 returns f\"{branch} is not based on the current {base}\"; map.py:347 compares why[1] with the same f-string.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T06:38:12Z",
+            "fixed_at": "2026-12-23T08:17:49Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "8be7cb8282fe1fc885bd1d1a187ff8f037f0ebe2",
+              "at": "2026-12-23T08:17:49Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f527b0c5a661d386a93272742a16516e77a2438861d0e676956fa0cc7069e920"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "METRICS-SINCE",
+        "last_review": {
+          "commit": "61187667641f888c42615d0b68aedc8d5c169e40",
+          "spec_sha256": "7fdd26dcbfc7509dc165d4672a7f7af57f2e780d3c16ecab905f5deff7de8b54",
+          "ac_sha256": "c90d2cc6ba37736401566427f9e3237546f5489b684a9472c2d4ae2a239c1f74",
+          "at": "2026-12-24T02:06:32Z",
+          "lenses": {
+            "spec-compliance": "61187667641f888c42615d0b68aedc8d5c169e40",
+            "security": "61187667641f888c42615d0b68aedc8d5c169e40"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "1.2": "8839e6e39e584466d647366fd95f8e99286c3325",
+            "1.3": "8839e6e39e584466d647366fd95f8e99286c3325"
+          }
+        }
+      }
+    }
+  ]
+}

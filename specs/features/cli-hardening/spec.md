@@ -7,7 +7,7 @@ app: cli
 code: [.github/workflows/ci.yml, docs/cli-json.md, docs/schemas/init-1.schema.json, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/stack/cmd.py, plugin/cli/src/specone/stack/go.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/upgrade.py, plugin/cli/src/specone/workflow.py]
 tests: []
 depends_on: [CLI-AUDIT, CLI-METRICS, CLI-STATE, CLI-FINDINGS, CI-HYGIENE, GO-STACK]
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-24
 ---
 
 # CLI hardening from the v0.21.0 audit
@@ -58,9 +58,12 @@ committed run output. This spec fixes them. Only the stored run output
 - **Then** it exits 2 with a message naming the path, and the file is
   unchanged
 - **And** a path under `.specone/reports/` (SKILL-SECURE) and any other path
-  inside the project are written as before, new or existing
+  inside the project are written as before, new, or a specone SARIF report
 - **And** when the specs folder is the project root, only the four spec file
   names above and `.git/` and `.specone/` (outside `reports/`) are refused
+- **And** an existing file is overwritten only when it is a specone SARIF
+  report, and a folder, a path under a file and `-` are refused, before any
+  OSV call (AUDIT-INPUTS-AC04, AC05)
 
 ### CLI-HARDENING-AC02: Damaged specone files give a clean error
 
@@ -70,7 +73,7 @@ committed run output. This spec fixes them. Only the stored run output
   or a `review.sarif` finding without a text `summary` or with a `waiver` or
   `accepted` that is not an object
 - **When** `specone metrics record`, `specone metrics add`, `specone next`,
-  `specone findings waive` or `specone findings accept` runs on it
+  `specone findings waive` runs on it
 - **Then** it exits 1 with a message naming the file, and never prints
   `internal error`
 - **And** `specone init` and `specone next` on a `metrics.json` or
@@ -113,10 +116,14 @@ committed run output. This spec fixes them. Only the stored run output
 ### CLI-HARDENING-AC06: Duplicate spec IDs are refused
 
 - **Given** two spec folders whose `spec.md` have the same `id`
-- **When** `specone state set`, `specone testrun`, `specone findings
-  add|waive|accept`, `specone metrics record|add` or `specone lane` runs for
-  that ID
-- **Then** it exits 1 naming both folders and changes nothing
+- **When** any command that takes one spec ID or folder name runs for that
+  ID, read-only or not (among others `specone state get|set`, `next <ID>`,
+  `context`, `testrun`, `findings add|waive|list|scope`, `metrics
+  record|add`, `lane`, `handoff`, `branch`, `knowledge record` and `map
+  --fill`)
+- **Then** it exits 1 naming both folders and changes nothing; commands that
+  take a list of IDs or none (`validate`, `trace`, `status`, project-wide
+  `next`) do not refuse (INPUT-ROBUST-AC03)
 
 ### CLI-HARDENING-AC07: The config test line lands in its table
 
@@ -141,14 +148,14 @@ committed run output. This spec fixes them. Only the stored run output
   changed
 - **And** the exit code and the collection-error check use the raw output
 
-### CLI-HARDENING-AC09: CI runs the OS tests unless the change check says docs only
+### CLI-HARDENING-AC09: CI runs the OS tests unless the event is a pull request
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its `os-tests` job is read
 - **Then** every step after checkout has
-  `if: needs.changes.outputs.code != 'false'`, and the job has
-  `if: ${{ !cancelled() }}`, so a failed or missing `changes` output still
-  runs the tests
+  `if: github.event_name != 'pull_request'`, and the job has no `needs`
+  and no job-level `if:`, so any event other than `pull_request` runs the
+  tests (fail closed, CI-SPEED-AC01)
 
 ### CLI-HARDENING-AC10: Tests copy the tracked files
 
@@ -171,8 +178,8 @@ committed run output. This spec fixes them. Only the stored run output
 
 - No new dependency. Normal runs, outputs, exit codes and golden files stay
   the same, except the stored `command` and `output_tail` (AC08).
-- Read-only commands (`status`, `context`, `validate`) are not changed by
-  AC06. A damaged `state.json` or `metrics.json` (AC02) also gives the
+- Since the INPUT-ROBUST amendment, AC06 covers every command that takes
+  one spec ID, read-only ones such as `context` included. A damaged `state.json` or `metrics.json` (AC02) also gives the
   clean error in other commands that load it, such as `specone status`.
 - AC09 changes CI-HYGIENE-AC02 in effect; CI-HYGIENE gets a History line and
   its test is updated (owner, 2026-12-13).
@@ -203,3 +210,15 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-13: Spec review applied (`.specone/reports/` stays writable; command masked too; exact limits and commands).
 - 2026-12-13: Task review: Constraints say the clean error reaches every command that loads a damaged record.
 - 2026-12-13: Done (full lane); change note changes/2026-12-13-cli-hardening.md.
+- 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC01 (a folder, a path under a file and `-` are refused; an existing file is overwritten only when it is a specone SARIF report). AC text unchanged until `specone amend` and the owner's approval.
+- 2026-12-23: To be amended by INPUT-ROBUST (owner 2026-12-23, every fix in v0.32): AC06 every command that takes one spec ID refuses a duplicate ID, read-only commands included.
+- 2026-12-23: CLI-HARDENING-AC06 amended: INPUT-ROBUST: robust input and clear errors
+- 2026-12-23: CLI-HARDENING-AC01 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
+- 2026-12-23: Constraints line on AC06 brought in line with the amended AC06 (review F1).
+- 2026-12-23: Amended by CI-SPEED-AC01: CLI-HARDENING-AC09: the `os-tests` steps run unless the event is `pull_request`; there is no `changes` job. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
+- 2026-12-23: CLI-HARDENING-AC09 amended by CI-SPEED-AC01: the `os-tests` steps run unless the event is `pull_request`; there is no `changes` job.
+- 2026-12-23: CLI-HARDENING-AC09 amended: CI-SPEED-AC01: the os-tests steps run unless the event is pull_request; no changes job
+- 2026-12-23: CLI-HARDENING-AC02 amended: WAIVE-ONE: findings accept removed; an old `accepted` record is still checked when read
+- 2026-12-23: CLI-HARDENING-AC06 amended: WAIVE-ONE: findings accept removed
+- 2026-12-23: CLI-HARDENING-AC02, CLI-HARDENING-AC06 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-hardening.md.

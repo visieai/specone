@@ -18,6 +18,8 @@ from specone.stack.files import (
 )
 from specone.stack.locks import (
     NODE_LOCKS,
+    NPM_LOCKS,
+    read_bun_lock,
     read_package_lock,
     read_pnpm_lock,
     read_yarn_lock,
@@ -40,7 +42,10 @@ GROUPS = (
     ("optionalDependencies", "optional"),
 )
 EXACT_NPM_RE = re.compile(r"^\d+\.\d+\.\d+([-+].*)?$")
-LOCK_OF = {manager: lock for lock, manager in NODE_LOCKS.items()}
+# Each manager's own lockfiles, in lookup order (MORE-LOCKFILES-AC01, AC02).
+LOCKS_OF: dict[str, list[str]] = {}
+for _lock, _manager in NODE_LOCKS.items():
+    LOCKS_OF.setdefault(_manager, []).append(_lock)
 SOURCE_SUFFIXES = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".mts", ".cts", ".tsx")
 SERVER_RE = re.compile(r"""["']node:http["']|\bhttp\.createServer\s*\(""")
 NODE_SERVER = "node:http"
@@ -162,8 +167,8 @@ def package_manager(
             source="package.json",
             line=find_key_line(lines, "packageManager", None),
         )
-        lock_name = LOCK_OF.get(name)
-        lock = find_up(app.files, ref.path, [lock_name]) if lock_name else None
+        lock_names = LOCKS_OF.get(name)
+        lock = find_up(app.files, ref.path, lock_names) if lock_names else None
         return manager, lock
     lock = find_up(app.files, ref.path, list(NODE_LOCKS))
     if lock is None:
@@ -171,6 +176,15 @@ def package_manager(
         return PackageManager("npm", None, "package.json", None), None
     manager_name = NODE_LOCKS[PurePosixPath(lock[0]).name]
     return PackageManager(manager_name, None, lock[1], None), lock
+
+
+def _dependency_names(data: dict[str, Any]) -> list[str]:
+    """Lists the dependency names of every group in `package.json`."""
+    names: list[str] = []
+    for key, _group in GROUPS:
+        table = data.get(key)
+        names += list(table) if isinstance(table, dict) else []
+    return names
 
 
 def app_in_lock_folder(app_path: str, lock_root_rel: str) -> str:
@@ -232,8 +246,10 @@ def detect_node(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResu
         try:
             if lock_text is None:
                 lock = None
-            elif kind == "package-lock.json":
+            elif kind in NPM_LOCKS:
                 locked = read_package_lock(lock_text, app_rel)
+            elif kind == "bun.lock":
+                locked = read_bun_lock(lock_text, app_rel, _dependency_names(data))
             elif kind == "pnpm-lock.yaml":
                 locked = read_pnpm_lock(lock_text, app_rel or ".")
             else:

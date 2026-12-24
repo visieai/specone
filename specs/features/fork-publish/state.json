@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "FORK-PUBLISH",
+  "state": "draft",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-23T16:27:03Z",
+    "hash": "9dd02a3ee91bc8ac5902129a7034e3f2b1e3e58e8119af934cd8658baa2b5638",
+    "ac_hashes": {
+      "FORK-PUBLISH-AC01": "8cf95590520e1e8b740a17891e1d9daac6b9f852253ba10827176ea0782bb40a",
+      "FORK-PUBLISH-AC02": "6525170f72d729491fe8ce6ef17da54faca330f5342687494a597143029711ae",
+      "FORK-PUBLISH-AC03": "bc59869578bf06d1c5551015685b738e4eed27521b9364e43eeffa5c48da7a67"
+    },
+    "hash_version": 2,
+    "test_hash": "60c18f0b6b362a8c930197ba21153e88e965d1431e743062ba49bb9631503489",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "35e090da049c845a04441699bee7f151c13638dabb45514fe47ff98f334564e3"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    },
+    "baseline": true
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [],
+  "history": []
+}

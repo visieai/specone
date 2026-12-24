@@ -1,6 +1,7 @@
 # 0034: Stability: approved things are frozen; AI proposes, humans change
 
-- Status: accepted
+- Status: accepted; partly superseded by D0056 (item 2: only blocker and
+  major findings need the second pass, D0056 item 3)
 - Date: 2026-12-01
 - Decided by: product owner ("the LLM gives a new decision every day; our
   spec should cover everything and give a stable solution; humans decide")

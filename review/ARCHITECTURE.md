@@ -49,7 +49,7 @@ Imports only point down this table. No module imports one above it.
 | `sarif.py` | SARIF 2.1.0 build, local shape check, gzip+base64, file, upload with skip reasons | REVIEW-PUBLISH-AC06 | R3 |
 | `summary.py` | AC table (`touched_how`), severity and earlier lines, notes; review body and job summary markdown; `inert`, `code`, `code_safe` | REVIEW-PUBLISH, ACTION-IO-AC06 | R1 (minimal), R3 |
 | `incremental.py` | Last reviewed SHA, ACs to re-check, reuse key | REVIEW-INCREMENTAL | R2 |
-| `checks.py` | `ac-tested`, `spec-drift` (blocker) without LLM; LLM lenses from parsed replies | REVIEW-CHECKS | R2 (deterministic part R1 for the gate) |
+| `checks.py` | `ac-tested`, `spec-drift` (blocker) and `unrequested-change/secret-entry-hides-files` (major: a `[secrets] files` entry only the head config adds hides changed files from the model; the finding names the entry and the files, never their contents, SECRET-LIST-AC07) without LLM; LLM lenses from parsed replies | REVIEW-CHECKS | R2 (deterministic part R1 for the gate) |
 | `prompts.py` | Prompt building: stable prefix, one AC per prompt, quoted data | COST-NOISE-AC05, FORK-SECURITY-AC06 | R2 |
 | `secrets.py` | Secret-file denylist and value masking, a copy of the CLI's rules (a test keeps them equal; the Action never imports the CLI); `prompts.py` drops hunks and test files of secret-named files and masks secret values in the rest | REVIEW-HARDEN-AC08 | R2 |
 | `replies.py` | Schema check of model JSON replies; drop invalid findings | REVIEW-CHECKS-AC06 | R2 |
@@ -241,8 +241,13 @@ naming it (REVIEW-HARDEN-AC07). Symlinks and submodules are skipped, and so is a
 `workspace._unsafe(path)` holds: a `..` part, or a `.git` part in any
 letter case (`sub/.GIT/config` must never become a git config that git or
 specone reads, FORK-SECURITY-AC05). No checkout, no hooks, no
-`.gitattributes` filters. Base and head trees go to a temp dir; specone runs
-on each with `--root`.
+`.gitattributes` filters. The diff runs with `--text`, so a `-diff` or
+`binary` line in the pull request's `.gitattributes` cannot drop a file's
+hunks; a file with a NUL byte in the first 8000 bytes of its base or head
+blob gets no hunks, as git's own binary rule does (`diff.without_binary`
+on the materialized trees, so a mid-file change counts too), and a later
+NUL drops only its own hunk, with a note (SECRET-LIST-AC07). Base and head trees go to a temp dir;
+specone runs on each with `--root`.
 
 ```python
 class Git:
@@ -250,7 +255,7 @@ class Git:
     def fetch(self, *refs: str) -> None          # git fetch --no-tags --depth=? origin <refs>
     def merge_base(self, a: str, b: str) -> str
     def is_ancestor(self, a: str, b: str) -> bool
-    def diff(self, a: str, b: str) -> str        # git diff --no-color --no-ext-diff --no-textconv -U3 -M a b
+    def diff(self, a: str, b: str) -> str        # git diff --no-color --no-ext-diff --no-textconv --text -U3 -M a b
     def changed_paths(self, a: str, b: str) -> list[ChangedPath]
     def tree(self, sha: str) -> Iterator[tuple[str, str, str]]   # (mode, blob sha, path)
     def blobs(self, shas: Sequence[str]) -> Iterator[bytes]
@@ -298,11 +303,14 @@ True only when the whole diff fits every cap (FORK-PUBLISH-AC03).
 
 `specdoc.py` parses `spec.md` text (front matter `id`, `code`, `tests`;
 `### <ID>: <title>` sections) and computes the **AC hash** with the
-algorithm specone documents for CLI-APPROVE (heading line plus
-Given/When/Then/And/But lines, whitespace collapsed, SHA-256). specone has no
-command that prints head AC hashes, so this is a copy of a documented
-rule, tested against hashes written by `specone approve` (risk: see
-REVIEW-MAP design). Base approvals come from `<base>/<spec folder>/state.json`
+CLI's hash version 2 rule (AC-HASH-FULL: heading line plus every whole
+clause, continuation and fenced lines included, HTML comments left out,
+whitespace collapsed, SHA-256), and the version 1 hash (keyword lines only)
+for approvals without `hash_version`. specone has no command that prints
+head AC hashes, so this is a copy of the CLI rule, checked against
+`specone.approve.ac_hashes` on every spec of this repo
+(`tests/support/cli_hash.py`). A fork's changed approved AC is compared
+with the hash of its approval's version; an unknown version is stale. Base approvals come from `<base>/<spec folder>/state.json`
 via `specone state get` on the base tree, under the **base** front matter
 `id`; `approval_stale` from `specone validate --json` on the head tree. A
 pull request that renames a spec's `id` would hide its changed approved
@@ -664,7 +672,7 @@ def check_trace(artifact: ReceivedArtifact, tested_at_head: Mapping[str, tuple[s
    `Git.fetch`. `materialize` head (and base when there are specs).
 3. No spec under `specs_path` at head: job summary, outputs, exit 0
    (ACTION-IO-AC06); analyze also writes the bare artifact.
-4. `build_map`; deterministic checks (`checks.deterministic`).
+4. `build_map`; deterministic checks (`checks.deterministic`, and `checks.secret_entry_hides` for each head-only `[secrets] files` entry that hides changed files).
 5. `mode: analyze`: `limits.cap` with the artifact byte budget; the store
    is read (step 6) so waived findings settle, but never written; no LLM
    call, no GitHub write; summary (with `FORK_GATE_NOTE`) and outputs;

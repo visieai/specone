@@ -17,6 +17,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import stat
 import sys
@@ -437,13 +438,21 @@ class PortableSkillsAC02Test(unittest.TestCase):
                         self.assertNotIn("/specone:", part.read_text(encoding="utf-8"))
 
     def test_INSTALL_ANY_TOOL_AC06_shipped_copies_have_no_plugin_commands(self) -> None:
-        # INSTALL-ANY-TOOL-AC06: no portable SKILL.md shows a `/specone:` command;
-        # the plugin skills still do.
+        # INSTALL-ANY-TOOL-AC06: no portable SKILL.md shows a `/specone:` command
+        # except an owner-only one with no portable copy; the plugin skills still do.
+        tools = tools_module()
+        owner = {p.parent.name for p in SKILLS.glob("*/SKILL.md") if tools.owner_only(p)}
         for name in SKILL_NAMES:
             with self.subTest(skill=name):
                 portable = (PORTABLE / f"specone-{name}" / "SKILL.md").read_text(encoding="utf-8")
-                self.assertEqual(portable.count("/specone:"), 1)  # only in the rule
+                kept = re.findall(r"/specone:([a-z][a-z-]*)", portable)
+                self.assertEqual(portable.count("/specone:<name>"), 1)  # the rule
+                self.assertLessEqual(set(kept), owner)  # only owner-only commands stay
                 self.assertIn("always write it as `specone-<name>`", " ".join(portable.split()))
+        # The exception: the security skill keeps the owner's `/specone:waive`.
+        security = (PORTABLE / "specone-security" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`/specone:waive <ID>", security)
+        self.assertNotIn("specone-waive", security)
         plugin = "".join(p.read_text(encoding="utf-8") for p in (SKILLS / "spec").glob("*.md"))
         self.assertIn("/specone:spec", plugin)
 
@@ -783,8 +792,9 @@ class RerunAC03Test(ToolsTestCase):
             after = snapshot(root)
             for rel, entry in siblings.items():
                 self.assertEqual(after[rel], entry, rel)
-            self.assertEqual((root / "AGENTS.md").read_text("utf-8"), "# Spec Kit project\n")
-            self.assertIsNotNone(payload["agents_section"])
+            # INIT-AGENTS-AC03: the team's lines stay; the specone block is added after them.
+            agents = (root / "AGENTS.md").read_text("utf-8")
+            self.assertTrue(agents.startswith("# Spec Kit project\n\n<!-- specone -->\n"), agents)
 
 
 class AcceptedToolsTest(ToolsTestCase):

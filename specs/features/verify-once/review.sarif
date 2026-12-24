@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/all-runs-swallows-oserror"
+            },
+            {
+              "id": "spec-compliance/context-last-run-line-undescribed"
+            },
+            {
+              "id": "spec-compliance/dirty-unknown-untested"
+            },
+            {
+              "id": "spec-compliance/earlier-verify-loose-match"
+            },
+            {
+              "id": "spec-compliance/failed-by-raw-command-match"
+            },
+            {
+              "id": "spec-compliance/status-skill-proven-by-differs-from-ac04"
+            },
+            {
+              "id": "spec-compliance/status-skill-run-line-missing"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/status-skill-run-line-missing",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "AC04 says the status skill shows the context run line (with ', proven by <ID>') unchanged, but the status skill shows no run line, the change does not touch it, and no test checks this clause."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/status/SKILL.md"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "status-skill-run-line-missing",
+            "file": "plugin/skills/status/SKILL.md",
+            "line": 52,
+            "ac": "VERIFY-ONCE-AC04",
+            "summary": "AC04 says the status skill shows the context run line (with ', proven by <ID>') unchanged, but the status skill shows no run line, the change does not touch it, and no test checks this clause.",
+            "evidence": "plugin/skills/status/SKILL.md steps 1-5 only read specone status --json and validate; test_verify_once.py SkillAndContextTest tests the verify skill and context text only.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T14:59:52Z",
+            "fixed_at": "2026-12-22T15:45:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9ba6609bc7ab92cde161a37370eae644e115756c",
+              "at": "2026-12-22T15:45:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "17a49059af0ffce28a01a30fcfd8267015762a0d277fe34980fbd1a4c91b87a7"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/context-last-run-line-undescribed",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "run_context adds a 'last run: ...' line for every last run; the spec only says ', proven by <ID>' is added to an existing run line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/context.py"
+                },
+                "region": {
+                  "startLine": 1724
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "context-last-run-line-undescribed",
+            "file": "plugin/cli/src/specone/context.py",
+            "line": 1724,
+            "ac": "VERIFY-ONCE-AC04",
+            "summary": "run_context adds a 'last run: ...' line for every last run; the spec only says ', proven by <ID>' is added to an existing run line.",
+            "evidence": "context.py:1724-1726 appends 'last run: {run_summary(last_run)}'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T14:59:52Z",
+            "fixed_at": "2026-12-23T08:19:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+              "at": "2026-12-23T08:19:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0f17640886b2570c339ed6ccf4faeffaa0a38aa2c068fde578e9a0f61c788f55"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/failed-by-raw-command-match",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "failed_by also matches a hash-less failed run whose stored command equals the raw unmasked command text, beyond the masked-text match AC02 defines."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/shared_proof.py"
+                },
+                "region": {
+                  "startLine": 119
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "failed-by-raw-command-match",
+            "file": "plugin/cli/src/specone/shared_proof.py",
+            "line": 119,
+            "ac": null,
+            "summary": "failed_by also matches a hash-less failed run whose stored command equals the raw unmasked command text, beyond the masked-text match AC02 defines.",
+            "evidence": "shared_proof.py:119 `or (\"command_sha256\" not in run and raw is not None and run.get(\"command\") == raw)`.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T14:59:52Z",
+            "fixed_at": "2026-12-23T08:19:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f07bbb54b10d52f6ce7ec22934f61db29b7d8ef8",
+              "at": "2026-12-23T08:19:07Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "056ed3f114b2653b3c74844637d2970a994fd25e0e052395d2acde75aa6bf12e"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/all-runs-swallows-oserror",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "all_runs returns an empty readable result when the specs folder cannot be listed, so proven_by runs still count at done."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/shared_proof.py"
+                },
+                "region": {
+                  "startLine": 63
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "all-runs-swallows-oserror",
+            "file": "plugin/cli/src/specone/shared_proof.py",
+            "line": 63,
+            "ac": "VERIFY-ONCE-AC03",
+            "summary": "all_runs returns an empty readable result when the specs folder cannot be listed, so proven_by runs still count at done.",
+            "evidence": "shared_proof.py:61-64 except OSError: return found (unreadable stays None).",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T14:59:52Z",
+            "fixed_at": "2026-12-22T15:45:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9ba6609bc7ab92cde161a37370eae644e115756c",
+              "at": "2026-12-22T15:45:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "84050b46f10f4e865264c4b1b7794c92143f73b42f8b42998d703246e5072fab"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/earlier-verify-loose-match",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "_earlier_verify counts a run with no cwd as the same cwd, and skips failed runs that have no command_sha256."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 2264
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "earlier-verify-loose-match",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 2264,
+            "ac": "VERIFY-ONCE-AC01",
+            "summary": "_earlier_verify counts a run with no cwd as the same cwd, and skips failed runs that have no command_sha256.",
+            "evidence": "workflow.py:2264 `item.get(\"cwd\", cwd) != cwd`; hash-less failed runs not matched by masked text.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T14:59:52Z",
+            "fixed_at": "2026-12-22T15:45:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9ba6609bc7ab92cde161a37370eae644e115756c",
+              "at": "2026-12-22T15:45:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "83da7d011b11b6f3c13eaa0a16efa666e100cc6cda3d58d93e9bd546ee931c4d"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/dirty-unknown-untested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test covers AC02's git-state-unknown case (DIRTY_UNKNOWN or DIRTY_OTHER_TREE)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_verify_once.py"
+                },
+                "region": {
+                  "startLine": 321
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "dirty-unknown-untested",
+            "file": "plugin/cli/tests/test_verify_once.py",
+            "line": 321,
+            "ac": "VERIFY-ONCE-AC02",
+            "summary": "No test covers AC02's git-state-unknown case (DIRTY_UNKNOWN or DIRTY_OTHER_TREE).",
+            "evidence": "Only test_VERIFY_ONCE_AC02_uncommitted_feature_file exists.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-22T14:59:52Z",
+            "fixed_at": "2026-12-22T15:45:36Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "9ba6609bc7ab92cde161a37370eae644e115756c",
+              "at": "2026-12-22T15:45:36Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "467d245bf686ea3e0ac672a035f27288483d57422be6d92fa20332edda8a7797"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/status-skill-proven-by-differs-from-ac04",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "AC04 says the status skill shows the `specone context <ID>` run line (with `, proven by <ID>`) unchanged, but the status skill now reads `proven_by` from `specone state list --json` and puts `proven by <ID>` on its table row, and the AC04 test asserts the context line is not used; the spec has no amendment or History line for this owner decision."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/status/SKILL.md"
+                },
+                "region": {
+                  "startLine": 78
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "status-skill-proven-by-differs-from-ac04",
+            "file": "plugin/skills/status/SKILL.md",
+            "line": 78,
+            "ac": "VERIFY-ONCE-AC04",
+            "summary": "AC04 says the status skill shows the `specone context <ID>` run line (with `, proven by <ID>`) unchanged, but the status skill now reads `proven_by` from `specone state list --json` and puts `proven by <ID>` on its table row, and the AC04 test asserts the context line is not used; the spec has no amendment or History line for this owner decision.",
+            "evidence": "plugin/skills/status/SKILL.md:78-81 'A spec whose last run has proven_by gets proven by <ID> ... in specone state list --json'; plugin/cli/tests/test_verify_once.py test_VERIFY_ONCE_AC04_status_skill_shows_proven_by asserts NotIn '`specone context <ID>`'. AC04 And: 'the status skill shows that line unchanged'.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T08:19:07Z",
+            "fixed_at": "2026-12-23T12:14:58Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "2da0be942c7b9078ec0cc54139f47afd6720a017",
+              "at": "2026-12-23T12:14:58Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "2b2dc48c6b48f8b4585dd64e1dd135769455a7fc86a5726caec25abea17c6c00"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "2da0be942c7b9078ec0cc54139f47afd6720a017",
+              "evidence": "VERIFY-ONCE-AC04 was amended (History 2026-12-23) to say the status skill shows `proven by <ID>` on the table row from the last runs[] item of `specone state list --json`; plugin/skills/status/SKILL.md:78-81 says exactly that and test_VERIFY_ONCE_AC04_status_skill_shows_proven_by checks it.",
+              "at": "2026-12-23T12:14:58Z"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "VERIFY-ONCE",
+        "last_review": {
+          "commit": "209215d9a39351c900b5a14039ab4799bf51da35",
+          "spec_sha256": "7fa48a1c63570a5e625d4320caddc249372b2c408145c9f6540456e370b4d47a",
+          "ac_sha256": "9223e7888fb67b3c955eea8975289e61adc61cf31840f1190301b10de7e1734b",
+          "at": "2026-12-24T06:14:48Z",
+          "lenses": {
+            "spec-compliance": "209215d9a39351c900b5a14039ab4799bf51da35",
+            "security": "209215d9a39351c900b5a14039ab4799bf51da35"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

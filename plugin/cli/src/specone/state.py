@@ -41,6 +41,7 @@ from specone.spec import (
     SPEC_ID_RE,
     Spec,
     SpecLoadError,
+    decode_text,
     load_specs,
     parse_spec,
     relative,
@@ -92,6 +93,8 @@ BACKWARD: frozenset[tuple[str, str]] = frozenset(
 QUICK_BACKWARD: frozenset[tuple[str, str]] = frozenset(
     {("implementing", "approved"), ("verifying", "approved")}
 )
+# AMEND-PROOF-AC03: the amend path, guarded by `amend_proof_missing` (workflow).
+AMEND_PATH: frozenset[tuple[str, str]] = frozenset({("approved", "verifying")})
 
 StateData = dict[str, Any]
 
@@ -222,17 +225,24 @@ def cli_launcher(project: Project) -> str:
         project: The project.
 
     Returns:
-        `.specone/bin/specone` when the project has it, else `specone`.
+        `.specone/bin/specone` when the project has it, else `specone`; from a
+        subfolder of the root the launcher is named relative to that folder
+        (`../../.specone/bin/specone`), so the hint runs as typed there
+        (CLI-PROJECT-AC01).
     """
-    return LAUNCHER if (project.root / LAUNCHER).is_file() else "specone"
+    if not (project.root / LAUNCHER).is_file():
+        return "specone"
+    try:
+        depth = len(Path.cwd().resolve().relative_to(project.root.resolve()).parts)
+    except (OSError, ValueError):  # the shell is outside the project: keep the root form
+        depth = 0
+    return "../" * depth + LAUNCHER
 
 
 def find_spec(
     project: Project,
     arg: str,
     loaded: tuple[list[Spec], list[SpecLoadError]] | None = None,
-    *,
-    writes: bool = False,
 ) -> Spec:
     """Finds a spec by ID or folder name.
 
@@ -241,16 +251,15 @@ def find_spec(
         arg: The ID argument.
         loaded: The result of `load_specs` when the caller already has it,
             so one run reads each spec once (speed, Q1).
-        writes: The caller changes the spec's files: refuse an ID that two
-            specs share (CLI-HARDENING-AC06; read-only commands pass False).
 
     Returns:
         The spec.
 
     Raises:
         SpeconeError: When no spec matches (the message lists the known IDs),
-            the matching spec cannot be read or has no ID, or (with `writes`)
-            another spec has the same ID.
+            the matching spec cannot be read, has no ID or an invalid one
+            (the message names its `spec.md`), or another spec has the same ID
+            (CLI-HARDENING-AC06, INPUT-ROBUST-AC03: every per-spec command).
     """
     specs, failures = loaded if loaded is not None else load_specs(project)
     found, broken, _unknown = select(specs, failures, [arg])
@@ -258,14 +267,73 @@ def find_spec(
         spec = found[0]
         if spec.id is None:
             raise SpeconeError(f"spec {spec.rel_path} has no id")
-        check_id(spec.id)
-        if writes:
-            _refuse_duplicate(project, spec, specs)
+        try:
+            check_id(spec.id)
+        except SpeconeError as err:  # INPUT-ROBUST-AC02: name the file to fix
+            raise SpeconeError(f"{spec.rel_path}: {err}") from err
+        _refuse_duplicate(project, spec, specs)
         return spec
     if broken:
         raise SpeconeError(f"cannot read {broken[0].rel_path}: {broken[0].message}")
     known = ", ".join(sorted(s.id for s in specs if s.id is not None)) or "none"
     raise SpeconeError(f"unknown spec: {arg}; known IDs: {known}")
+
+
+def spec_warnings(
+    project: Project, specs: list[Spec], failures: list[SpecLoadError]
+) -> tuple[list[Spec], list[dict[str, Any]]]:
+    """Splits the specs `status` and `next` can show from the broken ones (INPUT-ROBUST-AC02).
+
+    Args:
+        project: The project.
+        specs: The loaded specs.
+        failures: The specs that failed to load.
+
+    Returns:
+        The specs with a valid ID, and the warnings: one `spec_unreadable`
+        per spec with no ID, an invalid ID or a load failure, and one
+        `spec_id_duplicate` per ID that more than one spec has.
+    """
+    broken = [(failure.rel_path, failure.message) for failure in failures]
+    good: list[Spec] = []
+    for spec in specs:
+        if spec.id is None:
+            broken.append((spec.rel_path, "no id"))
+        elif not SPEC_ID_RE.fullmatch(spec.id):
+            broken.append((spec.rel_path, f"invalid spec id {spec.id!r}"))
+        else:
+            good.append(spec)
+    warnings: list[dict[str, Any]] = [
+        {"code": "spec_unreadable", "file": rel, "message": f"{cause}; run specone validate"}
+        for rel, cause in sorted(broken)
+    ]
+    by_id: dict[str, list[Spec]] = {}
+    for spec in good:
+        by_id.setdefault(cast(str, spec.id), []).append(spec)
+    for spec_id, same in sorted(by_id.items()):
+        if len(same) > 1:
+            folders = [relative(s.path.parent, project.root) for s in same]
+            message = (
+                f"spec ID {spec_id} is in more than one spec: {', '.join(folders)}; "
+                "give each a unique id"
+            )
+            warnings.append({"code": "spec_id_duplicate", "folders": folders, "message": message})
+    return good, warnings
+
+
+def warning_lines(warnings: list[dict[str, Any]]) -> list[str]:
+    r"""Renders spec warnings as `warning: <file>: <message>` text lines (INPUT-ROBUST-AC02).
+
+    Control characters in a folder name or message are written as `\xNN`.
+    """
+    from specone.validate import escape  # lazy: validate imports state
+
+    return [
+        escape(
+            f"warning: {w['file']}: {w['message']}" if "file" in w else f"warning: {w['message']}"
+        )
+        for w in warnings
+    ]
 
 
 def _refuse_duplicate(project: Project, spec: Spec, specs: list[Spec]) -> None:
@@ -333,7 +401,7 @@ def spec_folder(project: Project, spec_id: str, *, spec: Spec | None = None) -> 
     if not known and _folder_id(project, guess) != spec_id:
         specs, _failures = load_specs(project)
         folder = next((s.path.parent for s in specs if s.id == spec_id), guess)
-    if not folder.resolve().is_relative_to(project.root.resolve()):
+    if not secrets.real_path(folder).is_relative_to(secrets.real_path(project.root)):
         rel = relative(folder, project.root)
         raise SpeconeError(f"{rel} leads outside the project (a symlink)")
     return folder
@@ -346,7 +414,7 @@ def _folder_id(project: Project, folder: Path) -> str | None:
         return None
     try:
         data = read_bounded(path, MAX_SPEC_BYTES)
-        return parse_spec(data.decode("utf-8"), path, project.root).id
+        return parse_spec(decode_text(data), path, project.root).id
     except (OSError, UnicodeDecodeError):
         return None
 
@@ -457,7 +525,7 @@ def runtime_dir(project: Project, rel: Path) -> Path:
         SpeconeError: When the folder (or a parent) leads outside the root.
     """
     path = project.root / rel
-    if not path.resolve().is_relative_to(project.root.resolve()):
+    if not secrets.real_path(path).is_relative_to(secrets.real_path(project.root)):
         raise SpeconeError(f"{rel.as_posix()} leads outside the project (a symlink); remove it")
     return path
 
@@ -482,6 +550,27 @@ def default_state(spec_id: str) -> StateData:
         "runs": [],
         "history": [],
     }
+
+
+def is_baseline_only(state: StateData) -> bool:
+    """Tells whether a state holds only a baseline approval (LEGACY-BASELINE-AC05).
+
+    Such a spec is still a legacy spec: state `draft`, empty `history` and
+    `approval.baseline` true.
+
+    Args:
+        state: The state data.
+
+    Returns:
+        True for a baselined spec that never moved.
+    """
+    approval = state.get("approval")
+    return (
+        state.get("state") == "draft"
+        and not state.get("history")
+        and isinstance(approval, dict)
+        and approval.get("baseline") is True
+    )
 
 
 def load_state(
@@ -511,6 +600,8 @@ def load_state(
         text = read_text_bounded(path)
     except FileNotFoundError:
         return default_state(spec_id)
+    except secrets.TooLargeError as err:
+        raise SpeconeError(too_large("state", rel)) from err
     except (OSError, UnicodeDecodeError) as err:
         raise SpeconeError(f"state file {rel}: cannot read it: {err}") from err
     try:
@@ -583,7 +674,7 @@ def allowed_moves(state: StateData) -> list[str]:
         # CLI-STATE-AC02: back to the origin, a rework move to spec_review, or cancelled.
         origin = state.get("blocked_from")
         return [s for s in STATES if s in (origin, "spec_review") and s in ACTIVE] + ["cancelled"]
-    pairs = FORWARD | BACKWARD
+    pairs = FORWARD | BACKWARD | AMEND_PATH
     if state.get("lane") == "quick":
         pairs = pairs | QUICK_FORWARD | QUICK_BACKWARD
     targets = {to for frm, to in pairs if frm == current} | {"blocked", "cancelled"}
@@ -611,7 +702,7 @@ def is_rework(frm: str, to: str, blocked_from: str | None = None) -> bool:
 
 
 @contextlib.contextmanager
-def locked(path: Path) -> Iterator[None]:
+def locked(path: Path, *, wait: bool = True) -> Iterator[None]:
     """Holds an exclusive lock on `<path>.lock` (blocking, no timeout).
 
     The lock file is never deleted; the OS releases the lock when the
@@ -619,9 +710,15 @@ def locked(path: Path) -> Iterator[None]:
 
     Args:
         path: The file to protect.
+        wait: False: do not wait for a lock another process holds
+            (METRICS-SINCE-AC04).
 
     Yields:
         None, while the lock is held.
+
+    Raises:
+        SpeconeError: When the lock file cannot be opened, or with
+            `wait=False` when the lock is busy.
     """
     lock_path = path.with_name(path.name + ".lock")
     lock_path.parent.mkdir(parents=True, exist_ok=True)
@@ -635,11 +732,14 @@ def locked(path: Path) -> Iterator[None]:
             import msvcrt
 
             handle.seek(0)
+            mode = msvcrt.LK_LOCK if wait else msvcrt.LK_NBLCK
             while True:
                 try:
-                    msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+                    msvcrt.locking(handle.fileno(), mode, 1)
                     break
-                except OSError:
+                except OSError as err:
+                    if not wait:
+                        raise SpeconeError(f"the lock file {lock_path.name} is busy") from err
                     time.sleep(0.05)
             try:
                 yield
@@ -649,7 +749,10 @@ def locked(path: Path) -> Iterator[None]:
         else:
             import fcntl
 
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            try:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+            except OSError as err:
+                raise SpeconeError(f"cannot take the lock file {lock_path.name}: {err}") from err
             try:
                 yield
             finally:
@@ -695,14 +798,47 @@ def write_text_atomic(path: Path, text: str) -> None:
         raise
 
 
+# Read with `secrets.MAX_TEXT_BYTES`; a write never makes them larger (STATE-SIZE-AC06).
+BOUNDED_FILES = frozenset({STATE_FILE, "metrics.json"})
+
+
+def too_large(kind: str, rel: str) -> str:
+    """Says a state or metrics file is too large to read and how to recover (STATE-SIZE-AC06).
+
+    Args:
+        kind: `state` or `metrics`.
+        rel: The root-relative path.
+
+    Returns:
+        The error message.
+    """
+    return (
+        f"{kind} file {rel}: too large to read (over {secrets.MAX_TEXT_BYTES:,} bytes); "
+        f"restore its last committed copy with git (`git checkout -- {rel}`); "
+        "agents never edit this file"
+    )
+
+
 def write_json_atomic(path: Path, data: object) -> None:
     """Writes JSON (2-space indent, trailing newline) atomically.
 
     Args:
         path: The target file.
         data: The JSON value.
+
+    Raises:
+        SpeconeError: When a `state.json` or `metrics.json` would be larger
+            than the CLI can read; the file is left unchanged (STATE-SIZE-AC06).
     """
-    write_text_atomic(path, json.dumps(data, indent=2, allow_nan=False) + "\n")
+    text = json.dumps(data, indent=2, allow_nan=False) + "\n"
+    if path.name in BOUNDED_FILES:
+        size = len(text.encode("utf-8", "surrogateescape"))
+        if size > secrets.MAX_TEXT_BYTES:
+            raise SpeconeError(
+                f"{path.parent.name}/{path.name}: the write would make it {size:,} bytes; "
+                f"the limit is {secrets.MAX_TEXT_BYTES:,} bytes; nothing was written"
+            )
+    write_text_atomic(path, text)
 
 
 def update_state(project: Project, spec_id: str, fn: Callable[[StateData], None]) -> StateData:
@@ -847,6 +983,11 @@ def apply_move(
             approval = state.get("approval")
             if isinstance(approval, dict) and isinstance(approval.get("ac_hashes"), dict):
                 state["previous_ac_hashes"] = approval["ac_hashes"]
+                # AC-HASH-FULL-AC04: the version stays paired with the hashes.
+                if "hash_version" in approval:
+                    state["previous_hash_version"] = approval["hash_version"]
+                else:
+                    state.pop("previous_hash_version", None)
             state["approval"] = None
         if mutate is not None:
             mutate(state)
@@ -881,6 +1022,53 @@ def is_verify_failure(item: dict[str, Any]) -> bool:
     )
 
 
+def asked_at(project: Project, state: StateData, step: str) -> datetime | None:
+    """The latest metrics `question` entry with a step, or None (CLI-STATE-AC06, REVIEW-LOOP).
+
+    A retry count starts again from 0 after it.
+
+    Args:
+        project: The project.
+        state: The state data.
+        step: The metrics `question` step.
+
+    Returns:
+        Its time, or None.
+
+    Raises:
+        SpeconeError: When metrics.json is damaged or refused (CLI-HARDENING-AC02).
+    """
+    from specone.metrics import load_metrics  # metrics imports this module
+
+    asked: datetime | None = None
+    for entry in load_metrics(project, str(state["id"]))["entries"]:
+        if entry.get("kind") == "question" and entry.get("step") == step:
+            when = parse_time(entry.get("at"))
+            if when is not None and (asked is None or when > asked):
+                asked = when
+    return asked
+
+
+def _rounds_after(
+    state: StateData, cutoff: datetime | None, is_round: Callable[[dict[str, Any]], bool]
+) -> int:
+    """Counts the moves `is_round` accepts since the last approval and after `cutoff`."""
+    history = [h for h in state.get("history", []) if isinstance(h, dict)]
+    start = 0
+    for index, item in enumerate(history):
+        if item.get("to") == "approved":
+            start = index + 1
+    count = 0
+    for item in history[start:]:
+        if not is_round(item):
+            continue
+        when = parse_time(item.get("at"))
+        if cutoff is not None and (when is None or when <= cutoff):
+            continue
+        count += 1
+    return count
+
+
 def verify_rounds(project: Project, state: StateData) -> int:
     """Counts the failed verify rounds the user has not answered yet (CLI-STATE-AC06).
 
@@ -898,28 +1086,68 @@ def verify_rounds(project: Project, state: StateData) -> int:
     Raises:
         SpeconeError: When metrics.json is damaged or refused (CLI-HARDENING-AC02).
     """
-    from specone.metrics import load_metrics  # metrics imports this module
+    return _rounds_after(state, asked_at(project, state, "verify"), is_verify_failure)
 
-    history = [h for h in state.get("history", []) if isinstance(h, dict)]
-    start = 0
-    for index, item in enumerate(history):
-        if item.get("to") == "approved":
-            start = index + 1
-    asked: datetime | None = None
-    for entry in load_metrics(project, str(state["id"]))["entries"]:
-        if entry.get("kind") == "question" and entry.get("step") == "verify":
-            when = parse_time(entry.get("at"))
-            if when is not None and (asked is None or when > asked):
-                asked = when
-    count = 0
-    for item in history[start:]:
-        if not is_verify_failure(item):
-            continue
-        when = parse_time(item.get("at"))
-        if asked is not None and (when is None or when <= asked):
-            continue
-        count += 1
-    return count
+
+REVIEW_ROUND_LIMIT = 3
+"""Fix rounds of one review loop before the owner is asked (REVIEW-LOOP)."""
+
+
+def review_fix_rounds(project: Project, state: StateData) -> int:
+    """Counts the end review fix rounds the owner has not answered yet (REVIEW-LOOP-AC02).
+
+    Counts `reviewing -> implementing` moves after the last move into
+    `approved` and after the latest metrics `question` entry with step
+    `review`.
+
+    Args:
+        project: The project.
+        state: The state data.
+
+    Returns:
+        The count.
+
+    Raises:
+        SpeconeError: When metrics.json is damaged or refused.
+    """
+    return _rounds_after(state, asked_at(project, state, "review"), _is_review_fix)
+
+
+def _is_review_fix(item: dict[str, Any]) -> bool:
+    return item.get("from") == "reviewing" and item.get("to") == "implementing"
+
+
+@register_guard
+def _review_round_guard(move: Move) -> list[Refusal]:
+    """Refuses a fourth move back to implementing from the end review (REVIEW-LOOP-AC02).
+
+    Args:
+        move: The requested move.
+
+    Returns:
+        One forceable `review_round_limit` refusal, or nothing.
+    """
+    if move.frm != "reviewing" or move.to != "implementing":
+        return []
+    # metrics.json is read only near the limit; a damaged one gives the
+    # forceable refusal, not an error.
+    if _rounds_after(move.state, None, _is_review_fix) < REVIEW_ROUND_LIMIT:
+        return []
+    unread = ""
+    try:
+        if review_fix_rounds(move.project, move.state) < REVIEW_ROUND_LIMIT:
+            return []
+    except SpeconeError as exc:
+        unread = f" (metrics.json cannot be read: {exc})"
+    return [
+        Refusal(
+            "review_round_limit",
+            f"the end review already sent the spec back for fixes {REVIEW_ROUND_LIMIT} "
+            "rounds; ask the owner what to do and record the question with "
+            f"`specone metrics add {move.spec.id} --question - --step review --json`{unread}",
+            True,
+        )
+    ]
 
 
 def state_payload(state: StateData) -> dict[str, Any]:
@@ -935,7 +1163,7 @@ def state_payload(state: StateData) -> dict[str, Any]:
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone state get|set|list`.
+    """Registers `specone state get|set|list|merge`.
 
     Args:
         subparsers: The top-level subparsers object.
@@ -964,11 +1192,18 @@ def register(subparsers: Subparsers) -> None:
         help="leave implementing after a fix that changes no behavior: waives only the "
         "red/green guard, needs a passing green run and --note",
     )
+    # STATE-MERGE: internal; git runs it as the `specone-state` merge driver.
+    merge = actions.add_parser(
+        "merge", parents=[global_flags()], help="merge driver for state.json (git runs it)"
+    )
+    for name, text in (("base", "%%O"), ("ours", "%%A"), ("theirs", "%%B"), ("path", "%%P")):
+        merge.add_argument(name, metavar=name.upper(), help=f"git's {text}")
+    merge.set_defaults(needs_config=False, config_errors_ok=True)
     parser.set_defaults(run=run)
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone state get|set|list`.
+    """Runs `specone state get|set|list|merge`.
 
     Args:
         args: The parsed arguments.
@@ -982,16 +1217,24 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             another state, or `--force` without `--note`.
     """
     action = args.state_action
+    if action == "merge":
+        from specone.state_merge import run_merge  # lazy: only git runs it
+
+        return run_merge(args)
     if action == "list":
         specs, _failures = load_specs(project)
         entries = [state_payload(load_state(project, s.id)) for s in specs if s.id is not None]
         text = "\n".join(f"{e['id']}: {e['state']} ({e['lane']})" for e in entries)
         return Result("specone.state-list/1", {"specs": entries}, 0, text or "no specs")
-    spec = find_spec(project, args.id, writes=action != "get")
+    spec = find_spec(project, args.id)
     spec_id = cast(str, spec.id)
     if action == "get":
         loaded = load_state(project, spec_id)
-        payload = {**state_payload(loaded), "verify_rounds": verify_rounds(project, loaded)}
+        payload = {
+            **state_payload(loaded),
+            "verify_rounds": verify_rounds(project, loaded),
+            "review_fix_rounds": review_fix_rounds(project, loaded),
+        }
         text = f"{spec_id}: {payload['state']} ({payload['lane']})"
         if payload["state"] == "blocked":
             text += f"\nblocked from {payload['blocked_from']}: {payload['question']}"
@@ -1024,6 +1267,12 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
     state = load_state(project, cast(str, spec.id))
     if args.no_behavior_change:
         _check_no_behavior_change(args, state)
+    if state["state"] == "blocked" and target == "blocked":  # INPUT-ROBUST-AC06
+        spec_id = cast(str, spec.id)
+        raise UsageError(
+            f"{spec_id} is already blocked; answer its question with "
+            f"`specone state set {spec_id} <state> --note -`"
+        )
     if state["state"] == "blocked" and not args.note.strip():
         # CLI-STATE-AC02: the answer to the blocked question is kept in the history.
         raise UsageError("leaving blocked needs --note with the answer to the question")
@@ -1035,6 +1284,11 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
             False, state["state"], target, False, False, [hint], allowed_moves(state), state
         )
         return move_result(project, cast(str, spec.id), refused)
+    mutate = None
+    if (state["state"], target) in AMEND_PATH:
+        from specone.shared_proof import amend_mutate  # it imports this module
+
+        mutate = amend_mutate(project, spec)  # AMEND-PROOF-AC03: does what approve does
     outcome = apply_move(
         project,
         spec,
@@ -1043,6 +1297,7 @@ def _run_set(args: argparse.Namespace, project: Project, spec: Spec) -> Result:
         note=args.note,
         force=args.force,
         question=args.question,
+        mutate=mutate,
         waive=("red_green_missing",) if args.no_behavior_change else (),
         no_behavior_change=args.no_behavior_change,
     )
@@ -1058,17 +1313,21 @@ def _green_refusal(project: Project, spec: Spec, state: StateData) -> list[Refus
     from specone.workflow import (  # workflow imports this module
         MASKED_MISMATCH,
         configured_tests,
+        green_missing_note,
         green_runs,
-        green_since_implementing,
         masked_mismatch,
     )
 
-    if green_since_implementing(project, spec, state):
+    note = green_missing_note(project, spec, state)
+    if note is None:
         return []
     message = (
-        "record a passing green run of the configured test command first, with every "
-        f"feature file committed: `specone testrun {spec.id} --phase green`"
+        "record a passing green run first, with every feature file committed: "
+        f"`specone testrun {spec.id} --phase green` with no `--cmd` (it runs the "
+        "spec-scoped or the configured test command)"
     )
+    if note:  # GREEN-ONCE-AC03: why the reused green run does not count
+        message += f"; {note}"
     if masked_mismatch(green_runs(state), configured_tests(project, spec)):  # RUN-HASH-AC02
         message += f"; {MASKED_MISMATCH}"
     return [Refusal("green_missing", message, False)]
@@ -1134,9 +1393,7 @@ def move_result(project: Project, spec_id: str, outcome: MoveResult) -> Result:
         if not_allowed and (outcome.allowed or outcome.frm == "cancelled"):
             launcher = cli_launcher(project)
             if outcome.allowed:
-                lines.append(
-                    f"next: {launcher} state set {spec_id} {outcome.allowed[0]} --by <name>"
-                )
+                lines.append(f"next: {launcher} state set {spec_id} {outcome.allowed[0]}")
             else:  # HUMAN-COMMANDS-AC03: no move leaves cancelled
                 lines.append(f"next: {launcher}{CANCELLED_CLI.removeprefix('specone')}")
         if not not_allowed and outcome.to not in outcome.allowed:

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.31.0",
+          "rules": [
+            {
+              "id": "spec-compliance/constraints-contradict-amended-ac06"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/constraints-contradict-amended-ac06",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Constraints still say read-only commands (status, context, validate) are not changed by AC06, but amended AC06 makes `context` (and other read-only per-spec commands) refuse a duplicate ID."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/cli-hardening/spec.md"
+                },
+                "region": {
+                  "startLine": 181
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "constraints-contradict-amended-ac06",
+            "file": "specs/features/cli-hardening/spec.md",
+            "line": 181,
+            "ac": "CLI-HARDENING-AC06",
+            "summary": "Constraints still say read-only commands (status, context, validate) are not changed by AC06, but amended AC06 makes `context` (and other read-only per-spec commands) refuse a duplicate ID.",
+            "evidence": "AC06 lists `context` among refusing commands; tests/test_input_robust.py DUPLICATE_COMMANDS includes ('context', SPEC) expecting exit 1; Constraints line 181 was not updated by the INPUT-ROBUST amendment.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "fixed",
+            "first_seen": "2026-12-23T10:01:49Z",
+            "fixed_at": "2026-12-23T12:12:03Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+              "at": "2026-12-23T12:12:03Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0efa2ee6e7fd14cec3897ffe5ea37d8eb74691d99c28de60f52ca4077bea8d44"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CLI-HARDENING",
+        "last_review": {
+          "commit": "b1d53b9999a46be1464f53a771488bffed3b842b",
+          "spec_sha256": "c383642c578d02d9d5e7ad87daa02fe97199bc17f03efb4a4e379de575344e75",
+          "ac_sha256": "57a4529592695fd01aa785e16f6f5c4bc917f095e14c90a277cf152378ac3330",
+          "at": "2026-12-24T02:06:28Z",
+          "lenses": {
+            "spec-compliance": "b1d53b9999a46be1464f53a771488bffed3b842b",
+            "security": "b1d53b9999a46be1464f53a771488bffed3b842b"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
