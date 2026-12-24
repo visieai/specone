@@ -21,7 +21,10 @@ uv tool install "git+https://github.com/visieai/specone.git@v0.32.0#subdirectory
 ```
 
 Then run `specone init --tools <name>` once in your project (names:
-[Supported AI tools](#supported-ai-tools)).
+[Supported AI tools](#supported-ai-tools)). Always pass `--tools` for a
+tool other than Claude Code: a plain `specone init` expects the Claude Code
+plugin and places no skills. When the project already has an `AGENTS.md`,
+init does not edit it; it prints the specone section for you to paste.
 
 ## Check it works
 
@@ -151,6 +154,10 @@ One headless run of a fixed spec scenario per tool (`make tool-live`, owner only
 | antigravity | gemini-3.1-flash-lite | not yet run | - | - | not yet run |
 
 ### Good to know
+
+Other agents whose own docs say they read `.agents/skills/` (Kiro CLI
+3.7.1 or later, goose, Junie; read 2026-12-24) get the skills with
+`specone init --tools codex`; none of them is tested with specone.
 
 When lost, ask for the skill `specone-help`. The owner's slash commands
 (`/specone:approve` and `/specone:waive`, which only a
