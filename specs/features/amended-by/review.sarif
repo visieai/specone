@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "AMENDED-BY",
         "last_review": {
-          "commit": "9b6248caa66ff6f3927438940a4b8fa3eef275be",
+          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
           "spec_sha256": "dae18641ee82cffcac564058da6d0de7093271ed48bcd83abe653178a06619fd",
           "ac_sha256": "b94d946400d62d8d3a803624192e67a4522c85b168dfafccf6aa45433d0a1d14",
-          "at": "2026-12-23T08:17:26Z",
+          "at": "2026-12-24T01:43:11Z",
           "lenses": {
-            "spec-compliance": "9b6248caa66ff6f3927438940a4b8fa3eef275be",
-            "security": "9b6248caa66ff6f3927438940a4b8fa3eef275be"
+            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
           },
           "base_from": "last_review",
           "dirty_lenses": [
