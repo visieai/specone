@@ -345,12 +345,12 @@
     "at": "2026-12-23T12:12:38Z"
   },
   "knowledge": {
-    "at": "2026-12-07T11:14:53Z",
+    "at": "2026-12-24T01:16:15Z",
     "by": "specone",
-    "summary": "apps/cli/patterns.md: the no-behavior fix rule (--no-behavior-change, green_missing, implementing_start).",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 7
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   },
   "previous_ac_hashes": {
     "NO-BEHAVIOR-CHANGE-AC01": "99d7cbad683d49a880ac897ddd662121bd84675f22fd4af52323d27f79337a39",
