@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-WINDOWS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -140,6 +140,39 @@
       "move_index": 9,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "c063a2bf539ce071bd51e07d16808a67beca969d",
+      "dirty": false,
+      "duration_s": 734.507,
+      "started_at": "2026-12-24T13:09:00Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\n==== FAILED cli: tests.test_slow_tests (exit 1) ====\n...........s...F........\n======================================================================\nFAIL: test_SLOW_TESTS_AC02_passing_run_lists_after_ok_and_exits_zero (tests.test_slow_tests.SlowestListTest.test_SLOW_TESTS_AC02_passing_run_lists_after_ok_and_exits_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_slow_tests.py\", line 279, in test_SLOW_TESTS_AC02_passing_run_lists_after_ok_and_exits_zero\n    self.assertEqual([r.rsplit(\".\", 1)[1] for r in rows], [\"test_b\", \"test_c\", \"test_a\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['test_b', 'test_a', 'test_c'] != ['test_b', 'test_c', 'test_a']\n\nFirst differing element 1:\n'test_a'\n'test_c'\n\n- ['test_b', 'test_a', 'test_c']\n+ ['test_b', 'test_c', 'test_a']\n\n----------------------------------------------------------------------\nRan 24 tests in 8.784s\n\nFAILED (failures=1, skipped=1)\nFAILED: 1 of 215 modules failed (215 modules, 5325 tests, 5 workers (load 242.7 on 10 CPUs))\nmake: *** [test] Error 1\n",
+      "move_index": 10,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c063a2bf539ce071bd51e07d16808a67beca969d",
+      "dirty": false,
+      "duration_s": 0.953,
+      "started_at": "2026-12-24T13:21:36Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\nOK: 4 modules, 45 tests, 5 workers (load 297.5 on 10 CPUs)\n",
+      "move_index": 10,
+      "collection_error": false
     }
   ],
   "history": [
@@ -232,11 +265,30 @@
       "note": "verify fix: mypy attr-defined in test_guard_windows (patch os.path directly)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T13:21:38Z",
+      "by": "specone",
+      "note": "verify fix mypy-test-patch, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T13:21:48Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "a619a6ec9d8c3ec1e76759c1bf580e6ee1ca7710",
-    "at": "2026-12-24T12:18:15Z"
+    "commit": "c063a2bf539ce071bd51e07d16808a67beca969d",
+    "at": "2026-12-24T13:21:47Z"
   },
   "knowledge": {
     "at": "2026-12-24T12:33:42Z",

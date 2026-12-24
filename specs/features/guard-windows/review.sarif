@@ -67,13 +67,13 @@
       "properties": {
         "spec_id": "GUARD-WINDOWS",
         "last_review": {
-          "commit": "a619a6ec9d8c3ec1e76759c1bf580e6ee1ca7710",
-          "spec_sha256": "ba25ccc96d08e5a51614f8a9266e0e1a4fdb2cb96a334e49df2cc6fcdb2b55f1",
+          "commit": "c063a2bf539ce071bd51e07d16808a67beca969d",
+          "spec_sha256": "dc6efeb0ab109c746ef21de8fdd8e3fc906ec7c1bd2395325b7a0d910a0c2f6a",
           "ac_sha256": "504e26cb1313a51fd780cc0bc98ad6bd6263a0125f9bf9c6754b2cdba450aa67",
-          "at": "2026-12-24T12:18:15Z",
+          "at": "2026-12-24T13:21:47Z",
           "lenses": {
-            "spec-compliance": "a619a6ec9d8c3ec1e76759c1bf580e6ee1ca7710",
-            "security": "a619a6ec9d8c3ec1e76759c1bf580e6ee1ca7710"
+            "spec-compliance": "c063a2bf539ce071bd51e07d16808a67beca969d",
+            "security": "c063a2bf539ce071bd51e07d16808a67beca969d"
           },
           "base_from": "last_review",
           "dirty_lenses": []
