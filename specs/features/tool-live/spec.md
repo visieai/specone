@@ -129,3 +129,4 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
 - 2026-12-23: TOOL-LIVE-AC01, TOOL-LIVE-AC02 amended: TOOL-LIVE-AGY (approved 2026-12-23) adds Antigravity CLI as a fourth tool: AC01 runs antigravity last with no settings file, AC02 adds agy login --status as a sign-in check; Constraints point to TOOL-LIVE-AGY.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-tool-live.md.
 - 2026-12-24: TOOL-LIVE-AC01 amended: TOOL-LIVE-MORE adds Copilot CLI as a fifth tool (owner: all fixes in v0.32)
+- 2026-12-24: Done again after the TOOL-LIVE-AC01 amend (five tools); change note changes/2026-12-24-tool-live.md.

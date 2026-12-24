@@ -3,6 +3,7 @@ feat(TOOL-LIVE): Live test of specone in Gemini CLI, OpenCode with DeepSeek and 
 ## What changed
 
 `make tool-live` runs one small live scenario, headless, in Gemini CLI, OpenCode (DeepSeek), Codex and, by TOOL-LIVE-AGY, Antigravity CLI. A missing or signed-out tool is skipped, never failed. Each run is scored from the files alone, a result table and exit code are printed, and the result is published in `docs/install.md`. AC01 and AC02 were amended by TOOL-LIVE-AGY.
+- 2026-12-24: amended for TOOL-LIVE-MORE: Copilot CLI runs as a fifth tool, after Antigravity (AC text only; code and tests in TOOL-LIVE-MORE).
 
 ## Acceptance criteria
 

@@ -102,3 +102,4 @@ Expected outcome: the owner knows whether the skills work in the tool that repla
 - 2026-12-23: Open question closed with the owner's answer (gemini-3.1-flash-lite).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-tool-live-agy.md.
 - 2026-12-24: TOOL-LIVE-AGY-AC01 amended: TOOL-LIVE-MORE adds Copilot CLI as a fifth tool (owner: all fixes in v0.32)
+- 2026-12-24: Done again after the TOOL-LIVE-AGY-AC01 amend (five tools); change note changes/2026-12-24-tool-live-agy.md.

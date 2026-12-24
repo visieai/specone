@@ -9,6 +9,7 @@
 ## What changed
 
 `make tool-live` runs the live scenario in Antigravity CLI (`agy`) as a fourth tool row, after Gemini CLI, OpenCode and Codex. A missing or signed-out `agy` is reported as skipped with the install command; nothing is installed or signed in. The run is scored and published in `docs/install.md` like the other tools. Default model: `gemini-3.1-flash-lite`.
+- 2026-12-24: amended for TOOL-LIVE-MORE: Copilot CLI runs as a fifth tool, after Antigravity (AC text only; code and tests in TOOL-LIVE-MORE).
 
 ## Acceptance criteria
 
