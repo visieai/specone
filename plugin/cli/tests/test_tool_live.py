@@ -208,6 +208,17 @@ class LiveBase(unittest.TestCase):
         return code, {row["tool"]: row for row in json.loads(out.getvalue())["tools"]}
 
 
+def ctrl_c_on() -> None:
+    """Lets a child Python turn Ctrl-C into KeyboardInterrupt.
+
+    A shell starts background jobs (`make check` runs the tests with `&`) with
+    SIGINT ignored, and a Python that starts with SIGINT ignored keeps ignoring
+    it. A handler set here is reset to the default in the child.
+    """
+    if signal.getsignal(signal.SIGINT) is signal.SIG_IGN:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+
+
 class SetupAndRunTest(LiveBase):
     """TOOL-LIVE-AC01."""
 
@@ -490,6 +501,7 @@ class TableTest(LiveBase):
         """TOOL-LIVE-AC04 / TOOL-LIVE-AC05: Ctrl-C exits 130, kills the tree, keeps docs."""
         self.tools(gemini={"mode": "sleep"})
         before = self.docs.read_bytes()
+        ctrl_c_on()
         proc = subprocess.Popen(
             [sys.executable, str(SCRIPT), "--tools", "gemini", "--docs", str(self.docs)],
             stdout=subprocess.PIPE,

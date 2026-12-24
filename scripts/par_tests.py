@@ -27,6 +27,7 @@ import argparse
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -227,6 +228,7 @@ def run_work(
     if not os.environ.get("CI"):
         return report(run_pool(work, jobs, coverage, None), jobs, note, shard)
     folder = Path(tempfile.mkdtemp(prefix="par_tests-"))
+    old = signal.signal(signal.SIGTERM, _term)  # TERM runs the clean-up below (PARALLEL-CHECK-AC03)
     try:
         files = [folder / f"{i}.txt" for i in range(len(work))]
         code = report(run_pool(work, jobs, coverage, files), jobs, note, shard)
@@ -234,6 +236,12 @@ def run_work(
         return code
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+        signal.signal(signal.SIGTERM, old)
+
+
+def _term(signum: int, frame: object) -> None:
+    """Turns TERM into an exit that runs `finally` blocks (status 143)."""
+    raise SystemExit(128 + signum)
 
 
 def run_pool(

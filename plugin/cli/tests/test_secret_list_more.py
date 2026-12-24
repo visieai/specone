@@ -9,6 +9,7 @@ import importlib.util
 import io
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 from types import ModuleType
@@ -35,7 +36,11 @@ def _action_secrets() -> ModuleType:
     spec = importlib.util.spec_from_file_location("action_secrets_more", path)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    sys.modules[spec.name] = module  # dataclasses look the module up while it loads
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.modules.pop(spec.name, None)
     return module
 
 

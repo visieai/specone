@@ -70,6 +70,17 @@ def load_module() -> Any:
     return module
 
 
+def ctrl_c_on() -> None:
+    """Lets a child Python turn Ctrl-C into KeyboardInterrupt.
+
+    A shell starts background jobs (`make check` runs the tests with `&`) with
+    SIGINT ignored, and a Python that starts with SIGINT ignored keeps ignoring
+    it. A handler set here is reset to the default in the child.
+    """
+    if signal.getsignal(signal.SIGINT) is signal.SIG_IGN:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+
+
 class Run:
     """One scratch run of the release check with stub parts."""
 
@@ -311,6 +322,7 @@ class FailuresNeverHide(unittest.TestCase):
         )
         stubs = run.stubs()
         stubs[1] = ["mass", [sys.executable, "-c", sleeper]]
+        ctrl_c_on()
         proc = subprocess.Popen(
             run.command(stubs),
             cwd=run.work,
