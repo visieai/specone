@@ -177,6 +177,7 @@ class LiveBase(unittest.TestCase):
         patcher = mock.patch.dict(os.environ, env)
         patcher.start()
         self.addCleanup(patcher.stop)
+        self.mod.LOG_ROOT = self.tmp / "repo"  # run logs (TOOL-LIVE-MORE-AC02), not the repo
 
     def tools(self, **conf: dict[str, Any]) -> None:
         """Puts a fake program on PATH for each named tool, with its behavior."""

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TOOL-LIVE-MORE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,24 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=TOOL-LIVE-MORE",
+      "command_sha256": "26e1817bbde30ad1a114dc571735babc65ee8422839172966613b7759df7f4f1",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b8e6d2c393cc208d0d1cdf394d2051e20ff08544",
+      "dirty": true,
+      "duration_s": 25.64,
+      "started_at": "2026-12-24T12:09:29Z",
+      "output_tail": "og' not found in ['| Tool | Model | Tool version | Result | Failed checks |', '|---|---|---|---|---|', '| gemini | gemini-3.1-flash-lite | 1.0.0 | pass | - |', '| codex | gpt-6.2-sol | unknown | skipped (not installed; install: curl -fsSL https://chatgpt.com/codex/install.sh | sh) | - |', 'tool-live: wrote the Live checks rows to install.md; commit it']\n\n======================================================================\nFAIL: test_TOOL_LIVE_MORE_AC02_stdout_then_stderr_replaces_the_old_log (tests.test_tool_live_more.RunLogTest.test_TOOL_LIVE_MORE_AC02_stdout_then_stderr_replaces_the_old_log)\nTOOL-LIVE-MORE-AC02: the log holds stdout then stderr; an old one is replaced.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live_more.py\", line 198, in test_TOOL_LIVE_MORE_AC02_stdout_then_stderr_replaces_the_old_log\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        log.read_text(encoding=\"utf-8\"), base.gemini_call(VALIDATE) + \"\\nwarn: \u00e9\\n\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 'old run\\n' != '{\"type\": \"tool_use\", \"tool_name\": \"run_sh[97 chars] \u00e9\\n'\n- old run\n+ {\"type\": \"tool_use\", \"tool_name\": \"run_shell_command\", \"parameters\": {\"command\": \".specone/bin/specone validate TOOLCHECK --json\"}}\n+ warn: \u00e9\n\n\n======================================================================\nFAIL: test_TOOL_LIVE_MORE_AC02_unwritable_log_warns_and_changes_nothing (tests.test_tool_live_more.RunLogTest.test_TOOL_LIVE_MORE_AC02_unwritable_log_warns_and_changes_nothing)\nTOOL-LIVE-MORE-AC02: a write error is one stderr line; row, exit, docs as before.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live_more.py\", line 260, in test_TOOL_LIVE_MORE_AC02_unwritable_log_warns_and_changes_nothing\n    self.assertIn(\"tool-live: cannot write build/tool-live/gemini.log: \", out)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'tool-live: cannot write build/tool-live/gemini.log: ' not found in '| Tool | Model | Tool version | Result | Failed checks |\\n|---|---|---|---|---|\\n| gemini | gemini-3.1-flash-lite | 7.7 | pass | - |\\ntool-live: wrote the Live checks rows to install.md; commit it\\n'\n\n----------------------------------------------------------------------\nRan 14 tests in 10.225s\n\nFAILED (failures=8, errors=4)\n==== FAILED cli: tests.test_tool_live_agy (exit 1) ====\n..F.........\n======================================================================\nFAIL: test_four_tools_run_in_order_and_agy_gets_its_project_without_settings (tests.test_tool_live_agy.FourthRowTest.test_four_tools_run_in_order_and_agy_gets_its_project_without_settings)\nTOOL-LIVE-AGY-AC01: gemini, opencode, codex, antigravity; init, no .gemini file.\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_tool_live_agy.py\", line 71, in test_four_tools_run_in_order_and_agy_gets_its_project_without_settings\n    self.assertEqual(list(rows), [\"gemini\", \"opencode\", \"codex\", \"antigravity\", \"copilot\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['gemini', 'opencode', 'codex', 'antigravity'] != ['gemini', 'opencode', 'codex', 'antigravity', 'copilot']\n\nSecond list contains 1 additional elements.\nFirst extra element 4:\n'copilot'\n\n- ['gemini', 'opencode', 'codex', 'antigravity']\n+ ['gemini', 'opencode', 'codex', 'antigravity', 'copilot']\n?                                              +++++++++++\n\n\n----------------------------------------------------------------------\nRan 12 tests in 11.608s\n\nFAILED (failures=1)\nFAILED: 2 of 3 modules failed (3 modules, 53 tests, 5 workers (load 5.5 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -50,6 +67,24 @@
       "at": "2026-12-24T12:05:04Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T12:08:08Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T12:09:29Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
