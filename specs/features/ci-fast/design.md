@@ -68,5 +68,5 @@ None.
 
 ### Phase 4: Amended AC03 (GUARD-WINDOWS-AC03, v0.32)
 
-- [ ] 4.1 Change the AC03 trigger test: `on:` is `pull_request` to `main`, `merge_group` and `workflow_dispatch`, and no `push` (covers: CI-FAST-AC03; reuse: on_events (plugin/cli/tests/test_ci_fast.py:52))
-- [ ] 4.2 `ci.yml` already has the `workflow_dispatch` trigger (GUARD-WINDOWS-AC03); no workflow change here (covers: CI-FAST-AC03; reuse: the trigger block (.github/workflows/ci.yml:3))
+- [x] 4.1 Change the AC03 trigger test: `on:` is `pull_request` to `main`, `merge_group` and `workflow_dispatch`, and no `push` (covers: CI-FAST-AC03; reuse: on_events (plugin/cli/tests/test_ci_fast.py:52))
+- [x] 4.2 `ci.yml` already has the `workflow_dispatch` trigger (GUARD-WINDOWS-AC03); no workflow change here (covers: CI-FAST-AC03; reuse: the trigger block (.github/workflows/ci.yml:3))

@@ -196,9 +196,12 @@ class CiFastTriggersTest(TestCase):
     """CI-FAST-AC03: no CI run on a push to main."""
 
     def test_CI_FAST_AC03_ci_triggers_are_pull_request_and_merge_group(self) -> None:
-        # CI-FAST-AC03: on: has pull_request to main and merge_group, and no push.
+        # CI-FAST-AC03 (amended): on: has pull_request to main, merge_group and a manual
+        # workflow_dispatch (GUARD-WINDOWS-AC03), and no push.
         text = ci_text()
-        self.assertEqual(sorted(on_events(text)), ["merge_group", "pull_request"])
+        self.assertEqual(
+            sorted(on_events(text)), ["merge_group", "pull_request", "workflow_dispatch"]
+        )
         block = "\n".join(on_block(text))
         self.assertRegex(block, r"pull_request:\s*\n\s+branches:\s*\[main\]")
 
