@@ -50,8 +50,8 @@ None.
 
 ### 1. Failing tests
 
-- [ ] 1.1 Write failing tests for drive paths and backslash matching on every OS (covers: GUARD-WINDOWS-AC01, GUARD-WINDOWS-AC02; reuse: secret_name (plugin/cli/src/specone/guard.py:203), setting_write (plugin/cli/src/specone/guard.py:1823), proof_file_write (plugin/cli/src/specone/guard.py:1964))
-- [ ] 1.2 Write failing tests for the manual trigger and the batch note (covers: GUARD-WINDOWS-AC03; reuse: on_events (plugin/cli/tests/test_ci_fast.py:52), steps (plugin/cli/tests/test_ci_tool_check.py:37), step_if (plugin/cli/tests/test_ci_hygiene.py:45))
+- [x] 1.1 Write failing tests for drive paths and backslash matching on every OS (covers: GUARD-WINDOWS-AC01, GUARD-WINDOWS-AC02; reuse: secret_name (plugin/cli/src/specone/guard.py:203), setting_write (plugin/cli/src/specone/guard.py:1823), proof_file_write (plugin/cli/src/specone/guard.py:1964))
+- [x] 1.2 Write failing tests for the manual trigger and the batch note (covers: GUARD-WINDOWS-AC03; reuse: on_events (plugin/cli/tests/test_ci_fast.py:52), steps (plugin/cli/tests/test_ci_tool_check.py:37), step_if (plugin/cli/tests/test_ci_hygiene.py:45))
 
 ### 2. Code
 
