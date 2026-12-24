@@ -66,19 +66,16 @@
       "properties": {
         "spec_id": "HUMAN-COMMANDS",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "48b86a852ddc0a1cdc477bdf6a6a4e49540eae0d",
           "spec_sha256": "25ef2e7a323605d3a8cfe98d5c3f5e1672f76a701dfb8a5bdba9188114ad9ed8",
           "ac_sha256": "8efa2eee9ed6e6a28cb7ca444af7f4ad3b68a6d481eaedd20db8e34d25e7d037",
-          "at": "2026-12-24T01:39:28Z",
+          "at": "2026-12-24T02:59:30Z",
           "lenses": {
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "security": "48b86a852ddc0a1cdc477bdf6a6a4e49540eae0d",
+            "spec-compliance": "48b86a852ddc0a1cdc477bdf6a6a4e49540eae0d"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
