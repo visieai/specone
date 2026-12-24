@@ -40,3 +40,7 @@ None.
 - [x] 1.1 Write failing tests for TOOL-LIVE-AGY-AC01 to TOOL-LIVE-AGY-AC03 in plugin/cli/tests/test_tool_live_agy.py, with a fake `agy` program on `PATH` (covers: TOOL-LIVE-AGY-AC01, TOOL-LIVE-AGY-AC02, TOOL-LIVE-AGY-AC03)
 - [x] 2.1 scripts/tool_live.py: `antigravity` row, program map, sign-in check table, `agy` command line and tool calls (covers: TOOL-LIVE-AGY-AC01, TOOL-LIVE-AGY-AC02, TOOL-LIVE-AGY-AC03; reuse: command (scripts/tool_live.py:145), signed_out (scripts/tool_live.py:181), tool_calls (scripts/tool_live.py:299))
 - [x] 2.2 docs/install.md: `antigravity` `not yet run` row in the Live checks table (covers: TOOL-LIVE-AGY-AC03; reuse: update_docs (scripts/tool_live.py:466))
+
+### Amend (2026-12-24)
+
+- [x] 9.1 Five tools: Copilot CLI runs last (covers: TOOL-LIVE-AGY-AC01; reuse: `TOOLS` (scripts/tool_live.py:77); code and tests in TOOL-LIVE-MORE)
