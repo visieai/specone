@@ -410,5 +410,13 @@
     "DIST-SMOKE-AC01": "a9de56011215fffa66e487f8daef0cb0817beea90ecfbdec5586cbc87420826e",
     "DIST-SMOKE-AC02": "64c02a5adee82df15cd239c070015939e7e3fedcecb612746b72d5b22dba2f6c",
     "DIST-SMOKE-AC03": "5073628877fcd9fbfde8230ae710d5224a99cee188609d787632f93db28133f1"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:13:29Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 16
   }
 }
