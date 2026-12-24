@@ -346,12 +346,12 @@
     "at": "2026-12-23T12:12:08Z"
   },
   "knowledge": {
-    "at": "2026-12-07T01:42:08Z",
+    "at": "2026-12-24T01:16:24Z",
     "by": "specone",
-    "summary": "apps/cli/patterns.md: cross-platform rules learned from the Windows CI runs (LF writes, no selectors on pipes, no os.execv on Windows, kill the process tree on timeout).",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 7
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   },
   "previous_ac_hashes": {
     "CLI-WINDOWS-AC01": "f56805d2a9bf68ee1b2737c71678f1991f1e5a3bc2ddf9ff966447fabf7977f1",
