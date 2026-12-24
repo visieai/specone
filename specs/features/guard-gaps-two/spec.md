@@ -1,14 +1,14 @@
 ---
 id: GUARD-GAPS-TWO
 title: Close the guard gaps from the v0.31 command check
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/guard.py, docs/cli-json.md, docs/schemas/guard-1.schema.json]
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_guard_gaps_two.py]
 depends_on: [HUMAN-ONLY, GUARD-GAPS, FIX-BATCH-FIVE, SECRET-GUARD]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Close the guard gaps from the v0.31 command check
@@ -168,3 +168,4 @@ three.
   with one argument and folder `rsync` as a non-goal, `--json` with bad
   stdin).
 - 2026-12-23: Redundancy pass: no AC change; a Constraint fixes the `guard.py` boundary with SECRET-LIST (secret-file rules stay there) and the test budget.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-guard-gaps-two.md.
