@@ -625,19 +625,16 @@
       "properties": {
         "spec_id": "FIX-DEPS-INIT",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "0c6a87d44502c22e70e14e3a71d8610e7463acc2",
           "spec_sha256": "f971eacb380ad1178d266b8a6dc626e14e7a1a48c1f3e3706af14c57dbf084c1",
           "ac_sha256": "8ce98e1458a3bf0fcc4433a42e3daefab2621c7b72cb8f34c6354f974bb7cd7d",
-          "at": "2026-12-24T01:39:22Z",
+          "at": "2026-12-24T05:35:54Z",
           "lenses": {
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "security": "0c6a87d44502c22e70e14e3a71d8610e7463acc2",
+            "spec-compliance": "0c6a87d44502c22e70e14e3a71d8610e7463acc2"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
