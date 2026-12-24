@@ -1,14 +1,14 @@
 ---
 id: DRIFT-CHECK
 title: Review flags drift in other specs' ACs
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/map.py, docs/schemas/findings-scope-1.schema.json, docs/schemas/findings-1.schema.json, docs/cli-json.md, plugin/agents/reviewer-spec-compliance.md, plugin/skills/review/SKILL.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/]
 test: make -C ../.. test-spec SPEC=DRIFT-CHECK
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, CLI-MAP, SKILL-REVIEW, REVIEW-SCOPE, SPEC-AMEND, FINDINGS-CLOSE]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Review flags drift in other specs' ACs
@@ -81,3 +81,4 @@ A change for one spec often edits files that other specs own. The change can mak
 ## History
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-drift-check.md.
