@@ -86,7 +86,7 @@ STALE: dict[str, dict[str, str | None]] = {
     "other-file": {spec_rel(OTHER, "notes.txt"): "notes 2\n"},
     "nested-change": {spec_rel(OTHER, "changes/a/b.md"): "# Nested\n"},
     "non-md-change": {spec_rel(OTHER, "changes/b.txt"): "text\n"},
-    "other-sarif": {spec_rel(OTHER, "review.sarif"): "{}\n"},
+    # another spec's review.sarif is shared since the AC01 amend (2026-12-24)
     "config": {".specone/config.toml": "# changed\n"},
 }
 

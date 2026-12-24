@@ -700,9 +700,9 @@ def _shared_file(project: Project, spec: Spec, name: str, commits: tuple[str, st
         commits: The recorded commit and HEAD.
 
     Returns:
-        True for any spec's `pr.md` or `changes/<name>.md`, or another
-        spec's `spec.md` with the same AC and test-field hashes at both
-        commits. Paths match by exact text only.
+        True for any spec's `pr.md` or `changes/<name>.md`, another spec's
+        `review.sarif`, or another spec's `spec.md` with the same AC and
+        test-field hashes at both commits. Paths match by exact text only.
     """
     specs = relative(project.specs_dir, project.root).strip("/")
     prefix = f"{specs}/" if specs and specs != "." else ""
@@ -711,6 +711,12 @@ def _shared_file(project: Project, spec: Spec, name: str, commits: tuple[str, st
     parts = name[len(prefix) :].split("/")
     if len(parts) == 2 and parts[1] == "pr.md":
         return True
+    if (
+        len(parts) == 2
+        and parts[1] == "review.sarif"
+        and name != spec.rel_path.rsplit("/", 1)[0] + "/review.sarif"
+    ):
+        return True  # another spec's review record (DONE-SHARED-FILES-AC01, amended 2026-12-24)
     if len(parts) == 3 and parts[1] == "changes" and parts[2].endswith(".md"):
         return True
     if len(parts) == 2 and parts[1] == "spec.md" and name != spec.rel_path:

@@ -372,6 +372,23 @@
       "dirty": false,
       "move_index": 16,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DONE-SHARED-FILES",
+      "command_sha256": "5d3cdc1f55d43cdc579ce6800f0cb97d8b41662804e1b050d4b44931083873bd",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "94c5ae5a584e36efdebff311a839c43ec7b56769",
+      "dirty": false,
+      "duration_s": 23.19,
+      "started_at": "2026-12-24T01:55:18Z",
+      "output_tail": "python3 scripts/test_spec.py \"DONE-SHARED-FILES\"\n==== FAILED cli: tests.test_done_shared_files (exit 1) ====\n.............F..\n======================================================================\nFAIL: test_DONE_SHARED_FILES_AC01_other_review_sarif_keeps_verify (tests.test_done_shared_files.SharedKeepsVerifyAC01Test.test_DONE_SHARED_FILES_AC01_other_review_sarif_keeps_verify)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_done_shared_files.py\", line 257, in test_DONE_SHARED_FILES_AC01_other_review_sarif_keeps_verify\n    self.assertEqual(payload.get(\"skipped\"), \"proven\", payload)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'proven' : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'DEMO', 'run': {'phase': 'verify', 'command': '/opt/homebrew/opt/python@3.15/bin/python3.15 -c \"raise SystemExit(0)\"', 'command_sha256': '30f5d8887f8ff87b684174829883f477808397e0ff89c9fb1fcbea3ed219fd07', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '42361f404a51b475d91abb1d44fcb5d6181bc222', 'dirty': False, 'duration_s': 0.032, 'started_at': '2026-12-24T01:55:40Z', 'output_tail': '', 'move_index': 7, 'collection_error': False}, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpstp9vtd4', 'branch': 'main', 'tool': 'unknown', 'at': '2026-12-24T01:55:40Z', 'history': [], 'stalled': False}}\n\n----------------------------------------------------------------------\nRan 16 tests in 22.649s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 45 tests, 5 workers (load 9.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 20,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
