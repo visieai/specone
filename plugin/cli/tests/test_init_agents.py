@@ -10,6 +10,7 @@ import os
 import tempfile
 import tomllib
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from tests.support import run_cli
@@ -173,6 +174,52 @@ class AgentsFileAC03(InitTestCase):
                 self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "# Ours\n")
             finally:
                 os.chmod(root / "AGENTS.md", 0o644)
+
+
+class AgentsWriteFailureAC03(unittest.TestCase):
+    """INIT-AGENTS-AC03 (review F1): a write that fails half way leaves the file as it was."""
+
+    def test_INIT_AGENTS_AC03_failed_write_keeps_old_bytes(self) -> None:
+        init = init_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = project(tmp, {"AGENTS.md": "# Ours\nKeep me.\n"})
+            plan = init.InitPlan(
+                (init.PlannedFile("AGENTS.md", "update", "# Ours\nKeep me.\n\nNEW\n", None),),
+                (),
+                "## specone\n",
+                None,
+                "common",
+                (),
+            )
+            real_open = open
+
+            class Broken:
+                def __init__(self, handle: object) -> None:
+                    self.handle = handle
+
+                def __enter__(self) -> Broken:
+                    return self
+
+                def __exit__(self, *exc: object) -> None:
+                    self.handle.close()  # type: ignore[attr-defined]
+
+                def write(self, data: object) -> int:
+                    self.handle.write(data[:2])  # type: ignore[attr-defined,index]
+                    self.handle.flush()  # type: ignore[attr-defined]
+                    raise OSError(28, "No space left on device")
+
+            def fake_open(path: object, mode: str = "r", *args: object, **kwargs: object) -> object:
+                handle = real_open(path, mode, *args, **kwargs)  # type: ignore[call-overload]
+                return (
+                    Broken(handle)
+                    if str(path).endswith("AGENTS.md") and "r" not in mode
+                    else handle
+                )
+
+            with unittest.mock.patch("builtins.open", fake_open):
+                unwritten = init.apply_plan(root, plan)
+            self.assertEqual(unwritten, ["AGENTS.md"])
+            self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "# Ours\nKeep me.\n")
 
 
 if __name__ == "__main__":

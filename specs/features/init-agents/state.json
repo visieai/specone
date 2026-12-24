@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-AGENTS",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -114,6 +114,15 @@
       "by": "specone",
       "note": "green",
       "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-24T08:18:41Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
       "forced": false
     }
   ],
