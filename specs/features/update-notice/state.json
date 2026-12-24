@@ -461,11 +461,11 @@
     "at": "2026-12-23T17:16:21Z"
   },
   "knowledge": {
-    "at": "2026-12-22T11:04:08Z",
+    "at": "2026-12-24T01:13:31Z",
     "by": "specone",
-    "summary": "Only `specone next` asks GitHub (`GET https://api.github.com/repos/visieai/specone/releases/latest`, `User-Agent` only) for the latest release: at mos\nThe CLI test package sets `SPECONE_NO_UPDATE_CHECK=1` by default so no test reaches the network; tests of the update check turn it back on themselves ",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 17
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 25
   }
 }
