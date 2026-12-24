@@ -401,11 +401,11 @@
   },
   "previous_hash_version": 2,
   "knowledge": {
-    "at": "2026-12-24T01:19:33Z",
+    "at": "2026-12-24T14:01:08Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 13
+    "reason": "no new knowledge: AC text lists five tools; Copilot details are in TOOL-LIVE-MORE",
+    "move_index": 21
   }
 }

@@ -4,7 +4,7 @@
   "id": "TOOL-LIVE-AGY",
   "entries": [],
   "summary": {
-    "recorded_at": "2026-12-24T01:13:18Z",
+    "recorded_at": "2026-12-24T14:01:11Z",
     "questions": 0,
     "spec_findings": 0,
     "tokens": null,
@@ -19,8 +19,8 @@
         "spec-compliance": 1
       },
       "by_status": {
-        "open": 1,
-        "fixed": 0,
+        "open": 0,
+        "fixed": 1,
         "waived": 0
       },
       "waived_by_type": {
@@ -30,15 +30,17 @@
         "untyped": 0
       }
     },
-    "rework_loops": 0,
+    "rework_loops": 1,
     "forced_moves": 0,
     "seconds_per_state": {
-      "draft": 305.0,
-      "spec_review": 285.0,
-      "approved": 119.0,
+      "draft": 306.0,
+      "spec_review": 828.0,
+      "approved": 131.0,
       "planned": 3.0,
-      "implementing": 283.0,
-      "reviewing": 25.0
+      "implementing": 336.0,
+      "reviewing": 49.0,
+      "verifying": 72365.0,
+      "done": 26674.0
     },
     "acs": 3,
     "tested_acs": 3,
@@ -46,7 +48,7 @@
     "lane": "full",
     "tokens_by_step": null,
     "agent_runs": null,
-    "build_seconds": 430.0,
+    "build_seconds": 89.0,
     "verify_rounds_total": 0
   }
 }
