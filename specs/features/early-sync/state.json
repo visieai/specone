@@ -540,5 +540,13 @@
     "commit": "b95d852c753b1f23d0b9b6dc7d22616e6e96004d",
     "ac_sha256": "dac0ef87f381f10415e367439244a46567abba24e4e92ce3b847410e4c46ed6a",
     "at": "2026-12-22T18:49:59Z"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:20Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 24
   }
 }
