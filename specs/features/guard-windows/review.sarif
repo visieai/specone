@@ -224,7 +224,8 @@
         },
         {
           "ruleId": "task/links-first-rooted-target-drive",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A link with a rooted target that has no drive (`\\x`) found after a link to another drive is resolved on the start path's drive: `current = (target_drive or drive) + \"/\"` uses the first drive, not the drive of `current`, so with `C:/jd` -> `D:\\a` and `D:/a/l` -> `\\x`, `_links_first('C:/jd/l/y')` returns `C:/x/y` where Windows resolves `D:/x/y`."
           },
@@ -253,11 +254,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T15:24:15Z",
             "seen_commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T15:25:27Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.6",
+              "commit": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+              "at": "2026-12-24T15:25:27Z"
+            },
             "waiver": null,
             "task": "5.6",
             "baseline": {
@@ -269,13 +275,13 @@
       "properties": {
         "spec_id": "GUARD-WINDOWS",
         "last_review": {
-          "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+          "commit": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
           "spec_sha256": "4e1e08618b57b4bdd3e54a551c176ead5054e878fad38fd2f122914d88642add",
           "ac_sha256": "504e26cb1313a51fd780cc0bc98ad6bd6263a0125f9bf9c6754b2cdba450aa67",
-          "at": "2026-12-24T15:24:31Z",
+          "at": "2026-12-24T15:25:58Z",
           "lenses": {
-            "spec-compliance": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
-            "security": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2"
+            "spec-compliance": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+            "security": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
@@ -285,7 +291,9 @@
             "5.3": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
             "5.4": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
             "5.5": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
-            "5.6": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2"
+            "5.6": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+            "5.7": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+            "5.8": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af"
           },
           "task_rounds": {
             "5.1": [
@@ -330,6 +338,22 @@
               {
                 "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
                 "at": "2026-12-24T15:24:15Z"
+              },
+              {
+                "commit": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+                "at": "2026-12-24T15:25:27Z"
+              }
+            ],
+            "5.7": [
+              {
+                "commit": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+                "at": "2026-12-24T15:25:27Z"
+              }
+            ],
+            "5.8": [
+              {
+                "commit": "823346e3a6b4d81adb9c8a0d0768d0d32b3c46af",
+                "at": "2026-12-24T15:25:27Z"
               }
             ]
           }
