@@ -384,5 +384,13 @@
     "RELEASE-CHECK-AC02": "e6b2c81736efbd4a3888ad3dc528854d9c3e7f061f099d3ced87b497579e96c3",
     "RELEASE-CHECK-AC03": "9666a239966510c55eb50b5c6918386c03dda9708c7b6c714e1c4d27cd7147bd",
     "RELEASE-CHECK-AC04": "88a13aaf8ba0dca657c0f22b8b6e314e36b8d30e40c64ae703f717f566e2c682"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:16:16Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 16
   }
 }
