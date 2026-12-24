@@ -106,6 +106,23 @@
       "move_index": 13,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-FAST",
+      "command_sha256": "6519460ec3f1b1dbb65940ee8a1cf244b82a042ecbd88abc783d923227d06817",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "73d6626d4aa196a598c967d5119da642f81ecfde",
+      "dirty": true,
+      "duration_s": 75.056,
+      "started_at": "2026-12-24T12:22:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-FAST\"\nOK: 3 modules, 65 tests, 5 workers (load 160.4 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

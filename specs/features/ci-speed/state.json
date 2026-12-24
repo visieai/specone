@@ -245,6 +245,22 @@
       "output_tail": "python3 scripts/test_spec.py \"CI-SPEED\"\nOK: 11 modules, 132 tests, 5 workers (load 174.5 on 10 CPUs)\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CI-SPEED",
+      "command_sha256": "311ede653d87f3519f8d8f6a88e99634348a84ed76b5c79e1069d5ac42bc4a46",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "73d6626d4aa196a598c967d5119da642f81ecfde",
+      "dirty": true,
+      "duration_s": 53.162,
+      "started_at": "2026-12-24T12:22:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-SPEED\"\nOK: 11 modules, 132 tests, 5 workers (load 162.6 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [

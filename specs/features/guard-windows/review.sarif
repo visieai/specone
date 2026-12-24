@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "security/drive-form-skips-link"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/drive-form-skips-link",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "On Linux and macOS a path in drive form (C:/x) is no longer resolved through links, so a real folder named C: holding a link to a secret file lets a Read of C:/notes.txt through; before the change it was refused."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 135
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "major",
+            "slug": "drive-form-skips-link",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 135,
+            "ac": "GUARD-WINDOWS-AC01",
+            "summary": "On Linux and macOS a path in drive form (C:/x) is no longer resolved through links, so a real folder named C: holding a link to a secret file lets a Read of C:/notes.txt through; before the change it was refused.",
+            "evidence": "_realpath returns the unresolved drive path when not WINDOWS, and named_secret passes the drive path to it instead of joining it with cwd; a scratch project with C:/notes.txt linking to a [secrets] entry gives a refusal on the old code and None on the new.",
+            "verified": false,
+            "cwe": "CWE-59",
+            "fix": "On other OSes keep the drive form only when no entry named like the drive (C:) exists in the folder the path is read from; otherwise resolve as before.",
+            "status": "fixed",
+            "first_seen": "2026-12-24T12:15:23Z",
+            "seen_commit": "5e0ae0c974c869f4c018ea95db8e665771642556",
+            "fixed_at": "2026-12-24T12:18:14Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "a619a6ec9d8c3ec1e76759c1bf580e6ee1ca7710",
+              "at": "2026-12-24T12:18:14Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "46ad683511324162fb4c6b91d523a3ffe0c6a4e81750692a6ade7e95fad2983c"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "GUARD-WINDOWS",
+        "last_review": {
+          "commit": "a619a6ec9d8c3ec1e76759c1bf580e6ee1ca7710",
+          "spec_sha256": "ba25ccc96d08e5a51614f8a9266e0e1a4fdb2cb96a334e49df2cc6fcdb2b55f1",
+          "ac_sha256": "504e26cb1313a51fd780cc0bc98ad6bd6263a0125f9bf9c6754b2cdba450aa67",
+          "at": "2026-12-24T12:18:15Z",
+          "lenses": {
+            "spec-compliance": "a619a6ec9d8c3ec1e76759c1bf580e6ee1ca7710",
+            "security": "a619a6ec9d8c3ec1e76759c1bf580e6ee1ca7710"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
