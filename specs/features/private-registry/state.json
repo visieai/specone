@@ -570,12 +570,12 @@
     "at": "2026-12-23T10:28:03Z"
   },
   "knowledge": {
-    "at": "2026-12-21T15:09:17Z",
+    "at": "2026-12-24T01:15:53Z",
     "by": "specone",
-    "summary": "patterns/private-registry.md: how the audit keeps private-registry packages out of OSV",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 15
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 23
   },
   "previous_ac_hashes": {
     "PRIVATE-REGISTRY-AC01": "44e5517bff2e3df7ae3ac7ea60c3adf7511d6c11e3c27b908e1d868d242aa127",
