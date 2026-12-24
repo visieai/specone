@@ -67,19 +67,16 @@
       "properties": {
         "spec_id": "PLUGIN-BASE",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "77ba1aaa1bfae5d408ad9ff8e01f16d03951a2bc",
           "spec_sha256": "6f473cfd98b23ae363572ab4ab42c1fe19026ea59e106c1eb5d31f70cbe2e28c",
           "ac_sha256": "d172726c31febe7aa0ee76c7f820969aa6a1bf9e3a9ccb0427f30189ecf12c05",
-          "at": "2026-12-24T01:42:13Z",
+          "at": "2026-12-24T02:06:59Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "77ba1aaa1bfae5d408ad9ff8e01f16d03951a2bc",
+            "security": "77ba1aaa1bfae5d408ad9ff8e01f16d03951a2bc"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
