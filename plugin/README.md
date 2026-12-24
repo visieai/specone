@@ -13,7 +13,8 @@ plugin/
   .claude-plugin/plugin.json      # manifest: name specone, version, author, license
   skills/
     spec/SKILL.md                 # /specone:spec     idea to done; setup on first use (SKILL-SPEC, SKILL-BUILD)
-    spec/new-spec.md, review-and-approval.md, reopen.md  # parts of /specone:spec read on demand
+    spec/new-spec.md, questions.md, review-and-approval.md,
+         build-exceptions.md, reopen.md  # parts of /specone:spec read on demand
     fix/SKILL.md                  # /specone:fix      (SKILL-FIX)
     status/SKILL.md               # /specone:status   (PLUGIN-BASE)
     help/SKILL.md                 # /specone:help     (SKILL-HELP)
