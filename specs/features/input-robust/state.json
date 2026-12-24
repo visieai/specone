@@ -511,5 +511,13 @@
     "INPUT-ROBUST-AC08": "58c893bb869eb227659eb5dcb7a792ef85098d3cf917e93372e0bd203dca020e",
     "INPUT-ROBUST-AC09": "7c0980a0dba49cb6d8c5529a9be61a0c887749d05f6895782f78d2e489aaa02c"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:12:42Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 25
+  }
 }
