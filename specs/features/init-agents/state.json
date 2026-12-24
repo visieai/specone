@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-AGENTS",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -167,10 +167,19 @@
       "note": "green after F1",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T08:21:00Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ebde5e2a33de72728cecf6bac9d9788b32f17158",
-    "at": "2026-12-24T08:16:52Z"
+    "commit": "725c2753a24a932cc7bb43c5125f10c3b4cb6b05",
+    "at": "2026-12-24T08:20:54Z"
   }
 }
