@@ -1,0 +1,44 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "GUARD-WINDOWS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "AC03 contradicted CI-SPEED-AC01/CI-FAST-AC03 triggers: listed the amends",
+      "step": null,
+      "at": "2026-12-24T11:58:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC03 said every job runs, but review-smoke needs pull_request: limited to check, os-tests, mass",
+      "step": null,
+      "at": "2026-12-24T11:58:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC01 on any OS clashed with no Linux change: constraint now names paths without a drive letter",
+      "step": null,
+      "at": "2026-12-24T11:58:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Link case untestable on Linux: moved to AC02, tested on windows-latest",
+      "step": null,
+      "at": "2026-12-24T11:58:41Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Drive-path edge cases defined (case, C:foo, lone C:, \\\\?\\, other drive)",
+      "step": null,
+      "at": "2026-12-24T11:58:42Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "CONTRIBUTING.md added to code",
+      "step": null,
+      "at": "2026-12-24T11:58:42Z"
+    }
+  ],
+  "summary": null
+}

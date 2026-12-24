@@ -4,7 +4,7 @@ title: The secret guard reads Windows paths like POSIX ones
 status: draft
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/guard.py, .github/workflows/ci.yml]
+code: [plugin/cli/src/specone/guard.py, .github/workflows/ci.yml, CONTRIBUTING.md]
 test: make -C ../.. test-spec SPEC=GUARD-WINDOWS
 tests: [plugin/cli/tests/]
 depends_on: [SECRET-LIST, SECRET-GUARD, HUMAN-ONLY, CLI-WINDOWS, CI-SPEED]
@@ -31,35 +31,38 @@ Expected outcome: the guard decides the same way on Windows as on Linux and macO
 
 - When the guard reads a path with a drive letter (`C:\...` or `C:/...`), the system shall treat it as an absolute path and keep the drive.
 - When the guard compares paths, the system shall compare them with `/` separators, so backslash and slash forms of one path are equal.
-- When the maintainer starts the `ci` workflow by hand, the system shall run every step of every job, as in the merge queue.
+- When the maintainer starts the `ci` workflow by hand, the system shall run every step of `check`, `os-tests` and `mass` on each job's own runner OS, as in the merge queue.
 
 ## Acceptance criteria
 
 ### GUARD-WINDOWS-AC01: Drive paths are absolute paths
 
-- **Given** the guard on any OS and a path written with a drive letter, `C:\a\b` or `C:/a/b`, in a tool call, a shell command or a project root
-- **When** the guard checks it (a named secret file, a `!` allow entry, a proof file, the project root)
-- **Then** the path counts as absolute, with its drive, and is never split at the drive colon
-- **And** the decision equals the decision for the same path on POSIX: `!pip.conf` allows `C:\proj\pip.conf`, another project's config that keeps its secret entries may be edited, and a link to a proof file is refused
+- **Given** the guard on any OS and a drive path (a letter in any case, a colon, then `\` or `/`, such as `C:\a\b`, `c:/a/b`) in a tool call, a shell command or a project root
+- **When** the guard reads it (a named secret file, a `!` allow entry, another project's config, the project root)
+- **Then** the path counts as absolute, with its drive, and is never split at the drive colon; drive letters match in any case
+- **And** the decision equals the decision for the same path in POSIX form: `!pip.conf` allows `C:\proj\pip.conf` in project `C:\proj`, and another project's config that keeps its secret entries may be edited
+- **And** a path on another drive than the project is outside the project; `C:foo`, a lone `C:` and `\\?\` paths keep today's behavior
+- **And** these path-reading cases are tested on every OS
 
 ### GUARD-WINDOWS-AC02: Backslash and slash paths match
 
 - **Given** a path the guard resolves (a real path, a link target, the shell's working folder) that comes back with backslashes on Windows
 - **When** the guard matches it against its rules (dot-globs such as `.speco?e` and `.*`, link targets, written paths)
-- **Then** it matches the path in `/` form, so `rm -rf .speco?e` and `rm -rf .*` at the project root are refused, and `ln -s` to a proof file followed by a write is refused
-- **And** a test runs each case with backslash input on every OS, so Linux CI proves it before the Windows runner does
+- **Then** it matches the path in `/` form, so `rm -rf .speco?e` and `rm -rf .*` at the project root are refused, and a write through a link to a proof file (`ln -s` then a write, or a Write tool call on the link) is refused (HUMAN-ONLY-AC06)
+- **And** the matching cases with backslash input are tested on every OS; the cases that need a real link or real path are tested on the `windows-latest` runner
 
 ### GUARD-WINDOWS-AC03: A manual CI run tests every OS
 
 - **Given** the `ci` workflow
 - **When** a maintainer starts it by hand (`workflow_dispatch`) on any branch
-- **Then** every job and every step runs, as in the merge queue: the macOS and Windows tests, the matrix, the tool check and the benchmark
+- **Then** every step of `check`, `os-tests` and `mass` runs on its own runner OS, as in the merge queue: the macOS and Windows tests, the matrix, the tool check and the benchmark; `review-smoke` is unchanged
 - **And** pull request runs are unchanged (CI-SPEED-AC01): they still skip those steps
 - **And** CONTRIBUTING's batch notes say to run it once on the integration branch before queueing a release pull request
 
 ## Constraints and non-goals
 
-- No change to which paths are secret, to the rules, or to Linux and macOS decisions.
+- No change to which paths are secret, to the rules, or to any decision for a path without a drive letter.
+- Amends CI-SPEED-AC01 and CI-FAST-AC03 (the triggers add `workflow_dispatch`) through `specone amend` (D0034).
 - The guard stays standard library only.
 - Windows UNC paths (`\\server\share`) are out of scope; they keep today's behavior.
 - The five test-only Windows fixes found the same day (encoding, `\r\n`, read-only git files, a held lock file, a backslash `endswith`) need no AC; they are committed with this spec.

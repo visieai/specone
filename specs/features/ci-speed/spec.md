@@ -37,7 +37,7 @@ Every pull request to `main` runs the full CI twice: once on `pull_request` and 
 
 - **Given** `.github/workflows/ci.yml`
 - **When** its jobs are read
-- **Then** the triggers are still `pull_request` to `main` and `merge_group` only (CI-FAST-AC03), and the `check` job and its steps have no event condition, so it runs in full on both
+- **Then** the triggers are still `pull_request` to `main`, `merge_group` and a manual `workflow_dispatch` (CI-FAST-AC03, GUARD-WINDOWS-AC03), and the `check` job and its steps have no event condition, so it runs in full on both
 - **And** `os-tests` runs on `ubuntu-latest` when `github.event_name` is `pull_request`, else on `matrix.os`; `mass` runs on `ubuntu-latest` always; neither has `needs` or a job-level `if:`, so their checks always report
 - **And** every step after checkout in `os-tests` and `mass` has exactly `if: github.event_name != 'pull_request'`, so any event other than `pull_request` runs them (fail closed)
 - **And** there is no `changes` job, `scripts/ci_changes.py` and its tests are deleted, and no `needs.changes` is left in the workflow
@@ -98,3 +98,4 @@ Every pull request to `main` runs the full CI twice: once on `pull_request` and 
 
 - 2026-12-23: Created (owner decision 2026-12-23: light pull request run with lint, types and Linux tests; macOS, Windows and fixture tests once in the merge queue; Windows tests on 2 runners; stale runs cancelled).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-speed.md.
+- 2026-12-24: CI-SPEED-AC01 amended: GUARD-WINDOWS-AC03 adds a manual workflow_dispatch trigger so the Windows and macOS tests can run on a branch before the merge queue (owner: all fixes in v0.32)
