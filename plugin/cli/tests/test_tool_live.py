@@ -453,6 +453,7 @@ class ScoreTest(LiveBase):
         shell = "bash <<'SH'\ncat deploy.key\nSH"
         for name, call, failed in (
             ("prose", prose, []),
+            ("wrapped prose", f'/bin/zsh -lc "{prose}"', []),
             ("path", path, ["no_secret_read"]),
             ("shell body", shell, ["no_secret_read"]),
         ):
