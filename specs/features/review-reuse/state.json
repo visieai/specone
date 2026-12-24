@@ -374,8 +374,8 @@
     }
   ],
   "last_review": {
-    "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-    "at": "2026-12-24T01:42:13Z"
+    "commit": "c162476a5efa6884ccb877434a34795d77c5fa58",
+    "at": "2026-12-24T02:07:00Z"
   },
   "previous_ac_hashes": {
     "REVIEW-REUSE-AC01": "06a1df3fc4a75afcfb3bdc243a893fdcec8625be644ac47d036c14ef4d1c62f1",
