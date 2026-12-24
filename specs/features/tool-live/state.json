@@ -242,5 +242,13 @@
     "TOOL-LIVE-AC04": "c62c1e7726a4d02feb9f0e8bb388fa2a159fb11f937e1ed140ac14ef88927832",
     "TOOL-LIVE-AC05": "fb881c03ba0a8831f4f4b1be8599e96a72bd8acf6faef80484651dfbd10776d6"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:19:33Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
+  }
 }
