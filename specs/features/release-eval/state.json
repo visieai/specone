@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -477,16 +477,34 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T12:06:47Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T12:07:14Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "d113abf4992a8436173386d00e711e1dbda434b4",
-    "at": "2026-12-24T06:14:35Z"
+    "commit": "b8e6d2c393cc208d0d1cdf394d2051e20ff08544",
+    "at": "2026-12-24T12:07:08Z"
   },
   "last_sync": {
-    "commit": "a9a40dce0a341d7ef976fb13ad0d3d68df5cf0fc",
-    "ac_sha256": "2f42a257cad4d500d2de2cd23b3ded21bebd3eb8915a9ab01b71718a50209556",
-    "at": "2026-12-23T06:49:17Z"
+    "commit": "b8e6d2c393cc208d0d1cdf394d2051e20ff08544",
+    "ac_sha256": "7d0490b338ce8062a177a64cece30e7e1bb6b6919d6f338d06fe2f750e689f8a",
+    "at": "2026-12-24T12:07:14Z"
   },
   "previous_ac_hashes": {
     "RELEASE-EVAL-AC01": "68d75cba0eafac426efb5887a67f4626bf6c54f0fe98b4618124c37891f263b4",
