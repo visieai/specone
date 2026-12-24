@@ -218,13 +218,13 @@
       "properties": {
         "spec_id": "HUMAN-NEXT-STEP",
         "last_review": {
-          "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "c240398803c38d53684c161274a13267896bb5526cce5bf5cf0c878dc67f0f9a",
           "ac_sha256": "2151a88745943ae6ee322baf1276b7f49239e14a955d60563e6ecf4c11d8ccd3",
-          "at": "2026-12-23T18:16:21Z",
+          "at": "2026-12-24T01:41:36Z",
           "lenses": {
-            "security": "b620d236ce9849990871a37af01a08497542ae1f",
-            "spec-compliance": "b620d236ce9849990871a37af01a08497542ae1f"
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
