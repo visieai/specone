@@ -1,27 +1,9 @@
 {
   "schema_version": 1,
   "id": "DONE-SHARED-FILES",
-  "state": "verifying",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-22T17:46:50Z",
-    "hash": "f2bda9e58af6a68577abc319f8426743326a2b0a50f8241f6e18a3020a917e01",
-    "ac_hashes": {
-      "DONE-SHARED-FILES-AC01": "04968657c42c9a6a951ae5e87c38c5357ec27b22759e07d1402542446e95c0eb",
-      "DONE-SHARED-FILES-AC02": "60eb15e50e41f91cdd893357b0a79083a1d19c3a913282710bb10e8e10d30b34",
-      "DONE-SHARED-FILES-AC03": "4ce23906bf8eda5c68a4bcaa2048b2756966b5fb8e6dbd229b693045f3de26af"
-    },
-    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -518,6 +500,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "spec_review",
+      "at": "2026-12-24T01:52:15Z",
+      "by": "specone",
+      "note": "v0.32 batch close (2026-12-24): another spec review.sarif is a shared batch file (owner decision)",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
@@ -525,9 +516,9 @@
     "at": "2026-12-24T01:40:10Z"
   },
   "previous_ac_hashes": {
-    "DONE-SHARED-FILES-AC01": "11937686bc91666c9fccda5c135f8fc2d4a3638b11faeca0c197f16dcd678309",
-    "DONE-SHARED-FILES-AC02": "6d81ee2271d349115e756ddc124e3cca6b701673a38b7fa173301b2f2359826b",
-    "DONE-SHARED-FILES-AC03": "c919bf16987fc2759536eacbeb8841195c5bdc4d58dffba3e8449dbbf0159e08"
+    "DONE-SHARED-FILES-AC01": "04968657c42c9a6a951ae5e87c38c5357ec27b22759e07d1402542446e95c0eb",
+    "DONE-SHARED-FILES-AC02": "60eb15e50e41f91cdd893357b0a79083a1d19c3a913282710bb10e8e10d30b34",
+    "DONE-SHARED-FILES-AC03": "4ce23906bf8eda5c68a4bcaa2048b2756966b5fb8e6dbd229b693045f3de26af"
   },
   "knowledge": {
     "at": "2026-12-24T01:12:40Z",

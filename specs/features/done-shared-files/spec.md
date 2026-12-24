@@ -31,7 +31,7 @@ specone keeps a verify run valid only while no real file changes after it. Today
 ### DONE-SHARED-FILES-AC01: Shared batch files keep the verify run current
 
 - **Given** spec B in `verifying` with a passing verify run at commit C
-- **And** a later commit changes only some of: any spec's `<specs_dir>/<folder>/pr.md` or `<specs_dir>/<folder>/changes/<name>.md`; another spec's `spec.md` whose AC and test-field hashes (HARDENING-AC03) are the same at C and at HEAD; any spec's `state.json` or `metrics.json`
+- **And** a later commit changes only some of: any spec's `<specs_dir>/<folder>/pr.md` or `<specs_dir>/<folder>/changes/<name>.md`; another spec's `spec.md` whose AC and test-field hashes (HARDENING-AC03) are the same at C and at HEAD; any spec's `state.json` or `metrics.json`; another spec's `review.sarif`
 - **When** B moves to `done`
 - **Then** `done_verify_missing` is not raised for those files
 - **And** `specone testrun B --phase verify --cmd "<test>" --skip-proven` exits 0 with `skipped: "proven"` when the proving run's commit is C
@@ -92,3 +92,5 @@ specone keeps a verify run valid only while no real file changes after it. Today
 - 2026-12-22: Spec review applied: another spec's spec.md with unchanged hashes is shared; renames turned off; dirty runs, doc-lint gap, review.sarif and part-way failure named.
 - 2026-12-22: Amended (owner decision 2026-12-22): one rule; `docs/PROGRESS.md` is no longer a shared file; this spec covers only the verify run, and the end review follows REVIEW-REUSE-AC03 only (fixes the AC02 conflict with REVIEW-REUSE-AC03).
 - 2026-12-22: DONE-SHARED-FILES-AC01, DONE-SHARED-FILES-AC02, DONE-SHARED-FILES-AC03 amended: Owner decision 2026-12-22: one rule; PROGRESS.md dropped; verify run only, review follows REVIEW-REUSE-AC03
+- 2026-12-24: DONE-SHARED-FILES-AC01 amended (owner decision 2026-12-24, v0.32 batch close): another spec's `review.sarif` is a shared batch file, so reviewing several specs one after another keeps each spec's verify run current.
+- 2026-12-24: DONE-SHARED-FILES-AC01 amended: v0.32 batch close (2026-12-24): another spec review.sarif is a shared batch file (owner decision)
