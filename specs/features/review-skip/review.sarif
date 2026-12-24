@@ -14,16 +14,19 @@
       "properties": {
         "spec_id": "REVIEW-SKIP",
         "last_review": {
-          "commit": "fe70699c23054c4e0ed133c9b926a9ced54d3e6a",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "5bc08729037e4a2dfcc3856f5cfd8e57aeaa2ffff0939a658d7197bce11c1448",
           "ac_sha256": "bf6d7b99736946b19a65be6406f8e831d1c3ed193618cca33aff3c1b34aa67c0",
-          "at": "2026-12-23T09:46:10Z",
+          "at": "2026-12-24T01:39:28Z",
           "lenses": {
-            "spec-compliance": "fe70699c23054c4e0ed133c9b926a9ced54d3e6a",
-            "security": "fe70699c23054c4e0ed133c9b926a9ced54d3e6a"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "266af1737a2553fb811e64530f395d1204f9df88",
             "1.3": "266af1737a2553fb811e64530f395d1204f9df88"
