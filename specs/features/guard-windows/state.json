@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "GUARD-WINDOWS",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-24T12:05:05Z",
-    "hash": "78ce4dc36af726bba979d1fd774804cf25a918d46d3b4760bd30e14a05b03ac6",
-    "ac_hashes": {
-      "GUARD-WINDOWS-AC01": "be614b56b9297c3ca23e15fe4819d61f4d0b3bee39d33f26a75cf10a4aa73d17",
-      "GUARD-WINDOWS-AC02": "625b059ee8c30fe439b2418245a0f48cd0d1e0ecdf0d3b47ca471250be8b5f48",
-      "GUARD-WINDOWS-AC03": "e58539a824b0669638406df3f66e5db9d2e7a5a800c66615dbd74edb45ce7fd2"
-    },
-    "hash_version": 2,
-    "test_hash": "ca1ca5dffa7e38bbdcea8f032b8b78680fe94683cdb22d18598961bdb6158376",
-    "test_field_hashes": {
-      "test": "fdadc2695d67adc2da1bd6a1a470890cd828dc681d2a52f78b1b935a07d601da",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -310,6 +291,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-24T14:28:10Z",
+      "by": "specone",
+      "note": "fix: on Windows a write to link/../x is not refused (Windows resolves .. before links, bash after)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-24T14:28:11Z",
+      "by": "specone",
+      "note": "fix: AC02 unchanged, ready for approval",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -328,5 +327,11 @@
     "commit": "1a1bf57b1c45b54d67d05fc8729ff8682db505e8",
     "ac_sha256": "504e26cb1313a51fd780cc0bc98ad6bd6263a0125f9bf9c6754b2cdba450aa67",
     "at": "2026-12-24T13:35:37Z"
-  }
+  },
+  "previous_ac_hashes": {
+    "GUARD-WINDOWS-AC01": "be614b56b9297c3ca23e15fe4819d61f4d0b3bee39d33f26a75cf10a4aa73d17",
+    "GUARD-WINDOWS-AC02": "625b059ee8c30fe439b2418245a0f48cd0d1e0ecdf0d3b47ca471250be8b5f48",
+    "GUARD-WINDOWS-AC03": "e58539a824b0669638406df3f66e5db9d2e7a5a800c66615dbd74edb45ce7fd2"
+  },
+  "previous_hash_version": 2
 }
