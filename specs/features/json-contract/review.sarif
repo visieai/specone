@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "JSON-CONTRACT",
         "last_review": {
-          "commit": "b915b7d38977947593329f23afe49fd0d3e380a5",
+          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
           "spec_sha256": "1d24ed49adc7d6e5ee8f91559d4c180cf298bca8f997547bb9e6dbff3b880058",
           "ac_sha256": "b75b5f67949c3bf7f41b346579b739780e1ae3e44e8ccb68fe9aff1e07bcff80",
-          "at": "2026-12-23T18:17:05Z",
+          "at": "2026-12-24T01:43:16Z",
           "lenses": {
-            "spec-compliance": "b915b7d38977947593329f23afe49fd0d3e380a5",
-            "security": "b915b7d38977947593329f23afe49fd0d3e380a5"
+            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
           },
           "base_from": "last_review",
           "dirty_lenses": [
