@@ -517,5 +517,13 @@
     "AUDIT-INPUTS-AC08": "d0f61117ea883d5db2366fb2fb6fc01097b5c55779bba80f66ae49f91f586562",
     "AUDIT-INPUTS-AC09": "70195f97d868998904f9ed9ccdecbd829075a12b81c7bbfaf56a0afbf1682414"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:15:21Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 24
+  }
 }
