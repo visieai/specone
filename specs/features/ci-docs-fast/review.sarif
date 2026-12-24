@@ -60,7 +60,6 @@
               "at": "2026-12-22T16:52:53Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "ab76ddd4df4aa0adeb757d08ff1b51de8662b729270daa9f4d29325f225f0c98"
             }
@@ -108,7 +107,6 @@
               "at": "2026-12-22T16:52:53Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "49a1418666d7cf2e940de1ecb66abed03200af45eca9bab031643b350f280958"
             }
@@ -118,13 +116,13 @@
       "properties": {
         "spec_id": "CI-DOCS-FAST",
         "last_review": {
-          "commit": "ec64673dd8ac25afb1f5bb9574480537fa5eeeb4",
-          "spec_sha256": "951a6599bacbcf0c2f98ebfa82d378997969aefeeb224e8edea90209e89f3c5c",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "spec_sha256": "7bbcee5ac7c0fec8610b0bc7606fa80904f3fb7339316ee319081e75514eea33",
           "ac_sha256": "9e5a5185ef1295be55f7acc2827e6d277adb0a301de03549282f41184dc1e516",
-          "at": "2026-12-23T12:11:27Z",
+          "at": "2026-12-24T01:39:22Z",
           "lenses": {
-            "spec-compliance": "ec64673dd8ac25afb1f5bb9574480537fa5eeeb4",
-            "security": "ec64673dd8ac25afb1f5bb9574480537fa5eeeb4"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
           "base_from": "last_review",
           "dirty_lenses": [
