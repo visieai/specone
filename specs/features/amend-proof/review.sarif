@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/amend-proof-move-index",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The proven_by green run gets move_index len(history) after the move (the index testrun records right after it, so the run counts since entering verifying), not the history index of the move itself (len - 1); AC02's wording 'that move's index' can read either way."
           },
@@ -46,12 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T09:48:39Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T01:40:01Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+              "at": "2026-12-24T01:40:01Z"
+            },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "f3dce73f68e3bceae04b682631001e6c42f387729aedf5f9e7d1298671b36c1b"
             }
@@ -61,13 +66,13 @@
       "properties": {
         "spec_id": "AMEND-PROOF",
         "last_review": {
-          "commit": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "8a302b94dfe272fb42deb6744b0b0fd9b6c0dcaafe4a813a175d0f356d6925c8",
           "ac_sha256": "cbc9e13113e390e53c060cbf20e81694671735ea044ce6264361cd8c7b35023b",
-          "at": "2026-12-23T12:12:25Z",
+          "at": "2026-12-24T01:40:01Z",
           "lenses": {
-            "spec-compliance": "d37617f7c31051337ccf06f90dbbbacdfeb708b4",
-            "security": "dcb98a311234373741e1f2395cc17a10f332923b"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
