@@ -66,19 +66,16 @@
       "properties": {
         "spec_id": "SLOW-TESTS",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "0dcee4dfb591d14d5f10ff5940d5d887ed63c37c",
           "spec_sha256": "413843258f25f2741606b7f9a728607cb3a012e9f7c82e009a6626060aad4702",
           "ac_sha256": "61c4c7a15278945a99ba1f487ce9977139a27c5bdf9a13eab04d6c750a9ebee1",
-          "at": "2026-12-24T01:42:07Z",
+          "at": "2026-12-24T02:06:36Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "0dcee4dfb591d14d5f10ff5940d5d887ed63c37c",
+            "security": "0dcee4dfb591d14d5f10ff5940d5d887ed63c37c"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

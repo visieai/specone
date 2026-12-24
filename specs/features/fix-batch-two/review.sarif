@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "FIX-BATCH-TWO",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "094c711dfc35e5e8c9fc6e9ec4b00d133fb7a50d",
           "spec_sha256": "f638f7de6d0efe588fa23f9a338d54c8663ebe048d13d717e614c52884d130e7",
           "ac_sha256": "b50fcc621a358dd71ef3e034ed750b5601b08f7d3775be591aadc8620570dafe",
-          "at": "2026-12-24T01:42:01Z",
+          "at": "2026-12-24T02:06:30Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "094c711dfc35e5e8c9fc6e9ec4b00d133fb7a50d",
+            "security": "094c711dfc35e5e8c9fc6e9ec4b00d133fb7a50d"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

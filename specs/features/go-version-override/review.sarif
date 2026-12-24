@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "GO-VERSION-OVERRIDE",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "c718ca5c96757d87d1a8f2811bd6ced8cbf74ab4",
           "spec_sha256": "8a0e478e5267f5f36369ff6153dec5e4e29ea09c8573dcea547f2f426d5f09f1",
           "ac_sha256": "384a90ccd5a7cf05fb685bf89a3748f71d8244e01572ffe786753342e67e98be",
-          "at": "2026-12-24T01:42:02Z",
+          "at": "2026-12-24T02:06:31Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "c718ca5c96757d87d1a8f2811bd6ced8cbf74ab4",
+            "security": "c718ca5c96757d87d1a8f2811bd6ced8cbf74ab4"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

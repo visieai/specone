@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "INIT-CONFLICT-HELP",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "fb33d8d885b709445b008fd1daaf73acb17a1149",
           "spec_sha256": "7589617e9b4fc212ad751e82411f853543cd12189e108986220233033c2af887",
           "ac_sha256": "bea360f66028a80f24595132936dc2ec1165c514dca7dd54794691e833ced62c",
-          "at": "2026-12-24T01:42:03Z",
+          "at": "2026-12-24T02:06:31Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "fb33d8d885b709445b008fd1daaf73acb17a1149",
+            "security": "fb33d8d885b709445b008fd1daaf73acb17a1149"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
