@@ -1,7 +1,7 @@
 # Spec-driven development with AI agents
 
 One page on the specone way: what to do, what the agent does, and why it
-works. Install first: [README](../README.md#quick-start).
+works. Install first: [README](https://github.com/visieai/specone/blob/main/README.md#quick-start).
 
 ## The idea
 
@@ -89,7 +89,7 @@ When lost, run `/specone:status` (your specs and what waits for you) or
 `/specone:help` (the commands; `/specone:status` shows the next step). In other AI tools the
 same commands are the skills `specone-<name>`. The `specone <command>`
 lines you may see are terminal commands the agent runs for you
-([where you type what](../README.md#where-you-type-what)).
+([where you type what](https://github.com/visieai/specone/blob/main/README.md#where-you-type-what)).
 
 ## In a team: someone else approves the spec, engineers build
 
@@ -115,7 +115,7 @@ security, customer data).
 - In `.specone/config.toml`, set `[reviewers] spec = "developer"`. The spec
   then waits for someone other than its author to approve it (the name
   means "another person", not only a developer).
-- Add the [review Action](../review/README.md) to pull requests.
+- Add the [review Action](https://github.com/visieai/specone/blob/main/review/README.md) to pull requests.
 
 **Per feature: two pull requests**
 
@@ -310,7 +310,7 @@ holds init's own `"self"`. The file is not changed and keeps working.
 ```
 
 This fails a pull request when a spec is broken, or when a spec in progress
-has an AC without a test. The free [review Action](../review/README.md) adds a spec-aware
+has an AC without a test. The free [review Action](https://github.com/visieai/specone/blob/main/review/README.md) adds a spec-aware
 review of each pull request.
 
 ### Weekly dependency check

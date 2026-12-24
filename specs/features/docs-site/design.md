@@ -68,6 +68,7 @@ the pull request (Measure 1).
 | README.md | link to the site | DOCS-SITE-AC06 |
 | docs/README.md | link to the site | DOCS-SITE-AC06 |
 | CONTRIBUTING.md | Docs site maintainer note | DOCS-SITE-AC06 |
+| .specone/config.toml | `docs` in `ignore_apps` (docs/requirements.txt is no app) | DOCS-SITE-AC05 |
 | plugin/cli/tests/test_docs_site.py | new tests | DOCS-SITE-AC01, DOCS-SITE-AC02, DOCS-SITE-AC03, DOCS-SITE-AC04, DOCS-SITE-AC05, DOCS-SITE-AC06 |
 
 ## Stack check
@@ -89,8 +90,12 @@ the pull request (Measure 1).
 ## Tasks
 
 - [x] 1.1 Write failing tests in `plugin/cli/tests/test_docs_site.py` (covers: DOCS-SITE-AC01, DOCS-SITE-AC02, DOCS-SITE-AC03, DOCS-SITE-AC04, DOCS-SITE-AC05, DOCS-SITE-AC06; reuse: `link_targets` (plugin/cli/tests/test_smoke_docs.py:158), `job_block` (plugin/cli/tests/test_ci_tool_check.py:17))
-- [ ] 2.1 Write `mkdocs.yml` and `docs/index.md` (covers: DOCS-SITE-AC01, DOCS-SITE-AC02; new pattern: first MkDocs config in the repo)
-- [ ] 2.2 Make menu-page links outside `docs/` absolute (covers: DOCS-SITE-AC03; reuse: absolute GitHub links in README.md badges (README.md:1))
-- [ ] 2.3 Write `.github/workflows/docs.yml` (covers: DOCS-SITE-AC04; reuse: checkout/setup-python pins and layout of .github/workflows/cache-warm.yml:34)
-- [ ] 2.4 Write `docs/requirements.txt`, Dependabot `/docs` entry, adjust DEPENDABOT-PIP test and History (covers: DOCS-SITE-AC05; reuse: hashed pins of requirements-dev.txt:10, pip entry of .github/dependabot.yml:12)
-- [ ] 2.5 Link the site from README and docs/README, add the CONTRIBUTING note (covers: DOCS-SITE-AC06; reuse: "Maintainer workflow (batches)" section of CONTRIBUTING.md:91)
+- [x] 2.1 Write `mkdocs.yml` and `docs/index.md` (covers: DOCS-SITE-AC01, DOCS-SITE-AC02; new pattern: first MkDocs config in the repo)
+- [x] 2.2 Make menu-page links outside `docs/` absolute (covers: DOCS-SITE-AC03; reuse: absolute GitHub links in README.md badges (README.md:1))
+- [x] 2.3 Write `.github/workflows/docs.yml` (covers: DOCS-SITE-AC04; reuse: checkout/setup-python pins and layout of .github/workflows/cache-warm.yml:34)
+- [x] 2.4 Write `docs/requirements.txt`, Dependabot `/docs` entry, adjust DEPENDABOT-PIP test and History (covers: DOCS-SITE-AC05; reuse: hashed pins of requirements-dev.txt:10, pip entry of .github/dependabot.yml:12)
+- [x] 2.5 Link the site from README and docs/README, add the CONTRIBUTING note (covers: DOCS-SITE-AC06; reuse: "Maintainer workflow (batches)" section of CONTRIBUTING.md:91)
+
+## Auto-replans
+
+- .specone/config.toml

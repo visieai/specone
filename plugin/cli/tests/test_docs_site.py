@@ -151,7 +151,7 @@ class MkdocsConfigTest(unittest.TestCase):
         # DOCS-SITE-AC01: theme name, two palettes that toggle, features, font: false.
         theme = "\n".join(block(self.text, "theme"))
         self.assertRegex(theme, r"(?m)^  name: material\s*$")
-        self.assertRegex(theme, r"(?m)^  font: false\s*$")
+        self.assertRegex(theme, r"(?m)^  font: false\s*(#.*)?$")
         palette = "\n".join(block(self.text, "palette", 2))
         entries = re.split(r"(?m)^    - ", palette)[1:]
         self.assertEqual(len(entries), 2, palette)

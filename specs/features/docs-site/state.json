@@ -45,6 +45,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE",
+      "command_sha256": "c71eaeb579d5262a60734da96bd0defdd4c0d2dfad7f79ad0c6c222a5459601c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "68d7309785cfb3c7b43ca3a78c7da3b7569228cc",
+      "dirty": true,
+      "duration_s": 35.218,
+      "started_at": "2026-12-24T12:12:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE\"\nOK: 2 modules, 63 tests, 5 workers (load 6.8 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
