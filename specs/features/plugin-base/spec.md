@@ -1,13 +1,13 @@
 ---
 id: PLUGIN-BASE
 title: Claude Code plugin: install, bundled CLI, status, next step
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/.claude-plugin/, plugin/skills/status/, .claude-plugin/marketplace.json]
 tests: [plugin/cli/tests/test_plugin_files.py, evals/install/]
 depends_on: [CLI-INIT, CLI-WORKFLOW, CLI-CONTEXT]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-24
 ---
 
 # Claude Code plugin: install, bundled CLI, status, next step
@@ -157,3 +157,4 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
 - 2026-12-23: AC04, AC06 and AC07 updated to today's behavior before baseline approval: AC04 shows a human-only next step without offering to run it; AC06 leaves out the owner-only skills `approve` and `waive`, which carry none of the shared blocks; AC07 counts those two owner-only commands besides the six user commands (WAIVE-ONE removes `accept`).
 - 2026-12-23: PLUGIN-BASE-AC02 amended: v0.32 final audit: owner decision 2026-12-23 ("Find more, then block"): the plugin and project launchers also try `python` and `py -3`, and a missing or too-old Python exits 2 so the guard hook blocks instead of turning off.
 - 2026-12-23: PLUGIN-BASE-AC02 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-plugin-base.md.
