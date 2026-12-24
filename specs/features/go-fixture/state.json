@@ -362,5 +362,13 @@
     "GO-FIXTURE-AC05": "bcf4e50d350aa632b111057c1bdbd10da57952822f5c5e1a88c835fa1714353c",
     "GO-FIXTURE-AC06": "8bcc55d2b48d781ee17af28d6f9124786377d6e9d4071ae4529b2a9aae7c8b0f"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:15:36Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
+  }
 }
