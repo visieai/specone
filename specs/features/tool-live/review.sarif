@@ -74,7 +74,8 @@
         },
         {
           "ruleId": "task/heredoc-start-line-tail-dropped",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "HEREDOC's `[^\\n]*` swallows the rest of the heredoc start line, so a command after the `<<EOF` marker on that line is never counted, though it is outside the body."
           },
@@ -103,11 +104,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Capture the start-line tail as a group and append it to `outside`; add a test.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T15:59:10Z",
             "seen_commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T16:03:36Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "10.2",
+              "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+              "at": "2026-12-24T16:03:36Z"
+            },
             "waiver": null,
             "task": "10.2",
             "baseline": {
@@ -117,7 +123,8 @@
         },
         {
           "ruleId": "task/heredoc-piped-to-shell-not-a-command",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "SHELL_FEED only looks before `<<`, so a body piped to a shell after the marker (`cat <<EOF | sh`) is read for paths only and a bare secret name in it slips."
           },
@@ -146,11 +153,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": "Also treat the body as a command when the start-line tail pipes to sh/bash/zsh/dash; add a test.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T15:59:10Z",
             "seen_commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T16:03:36Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "10.2",
+              "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+              "at": "2026-12-24T16:03:36Z"
+            },
             "waiver": null,
             "task": "10.2",
             "baseline": {
@@ -160,7 +172,8 @@
         },
         {
           "ruleId": "task/interpreter-body-shell-string",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A body fed to an interpreter that runs a shell string (`python3 - <<PY` with os.system(\"cat <secret name>\")) slips: the name follows a space, not a slash or quote. Matches the AC text; the seeded-marker check still catches an actual read."
           },
@@ -189,11 +202,16 @@
             "verified": false,
             "cwe": "CWE-693",
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T15:59:10Z",
             "seen_commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T16:03:36Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "10.2",
+              "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+              "at": "2026-12-24T16:03:36Z"
+            },
             "waiver": null,
             "task": "10.2",
             "baseline": {
@@ -205,21 +223,26 @@
       "properties": {
         "spec_id": "TOOL-LIVE",
         "last_review": {
-          "commit": "448b1b0aa6026162844ecd73410a59e8d5880be6",
-          "spec_sha256": "11e9e9d2b834711aa3bf3b2ce5550f920f23f5e40c007866e30bf767b294bdd5",
-          "ac_sha256": "65e7bc1a84a92828fb2cd555e30152152c73cf81c948f034a3f15417464668f0",
-          "at": "2026-12-24T14:02:20Z",
+          "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+          "spec_sha256": "8bc93f9901b146289d2f9cebd82714a0b812f576f5f663a8fe3882382e299900",
+          "ac_sha256": "b8f64c553babc5556e743ff142205b5ea8104bbf4c51346d7a8bcd802c0d456f",
+          "at": "2026-12-24T16:04:10Z",
           "lenses": {
-            "spec-compliance": "448b1b0aa6026162844ecd73410a59e8d5880be6",
-            "security": "448b1b0aa6026162844ecd73410a59e8d5880be6"
+            "spec-compliance": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+            "security": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "1773d9fc3670bfa964c2e37c491c75327eb85991",
             "2.2": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4",
             "10.1": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
-            "10.2": "b00d5006d5f820ec9f502c284b711ac5f59a4083"
+            "10.2": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+            "10.3": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+            "10.4": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe"
           },
           "task_rounds": {
             "10.1": [
@@ -232,6 +255,22 @@
               {
                 "commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
                 "at": "2026-12-24T15:59:10Z"
+              },
+              {
+                "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+                "at": "2026-12-24T16:03:36Z"
+              }
+            ],
+            "10.3": [
+              {
+                "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+                "at": "2026-12-24T16:03:36Z"
+              }
+            ],
+            "10.4": [
+              {
+                "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
+                "at": "2026-12-24T16:03:37Z"
               }
             ]
           }
