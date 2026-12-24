@@ -81,3 +81,4 @@ Expected outcome: the guard decides the same way on Windows as on Linux and macO
 - 2026-12-24: Created after the v0.32 merge-queue run failed on Windows (owner: all fixes in v0.32).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-guard-windows.md.
 - 2026-12-24: Reopened (fix): the manual CI run showed a write to `dl/../login/state.json` (`dl` a link to a spec folder) allowed on Windows; the guard also resolves links before `..`, as bash does (AC02 unchanged).
+- 2026-12-24: Done again after the fix (full lane); change note changes/2026-12-24-guard-windows.md.
