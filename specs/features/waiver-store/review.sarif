@@ -166,19 +166,16 @@
       "properties": {
         "spec_id": "WAIVER-STORE",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "1c86b6430b8fb67625b2cad9025769586a9ed782",
           "spec_sha256": "f4fd431607419860e4350f522b4870f5244f30c368ece97351558739200d5589",
           "ac_sha256": "ecae14d647196ac021fd77a0290e023a05bfc96b7b0acace9302d31f320c36c2",
-          "at": "2026-12-24T01:39:35Z",
+          "at": "2026-12-24T03:01:32Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "1c86b6430b8fb67625b2cad9025769586a9ed782",
+            "security": "1c86b6430b8fb67625b2cad9025769586a9ed782"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "aa6ff87c1e62e10c034eaf7e2aa1315146b2ac53",
             "2.2": "e8af3376844eb544248d10103aadf58ac8e2d411",
