@@ -360,5 +360,13 @@
     "SECRET-LIST-AC08": "b351dddb0c9751ea926830b6d1b54cb8fe2398f7847ad9272683ae770a31dd47",
     "SECRET-LIST-AC09": "5757e7dde178f661e4654f7ec68f09874195031ba494f0f08be4380169798e31"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:18:51Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 18
+  }
 }
