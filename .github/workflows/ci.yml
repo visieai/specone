@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [main]
   merge_group:
+  # GUARD-WINDOWS-AC03: a manual run (`gh workflow run ci --ref <branch>`)
+  # runs every step of check, os-tests and mass on its own runner OS, as in
+  # the merge queue, so a branch sees its macOS and Windows results first.
+  workflow_dispatch:
 
 permissions:
   contents: read

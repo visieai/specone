@@ -67,8 +67,8 @@ class DrivePathTest(unittest.TestCase):
         other = rules("D:/other")
         edit = {
             "file_path": "D:\\other\\.specone\\config.toml",
-            "old_string": "[secrets]",
-            "new_string": "[secrets]",
+            "old_string": "",
+            "new_string": 'name = "o"\n',
         }
         with mock.patch.object(secrets, "load_rules", return_value=other) as load:
             found = guard.setting_write("Edit", edit, "C:\\proj", rules(text=""))

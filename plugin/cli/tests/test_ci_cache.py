@@ -281,9 +281,12 @@ class CiCacheWorkflowTest(TestCase):
         self.assertNotRegex(text, r"(?m)^\s*-?\s*run:.*(unittest|pytest|par_tests|make )")
 
     def test_CI_CACHE_AC01_ci_yml_triggers_unchanged(self) -> None:
-        # CI-CACHE-AC01: ci.yml keeps on: with only pull_request (to main) and merge_group.
+        # CI-CACHE-AC01: ci.yml keeps on: pull_request (to main) and merge_group, with no
+        # push; GUARD-WINDOWS-AC03 adds the manual workflow_dispatch.
         text = CI.read_text(encoding="utf-8")
-        self.assertEqual(sorted(on_events(text)), ["merge_group", "pull_request"])
+        self.assertEqual(
+            sorted(on_events(text)), ["merge_group", "pull_request", "workflow_dispatch"]
+        )
         self.assertRegex("\n".join(on_block(text)), r"pull_request:\s*\n\s+branches:\s*\[main\]")
 
 

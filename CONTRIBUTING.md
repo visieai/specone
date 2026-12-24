@@ -106,6 +106,9 @@ The full index of docs is [docs/README.md](docs/README.md).
   runs for recorded runs (verify) only.
 - To close several specs: commit all their done files once, then re-review
   and verify them one by one, then move each to done.
+- Run `gh workflow run ci --ref <branch>` once on the integration branch
+  before queueing a release pull request: a manual run tests macOS and
+  Windows, which a pull request skips (GUARD-WINDOWS-AC03).
 - Commits and pull requests carry no AI-attribution trailer or footer.
 
 ### Owner approvals

@@ -68,7 +68,12 @@ ORDINARY_SAMPLES = (
 )  # fmt: skip
 SHELL_SPLIT = re.compile(r"[;&|<>()]+")
 UNQUOTE = str.maketrans("", "", "'\"")
-DRIVE = re.compile(r"[A-Za-z]:/")
+DRIVE = re.compile(r"[A-Za-z]:[\\/]")  # a drive path: `C:\x` or `c:/x` (GUARD-WINDOWS-AC01)
+# A `:` that is not a drive colon: one not followed by a slash, not after a
+# letter, or after a letter that is not at the start of a piece (a drive
+# letter comes first or after `=`, `@`, `<` or `:`; GUARD-WINDOWS-AC01).
+NOT_DRIVE_COLON = re.compile(r":(?![\\/])|(?<![A-Za-z]):|(?<=[^=@<:][A-Za-z]):")
+WINDOWS = os.name == "nt"
 CHANGES_FOLDER = re.compile(r"(?:^|[\s;&|(`])(?:cd|pushd)(?=[\s;&|)]|$)")
 
 
@@ -100,9 +105,21 @@ def _rules(rules: SecretRules | None) -> SecretRules:
     return rules if rules is not None else secrets.current_rules()
 
 
+def _absolute(path: str) -> bool:
+    """Whether a path is absolute: `/...` or a drive path on any OS (GUARD-WINDOWS-AC01)."""
+    return path.startswith("/") or bool(DRIVE.match(path))
+
+
+def _join(base: str, path: str) -> str:
+    """`posixpath.join`, except that a drive path stands alone, in `/` form (GUARD-WINDOWS-AC01)."""
+    return path.replace("\\", "/") if DRIVE.match(path) else posixpath.join(base, path)
+
+
 def _full(path: str, cwd: str) -> str:
     """A path joined with the call's folder unless it is absolute or from home."""
-    if not cwd or path.startswith(("/", "~")) or DRIVE.match(path):
+    if DRIVE.match(path):
+        return path.replace("\\", "/")
+    if not cwd or path.startswith(("/", "~")):
         return path
     return posixpath.join(cwd.replace("\\", "/"), path)
 
@@ -112,11 +129,16 @@ def _realpath(path: str) -> str | None:
 
     A lone surrogate or a NUL makes `os.path.realpath` raise; such a path is
     left to the name checks, so it never skips the others (final audit).
+    The result is in `/` form on Windows; on another OS a drive path has no
+    real path and stays absolute, in `/` form (GUARD-WINDOWS-AC01, AC02).
     """
+    if not WINDOWS and DRIVE.match(path):
+        return posixpath.normpath(path.replace("\\", "/"))
     try:
-        return os.path.realpath(path)
+        real = os.path.realpath(path)
     except (OSError, ValueError):
         return None
+    return real.replace("\\", "/") if WINDOWS else real
 
 
 def _path_secret(path: str, cwd: str, rules: SecretRules, allow: bool, folder: bool) -> str | None:
@@ -227,7 +249,7 @@ def secret_name(
     # Final audit: a name glued to a prefix: `rev:<file>` and `<file>:/dst`, a
     # joined short flag (`-T<file>`), and curl's `@<file>` (`-d@<file>`, `f=@<file>`).
     if ":" in word:
-        pieces += word.split(":")
+        pieces += _colon_pieces(word)
     if JOINED_FLAG.match(word):
         pieces.append(word[2:])
     glued = [piece.strip()[1:] for piece in pieces if piece.strip().startswith(("@", "<"))]
@@ -405,6 +427,15 @@ def _in_order(sample: str, text: str) -> bool:
     return index == len(sample)
 
 
+def _colon_pieces(word: str) -> list[str]:
+    r"""A word split at each `:` except a drive colon (GUARD-WINDOWS-AC01).
+
+    `C:\proj\pip.conf` stays whole; `rev:C:/x` gives `rev` and `C:/x`;
+    `C:foo`, a lone `C:` and `\\?\C:\x` split as before.
+    """
+    return NOT_DRIVE_COLON.split(word)
+
+
 # The search values that are patterns: a `!` entry never applies to them,
 # since a pattern with no `/` also reaches other folders (SECRET-LIST-AC06).
 PATTERN_KEYS = {("Grep", "glob"), ("Glob", "pattern")}
@@ -475,7 +506,7 @@ def named_secret(
                 continue
             paths += [(word, allow, is_folder) for word in expanded if word != value]
         real = [
-            (_realpath(os.path.join(cwd, p)), allow, is_folder)
+            (_realpath(p if DRIVE.match(p) else os.path.join(cwd, p)), allow, is_folder)
             for p, allow, is_folder in paths
             if isinstance(p, str) and p and not any(c in p for c in GLOB_CHARS)
         ]
@@ -1519,7 +1550,7 @@ def _proof_file(value: str, cwd: str) -> str | None:
         return path
     raw = os.path.expanduser(_full(path, cwd))
     full = posixpath.normpath(raw)
-    if not posixpath.isabs(full) or any(char in path for char in "*?[{"):
+    if not _absolute(full) or any(char in path for char in "*?[{"):
         return None
     real = _realpath(raw)  # `link/../x`: bash follows the link before `..` (final audit re-check)
     return path if real and real != full and _proof_name(real.replace("\\", "/"), "") else None
@@ -1536,7 +1567,7 @@ def _proof_name(path: str, cwd: str) -> bool:
         return True
     if not sure and not reached:  # any case (GUARD-GAPS-TWO-AC02)
         return False
-    full = posixpath.normpath(posixpath.join(cwd.replace("\\", "/"), path)) if cwd else path
+    full = posixpath.normpath(_join(cwd.replace("\\", "/"), path)) if cwd else path
     folders = full.lower().split("/")[:-1]
     # `spec?/x/state.json` reaches `specs/` too; a bare `*` or `**` folder does
     # only for a sure name: `src/**/*.json` is no spec folder (final audit, third round).
@@ -1710,9 +1741,9 @@ def _link_made(words: list[str], cwd: str) -> tuple[str, str] | None:
     if len(files) not in (1, 2):
         return None
     source, link = files[0], files[-1] if len(files) == 2 else posixpath.basename(files[0])
-    link = posixpath.normpath(posixpath.join(cwd, link.rstrip("/")))
+    link = posixpath.normpath(_join(cwd, link.rstrip("/")))
     base = posixpath.dirname(link) if symbolic else cwd
-    return link, posixpath.normpath(posixpath.join(base, source))
+    return link, posixpath.normpath(_join(base, source))
 
 
 def _bash_writes(
@@ -1730,6 +1761,7 @@ def _bash_writes(
     when it holds one of `names`.
     """
     match = match or _proof_file
+    cwd = cwd.replace("\\", "/")  # one form for links, `cd` and targets (GUARD-WINDOWS-AC02)
     if len(command) > MAX_COMMAND:
         plain = command.replace("\\", "/").lower()  # any case (GUARD-GAPS-TWO-AC02)
         return next((name for name in names if name in plain), None)
@@ -1746,14 +1778,14 @@ def _bash_writes(
                 words = words[1:]
             if words[:1] in (["cd"], ["pushd"]) and _cd_folder(words):
                 folder = _cd_folder(words)
-                cwd = posixpath.join(cwd.replace("\\", "/"), folder) if cwd else folder
+                cwd = _join(cwd, folder) if cwd else folder
                 continue
             extra = more(words) if more else []
             for target in [*writes, *_write_targets(words), *extra]:
                 found = match(target, cwd)
                 if found:
                     return found
-                place = posixpath.normpath(posixpath.join(cwd, target)) if links else ""
+                place = posixpath.normpath(_join(cwd, target)) if links else ""
                 link = place
                 while links and link not in ("", "/", "."):  # each folder above: no pair scan
                     if link in links:
@@ -1761,7 +1793,7 @@ def _bash_writes(
                         if found:
                             return found
                     link = posixpath.dirname(link)
-            made = _link_made(words, cwd.replace("\\", "/"))
+            made = _link_made(words, cwd)
             if made:
                 links[made[0]] = made[1]
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
@@ -1883,7 +1915,7 @@ def _other_config(path: str, cwd: str) -> SecretRules:
     """
     full = posixpath.normpath(os.path.expanduser(_full(path.replace("\\", "/"), cwd)))
     root = posixpath.dirname(posixpath.dirname(full))
-    return secrets.load_rules(root) if posixpath.isabs(root) else secrets.BUILT_IN
+    return secrets.load_rules(root) if _absolute(root) else secrets.BUILT_IN
 
 
 def _secrets_value(text: str) -> object:

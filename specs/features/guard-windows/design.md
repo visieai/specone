@@ -55,6 +55,6 @@ None.
 
 ### 2. Code
 
-- [ ] 2.1 Drive helper, colon pieces, `_realpath` and bash folder in `/` form (covers: GUARD-WINDOWS-AC01, GUARD-WINDOWS-AC02; reuse: _full (plugin/cli/src/specone/guard.py:103), _bash_writes (plugin/cli/src/specone/guard.py:1718))
-- [ ] 2.2 `ci.yml` trigger, CONTRIBUTING note, CI-CACHE test and History (covers: GUARD-WINDOWS-AC03; reuse: the event step condition (.github/workflows/ci.yml:98))
-- [ ] 2.3 Five test-only Windows fixes (covers: GUARD-WINDOWS-AC02; new pattern: test-only fixes with no AC, named in the spec's constraints)
+- [x] 2.1 Drive helper, colon pieces, `_realpath` and bash folder in `/` form (covers: GUARD-WINDOWS-AC01, GUARD-WINDOWS-AC02; reuse: _full (plugin/cli/src/specone/guard.py:103), _bash_writes (plugin/cli/src/specone/guard.py:1718))
+- [x] 2.2 `ci.yml` trigger, CONTRIBUTING note, CI-CACHE test and History (covers: GUARD-WINDOWS-AC03; reuse: the event step condition (.github/workflows/ci.yml:98))
+- [x] 2.3 Five test-only Windows fixes (covers: GUARD-WINDOWS-AC02; new pattern: test-only fixes with no AC, named in the spec's constraints)
