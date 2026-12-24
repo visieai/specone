@@ -727,12 +727,12 @@
     "at": "2026-12-23T18:16:20Z"
   },
   "knowledge": {
-    "at": "2026-12-07T13:15:44Z",
+    "at": "2026-12-24T01:15:38Z",
     "by": "specone",
-    "summary": "Hook refuses human-only commands and proof-file writes from agents; skills ask the owner; no shortened options; waived_blocker warning; findings list.",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 13
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 43
   },
   "previous_ac_hashes": {
     "HUMAN-ONLY-AC01": "ffc427752a1a3cd4985a66361cd4f1db7072cfe34259df7dd323820ae4c622e6",
