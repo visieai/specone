@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-WINDOWS",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -301,6 +301,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T13:35:57Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -308,12 +317,12 @@
     "at": "2026-12-24T13:21:47Z"
   },
   "knowledge": {
-    "at": "2026-12-24T12:33:42Z",
+    "at": "2026-12-24T13:35:55Z",
     "by": "specone",
     "summary": "patterns/guard-windows.md: how the guard reads drive paths (_absolute, _join, _colon_pieces, _realpath in / form)",
     "nothing_new": false,
     "reason": null,
-    "move_index": 9
+    "move_index": 12
   },
   "last_sync": {
     "commit": "1a1bf57b1c45b54d67d05fc8729ff8682db505e8",
