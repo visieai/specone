@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-VERSION-OVERRIDE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -429,6 +429,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:03Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_sync": {
@@ -437,8 +446,8 @@
     "at": "2026-12-23T07:26:23Z"
   },
   "last_review": {
-    "commit": "c718ca5c96757d87d1a8f2811bd6ced8cbf74ab4",
-    "at": "2026-12-24T02:06:31Z"
+    "commit": "ee53849b1dd72d570d6e422270be4544c973bf3e",
+    "at": "2026-12-24T06:14:02Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:13:30Z",

@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "FINDING-SAME-AS",
         "last_review": {
-          "commit": "cd77a078da4b2ad200af93115aaeb83f07038bd6",
+          "commit": "f96ed6d3c96c345976c897a516c86cee5a77afcf",
           "spec_sha256": "ac9346e2fe38066a2e0f67ce5b46f05b9c56a06ff5e86284102fd24fb2680d81",
           "ac_sha256": "d1b41f2670bb209839d0ac8e7b82ff9bf26f59c560adffe6e1d61df3ada6c96d",
-          "at": "2026-12-24T02:59:28Z",
+          "at": "2026-12-24T06:13:50Z",
           "lenses": {
-            "spec-compliance": "cd77a078da4b2ad200af93115aaeb83f07038bd6",
-            "security": "cd77a078da4b2ad200af93115aaeb83f07038bd6"
+            "spec-compliance": "f96ed6d3c96c345976c897a516c86cee5a77afcf",
+            "security": "f96ed6d3c96c345976c897a516c86cee5a77afcf"
           },
           "base_from": "last_review",
           "dirty_lenses": []

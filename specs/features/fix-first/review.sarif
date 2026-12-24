@@ -119,13 +119,13 @@
       "properties": {
         "spec_id": "FIX-FIRST",
         "last_review": {
-          "commit": "844469f55f4ca61948d5ed19b2a0e2799f6a491e",
+          "commit": "19889804ded62e1eb42a2ed6e74dc889f2522632",
           "spec_sha256": "475c1d2f297e79ba7313e78d2547d94977de295c4ad00237fb4bba8678903f77",
           "ac_sha256": "fc6dd1b93c16cb336d4977a5e73b8e7acd59b1f7b728eb4c9012cf84d8678804",
-          "at": "2026-12-24T02:59:29Z",
+          "at": "2026-12-24T06:13:56Z",
           "lenses": {
-            "spec-compliance": "844469f55f4ca61948d5ed19b2a0e2799f6a491e",
-            "security": "844469f55f4ca61948d5ed19b2a0e2799f6a491e"
+            "spec-compliance": "19889804ded62e1eb42a2ed6e74dc889f2522632",
+            "security": "19889804ded62e1eb42a2ed6e74dc889f2522632"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

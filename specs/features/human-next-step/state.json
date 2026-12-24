@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HUMAN-NEXT-STEP",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -617,11 +617,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:13Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "6cba5bddffe7ca70ba1d1909d5bffab9b7214ac6",
-    "at": "2026-12-24T03:59:23Z"
+    "commit": "f5190c02c6651664a9ce48e0c10221ad2b2b8422",
+    "at": "2026-12-24T06:14:11Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:00Z",
