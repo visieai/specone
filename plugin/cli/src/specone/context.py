@@ -31,9 +31,10 @@ from specone.secrets import (
     is_regular_file,
     is_secret,
     read_bounded,
+    read_only,
     walk_files,
 )
-from specone.spec import Spec, SpecLoadError, load_specs, relative
+from specone.spec import Spec, SpecLoadError, amended_by, load_specs, relative
 from specone.state import (
     ACTIVE,
     CANCELLED_CLI,
@@ -41,14 +42,19 @@ from specone.state import (
     STATE_DIR,
     StateData,
     allowed_moves,
+    cli_launcher,
     find_spec,
+    is_baseline_only,
     load_state,
     locked,
     lost_state,
     now_iso,
+    review_fix_rounds,
     runtime_dir,
+    spec_warnings,
     state_path,
     verify_rounds,
+    warning_lines,
     write_text_atomic,
 )
 from specone.tools import not_feature_file, not_proof_file
@@ -147,7 +153,7 @@ def file_tokens(project: Project, path: Path, *, text: str | None = None) -> dic
     full = path if path.is_absolute() else project.root / path
     if text is None:
         text = read_text(project, full)
-    elif is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
+    elif is_secret(full) or not _inside(project, full) or not is_regular_file(full):
         return None
     if text is None:
         return None
@@ -165,7 +171,7 @@ def read_text(project: Project, full: Path) -> str | None:
         The text (invalid UTF-8 replaced), or None for a secret name, a path
         outside the root, or a missing, non-regular or unreadable file.
     """
-    if is_secret(full.name) or not _inside(project, full) or not is_regular_file(full):
+    if is_secret(full) or not _inside(project, full) or not is_regular_file(full):
         return None
     try:
         data = read_bounded(full, MAX_FILE_BYTES)[:MAX_FILE_BYTES]
@@ -452,9 +458,7 @@ def _test_helpers(project: Project, app_path: str, test_files: set[str]) -> list
     for path in walk_files(top):
         rel = relative(path, project.root)
         parts = PurePosixPath(rel).parts
-        if is_secret(path.name) or any(
-            part in HELPER_SKIPPED or part.startswith(".") for part in parts
-        ):
+        if is_secret(path) or any(part in HELPER_SKIPPED or part.startswith(".") for part in parts):
             continue
         if path.name == "conftest.py" or (
             rel not in test_files
@@ -651,6 +655,7 @@ def build_context(
         for ac in spec.acs
         if ac.id is not None
     ]
+    amends = amended_by(spec, {s.id for s in specs if s.id is not None})
     app = _app_entry(project, spec)
     names = spec.list_field("app")
     app_name = names[0] if names else (app["name"] if app else None)
@@ -719,8 +724,13 @@ def build_context(
         "spec": {
             "file": spec.rel_path,
             "frontmatter": dict(spec.frontmatter.values) if spec.frontmatter else {},
-            "acs": [
-                {"id": ac.id, "title": ac.title, "line": ac.line}
+            "acs": [  # AMENDED-BY-AC02: the later specs that amend each AC
+                {
+                    "id": ac.id,
+                    "title": ac.title,
+                    "line": ac.line,
+                    "amended_by": amends.get(ac.id, []),
+                }
                 for ac in spec.acs
                 if ac.id is not None
             ],
@@ -899,7 +909,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     build = spec_command  # owner plan 2026-12-02 (B.3): spec resumes
     approve = f"specone approve {spec_id}"
     bare = False
-    to_review = f"specone state set {spec_id} spec_review --by <name>"
+    to_review = f"specone state set {spec_id} spec_review"
     if current == "blocked":
         question = state.get("question") or "no question recorded"
         back = state.get("blocked_from") or "<state>"
@@ -910,7 +920,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
             "answer blocked question",
             f"blocked: {question}",
             build,
-            f"specone state set {spec_id} {back} --by <name> --note <answer>",
+            f"specone state set {spec_id} {back} --note <answer>",
         )
     if current in ACTIVE or current == "done":  # AC02: done specs report blockers too
         blockers = open_blockers(spec)
@@ -920,8 +930,11 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 "fix blockers",
                 f"open review blockers: {', '.join(blockers)}",
                 build,
-                f"specone findings waive {spec_id} {blockers[0]} --reason <text>",
-                owner=owner_ref(project, f"{SLASH['waive']} {spec_id} {blockers[0]} <reason>"),
+                # WAIVE-ONE-AC01, OWNER-COMMANDS-AC03: the waive names its reason type.
+                f"specone findings waive {spec_id} {blockers[0]} --type <type> --reason <text>",
+                owner=owner_ref(
+                    project, f"{SLASH['waive']} {spec_id} {blockers[0]} <type> <reason>"
+                ),
             )
     if current not in ("spec_review", "draft", "cancelled") and is_stale(spec, state):
         changed = ", ".join(changed_acs(spec, state)) or "the ACs"
@@ -933,7 +946,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
                 "re-approve",
                 f"{changed} changed after approval; a done spec reopens through draft, "
                 "then spec review and approval",
-                f"specone state set {spec_id} draft --by <name>",
+                f"specone state set {spec_id} draft",
             )
         # COMMAND-CONSISTENCY-AC03: the spec skill moves an active spec to spec_review.
         return _step(
@@ -970,8 +983,8 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
         return _step(spec_id, "review spec", "the spec is a draft", spec_command, to_review)
     if current in IN_PROGRESS:
         reason = f"continue from {current}"
-        if current == "verifying":  # FRICTION-FIXES-AC02
-            if not review_at_head(project, spec)[0]:
+        if current == "verifying":  # FRICTION-FIXES-AC02: the reason follows `step`
+            if step == "review":
                 reason = "continue from verifying: run the review (none is current)"
             else:
                 reason = (
@@ -992,7 +1005,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
             "start build",
             "the spec is approved and not started",
             build,
-            f"specone state set {spec_id} {first} --by <name>",
+            f"specone state set {spec_id} {first}",
             step,
         )
     if current == "done":
@@ -1077,9 +1090,18 @@ def next_for_project(project: Project) -> dict[str, Any]:
         project: The project (with a config).
 
     Returns:
-        The `specone.next/1` payload fields.
+        The `specone.next/1` payload fields; `warnings` lists the specs it
+        cannot show and shared IDs, when there are any (INPUT-ROBUST-AC02).
     """
-    specs, _failures = load_specs(project)
+    specs, warnings = spec_warnings(project, *load_specs(project))
+    step = _project_step(project, specs)
+    if warnings:
+        step["warnings"] = warnings
+    return step
+
+
+def _project_step(project: Project, specs: list[Spec]) -> dict[str, Any]:
+    """Picks the project step from the specs with a valid ID (see `next_for_project`)."""
     old = migrate(project, write=False, specs=specs)
     if old:  # CLI-CONTEXT-AC03, CLI-INIT-AC07: records from before 0.6
         return _step(
@@ -1100,9 +1122,14 @@ def next_for_project(project: Project) -> dict[str, Any]:
     steps = [
         step
         for s in own
-        if (step := next_for_spec(project, s, load_state(project, cast(str, s.id))))["action"]
+        if (step := next_for_spec(project, s, state := load_state(project, cast(str, s.id))))[
+            "action"
+        ]
         == "fix blockers"
-        or state_path(project, cast(str, s.id), spec=s).exists()
+        or (
+            state_path(project, cast(str, s.id), spec=s).exists()
+            and not is_baseline_only(state)  # LEGACY-BASELINE-AC05
+        )
         or _lost(project, s, step)
     ]  # LEGACY-SPECS-AC01: a spec without a state file is legacy, not waiting work
     for group in GROUPS:
@@ -1225,6 +1252,7 @@ def secret_renames(
         Root-relative paths; empty outside git.
     """
     pairs: list[tuple[str, str]] = []
+    checked: dict[str, str] = {}  # a status path outside the project -> its matcher form
     commits = [c for c in (base, end) if c and COMMIT_RE.fullmatch(c)]
     if base in commits:
         args = ["diff", "--raw", "--no-abbrev", "-z", "-M", "-C", "--find-copies-harder", "-l0"]
@@ -1260,9 +1288,10 @@ def secret_renames(
             # is never diffed, and its partner inside is still hidden.
             inside = [p[len(prefix) :] if p.startswith(prefix) else p for p in (old, new)]
             pairs.append((inside[0], inside[1]))
+            checked.update(zip(inside, (_match_path(prefix, p) for p in (old, new)), strict=True))
     found: set[str] = set()
     for old, new in pairs:
-        if is_secret(PurePosixPath(old).name) or is_secret(PurePosixPath(new).name):
+        if is_secret(checked.get(old, old)) or is_secret(checked.get(new, new)):
             found.update((old, new))
     found |= _secret_copies(project, [*commits, "HEAD"], list(candidates), end)
     return found
@@ -1278,6 +1307,17 @@ EMPTY_BLOBS = (
 def _project_path(prefix: str, path: str) -> str:
     """A repository path relative to the project folder when it is inside."""
     return path[len(prefix) :] if prefix and path.startswith(prefix) else path
+
+
+def _match_path(prefix: str, path: str) -> str:
+    """The form of a repository path the secret matcher reads (SECRET-LIST-AC03, AC04).
+
+    Inside the project folder: root-relative. Outside: under `../`, so every
+    folder part counts and no `!` or anchored entry applies to it.
+    """
+    if not prefix or path.startswith(prefix):
+        return path[len(prefix) :]
+    return "../" + path
 
 
 def _blob_ids(project: Project, chunk: list[str]) -> list[tuple[str, str]]:
@@ -1308,12 +1348,12 @@ def _secret_copies(
         out = git(project.root, "ls-tree", "-r", "-z", "--full-tree", tree)
         for line in os.fsdecode(out or b"").split("\0"):
             meta, _, path = line.partition("\t")
-            if path and is_secret(PurePosixPath(path).name) and meta.split()[1:2] == ["blob"]:
+            if path and is_secret(_match_path(prefix, path)) and meta.split()[1:2] == ["blob"]:
                 blobs.setdefault(meta.split()[2], _project_path(prefix, path))
     staged = git(project.root, "ls-files", "-s", "-z")
     for line in os.fsdecode(staged or b"").split("\0"):
         meta, _, path = line.partition("\t")
-        if path and is_secret(PurePosixPath(path).name) and len(meta.split()) >= 2:
+        if path and is_secret(_match_path(prefix, path)) and len(meta.split()) >= 2:
             blobs.setdefault(meta.split()[1], _project_path(prefix, path))
     # Untracked and ignored secret files on disk: git reads them and returns
     # only their IDs, so the CLI still never opens a secret file.
@@ -1323,7 +1363,7 @@ def _secret_copies(
         {
             os.fsdecode(raw)
             for raw in ((loose or b"") + b"\0" + (ignored or b"")).split(b"\0")
-            if raw and is_secret(PurePosixPath(os.fsdecode(raw)).name)
+            if raw and is_secret(os.fsdecode(raw))
         }
     )
     for start in range(0, len(on_disk), 200):
@@ -1333,7 +1373,7 @@ def _secret_copies(
         blobs.pop(empty, None)
     if not blobs:
         return set()
-    plain = [c for c in candidates if not is_secret(PurePosixPath(c).name)]
+    plain = [c for c in candidates if not is_secret(c)]
     found: set[str] = set()
     if end and COMMIT_RE.fullmatch(end):
         for path in plain:
@@ -1483,14 +1523,26 @@ def _run_line(run: dict[str, Any] | None) -> str:
     Returns:
         One Markdown list line.
     """
-    if run is None:
-        return "- none"
+    return f"- {run_summary(run)}" if run is not None else "- none"
+
+
+def run_summary(run: dict[str, Any]) -> str:
+    """Describes a test run in one line.
+
+    Args:
+        run: The run record.
+
+    Returns:
+        Phase, exit, match, start and command; a reused verify run adds
+        `, proven by <ID>` (VERIFY-ONCE-AC04).
+    """
     code = "timed out" if run.get("timed_out") else run.get("exit_code")
     match = "matched" if run.get("matched") else "not matched"
-    return (
-        f"- {run.get('phase')}, exit {code}, {match}, {run.get('started_at')}, "
-        f"`{run.get('command')}`"
-    )
+    text = f"{run.get('phase')}, exit {code}, {match}, {run.get('started_at')}, "
+    text += f"`{run.get('command')}`"
+    if isinstance(run.get("proven_by"), str):
+        text += f", proven by {run['proven_by']}"
+    return text
 
 
 def write_handoff(
@@ -1629,9 +1681,9 @@ def _unknown_app_warnings(project: Project, spec: Spec, names: list[str]) -> lis
             "code": "app_unknown",
             "file": spec.rel_path,
             "message": (
-                f"app {name!r} is not in [[apps]] of .specone/config.toml "
-                f"(known apps: {', '.join(known) or 'none'}), so its knowledge and commands "
-                "are not loaded; fix `app:` in the spec or add the app"
+                f"app {name} is not in [[apps]] of .specone/config.toml "
+                f"(known apps: {', '.join(known) or 'none'}), so its commands are not "
+                "loaded; fix `app:` in the spec or add the app"  # INPUT-ROBUST-AC08
             ),
         }
         for name in names
@@ -1658,6 +1710,7 @@ def _brief(project: Project, spec: Spec, data: dict[str, Any]) -> Result:
         "lane": data["state"]["lane"],
         "question": data["state"]["question"],
         "verify_rounds": verify_rounds(project, state),
+        "review_fix_rounds": review_fix_rounds(project, state),
         "step": next_for_spec(project, spec, state)["step"],
         "design": None
         if design is None
@@ -1705,10 +1758,18 @@ def run_context(args: argparse.Namespace, project: Project) -> Result:
         return _brief(project, spec, data)
     text = [f"{data['id']}: {data['state']['state']} ({data['state']['lane']})"]
     text += [f"  {row['path']}  {row['tokens']} tokens" for row in data["files"]]
+    text += [
+        f"  {row['id']} amended by {', '.join(row['amended_by'])}"
+        for row in data["spec"]["acs"]
+        if row["amended_by"]
+    ]
     text.append(
         f"estimated tokens: {data['estimated_tokens']} of {data['max_context_tokens']}"
         + (" (over budget)" if data["over_budget"] else "")
     )
+    last_run = data["state"]["last_run"]
+    if isinstance(last_run, dict):  # VERIFY-ONCE-AC04
+        text.append(f"last run: {run_summary(last_run)}")
     text += [f"warning: {w['code']}: {w['message']}" for w in data["warnings"]]
     no_app = not any(w["code"] == "app_unknown" for w in data["warnings"])
     if no_app and data["app"] is None and len(project.config.get("apps") or []) > 1:
@@ -1726,11 +1787,19 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
     Returns:
         The `specone.next/1` result (exit 0).
     """
+    with read_only():  # one git call per question, not per spec (QA-MASS-AC05)
+        return _run_next(args, project)
+
+
+def _run_next(args: argparse.Namespace, project: Project) -> Result:
+    """Runs `specone next` (see `run_next`)."""
     if not project.has_config:
         data = _step(
             None,
             "init",
-            f"specone is not set up in {project.root} or any parent folder",
+            # INPUT-ROBUST-AC06: --root does not search parent folders.
+            f"specone is not set up in {project.root}"
+            + ("" if getattr(args, "root", None) is not None else " or any parent folder"),
             "/specone:spec <idea>",  # owner plan 2026-12-02 (B.2): it sets up on first use
             "specone init",
         )
@@ -1742,13 +1811,15 @@ def run_next(args: argparse.Namespace, project: Project) -> Result:
     else:
         data = next_for_project(project)
     if project.has_config and (project.root / LAUNCHER).is_file():
-        data = with_launcher(data, LAUNCHER)
+        data = with_launcher(data, cli_launcher(project))
     from specone import update
 
     # UPDATE-NOTICE-AC03: one notice line directly above the next step; nothing else changes.
     want = getattr(args, "update", True)
     data["update"] = update.check(project.config, project.root) if want else None
     text = next_text(data)
+    if data.get("warnings"):  # INPUT-ROBUST-AC02: broken specs above the step
+        text = "\n".join([*warning_lines(data["warnings"]), text])
     if data["update"] is not None:
         lines = text.split("\n")
         text = "\n".join([*lines[:-1], data["update"]["text"], lines[-1]])

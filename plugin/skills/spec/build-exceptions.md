@@ -3,6 +3,9 @@
 Read by the spec skill at the point it names. Follow it as if it were
 written there.
 
+Ask every question as [questions.md](questions.md) says: with the
+AskUserQuestion tool when it is present, else as lettered text.
+
 ## Blocked
 
 - State `blocked`: show `state.question` and ask it. Run
@@ -24,3 +27,22 @@ its `limit`, `max` and `actual`, for example "quick.max_files: 5 files,
 the limit is 3". Then run `specone lane <ID> full --json` (from
 `implementing` or `verifying` the CLI moves the spec back to `approved`, as
 rework with the note `lane switch`) and continue with plan.
+
+## Handoff
+
+A step returned `handoff`: run
+`specone handoff <ID> --note - --json` (stdin: <its notes>), then run the step again;
+a fresh agent starts from `specone context <ID> --json` and the handoff
+note only.
+
+## Without subagents or hooks
+
+Do the spec review yourself, in a separate pass: read the agent file
+(`${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, or
+`${CLAUDE_SKILL_DIR}/references/spec-reviewer.md`; in other tools:
+`references/spec-reviewer.md` in this skill's folder), reread only the
+files it lists as input, play a strict spec reviewer, and use its
+checklist and its return format. Record and show the findings exactly as
+in step 1 and step 2 of **Review and approval**. Run every build step yourself, in this
+session, in the same order, and write the handoff note after each step.
+Reviews run inline, one lens after the other.

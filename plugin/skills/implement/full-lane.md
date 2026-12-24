@@ -3,6 +3,9 @@
 Read by the implement skill for a full-lane spec. Follow it as if it were
 written there.
 
+Ask every question as [questions.md](questions.md) says: with the
+AskUserQuestion tool when it is present, else as lettered text.
+
 ## Host plan
 
 - Full lane with a host plan (Host plan names a path): run the host's
@@ -67,18 +70,25 @@ that as `blocked`. After each agent, list the changed paths as in Tests:
 - Commit each finished code task, with its line checked off (`- [ ]` to
   `- [x]`) in `design.md` in the same commit (see **Commits**), so a
   resumed run never redoes it.
-- **Review next to the build** (2 or more code tasks): when task N's
-  implementer returned `ok` and its `Task: N` commit exists, start a
-  fresh read-only
-  `specone:reviewer-spec-compliance` agent in task mode in the
-  background, while a fresh implementer starts the next task. Run
-  `specone findings scope <ID> --task <n> --json` first and give the
-  reviewer only its `diff_file`, the spec path, `design.md` and the
+- **Review next to the build** (2 or more code tasks): task N's reviewer
+  starts in the background as soon as task N's implementer returned `ok`
+  and its `Task: N` commit exists, while a fresh implementer runs the next
+  task. It is a fresh read-only `specone:reviewer-spec-compliance` agent in
+  task mode. Run `specone findings scope <ID> --task <n> --json` first and
+  give the reviewer only its `diff_file`, the spec path, `design.md` and the
   `patterns` from `specone context <ID> --task <n> --json`. Record its
-  findings with `specone findings add <ID> --lens task --task <n>
-  --input <file> --json`. A blocker or major finding is fixed right
-  after the current task, before the next one starts (a fresh
-  implementer with the finding, a commit, then the task reviewer for
-  task N again, so the CLI marks the finding fixed). With one code task, only
-  the end review runs. Never run a green testrun per task: the one
-  green run is step 8.
+  findings with `specone findings add <ID> --lens task --task <n> --input
+  <file> --json` and read `task_round` from the result.
+  - While `task_round.open` is not empty, a blocker or major from task N's
+    review is fixed by a fresh implementer with the finding, and committed;
+    then task N is reviewed again in the background, and the loop repeats.
+    A fix implementer for task N starts only after the running implementer
+    has returned, so one writer at a time changes the spec's files.
+  - When `task_round.limit_reached` is true (3 fix rounds, CLI-counted),
+    the step starts no new agent: record the question with
+    `specone metrics add <ID> --question - --step implement --json`, ask
+    the owner with the open finding IDs and a recommended answer, and
+    return `stopped`.
+  - With one code task, only the end review runs; the last code task gets
+    no task review. Never run a green testrun per task: the one green run
+    is step 8.

@@ -75,7 +75,12 @@ words. Never write a working exploit or name a live target.
   the data flow.
 - Never read secret files: `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
   `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-  `.pypirc`. A secret file that is tracked by git is itself a finding;
+  `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+  `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+  `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`
+  (`.env.example`, `.env.sample` and `.env.template` are allowed). A secret
+  file that is tracked by git is itself a finding;
   report its path without opening it.
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.
@@ -108,11 +113,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 Return only this JSON (the specone agent envelope, D0027). `summary` is at
 most 300 words. `findings` is the input for `specone findings add <ID> --lens
-security`; the CLI checks every field. The fields are defined once, in the
-`findings` items of schema `specone.findings/1`
-(`docs/schemas/findings-1.schema.json` in specone; the CLI adds `id`,
-`status`, `first_seen`, `fixed_at`, `fixed_by`, `baseline`, `waiver` and `acceptance`). One
-example:
+security`; the CLI checks every field. Each finding (schema `specone.findings/1`) has only
+these fields: `lens`, `severity`, `slug`,
+`file`, `line`, `ac`, `summary`, `evidence`, `verified`, and optionally
+`cwe`, `fix` and `same_as`. Never add `task`, `id`, `status` or other
+fields: the CLI sets them (`task` from `--task`). One example:
 
 ```json
 {"status": "ok",
@@ -130,6 +135,13 @@ example:
 `same_as` is optional: the `id` (`F<n>`) of an open finding this one
 reports again, in the same file (or with no file on both). Omit it or set
 `null` otherwise, and keep it in verify mode.
+
+Open findings (FIX-FIRST): in an end review, re-check each open finding at its `file:line`
+you were given. Still present: report it again, with `same_as`. Only when
+the line no longer shows the problem, add the item
+`{"fixed": true, "same_as": "<F<n>>", "evidence": "<what its file:line shows now>"}`
+(no other fields; never in a per-task review). Leaving a finding out never
+closes it while its file is unchanged.
 
 With no problems, return an empty `findings` list.
 

@@ -1,7 +1,7 @@
 ---
 name: approve
-description: Approve a spec's acceptance criteria as the owner, under your git name. Only a person can start it.
-argument-hint: "[<ID>...] [--pr <N>]"
+description: Approve a spec's acceptance criteria (its "done when" checks) under your git name. Only you can run this, not the AI.
+argument-hint: "[<ID>...] [--pr <N>] [--baseline]"
 disable-model-invocation: true
 allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner approve --exit-zero *)
 license: MIT
@@ -28,6 +28,8 @@ command: on a `refused (exit <N>)` line, show the error, that line and one
 
 The one exception (FLOW-SHIP-AC01): when the approval succeeded, the words
 named no `--pr`, and the `Next:` line is `/specone:spec <ID>` for the ID just
-approved, load the spec skill with the Skill tool (`specone:spec`) and
-continue the build of that spec in the same reply. On a refusal, with
-`--pr`, or with any other next step, end with the `Next:` line.
+approved, continue the build of that spec in the same reply. Run
+`specone context <ID> --json` (the CLI path above) and read `state.change_type`: for `fix`, load
+the fix skill with the Skill tool (`specone:fix`) with the ID, so it resumes
+at its reproduce step; else load the spec skill (`specone:spec`). On a
+refusal, with `--pr`, or with any other next step, end with the `Next:` line.

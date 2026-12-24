@@ -7,14 +7,14 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Sequence
-from dataclasses import dataclass
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from specone.frontmatter import FrontMatter, FrontMatterError, parse_frontmatter
+from specone.frontmatter import FrontMatter, FrontMatterError, md_lines, parse_frontmatter
 from specone.project import Project
-from specone.secrets import is_regular_file, read_bounded
+from specone.secrets import is_regular_file, memo, read_bounded
 
 # The review findings file next to `spec.md`; here so modules that must not
 # import `findings` can still name it (FAST-START).
@@ -27,11 +27,13 @@ AC_HEADING_RE = re.compile(r"^###\s+([A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-AC\d{2,3
 STATUSES = ("draft", "active", "deprecated")
 MAX_SPEC_BYTES = 1_000_000
 ACCEPTANCE_CRITERIA = "acceptance criteria"
+HISTORY = "history"
 
 # `(.*)` plus `.strip()` instead of `(.*?)\s*$`, which takes quadratic time.
 _SECTION_RE = re.compile(r"^##(?!#)\s+(.*)$")
 _SUBHEADING_RE = re.compile(r"^###(?!#)\s*(.*)$")
-_FENCE_RE = re.compile(r"^\s*(```|~~~)")
+# A fence marker run and the rest of its line (AC-HASH-FULL-AC02).
+_FENCE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})(.*)$")
 
 
 @dataclass(frozen=True)
@@ -58,12 +60,16 @@ class AC:
         title: The AC title, or the whole heading text when `id` is None.
         line: The 1-based line of the heading.
         body: The body lines as (1-based line, text), up to the next heading.
+        fenced: The fenced code lines in the body, markers included, as
+            (1-based line, text); left out of `body`, hashed by version 2
+            (AC-HASH-FULL-AC02).
     """
 
     id: str | None
     title: str
     line: int
     body: list[tuple[int, str]]
+    fenced: list[tuple[int, str]] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -226,8 +232,31 @@ def _body_lines(text: str, start: int) -> list[tuple[int, str]]:
         (line, text) pairs for the lines from `start` on.
     """
     return [
-        (number, line) for number, line in enumerate(text.splitlines(), start=1) if number >= start
+        (number, line) for number, line in enumerate(md_lines(text), start=1) if number >= start
     ]
+
+
+def _fence_after(fence: str | None, match: re.Match[str] | None) -> str | None:
+    """Returns the open fence after a line, as CommonMark reads it (AC-HASH-FULL-AC02).
+
+    A backtick opener's info string has no backtick. A closer is a run of the
+    opener's character, at least as long, with only spaces or tabs after it.
+
+    Args:
+        fence: The open fence's marker run, or None.
+        match: The line's `_FENCE_RE` match, or None.
+
+    Returns:
+        The marker run of the fence still open after the line, or None.
+    """
+    if match is None:
+        return fence
+    run, rest = match.group(1), match.group(2)
+    if fence is None:
+        return None if run[0] == "`" and "`" in rest else run
+    if run[0] == fence[0] and len(run) >= len(fence) and not rest.strip(" \t"):
+        return None
+    return fence
 
 
 def parse_spec(text: str, path: Path, root: Path) -> Spec:
@@ -261,13 +290,11 @@ def parse_spec(text: str, path: Path, root: Path) -> Spec:
     for number, line in _body_lines(text, start):
         # Fenced code blocks, markers included, are left out of section and
         # AC bodies, so sample text cannot satisfy or trip a check.
-        fence_match = _FENCE_RE.match(line)
-        if fence is not None:
-            if fence_match and fence_match.group(1) == fence:
-                fence = None
-            continue
-        if fence_match:
-            fence = fence_match.group(1)
+        after = _fence_after(fence, _FENCE_RE.match(line))
+        if fence is not None or after is not None:
+            if current_ac is not None:
+                current_ac.fenced.append((number, line))  # AC-HASH-FULL-AC02
+            fence = after
             continue
         section_match = _SECTION_RE.match(line)
         if section_match:
@@ -303,6 +330,168 @@ def parse_spec(text: str, path: Path, root: Path) -> Spec:
     )
 
 
+def decode_text(data: bytes) -> str:
+    """Decodes UTF-8 text, dropping one leading BOM (INPUT-ROBUST-AC01).
+
+    Args:
+        data: The file bytes.
+
+    Returns:
+        The text, as if the BOM were absent.
+
+    Raises:
+        UnicodeDecodeError: When the bytes are not valid UTF-8.
+    """
+    return data.decode("utf-8-sig")
+
+
+# The History amend-line form (AMENDED-BY): the one place that defines it.
+_AMEND_START_RE = re.compile(r"^- \d{4}-\d{2}-\d{2}: (?:Amended|Changed) by ")
+_SOURCE_RE = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*(?:\.\d+)?(?:/AC\d{2,3})*")
+_SOURCE_AC_RE = re.compile(r"^(.+)-(AC\d{2,3})((?:/AC\d{2,3})*)$")
+_SOURCE_JOIN_RE = re.compile(r", | and ")
+_SHORT_AC_RE = re.compile(r"(?<![A-Za-z0-9_/-])AC\d{2,3}(?!\d)")
+_NO_AC_CHANGED = "no ac changed"
+
+
+@dataclass(frozen=True)
+class AmendLine:
+    """A History item that says a later spec changed this one (AMENDED-BY-AC01).
+
+    Attributes:
+        line: The 1-based line where the item starts.
+        sources: The sources as written, an AC part split out
+            (`FLOW-SHIP-AC02/AC03` gives `FLOW-SHIP-AC02`, `FLOW-SHIP-AC03`).
+        source_specs: The spec IDs of the sources, each once.
+        acs: The full IDs of this spec's ACs the item names, each once.
+        no_ac_changed: Whether the item says `no AC changed` (any case).
+    """
+
+    line: int
+    sources: tuple[str, ...]
+    source_specs: tuple[str, ...]
+    acs: tuple[str, ...]
+    no_ac_changed: bool
+
+
+def _history_items(spec: Spec) -> list[tuple[int, str]]:
+    """Joins the wrapped items of the first `## History` section.
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        (first line, item text with its lines joined by one space) per item.
+    """
+    section = spec.sections.get(HISTORY)
+    items: list[tuple[int, list[str]]] = []
+    for number, line in section.lines if section else []:
+        if line.startswith("- "):
+            items.append((number, [line.strip()]))
+        elif items and line.strip():
+            items[-1][1].append(line.strip())
+    return [(number, " ".join(parts)) for number, parts in items]
+
+
+def _sources(text: str, own: str, spec_ids: Collection[str]) -> tuple[list[str], list[str], int]:
+    """Reads the source list at the start of a text.
+
+    Args:
+        text: The item text after `Amended by ` or `Changed by `.
+        own: The amended spec's ID, never its own source.
+        spec_ids: The spec IDs of the project.
+
+    Returns:
+        The sources, their spec IDs and where the list ends in `text`.
+    """
+    sources: list[str] = []
+    specs: list[str] = []
+    pos = 0
+    while True:
+        match = _SOURCE_RE.match(text, pos)
+        if match is None:
+            break
+        token = match.group(0)
+        ac_match = _SOURCE_AC_RE.match(token)
+        spec_id = ac_match.group(1) if ac_match else token
+        if spec_id == own and sources:
+            break  # a spec never amends itself: its own AC is what the line names
+        if "/" not in spec_id and spec_id in spec_ids and spec_id != own:
+            if spec_id not in specs:
+                specs.append(spec_id)
+            if ac_match:
+                for part in [ac_match.group(2), *ac_match.group(3).split("/")[1:]]:
+                    sources.append(f"{spec_id}-{part}")
+            else:
+                sources.append(spec_id)
+        pos = match.end()
+        join = _SOURCE_JOIN_RE.match(text, pos)
+        if join is None or not _SOURCE_RE.match(text, join.end()):
+            break
+        pos = join.end()
+    return sources, specs, pos
+
+
+def amend_lines(spec: Spec, spec_ids: Collection[str]) -> list[AmendLine]:
+    """Reads the amend lines of a spec's History (AMENDED-BY-AC01).
+
+    A line counts when it names at least one source: a spec of the project
+    other than this one. Other History items are left alone.
+
+    Args:
+        spec: The spec.
+        spec_ids: The spec IDs of the project.
+
+    Returns:
+        The amend lines in History order.
+    """
+    if spec.id is None:
+        return []
+    root = root_id(spec.id)
+    headings = {ac.id for ac in spec.acs if ac.id is not None}
+    full_re: re.Pattern[str] | None = None  # compiled only for a spec with amend lines
+    found: list[AmendLine] = []
+    for number, text in _history_items(spec):
+        start = _AMEND_START_RE.match(text)
+        if start is None:
+            continue
+        rest = text[start.end() :]
+        sources, specs, end = _sources(rest, spec.id, spec_ids)
+        if not sources:
+            continue
+        rest = rest[end:]
+        if full_re is None:
+            full_re = re.compile(rf"(?<![A-Za-z0-9-]){re.escape(root)}-(AC\d{{2,3}})(?!\d)")
+        named = [f"{root}-{m.group(1)}" for m in full_re.finditer(rest)]
+        named += [f"{root}-{m.group(0)}" for m in _SHORT_AC_RE.finditer(rest)]
+        acs = tuple(dict.fromkeys(ac_id for ac_id in named if ac_id in headings))
+        found.append(
+            AmendLine(number, tuple(sources), tuple(specs), acs, _NO_AC_CHANGED in rest.lower())
+        )
+    return found
+
+
+def amended_by(spec: Spec, spec_ids: Collection[str]) -> dict[str, list[str]]:
+    """Maps each amended AC of a spec to its sources (AMENDED-BY-AC01).
+
+    Args:
+        spec: The spec.
+        spec_ids: The spec IDs of the project.
+
+    Returns:
+        AC ID to sources, in History order, each source once; ACs that no
+        line amends are left out.
+    """
+    found: dict[str, list[str]] = {}
+    for amend in amend_lines(spec, spec_ids):
+        for ac_id in amend.acs:
+            row = found.setdefault(ac_id, [])
+            for source in amend.sources:
+                if source not in row:
+                    row.append(source)
+    return found
+
+
 def load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]:
     """Reads and parses every spec in the project.
 
@@ -314,7 +503,14 @@ def load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]:
 
     Returns:
         The parsed specs and the files that failed to load, both sorted by path.
+        Inside `secrets.read_only` the files are read once (QA-MASS-AC05).
     """
+    specs, failures = memo(("load_specs", str(project.specs_dir)), lambda: _load_specs(project))
+    return list(specs), list(failures)
+
+
+def _load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]:
+    """Reads and parses every spec (see `load_specs`)."""
     specs: list[Spec] = []
     failures: list[SpecLoadError] = []
     for path in discover_specs(project.specs_dir):
@@ -324,7 +520,7 @@ def load_specs(project: Project) -> tuple[list[Spec], list[SpecLoadError]]:
             if len(data) > MAX_SPEC_BYTES:
                 reason, message = "too_large", "larger than 1 MB"
             else:
-                text = data.decode("utf-8")
+                text = decode_text(data)
                 specs.append(parse_spec(text, path, project.root))
                 continue
         except UnicodeDecodeError as err:

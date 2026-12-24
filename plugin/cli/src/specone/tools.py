@@ -7,15 +7,20 @@ relative symlink to the portable skill when specone sits inside the project
 specone is outside the project or a symlink cannot be made. A target that
 already exists is reported `unchanged` when it is exactly what specone would
 write, else `conflict`, and is never changed (AC03), except an untouched copy
-of an earlier release, which is `update`d (SKILL-UPGRADE). Only `specone-*` entries
-are looked at, so the skills of Spec Kit (`speckit-*`), Superpowers or a
-team stay untouched.
+of an earlier release, which is `update`d (SKILL-UPGRADE), and, with
+`--replace-skills`, a conflicting real folder, which is replaced after its old
+copy moves to `.specone/backup/skills/` (INIT-CONFLICT-HELP). A folder of a
+skill an earlier release shipped and this one does not is removed when it is
+untouched, else reported as a conflict that `--replace-skills` moves to the
+backup (SKILL-CLEANUP). Only `specone-*` entries are looked at, so the skills
+of Spec Kit (`speckit-*`), Superpowers or a team stay untouched.
 
 This module defines no `register`: it is not a command; `init` uses it.
 """
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -25,6 +30,7 @@ import stat
 import tempfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
@@ -32,8 +38,15 @@ from specone.command import SpeconeError, UsageError
 from specone.project import CONFIG_PATH
 from specone.secrets import git, git_text
 
-Method = Literal["link", "copy", "update", "unchanged", "conflict"]
+Method = Literal["link", "copy", "update", "unchanged", "conflict", "remove"]
 PREFIX = "specone-"
+# INIT-CONFLICT-HELP-AC02: where `--replace-skills` keeps the old copies.
+BACKUP_DIR = ".specone/backup/skills"
+LEFTOVER_REASON = "leftover of a failed update"
+# SKILL-CLEANUP-AC01: the report text for a skill this release no longer ships.
+NOT_SHIPPED = "no longer shipped by specone"
+# A retired name from the release hash list: one plain folder name, never a path.
+RETIRED_NAME_RE = re.compile(r"specone-[A-Za-z0-9._-]+")
 SKIP_NAMES = frozenset({"__pycache__", ".DS_Store"})
 SKIP_SUFFIXES = (".pyc",)
 CHECKED = "2026-12-01"
@@ -144,6 +157,41 @@ TOOLS += (
 )
 TOOL_NAMES = tuple(t.name for t in TOOLS)
 
+# INIT-AGENTS-AC01: project paths that show a project uses an agent, first match
+# wins per tool. Each is the project folder or file the tool's docs name (the
+# sources in TOOLS, read on CHECKED). claude is never detected (the plugin brings
+# its own skills); zed and antigravity have no marker of their own.
+MARKERS: dict[str, tuple[str, ...]] = {
+    "codex": (".codex",),
+    "cursor": (".cursor",),
+    "gemini": (".gemini",),
+    "copilot": (".github/copilot-instructions.md",),
+    "windsurf": (".windsurf",),
+    "cline": (".clinerules", ".cline"),
+    "opencode": ("opencode.json", ".opencode"),
+}
+
+
+def detect_tools(root: Path) -> list[dict[str, str]]:
+    """Finds the agents a project uses from their markers (INIT-AGENTS-AC01).
+
+    A marker matches when its path exists as a file or a folder; a broken link
+    does not match. No file inside an agent folder is opened.
+
+    Args:
+        root: The project root.
+
+    Returns:
+        `{"tool", "marker"}` items in `TOOLS` order, with the first matching
+        marker of each tool.
+    """
+    found = []
+    for name in TOOL_NAMES:
+        marker = next((m for m in MARKERS.get(name, ()) if os.path.exists(root / m)), None)
+        if marker is not None:
+            found.append({"tool": name, "marker": marker})
+    return found
+
 
 @dataclass(frozen=True)
 class ToolItem:
@@ -152,14 +200,24 @@ class ToolItem:
     Attributes:
         tool: The tool name.
         path: The target, root-relative POSIX (`.agents/skills/specone-spec`).
-        method: `link`, `copy`, `update`, `unchanged` or `conflict`; before
-            `apply_tools` `link`, `copy` and `update` are what would be written.
+        method: `link`, `copy`, `update`, `unchanged`, `conflict` or
+            `remove`; before `apply_tools` `link`, `copy`, `update` and
+            `remove` are what would be done.
         source: The portable skill folder the target links to or copies.
         planned: For `update`, the copy's file hashes at planning; the target
             must still match them just before the swap (end-review F10).
         leftover: For a `conflict` left by a failed update and a failed undo,
             the staging folder holding the old copy, root-relative POSIX
             (SWAP-ROLLBACK-FAIL-AC02).
+        reason: For a `conflict` `--replace-skills` cannot replace, why
+            (`a link`, `not a folder`, ...); None for a real folder inside
+            the project (INIT-CONFLICT-HELP-AC03).
+        backup: For an `update` or `remove` made by `--replace-skills`, where
+            the old copy goes (or went), root-relative POSIX
+            (INIT-CONFLICT-HELP-AC02, SKILL-CLEANUP-AC02).
+        retired: For a skill this release no longer ships (SKILL-CLEANUP), what
+            the target was at planning: `folder`, `link` or `file`; None for a
+            current skill.
     """
 
     tool: str
@@ -168,10 +226,16 @@ class ToolItem:
     source: Path
     planned: ReleaseMap | None = field(default=None, compare=False, repr=False)
     leftover: str | None = field(default=None, compare=False, repr=False)
+    reason: str | None = field(default=None, compare=False, repr=False)
+    backup: str | None = field(default=None, compare=False, repr=False)
+    retired: str | None = field(default=None, compare=False, repr=False)
 
     def to_dict(self) -> dict[str, str]:
-        """Returns the JSON form `{tool, path, method}`."""
-        return {"tool": self.tool, "path": self.path, "method": self.method}
+        """Returns the JSON form `{tool, path, method}`, plus `backup` when set."""
+        data = {"tool": self.tool, "path": self.path, "method": self.method}
+        if self.backup is not None:
+            data["backup"] = self.backup
+        return data
 
 
 SKILL_FOLDERS: frozenset[str] = frozenset(t.folder for t in TOOLS)
@@ -390,15 +454,47 @@ PORTABLE_RULE = (
 )
 
 
+def owner_only(path: Path) -> bool:
+    """Tells whether a skill only a person may start (`disable-model-invocation: true`).
+
+    Such a skill is Claude Code only and has no portable copy (OWNER-COMMANDS-AC02).
+
+    Args:
+        path: A `SKILL.md` file.
+
+    Returns:
+        True when its front matter turns model invocation off.
+    """
+    head = path.read_text(encoding="utf-8").split("\n---\n", 1)[0]
+    return "\ndisable-model-invocation: true\n" in f"{head}\n"
+
+
+def _portable_commands(skills: Path, text: bytes) -> bytes:
+    """Rewrites `/specone:<name>` to `specone-<name>` (INSTALL-ANY-TOOL-AC06).
+
+    An owner-only skill has no portable copy, so its Claude Code slash command
+    stays as it is (OWNER-COMMANDS-AC02).
+    """
+
+    def one(match: re.Match[bytes]) -> bytes:
+        skill = skills / match.group(1).decode() / "SKILL.md"
+        if skill.is_file() and owner_only(skill):
+            return match.group(0)
+        return PREFIX.encode() + match.group(1)
+
+    return PLUGIN_COMMAND_RE.sub(one, text)
+
+
 def render_portable(skill_dir: Path) -> dict[str, bytes]:
     """Renders the portable copy of one plugin skill (D0028).
 
     Agent Skills require `name` to equal the folder name, so the copy in
     `specone-<skill>/` gets `name: specone-<skill>`. Its `SKILL.md` also names
     commands the way other tools call them: `/specone:<name>` becomes
-    `specone-<name>`, and the plugin's conditional "if this skill is named"
-    sentence becomes one plain rule for the CLI's own output
-    (INSTALL-ANY-TOOL-AC06). Every other byte and file stays as
+    `specone-<name>`, except for an owner-only skill, which has no portable
+    copy and keeps its Claude Code command (OWNER-COMMANDS-AC02), and the
+    plugin's conditional "if this skill is named" sentence becomes one plain
+    rule for the CLI's own output (INSTALL-ANY-TOOL-AC06). Every other byte and file stays as
     it is. Each plugin file the skill names as
     `${CLAUDE_PLUGIN_ROOT}/agents/<file>` or `.../templates/<file>` is added
     as `references/<file>`, because outside the plugin that variable is not
@@ -444,11 +540,11 @@ def render_portable(skill_dir: Path) -> dict[str, bytes]:
             if lines[i].startswith(b"name:"):
                 lines[i] = f"name: {PREFIX}{skill_dir.name}".encode()
                 break
-        body = PLUGIN_COMMAND_RE.sub(rb"specone-\1", b"\n".join(lines))
+        body = _portable_commands(skill_dir.parent, b"\n".join(lines))
         files["SKILL.md"] = RENAME_SENTENCE_RE.sub(lambda _m: PORTABLE_RULE, body)
         for name in [n for n in own if n.endswith(".md") and n != "SKILL.md"]:
             # The skill's own parts read on demand name commands the same way.
-            files[name] = PLUGIN_COMMAND_RE.sub(rb"specone-\1", files[name])
+            files[name] = _portable_commands(skill_dir.parent, files[name])
     return dict(sorted(files.items()))
 
 
@@ -672,17 +768,178 @@ def _planned_hashes(root: Path, rel: str, method: Method) -> ReleaseMap | None:
     return _release_hashes(root / rel, strict=True) if method == "update" else None
 
 
-def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[ToolItem, ...]:
+def utc_stamp() -> str:
+    """Returns the current UTC time as `YYYYMMDDTHHMMSSZ` (tests patch it)."""
+    return datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+
+
+def _flat(rel: str) -> str:
+    """Returns a target's tool folder with each `/` written as `__` (`.claude__skills`)."""
+    return Path(rel).parent.as_posix().replace("/", "__")
+
+
+def _backup_root(root: Path, name: str, made: list[Path] | None = None) -> str:
+    """Checks the backup folder and returns the first free `<stamp>[-n]` from `name` on.
+
+    The three `BACKUP_DIR` names must be real folders inside the project, or
+    missing; nothing behind a link is read (INIT-CONFLICT-HELP-AC03). Without
+    `made` nothing is written (planning). With `made`, the missing parents and
+    the numbered folder are made with an exclusive `os.mkdir` and added to
+    `made`: a name taken meanwhile gets the next number, never a stacked
+    suffix, and an earlier backup is never merged into (BACKUP-LIGHT-AC01).
+
+    Raises:
+        SpeconeError: When a name is a link, not a folder, or outside the project.
+        OSError: When a folder cannot be made.
+    """
+    parts = Path(BACKUP_DIR).parts
+    for n in range(1, len(parts) + 1):
+        rel = "/".join(parts[:n])
+        path = root / rel
+        if not os.path.lexists(path):
+            if made is None:
+                break
+            os.mkdir(path)
+            made.append(path)
+            continue
+        if path.is_symlink():
+            why = "is a link"
+        elif not path.is_dir():
+            why = "is not a folder"
+        elif not path.resolve().is_relative_to(root):
+            why = "resolves outside the project"
+        else:
+            continue
+        raise SpeconeError(
+            f"cannot keep old skill copies: {rel} {why}; make it a real folder inside "
+            "the project (or remove it), then run init again; nothing was replaced"
+        )
+    stamp, _, suffix = name.partition("-")
+    n = int(suffix) if suffix.isdigit() else 1
+    while True:
+        path = root / BACKUP_DIR / name
+        if made is None:
+            if not os.path.lexists(path):
+                return f"{BACKUP_DIR}/{name}"
+        else:
+            with contextlib.suppress(FileExistsError):
+                os.mkdir(path)
+                made.append(path)
+                return f"{BACKUP_DIR}/{name}"
+        n += 1
+        name = f"{stamp}-{n}"
+
+
+def _backup_move(root: Path, target: Path, planned: str, made: list[Path]) -> str:
+    """Moves `target` whole into the run's backup folder with one rename (BACKUP-LIGHT-AC02).
+
+    The run's backup folder is made when the first old copy moves (AC01);
+    `planned` is the backup path named at planning. The target is not compared
+    with planning: a change made since moves with it; a link is moved, never
+    followed. Returns where it went, root-relative POSIX; raises OSError or
+    SpeconeError when a folder cannot be made or the move fails.
+    """
+    plan = Path(planned)
+    run = next((p for p in made if p.parent == root / BACKUP_DIR), None)
+    if run is None:
+        run = root / _backup_root(root, plan.parent.parent.name, made)
+    flat = run / plan.parent.name
+    if not os.path.lexists(flat):
+        os.mkdir(flat)
+        made.append(flat)
+    os.replace(target, flat / target.name)
+    return (flat / target.name).relative_to(root).as_posix()
+
+
+def _clean(made: list[Path]) -> None:
+    """Removes the folders this run made that are still empty, newest first (BACKUP-LIGHT-AC01)."""
+    for path in reversed(made):
+        with contextlib.suppress(OSError):
+            os.rmdir(path)
+    made[:] = [p for p in made if os.path.lexists(p)]
+
+
+def _conflict_reason(root: Path, rel: str) -> str | None:
+    """Says why a conflict cannot be replaced, or None for a real folder inside the project."""
+    target = root / rel
+    if not target.parent.resolve().is_relative_to(root):
+        return "outside the project"
+    if target.is_symlink():
+        return "a link"
+    if not target.is_dir():
+        return "not a folder"
+    return None
+
+
+def _dangling_init_link(target: Path, source: Path, real_parent: Path) -> bool:
+    """Tells whether a link holds init's exact link text and points nowhere (SKILL-CLEANUP-AC03)."""
+    try:
+        return os.readlink(target) == os.path.relpath(source, real_parent) and not target.exists()
+    except (OSError, ValueError):  # ValueError: Windows, another drive
+        return False
+
+
+def _plan_retired(
+    root: Path, tool: str, rel: str, source: Path, known: Sequence[ReleaseMap]
+) -> ToolItem:
+    """Plans one existing target of a retired skill (SKILL-CLEANUP-AC01 to AC03).
+
+    Args:
+        root: The resolved project root.
+        tool: The tool name.
+        rel: The target, root-relative POSIX; it exists.
+        source: Where the skill would be in the current skills folder (it is not).
+        known: The skill's per-release hash maps.
+
+    Returns:
+        A `remove` item for an untouched copy, an empty folder, or init's own
+        dangling link (or link file); else a `conflict`, with `reason` for a
+        link or a file.
+    """
+    target = root / rel
+    real_parent = target.parent.resolve()
+    item = ToolItem(tool, rel, "conflict", source)
+    if target.is_symlink():
+        if _dangling_init_link(target, source, real_parent):
+            return replace(item, method="remove", retired="link")
+        return replace(item, reason="a link")
+    if not target.is_dir():
+        if _is_link_file(target, source, real_parent):
+            return replace(item, method="remove", retired="file")
+        return replace(item, reason="not a folder")
+    hashes = _release_hashes(target, strict=True)
+    if hashes is not None and (not hashes or hashes in known):
+        return replace(item, method="remove", retired="folder", planned=hashes)
+    return replace(item, retired="folder")
+
+
+def plan_tools(
+    root: Path, names: Sequence[str], skills_dir: Path, replace_skills: bool = False
+) -> tuple[ToolItem, ...]:
     """Plans one item per tool and portable skill, without writing (AC02, AC03).
+
+    With `replace_skills`, a conflict that is a real folder inside the project
+    is planned as `update` with a backup path (INIT-CONFLICT-HELP-AC02); every
+    other conflict gets its reason (AC03). After each tool's current skills
+    come its existing targets of retired skills, sorted by name: `remove`, or
+    a `conflict` that `replace_skills` turns into `remove` with a backup path
+    (SKILL-CLEANUP); a tool folder that resolves outside the project is not
+    looked at.
 
     Args:
         root: The project root.
         names: Tool names from `parse_tools`.
         skills_dir: The folder holding the `specone-*` portable skills.
+        replace_skills: Whether `--replace-skills` was given.
 
     Returns:
-        Items in tool order, then skill order; a path shared by two tools
-        gets the same method for both.
+        Items in tool order, then skill order; a path shared by two tools,
+        or a retired target reached through two tool folders, gets the same
+        method for both.
+
+    Raises:
+        SpeconeError: With `replace_skills`, when the backup folder is a link,
+            not a folder or outside the project (exit 1, nothing written).
     """
     base = root.resolve()
     source_dir = skills_dir.resolve()
@@ -691,25 +948,59 @@ def plan_tools(root: Path, names: Sequence[str], skills_dir: Path) -> tuple[Tool
         p.name for p in source_dir.iterdir() if p.name.startswith(PREFIX) and p.is_dir()
     )
     releases = load_releases(source_dir.parent / RELEASES_FILE)
+    retired = sorted(n for n in releases if RETIRED_NAME_RE.fullmatch(n) and n not in skills)
     table = {t.name: t for t in TOOLS}
-    planned: dict[str, Method] = {}
-    hashes: dict[str, ReleaseMap | None] = {}
-    leftovers: dict[str, str | None] = {}
+    planned: dict[str, ToolItem] = {}
+    retired_real: dict[Path, ToolItem] = {}  # SKILL-CLEANUP: one plan per real target
+    backups: dict[Path, str] = {}  # one backup per real target folder
+    backup_root: str | None = None
     items: list[ToolItem] = []
+
+    def backup_path(rel: str, skill: str) -> str:
+        nonlocal backup_root
+        if backup_root is None:
+            backup_root = _backup_root(base, utc_stamp())
+        real = (base / rel).parent.resolve() / skill
+        return backups.setdefault(real, f"{backup_root}/{_flat(rel)}/{skill}")
+
     for name in names:
         for skill in skills:
             rel = f"{table[name].folder}/{skill}"
             source = source_dir / skill
-            known = tuple(releases.get(skill, ()))
             if rel not in planned:
                 # SWAP-ROLLBACK-FAIL-AC02: a skill left broken by a double failure
                 # is a conflict, never written again.
-                leftovers[rel] = _leftover_staging(base, rel)
-                planned[rel] = (
-                    "conflict" if leftovers[rel] else _plan_one(base, rel, source, inside, known)
+                leftover = _leftover_staging(base, rel)
+                known = tuple(releases.get(skill, ()))
+                method: Method = (
+                    "conflict" if leftover else _plan_one(base, rel, source, inside, known)
                 )
-                hashes[rel] = _planned_hashes(base, rel, planned[rel])
-            items.append(ToolItem(name, rel, planned[rel], source, hashes[rel], leftovers[rel]))
+                item = ToolItem(name, rel, method, source, _planned_hashes(base, rel, method))
+                if method == "conflict":
+                    reason = LEFTOVER_REASON if leftover else _conflict_reason(base, rel)
+                    item = replace(item, leftover=leftover, reason=reason)
+                    if reason is None and replace_skills:
+                        item = replace(item, method="update", backup=backup_path(rel, skill))
+                planned[rel] = item
+            items.append(replace(planned[rel], tool=name))
+        folder = (base / table[name].folder).resolve()
+        if not folder.is_relative_to(base):  # SKILL-CLEANUP: never listed or read
+            continue
+        for skill in retired:
+            rel = f"{table[name].folder}/{skill}"
+            if rel not in planned:
+                if not os.path.lexists(base / rel):
+                    continue
+                real = folder / skill
+                if real not in retired_real:
+                    item = _plan_retired(
+                        base, name, rel, source_dir / skill, tuple(releases[skill])
+                    )
+                    if item.method == "conflict" and item.reason is None and replace_skills:
+                        item = replace(item, method="remove", backup=backup_path(rel, skill))
+                    retired_real[real] = item
+                planned[rel] = replace(retired_real[real], path=rel)
+            items.append(replace(planned[rel], tool=name))
     return tuple(items)
 
 
@@ -760,6 +1051,68 @@ def _write(root: Path, item: ToolItem, symlink: Callable[..., None]) -> Method:
     return "copy"
 
 
+def _swap(
+    source: Path,
+    target: Path,
+    fail: Callable[[OSError], SpeconeError],
+    aside: Callable[[Path], Path],
+    both_failed: Callable[[OSError, Path, Path], SpeconeError],
+    undo: Callable[[], None] = lambda: None,
+) -> Path:
+    """Puts a new skill copy in place of `target`: the one staging, swap and undo flow.
+
+    Shared by `_update` (SKILL-UPGRADE-AC01) and `_replace`
+    (INIT-CONFLICT-HELP-AC04). The new copy is written into a hidden folder
+    next to the target first; `aside` moves the old copy away (`_update`'s
+    also checks the target again first, `_replace`'s does not,
+    BACKUP-LIGHT-AC02); the new copy is moved into place. A failure before the
+    old copy moved leaves it in place; a failed move into place moves it
+    back. The staging folder is removed on every failure except a failed
+    undo, which `both_failed` reports.
+
+    Args:
+        source: The current skill folder.
+        target: The target folder, under its resolved parent.
+        fail: Builds the error for a failed step.
+        aside: Moves the old copy (after a re-check, in `_update`); returns where it went.
+        both_failed: Builds the error when the move into place and the undo fail.
+        undo: Cleans up after a failure that left the old copy in place.
+
+    Returns:
+        The staging folder, still to be removed by the caller.
+
+    Raises:
+        SpeconeError: When a step fails (exit 1).
+    """
+    try:
+        staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=target.parent))
+    except OSError as exc:
+        raise fail(exc) from exc
+    new = staging / "new"
+    try:
+        _copy_skill(source, new)
+        old = aside(staging)
+    except SpeconeError:
+        shutil.rmtree(staging, ignore_errors=True)
+        undo()
+        raise
+    except OSError as exc:
+        shutil.rmtree(staging, ignore_errors=True)
+        undo()
+        raise fail(exc) from exc
+    try:
+        os.replace(new, target)
+    except OSError as exc:
+        try:
+            os.replace(old, target)
+        except OSError:
+            raise both_failed(exc, staging, old) from exc
+        shutil.rmtree(staging, ignore_errors=True)
+        undo()
+        raise fail(exc) from exc
+    return staging
+
+
 def _update(root: Path, item: ToolItem, updated: Sequence[str] = ()) -> Method:
     """Replaces an untouched old copy with the current skill (SKILL-UPGRADE-AC01).
 
@@ -785,37 +1138,29 @@ def _update(root: Path, item: ToolItem, updated: Sequence[str] = ()) -> Method:
     """
     real_parent = _inside_parent(root, item)
     target = real_parent / Path(item.path).name
-    try:
-        staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-", dir=real_parent))
-    except OSError as exc:
-        raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
-    new, old = staging / "new", staging / "old"
-    try:
-        _copy_skill(item.source, new)
+
+    def fail(exc: OSError) -> SpeconeError:
+        return SpeconeError(f"cannot update {item.path}: {exc}")
+
+    def aside(staging: Path) -> Path:
         current = _release_hashes(target, strict=True)
         if item.planned is None or current != item.planned:
-            shutil.rmtree(staging, ignore_errors=True)
             raise SpeconeError(f"cannot update {item.path}: it changed since planning")
+        old = staging / "old"
         os.replace(target, old)
-    except OSError as exc:
-        shutil.rmtree(staging, ignore_errors=True)
-        raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
-    try:
-        os.replace(new, target)
-    except OSError as exc:
-        try:
-            os.replace(old, target)
-        except OSError:
-            rel = f"{Path(item.path).parent.as_posix()}/{staging.name}"
-            raise SpeconeError(
-                f"cannot update {item.path}: {exc.strerror or exc}; putting the old copy "
-                f"back failed too; {rel} is kept with the old copy in {rel}/old and the "
-                f"new one in {rel}/new\n"
-                f"to restore: {_restore_how(item.path, rel)}\n"
-                f"already updated in this run: {', '.join(updated) or 'none'}"
-            ) from exc
-        shutil.rmtree(staging, ignore_errors=True)
-        raise SpeconeError(f"cannot update {item.path}: {exc}") from exc
+        return old
+
+    def both_failed(exc: OSError, staging: Path, old: Path) -> SpeconeError:
+        rel = f"{Path(item.path).parent.as_posix()}/{staging.name}"
+        return SpeconeError(
+            f"cannot update {item.path}: {exc.strerror or exc}; putting the old copy "
+            f"back failed too; {rel} is kept with the old copy in {rel}/old and the "
+            f"new one in {rel}/new\n"
+            f"to restore: {_restore_how(item.path, rel)}\n"
+            f"already updated in this run: {', '.join(updated) or 'none'}"
+        )
+
+    staging = _swap(item.source, target, fail, aside, both_failed)
     try:
         shutil.rmtree(staging)
     except OSError as exc:
@@ -825,10 +1170,144 @@ def _update(root: Path, item: ToolItem, updated: Sequence[str] = ()) -> Method:
     return "update"
 
 
+def _replace(root: Path, item: ToolItem, made: list[Path], done: Sequence[str]) -> str:
+    """Replaces a conflicting copy, keeping the old one in the backup folder (INIT-CONFLICT-HELP).
+
+    The flow is `_update`'s: the new copy goes into a hidden staging folder
+    next to the target first; the old folder is moved whole into the backup
+    with one `os.replace`, with no re-check (BACKUP-LIGHT-AC02); the new one
+    is moved into place. A failure before the old copy moved leaves it in
+    place; a failed move into place moves it back; when that fails too the
+    error names the backup and the restore line (AC04).
+
+    Args:
+        root: The resolved project root.
+        item: The `update` item with a `backup`.
+        made: The backup folders this run made.
+        done: The paths already replaced or updated in this run, for errors.
+
+    Returns:
+        The backup path of the old copy, root-relative POSIX.
+
+    Raises:
+        SpeconeError: When a step fails (exit 1).
+    """
+    real_parent = _inside_parent(root, item)
+    target = real_parent / Path(item.path).name
+    so_far = f"\nalready replaced or updated in this run: {', '.join(done) or 'none'}"
+    backup = ""
+
+    def fail(exc: OSError) -> SpeconeError:
+        return SpeconeError(f"cannot replace {item.path}: {exc}{so_far}")
+
+    def aside(staging: Path) -> Path:
+        nonlocal backup
+        backup = _backup_move(root, target, str(item.backup), made)
+        return root / backup
+
+    def both_failed(exc: OSError, staging: Path, old: Path) -> SpeconeError:
+        shutil.rmtree(staging, ignore_errors=True)
+        return SpeconeError(
+            f"cannot replace {item.path}: {exc.strerror or exc}; putting the old copy "
+            f"back failed too; the old copy is kept in "
+            f"{old.parent.parent.relative_to(root).as_posix()}\n"
+            f"to restore: remove {item.path} if present, then run: "
+            f"mv {old.relative_to(root).as_posix()} {item.path}" + so_far
+        )
+
+    staging = _swap(item.source, target, fail, aside, both_failed, lambda: _clean(made))
+    try:
+        shutil.rmtree(staging)
+    except OSError as exc:
+        rel = f"{Path(item.path).parent.as_posix()}/{staging.name}"
+        raise SpeconeError(
+            f"replaced {item.path} (old copy in {backup}) but cannot remove {rel}: {exc}"
+        ) from exc
+    return backup
+
+
+def _still_retired(target: Path, item: ToolItem, real_parent: Path) -> bool:
+    """Checks a retired target again just before it is removed (SKILL-CLEANUP-AC04)."""
+    if item.retired == "link":
+        return target.is_symlink() and _dangling_init_link(target, item.source, real_parent)
+    if item.retired == "file":
+        return _is_link_file(target, item.source, real_parent)
+    return item.planned is not None and _release_hashes(target, strict=True) == item.planned
+
+
+def _remove(root: Path, item: ToolItem, made: list[Path], removed: Sequence[str]) -> str | None:
+    """Removes a retired skill's target, or moves it to the backup (SKILL-CLEANUP).
+
+    With a backup the target moves whole, with no re-check, so a change made
+    since planning is kept (BACKUP-LIGHT-AC02). Else it is checked again
+    first; a target changed since planning is left as it is. A link (or link
+    file) is deleted. A folder moves with one
+    `os.replace`, whole, into a fresh hidden `.<skill>-rm-<suffix>` folder
+    next to it, which is then deleted, so the skill's name is never left
+    half-deleted; with a backup it moves into the run's backup folder instead.
+
+    Args:
+        root: The resolved project root.
+        item: The `remove` item.
+        made: The backup folders this run made.
+        removed: The paths already removed in this run, for errors.
+
+    Returns:
+        The backup path of the old copy, root-relative POSIX, or None.
+
+    Raises:
+        SpeconeError: When the target changed since planning, or a step fails
+            (exit 1); a failed step before the move leaves the target in place.
+    """
+    real_parent = _inside_parent(root, item)
+    target = real_parent / Path(item.path).name
+    so_far = f"\nalready removed in this run: {', '.join(removed) or 'none'}"
+    if item.backup is not None:
+        try:
+            return _backup_move(root, target, item.backup, made)
+        except (OSError, SpeconeError) as exc:
+            _clean(made)
+            raise SpeconeError(f"cannot remove {item.path}: {exc}" + so_far) from exc
+    if not _still_retired(target, item, real_parent):
+        raise SpeconeError(
+            f"cannot remove {item.path}: it changed since planning; it is left as it is" + so_far
+        )
+    if item.retired != "folder":
+        try:
+            os.unlink(target)
+        except OSError as exc:
+            raise SpeconeError(f"cannot remove {item.path}: {exc}" + so_far) from exc
+        return None
+    try:
+        staging = Path(tempfile.mkdtemp(prefix=f".{target.name}-rm-", dir=real_parent))
+    except OSError as exc:
+        raise SpeconeError(f"cannot remove {item.path}: {exc}" + so_far) from exc
+    try:
+        os.replace(target, staging / target.name)
+    except OSError as exc:
+        with contextlib.suppress(OSError):
+            os.rmdir(staging)
+        raise SpeconeError(f"cannot remove {item.path}: {exc}" + so_far) from exc
+    try:
+        shutil.rmtree(staging)
+    except OSError as exc:
+        rel = f"{Path(item.path).parent.as_posix()}/{staging.name}"
+        raise SpeconeError(
+            f"removed {item.path} but cannot delete {rel}: {exc}; it holds only the "
+            f"old copy and can be deleted" + so_far
+        ) from exc
+    return None
+
+
 def apply_tools(
     root: Path, items: Sequence[ToolItem], symlink: Callable[..., None] = os.symlink
 ) -> tuple[ToolItem, ...]:
     """Writes the planned `link`, `copy` and `update` items, each path once (AC02).
+
+    An item with a `backup` replaces a conflicting copy (INIT-CONFLICT-HELP-AC02);
+    one real folder reached by two paths is replaced once. The `remove` items
+    run after every write, so a failed write removes nothing (SKILL-CLEANUP-AC04);
+    one real target reached by two paths is removed once.
 
     Args:
         root: The project root.
@@ -836,24 +1315,50 @@ def apply_tools(
         symlink: The function that makes a link (tests pass one that fails).
 
     Returns:
-        The items with the method each write really used; `unchanged` and
-        `conflict` items are returned as they are and nothing is touched.
+        The items with the method each write really used (and the backup
+        really used); `unchanged` and `conflict` items are returned as they
+        are and nothing is touched.
 
     Raises:
-        SpeconeError: When a folder cannot be created, copied or updated (exit 1).
+        SpeconeError: When a folder cannot be created, copied, updated or
+            removed (exit 1).
     """
     base = root.resolve()
     done: dict[str, Method] = {}
-    result: list[ToolItem] = []
+    kept: dict[str, str] = {}
+    real_done: dict[Path, str] = {}
+    history: list[str] = []
+    made: list[Path] = []  # the backup folders this run made (BACKUP-LIGHT-AC01)
     for item in items:
-        if item.method == "update" and item.path not in done:
-            updated = [p for p, m in done.items() if m == "update"]
-            done[item.path] = _update(base, item, updated)
+        if item.method == "remove":
+            continue
+        if item.backup is not None and item.path not in done:
+            real = _inside_parent(base, item) / Path(item.path).name
+            if real not in real_done:
+                real_done[real] = _replace(base, item, made, history)
+                history.append(f"{item.path} (old copy in {real_done[real]})")
+            done[item.path], kept[item.path] = "update", real_done[real]
+        elif item.method == "update" and item.path not in done:
+            done[item.path] = _update(base, item, history)
+            history.append(item.path)
         elif item.method in ("link", "copy") and item.path not in done:
             done[item.path] = _write(base, item, symlink)
-        method = done.get(item.path, item.method)
-        result.append(replace(item, method=method))
-    return tuple(result)
+    removed: list[str] = []
+    real_removed: dict[Path, str | None] = {}
+    for item in items:
+        if item.method != "remove" or item.path in done:
+            continue
+        real = _inside_parent(base, item) / Path(item.path).name
+        if real not in real_removed:
+            real_removed[real] = _remove(base, item, made, removed)
+            removed.append(item.path)
+        done[item.path] = "remove"
+        if real_removed[real] is not None:
+            kept[item.path] = str(real_removed[real])
+    return tuple(
+        replace(i, method=done.get(i.path, i.method), backup=kept.get(i.path, i.backup))
+        for i in items
+    )
 
 
 # One `git check-ignore -v` line: `<source>:<line>:<pattern><TAB><path>`.
@@ -976,12 +1481,20 @@ def duplicate_warning(items: Sequence[ToolItem]) -> dict[str, Any] | None:
     }
 
 
-def report_lines(items: Sequence[ToolItem], dry_run: bool) -> list[str]:
+def report_lines(
+    items: Sequence[ToolItem],
+    dry_run: bool,
+    command: str | None = None,
+    replace_skills: bool = False,
+) -> list[str]:
     """Builds the text report: one line per path with its tools, then notes.
 
     Args:
         items: The placed (or planned) items.
         dry_run: Whether nothing was written.
+        command: The exact `init ... --replace-skills` command for this run
+            (INIT-CONFLICT-HELP-AC01), or None.
+        replace_skills: Whether `--replace-skills` was given.
 
     Returns:
         The lines; empty when there are no items.
@@ -994,24 +1507,43 @@ def report_lines(items: Sequence[ToolItem], dry_run: bool) -> list[str]:
         "update": "would update" if dry_run else "updated",
         "unchanged": "unchanged",
         "conflict": "conflict",
+        "remove": "would remove" if dry_run else "removed",
     }
-    paths: dict[str, tuple[Method, list[str]]] = {}
-    leftovers: dict[str, str] = {}
+    paths: dict[str, tuple[ToolItem, list[str]]] = {}
     for item in items:
-        paths.setdefault(item.path, (item.method, []))[1].append(item.tool)
-        if item.leftover:
-            leftovers[item.path] = item.leftover
+        paths.setdefault(item.path, (item, []))[1].append(item.tool)
     lines = ["", "skills:"]
     conflicts = False
-    for path, (method, tools) in paths.items():
-        line = f"  {words[method]} {path} ({', '.join(tools)})"
-        if path in leftovers:  # SWAP-ROLLBACK-FAIL-AC02
-            line += f": not written; {_restore_step(path, leftovers[path])}"
-        elif method == "conflict":
+    for path, (item, tools) in paths.items():
+        line = f"  {words[item.method]} {path} ({', '.join(tools)})"
+        extra: list[str] = []
+        if item.method == "remove" and item.backup:  # SKILL-CLEANUP-AC02
+            line += f": old copy {'would be ' if dry_run else ''}kept in {item.backup}"
+        elif item.method == "remove":  # SKILL-CLEANUP-AC01
+            line += f": {NOT_SHIPPED}"
+        elif item.method == "update" and item.backup:  # INIT-CONFLICT-HELP-AC02
+            line += f": old copy {'would be ' if dry_run else ''}kept in {item.backup}"
+        elif item.leftover and replace_skills:  # INIT-CONFLICT-HELP-AC03
+            line += f": not replaced ({LEFTOVER_REASON})"
+            extra.append(f"    {_restore_step(path, item.leftover)}")
+        elif item.leftover:  # SWAP-ROLLBACK-FAIL-AC02
+            line += f": not written; {_restore_step(path, item.leftover)}"
+        elif item.method == "conflict" and item.reason:
+            line += f": not replaced ({item.reason})"
+        elif item.method == "conflict" and item.retired:  # SKILL-CLEANUP-AC02
+            conflicts = True
+            line += f": {NOT_SHIPPED}, and it differs from every release; left as is"
+        elif item.method == "conflict":
             conflicts = True
             line += ": exists and differs, left as is"
-        lines.append(line)
-    if conflicts:
+        lines += [line, *extra]
+    if conflicts and command:
+        lines.append(
+            f"  to replace a conflict: run {command} (the old copy is kept in "
+            f"{BACKUP_DIR}/, which you can delete when no longer needed), or remove it "
+            "by hand (after saving your changes) and run init again"
+        )
+    elif conflicts:
         lines.append(
             "  to replace a conflict: remove it (after saving your changes), then run "
             "the same specone init --tools command again"
@@ -1021,33 +1553,68 @@ def report_lines(items: Sequence[ToolItem], dry_run: bool) -> list[str]:
     return lines
 
 
-def conflict_warning(items: Sequence[ToolItem]) -> dict[str, Any] | None:
+def _fix_step(item: ToolItem) -> str:
+    """Says why a conflict was not replaced and how to fix it by hand (INIT-CONFLICT-HELP-AC01)."""
+    head = f"{item.path}: not replaced ({item.reason})"
+    if item.reason == "a link":
+        return f"{head}; remove the link (what it points to stays) and run init again"
+    if item.reason == "not a folder":
+        return f"{head}; move the file away (after saving it) and run init again"
+    folder = Path(item.path).parent.as_posix()  # outside the project
+    return (
+        f"{head}; {folder} resolves outside the project: make it a real folder "
+        "inside the project and run init again"
+    )
+
+
+def conflict_warning(
+    items: Sequence[ToolItem], command: str | None = None
+) -> dict[str, Any] | None:
     """Names the skill targets left as they are because they differ (AC03).
 
     Init still exits 0 (it never fails on existing files), so scripts and CI
-    read this warning to see that some skills were not placed.
+    read this warning to see that some skills were not placed. It names the
+    exact `--replace-skills` command when a conflict is a real folder inside
+    the project, and each other conflict with its reason and fix
+    (INIT-CONFLICT-HELP-AC01).
 
     Args:
         items: The placed (or planned) items.
+        command: The exact `init ... --replace-skills` command for this run, or None.
 
     Returns:
         A `skills_conflict` warning in the `specone.init/1` form, or None.
     """
-    paths = sorted({i.path for i in items if i.method == "conflict"})
+    conflicts = [i for i in items if i.method == "conflict"]
+    paths = sorted({i.path for i in conflicts})
     if not paths:
         return None
     # SWAP-ROLLBACK-FAIL-AC02: name each leftover staging folder and its restore
     # step; only the other conflicts exist and differ (F2).
-    steps = sorted({_restore_step(i.path, i.leftover) for i in items if i.leftover})
-    differ = sorted({i.path for i in items if i.method == "conflict" and not i.leftover})
+    steps = sorted({_restore_step(i.path, i.leftover) for i in conflicts if i.leftover})
+    fixes = sorted({_fix_step(i) for i in conflicts if i.reason and not i.leftover})
+    differ = sorted({i.path for i in conflicts if not i.leftover and not i.reason})
     if differ:
-        steps.insert(
+        how = (
+            f"to replace them run: {command} (each old copy is kept in {BACKUP_DIR}/, "
+            "which you can delete when no longer needed), or "
+            if command
+            else ""
+        )
+        # SKILL-CLEANUP: init never puts back a skill specone no longer ships.
+        retired = any(i.retired for i in conflicts if i.path in differ)
+        after = (
+            "and run init again (a skill specone no longer ships is not put back)"
+            if retired
+            else "and run init again to replace it"
+        )
+        fixes.insert(
             0,
             f"{len(differ)} skill folder(s) exist and differ from specone's, so they were "
-            "left as they are; remove one (after saving your changes) and run init again "
-            "to replace it",
+            f"left as they are; {how}remove one (after saving your changes) {after}",
         )
-    return {"code": "skills_conflict", "app": None, "files": paths, "message": "\n".join(steps)}
+    message = "\n".join([*fixes, *steps])
+    return {"code": "skills_conflict", "app": None, "files": paths, "message": message}
 
 
 def order_tools(names: Sequence[str]) -> list[str]:

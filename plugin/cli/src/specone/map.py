@@ -12,6 +12,7 @@ branch to its `code` and `tests` front matter lists; only those two lines
 from __future__ import annotations
 
 import argparse
+import contextlib
 import os
 import re
 from collections.abc import Sequence
@@ -188,11 +189,10 @@ def _left_out(rel: str, spec: Spec) -> bool:
     """Tells whether a changed file is never added (CLI-MAP-AC05)."""
     folder = spec.rel_path.rsplit("/", 1)[0] + "/"
     specs = spec.rel_path.rsplit("/", 2)[0]  # `<specs_dir>/<folder>/spec.md`
-    name = rel.rsplit("/", 1)[-1]
     return (
         not_feature_file(rel, specs)
         or rel.startswith(folder)
-        or is_secret(name)
+        or is_secret(rel)
         or rel != rel.strip()
     )
 
@@ -273,6 +273,129 @@ def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
     return "".join(lines)
 
 
+def _not_usable(project: Project, branch: str) -> tuple[str, str, bool] | None:
+    """Tells why a spec branch is not used by `--fill` (MAP-FILL-BRANCH-AC01, AC02).
+
+    The base is the first of `main`, `master` that exists and shares history
+    with the branch (as `branch_start` picks it). The branch is used when it
+    holds the local base tip or the `origin/<base>` tip.
+
+    Args:
+        project: The project.
+        branch: The local spec branch name.
+
+    Returns:
+        None when the branch is used, or when neither `main` nor `master`
+        exists (no base tip to check; `branch_base` decides then); else
+        `(base, reason, old)`, where `old` is true when the branch shares
+        history with the base but lacks its tip (METRICS-SINCE-AC04).
+    """
+    root = project.root
+    ref = f"refs/heads/{branch}"
+    bases = [
+        n
+        for n in ("main", "master")
+        if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{n}") is not None
+    ]
+    if not bases:
+        return None
+    base = next(
+        (n for n in bases if git(root, "merge-base", ref, f"refs/heads/{n}") is not None), None
+    )
+    if base is None:
+        return bases[0], f"{branch} has no merge base with {bases[0]}", False
+    tips = [f"refs/heads/{base}", f"refs/remotes/origin/{base}"]
+    if any(
+        git(root, "rev-parse", "--verify", "--quiet", tip) is not None
+        and git(root, "merge-base", "--is-ancestor", tip, ref) is not None
+        for tip in tips
+    ):
+        return None
+    return base, f"{branch} is not based on the current {base}", True
+
+
+def _usable_branch(project: Project, spec_id: str) -> str:
+    """Picks the first spec branch that holds the base tip (MAP-FILL-BRANCH-AC04).
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+
+    Returns:
+        The branch name; `feat/<id>` when none exists, also outside git
+        (`_branch_files` then says "no branch" or "needs a git repository").
+
+    Raises:
+        SpeconeError: When every existing spec branch is old or unrelated to
+            the base (exit 1); the message names each one. When one of them
+            is old, a `fill_refused` entry is added first (METRICS-SINCE-AC04).
+    """
+    root = project.root
+    names = spec_branches(spec_id)  # feat/, fix/ or the older specone/ (CLI-WORKFLOW-AC09)
+    existing = [
+        n
+        for n in names
+        if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{n}") is not None
+    ]
+    refused: list[tuple[str, str]] = []
+    old = False
+    for name in existing:
+        why = _not_usable(project, name)
+        if why is None:
+            return name
+        refused.append(why[:2])
+        old = old or why[2]
+    if not refused:
+        return names[0]
+    base = refused[0][0]
+    reasons = "; ".join(reason for _base, reason in refused)
+    message = (
+        f"{spec_id}: no spec branch to fill from: {reasons}. Fix: run `git rebase {base}` "
+        f"on the branch, then `specone map --fill {spec_id}`, or delete the branch"
+    )
+    if old:
+        _record_refusal(project, spec_id, message)
+    raise SpeconeError(message)
+
+
+def _record_refusal(project: Project, spec_id: str, message: str) -> None:
+    """Adds a `fill_refused` entry to the spec's metrics file (METRICS-SINCE-AC04).
+
+    The entry is written under the metrics lock without waiting for it; when
+    it cannot be written (unreadable file, busy lock, size limit), nothing is
+    written and the refusal stays the same.
+
+    Args:
+        project: The project.
+        spec_id: The spec ID.
+        message: The refusal message.
+    """
+    from specone.metrics import FILL_REFUSED, add_entry  # lazy: only on a refusal
+
+    with contextlib.suppress(SpeconeError, OSError):
+        add_entry(project, spec_id, FILL_REFUSED, message, None, wait=False)
+
+
+def _front_matter_problem(spec: Spec) -> str | None:
+    """Tells why `fill` cannot edit the spec's front matter (INPUT-ROBUST-AC04).
+
+    Args:
+        spec: The spec.
+
+    Returns:
+        The parse error, or for a `code` or `tests` value that opens a list
+        with `[` and never closes it, that problem; None when it parses.
+    """
+    if spec.frontmatter_error is not None:
+        return str(spec.frontmatter_error)
+    front = spec.frontmatter
+    for key in ("code", "tests"):
+        value = front.values.get(key) if front else None
+        if front and isinstance(value, str) and value.startswith("[") and not value.endswith("]"):
+            return f"line {front.lines[key]}: `{key}:` opens a list with [ and has no closing ]"
+    return None
+
+
 def fill(project: Project, spec_arg: str) -> dict[str, Any]:
     """Adds the branch's unmatched changed files to a spec (CLI-MAP-AC05).
 
@@ -286,20 +409,20 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         FILL-KEEPS-APPROVAL-AC01): its new test files go to `tests_left_out`.
 
     Raises:
-        SpeconeError: Outside git, without the branch or merge base, or when
-            `spec.md` cannot be read (exit 1); nothing is written then.
+        SpeconeError: Outside git, without the branch or merge base, when no
+            spec branch holds the current base tip (MAP-FILL-BRANCH-AC01), or
+            when `spec.md` cannot be read or its front matter does not parse
+            (exit 1); nothing is written then.
     """
     spec = find_spec(project, spec_arg)
     spec_id = str(spec.id)
-    names = spec_branches(spec_id)  # feat/, fix/ or the older specone/ (CLI-WORKFLOW-AC09)
-    branch = next(
-        (
-            n
-            for n in names
-            if git(project.root, "rev-parse", "--verify", "--quiet", f"refs/heads/{n}") is not None
-        ),
-        names[0],
-    )
+    problem = _front_matter_problem(spec)
+    if problem is not None:  # INPUT-ROBUST-AC04: never rewrite what does not parse
+        raise SpeconeError(
+            f"{spec.rel_path}: front matter does not parse ({problem}); "
+            f"fix it, then run specone map --fill {spec_arg}"
+        )
+    branch = _usable_branch(project, spec_id)
     changed = _branch_files(project, spec_id, branch)
     specs, _failures = load_specs(project)
     test_globs = trace._test_globs(specs)
@@ -322,7 +445,8 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
     if code or tests:
         path = project.root / spec.rel_path
         try:  # CLI-HARDENING-AC04: no symlink, non-regular or oversize file
-            text = read_text_bounded(path)
+            # INPUT-ROBUST-AC01: a leading BOM is dropped, nothing else changes.
+            text = read_text_bounded(path).removeprefix("\ufeff")
         except (OSError, UnicodeDecodeError) as err:
             raise SpeconeError(f"{spec.rel_path}: cannot read it: {err}") from err
         new = add_entries(add_entries(text, "code", code), "tests", tests)

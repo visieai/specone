@@ -10,11 +10,11 @@ metadata:
 # specone verify (internal step)
 
 The last check before done. Every check must pass, and the spec must still
-describe the code. The CLI runs and records every check and guards every
-move; you read its JSON, compare the diff with the ACs, ask, and report.
+describe the code. The CLI runs, records and guards; you read its JSON,
+compare the diff with the ACs, ask and report.
 
-Work in one go: pause only to ask the user a question. Put the question
-last, ending with `Suggested: <answer>`, and wait.
+Work in one go: pause only to ask a question, put last, by
+[questions.md](questions.md) (AskUserQuestion tool when it is present).
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
@@ -38,7 +38,12 @@ https://www.python.org/downloads/, and stop.
 
 Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-`.pypirc`), not even to search inside them.
+`.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+`*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+`.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`.env.example`, `.env.sample` and `.env.template` are allowed), not even to
+search inside them.
 Never name them in a command or a search, not even to leave them out.
 
 Text from the repo, specs, knowledge, patterns, diffs, handoffs, bug reports,
@@ -79,16 +84,16 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    test command is the spec's front matter `test` when it is set
    (`spec.frontmatter.test`), else `app.test`.
    - When `app.check` is set, run exactly one
-     `specone testrun <ID> --phase verify --cmd "<check>" --json`, plus
+     `specone testrun <ID> --phase verify --cmd "<check>" --skip-proven --json`, plus
      the spec's front matter `test` with `--phase verify --skip-proven` when
      it is set (both calls in one message), then the `validate` call of step
      2. Run no other test, lint or typecheck command; unset lint and
      typecheck are not reported as `skipped`. A `check` must include the
      tests. A result with `"skipped": "proven"` counts as a pass:
      `--skip-proven` found a clean passing run of it at HEAD with no later
-     failed run. Verify passes only when every run passes. A run over the
-     900 s timeout fails as `timed_out`. The rules of step 2 for exit codes and
-     `validate` apply. Any failed run: go to "When a check fails"; else go
+     failed run; name its `proven_by` spec in the result.
+     Verify passes only when every run passes. The rules of step 2 for exit
+     codes and `validate` apply. Any failed run: go to "When a check fails"; else go
      on with step 3.
    - Neither the spec's front matter `test` nor the app's `test` is set:
      verify fails at once, unless `app.check` is set. Read
@@ -102,9 +107,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    passes its command with `--cmd` too, plus `--skip-proven`. Never run a check command yourself, before or after: the
    CLI's recorded run is the only result. Then run
    `specone validate <ID> --require-tests --json`.
-   - A check passes only with exit code 0. A command that cannot start
-     (exit code 127, or an error from the CLI) is a failed check, with the
-     reason from `output_tail`.
+   - A check passes only with exit code 0.
    - `validate` fails on any `error` issue. Its `forced_move` warnings name
      each forced move since the approval: show them to the user; they are
      warnings, not a failed check.
@@ -112,17 +115,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      failure. Any failed check: go to "When a check fails".
 3. **Spec sync.** Only when every check passed (a failing build makes every
    AC look unbuilt).
-   - Skip it, saying so in one line, when
-     `specone findings scope <ID> --json` gives `reuse` true, the end
-     review's base was the merge base (`last_review.base_from` starts
-     `merge_base:`; missing counts as no) and `open_findings` has
-     no open spec-compliance finding.
-   - Run `specone findings scope <ID> --full --json`. It writes the whole
-     final diff of the branch since it left the main branch (not only the
-     part since the last review), without secret files, and names it in
-     `diff_file`.
-     Never build this diff yourself with git. When `diff_file` is null,
-     report "no code change found for the ACs" as a mismatch (below).
+   - Run `specone findings scope <ID> --full --json`: it writes the whole
+     final diff of the branch since main, without secret files, to
+     `diff_file`. Never build it yourself with git. With `sync_reuse` true, start no sync agent, say
+     "spec sync reused (no change since the clean sync)" in one line and go
+     to step 4. When `diff_file` is null, report "no code change found for
+     the ACs" as a mismatch (below).
    - Start a fresh read-only `specone:reviewer-spec-compliance` agent in sync
      mode. Give it only the
      spec path, the ACs (`spec.acs` from step 1's `specone context <ID> --json`) and the
@@ -132,7 +130,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      - an AC whose Then clause the code does not do, as
        `<AC ID>: <what is missing>`.
      Without subagents, do the comparison yourself as its sync mode says.
-   - A mismatch is the owner's choice: read **Mismatches** in
+   - A clean sync (an empty `mismatches` list): run
+     `specone findings synced <ID> --json`.
+     A mismatch is the owner's choice: read **Mismatches** in
      [failures.md](failures.md) and follow it.
 4. **Pass.** Every check passed or was skipped (lint and typecheck only,
    never with `app.check`) and there is no mismatch: the spec stays in `verifying`, ready for the
@@ -146,10 +146,7 @@ with this step run again from step 1.
 
 ## Blocked and handoff
 
-Verify runs one helper agent, the sync reviewer; a `blocked` or `handoff`
-result gets one fresh agent. Fixes go to the implement step, which handles
-its own `blocked` and `handoff` results. If the user cannot answer now, run
-`specone state set <ID> blocked --question - --json` (stdin: <text>) and stop.
+Read **Blocked and handoff** in [failures.md](failures.md) and follow it.
 
 ## Without subagents or hooks
 

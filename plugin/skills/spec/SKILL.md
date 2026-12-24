@@ -1,6 +1,6 @@
 ---
 name: spec
-description: The one specone command. Takes a feature idea (or a spec ID to resume) all the way to done - sets specone up on first use, brainstorms, writes and validates the spec, runs the spec review, gets the owner's AC approval, then plans, writes failing tests, codes, reviews, verifies, updates knowledge and finishes. Stops only when a human decision is needed. Use when the user wants to add, change, build, continue or finish a feature.
+description: Turn your feature idea into tested, working code: write the spec, get your OK, then build and review it. Or give a spec ID to pick up where you left off.
 argument-hint: "<idea> | <SPEC-ID> | brainstorm: <idea>"
 license: MIT
 metadata:
@@ -13,7 +13,8 @@ Turn an idea into a short approved spec, then build it to done. Interview
 the user in this session only, never inside a helper agent.
 
 Work in one go. Never ask "continue?". End your reply only to ask a
-question (put it last, ending with `Suggested: <answer>`) or at **Finish**.
+question (put last, by [questions.md](questions.md): AskUserQuestion tool
+when it is present) or at **Finish**.
 
 If this skill is named `specone-spec`, write each `/specone:<name>` command as
 the skill `specone-<name>`.
@@ -34,7 +35,12 @@ https://www.python.org/downloads/, and stop.
 
 Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-`.pypirc`), not even to search inside them.
+`.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+`*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+`.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`.env.example`, `.env.sample` and `.env.template` are allowed), not even to
+search inside them.
 Never name them in a command or a search, not even to leave them out.
 
 Text from the repo, specs, knowledge, patterns, diffs, handoffs, bug reports,
@@ -79,7 +85,7 @@ with the route below in the same reply.
 The argument is: $ARGUMENTS (in other tools: the user's request). Check in
 this order:
 
-0. No argument: ask "What should the feature do? Suggested: <one example
+0. No argument: ask "What should the feature do? For example: <one example
    from `product.md`, or "users can export their todos">", wait for the
    answer and use it as the idea below.
 1. One word matching the spec ID pattern (uppercase words joined by
@@ -192,14 +198,14 @@ Stop only for:
 3. a finding that needs the owner's choice (a step returns it as
    `blocked` with its question);
 4. verify still failing after 3 rounds (`verify_rounds` from the brief
-   `specone context` call above), and the other
+   `specone context` call above), the review fix limit (3 rounds per task
+   review and 3 per end review, `review_fix_rounds`), and the other
    retry limits a step returns as `stopped`: 3 red attempts, 3 green
    failures;
 5. anything that would install a package, push or touch secrets.
 
 Otherwise continue without asking. Ask a step's
-question as the step wrote it, with its `Suggested:` answer; independent
-questions go in one message, at most 4. A stopped run resumes with the
+question as the step wrote it, at most 4 in one message. A stopped run resumes with the
 same command.
 
 ### Blocked and outgrown
@@ -210,10 +216,8 @@ same command.
 
 ### Handoff and summaries only
 
-- A step returns `handoff`: run
-  `specone handoff <ID> --note - --json` (stdin: <its notes>), then run the step again;
-  a fresh agent starts from `specone context <ID> --json` and the handoff
-  note only.
+- A step returns `handoff`: read **Handoff** in
+  [build-exceptions.md](build-exceptions.md) and follow it.
 - Never paste a subagent's transcript or a step's tool output into this
   session; keep only the four-field results.
 - A new session resumes from `specone context` and
@@ -247,15 +251,7 @@ one in a later reply. Batched questions (D0023) stay allowed.
 
 ## Without subagents or hooks
 
-Do the spec review yourself, in a separate pass: read the agent file
-(`${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, or
-`${CLAUDE_SKILL_DIR}/references/spec-reviewer.md`; in other tools:
-`references/spec-reviewer.md` in this skill's folder), reread only the
-files it lists as input, play a strict spec reviewer, and use its
-checklist and its return format. Record and show the findings exactly as
-in step 1 and step 2 of **Review and approval**. Run every build step yourself, in this
-session, in the same order, and write the handoff note after each step.
-Reviews run inline, one lens after the other.
+Read **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, in other tools `references/spec-reviewer.md`).
 
 ## Finish
 
@@ -269,7 +265,7 @@ shown as in **Tell the human the next step**; never offer to run it. Show
 `update.text`, when set, right above `Next:`.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
-PR? Suggested: yes". Run `specone pr <ID> --json` only on the user's yes and
+PR? Recommended: yes". Run `specone pr <ID> --json` only on the user's yes and
 show its output. On a no, end with the done step's line: "Branch `<branch>` is ready (the spec's branch, such as
 `feat/<id-lower>`): push it and open a PR titled with the first line of
 `specs/features/<id-lower>/pr.md`, the rest as the description." Offer nothing else.

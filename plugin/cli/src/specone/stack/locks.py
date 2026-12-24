@@ -5,17 +5,19 @@ raises `ValueError` (or a subclass) on input it cannot read, except
 `read_go_sum` (spec: GO-AUDIT-AC01), which returns a set of `(module,
 version)` pairs and never raises: lines it cannot read are skipped.
 `transitive_packages` (spec: AUDIT-TRANSITIVE-AC01, AC04, AC05) walks the
-dependency tree of an npm v2/v3, pnpm v6+, yarn, uv, Poetry or PDM lockfile
-and lists a `Pipfile.lock`; `go_graph_via` (AC06) reads `go mod graph`.
+dependency tree of an npm v2/v3 (or `npm-shrinkwrap.json`), pnpm v6+, yarn,
+`bun.lock`, uv, Poetry or PDM lockfile and lists a `Pipfile.lock` or
+`pylock.toml` (MORE-LOCKFILES); `go_graph_via` (AC06) reads `go mod graph`.
 """
 
 from __future__ import annotations
 
+import functools
 import json
 import posixpath
 import re
 import tomllib
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
 from typing import Any
@@ -24,8 +26,23 @@ from urllib.parse import urlsplit
 from specone.frontmatter import _unquote
 from specone.stack.files import pep503
 
-PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock", "Pipfile.lock")
-NODE_LOCKS = {"package-lock.json": "npm", "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn"}
+# Lockfile names in lookup order per folder: a tool's own lock wins over an
+# exported `pylock.toml`, and `npm-shrinkwrap.json` over `package-lock.json`
+# (npm's rule) (MORE-LOCKFILES).
+PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock", "Pipfile.lock", "pylock.toml")
+NODE_LOCKS = {
+    "npm-shrinkwrap.json": "npm",
+    "package-lock.json": "npm",
+    "pnpm-lock.yaml": "pnpm",
+    "yarn.lock": "yarn",
+    "bun.lock": "bun",
+}
+# npm-format lockfiles, read alike (MORE-LOCKFILES-AC01).
+NPM_LOCKS = ("npm-shrinkwrap.json", "package-lock.json")
+# Lockfiles `specone audit` does not read; matched by name only, never opened
+# (AUDIT-SAFE-INSTALL-AC01). PEP 751 also names `pylock.<name>.toml`.
+UNREAD_NODE_LOCKS = ("bun.lockb",)
+PYLOCK_RE = re.compile(r"^pylock\.[^.]+\.toml$")
 PNPM_SECTIONS = ("dependencies:", "devDependencies:", "optionalDependencies:")
 # Dependency edges one lockfile walk may visit; more raises ValueError, so the
 # app stays direct-only with a `lock_tree_unreadable` warning (AUDIT-TRANSITIVE-AC01).
@@ -36,13 +53,15 @@ def read_python_lock(name: str, text: str) -> dict[str, str]:
     """Reads a Python lockfile.
 
     Args:
-        name: The lockfile name (`uv.lock`, `poetry.lock`, `pdm.lock` or
-            `Pipfile.lock`).
+        name: The lockfile name (`uv.lock`, `poetry.lock`, `pdm.lock`,
+            `Pipfile.lock` or `pylock.toml`).
         text: The lockfile text.
 
     Returns:
         PEP 503 names mapped to their locked versions; "" for an entry that
         is not a registry one (git, path, file or URL: FIX-DEPS-INIT-AC02).
+        A `pylock.toml` name takes its first registry entry in file order
+        (MORE-LOCKFILES-AC03).
 
     Raises:
         ValueError: When the lockfile cannot be parsed or has the wrong shape.
@@ -56,6 +75,15 @@ def read_python_lock(name: str, text: str) -> dict[str, str]:
             private = any(info.get(k) for k in PIPFILE_NOT_REGISTRY)
             if private or isinstance(version, str):
                 found.setdefault(pep503(package), "" if private else str(version).lstrip("="))
+        return found
+    if name == "pylock.toml":
+        for item in _pylock_packages(text):
+            key = _pylock_key(item)
+            package = pep503(item["name"])
+            if key is not None and not found.get(package):
+                found[package] = key[1]
+            else:
+                found.setdefault(package, "")
         return found
     for item in _toml_packages(name, text):
         if name == "pdm.lock":
@@ -167,7 +195,7 @@ def read_package_lock(text: str, app_rel: str) -> dict[str, str]:
     """
     data = json.loads(text)
     if not isinstance(data, dict):
-        raise ValueError("package-lock.json is not a JSON object")
+        raise ValueError("npm lockfile is not a JSON object")
     found: dict[str, str] = {}
     packages = data.get("packages")
     if isinstance(packages, dict):
@@ -190,6 +218,33 @@ def read_package_lock(text: str, app_rel: str) -> dict[str, str]:
                 # A v1 entry that is not a registry one is marked "" so the
                 # package.json pin is not used for it (FIX-DEPS-INIT-AC02).
                 found[key] = version if registry_value(version) else ""
+    return found
+
+
+def package_lock_aliases(text: str, app_rel: str) -> dict[str, str]:
+    """Maps each top-level npm alias folder of a v2/v3 `package-lock.json` to its real name.
+
+    Spec: AUDIT-INPUTS-AC01. Only a registry entry whose `name` differs
+    from its folder counts; the app's own entries win over the lock
+    folder's, as in `read_package_lock`. A v1 lockfile gives none.
+
+    Raises:
+        ValueError: When the lockfile cannot be parsed.
+    """
+    data = json.loads(text)
+    packages = data.get("packages") if isinstance(data, dict) else None
+    if not isinstance(packages, dict):
+        return {}
+    found: dict[str, str] = {}
+    for prefix in ["node_modules/", *([f"{app_rel}/node_modules/"] if app_rel else [])]:
+        for key, info in packages.items():
+            folder = key[len(prefix) :] if key.startswith(prefix) else ""
+            if not folder or "/node_modules/" in folder or not isinstance(info, dict):
+                continue
+            found.pop(folder, None)
+            entry = _npm_registry_entry(key, info)
+            if entry is not None and entry[0] != folder:
+                found[folder] = entry[0]
     return found
 
 
@@ -294,12 +349,12 @@ def read_yarn_lock(text: str) -> dict[str, str]:
         Specs (`name@range`) mapped to their versions; "" for an entry that
         is not a registry one (file or git: FIX-DEPS-INIT-AC02).
     """
-    return {
-        spec: entry.version if _yarn_key(entry) is not None else ""
-        for entry in _yarn_entries(text)
-        if entry.version is not None
-        for spec in entry.specs
-    }
+    found: dict[str, str] = {}
+    for entry in _yarn_entries(text):
+        if entry.version is not None:
+            version = entry.version if _yarn_key(entry) is not None else ""
+            found.update(dict.fromkeys(entry.specs, version))  # one key per entry: linear
+    return found
 
 
 def yarn_version(entries: dict[str, str], name: str, constraint: str) -> str | None:
@@ -375,9 +430,11 @@ def private_entries(
 
     Spec: PRIVATE-REGISTRY-AC01, AC02. The host comes from npm and yarn v1
     `resolved`, uv `source.registry` (a path is private), a Poetry `legacy`
-    source `url` and a Pipfile entry's `index` (else the first
-    `_meta.sources` entry). An entry with no URL is public. Other lockfiles
-    record no registry and give no keys.
+    source `url`, a Pipfile entry's `index` (else the first `_meta.sources`
+    entry), a `bun.lock` entry's registry item and a `pylock.toml` entry's
+    `index`, else its `sdist` and `wheels` URLs (MORE-LOCKFILES-AC02, AC03).
+    An entry with no URL is public. Other lockfiles record no registry and
+    give no keys.
 
     Args:
         name: The lockfile name.
@@ -397,7 +454,7 @@ def private_entries(
     """
     found: set[tuple[str, str]] = set()
     aliases: set[tuple[str, str]] = set()
-    if name == "package-lock.json":
+    if name in NPM_LOCKS:
         data = json.loads(text)
         packages = data.get("packages") if isinstance(data, dict) else None
         if isinstance(packages, dict):
@@ -441,6 +498,13 @@ def private_entries(
                 found.add(key)
     elif name == "Pipfile.lock":
         found |= _pipfile_private(text, public)
+    elif name == "bun.lock":
+        found, aliases = _bun_private(text, public, app_rel)
+    elif name == "pylock.toml":
+        for item in _pylock_packages(text):
+            key = _pylock_key(item)
+            if key is not None and any(_private_url(u, public) for u in _pylock_sources(item)):
+                found.add(key)
     return PrivateEntries(frozenset(found), frozenset(found | aliases))
 
 
@@ -518,16 +582,17 @@ def transitive_packages(
     direct dependency and follows the lockfile's own dependency lists. The
     project, workspace members and non-registry entries (git, path, URL,
     link) are never listed nor walked through; entries no direct dependency
-    reaches are left out. `Pipfile.lock` records no links: every registry
-    entry the app does not name is listed with no parents.
+    reaches are left out. `Pipfile.lock` and `pylock.toml` record no links
+    specone reads: every registry entry the app does not name is listed
+    with no parents.
 
     Args:
-        name: The lockfile name (`package-lock.json`, `pnpm-lock.yaml`,
-            `yarn.lock`, `uv.lock`, `poetry.lock`, `pdm.lock` or
-            `Pipfile.lock`).
+        name: The lockfile name (`npm-shrinkwrap.json`, `package-lock.json`,
+            `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `uv.lock`,
+            `poetry.lock`, `pdm.lock`, `Pipfile.lock` or `pylock.toml`).
         text: The lockfile text.
         app_rel: The app folder relative to the lockfile's folder (`""` for
-            the same folder); used for npm, pnpm and uv.
+            the same folder); used for npm, pnpm, bun and uv.
         direct: The app's direct dependency names.
         resolved: The direct dependencies' resolved versions; yarn starts at
             the entries with these versions.
@@ -544,16 +609,20 @@ def transitive_packages(
     Raises:
         ValueError: When the lockfile cannot be parsed or has the wrong shape.
     """
-    if name == "package-lock.json":
+    if name in NPM_LOCKS:
         return _npm_tree(text, app_rel, direct, private)
+    if name == "bun.lock":
+        return _bun_tree(text, app_rel, direct, private)
+    if name == "pylock.toml":
+        return _pylock_tree(text, direct, private)
     if name == "pnpm-lock.yaml":
-        return _pnpm_tree(text, app_rel, direct)
+        return _pnpm_tree(text, app_rel, direct, private)
     if name == "yarn.lock":
         return _yarn_tree(text, resolved or {}, private)
     if name in ("uv.lock", "poetry.lock"):
         return _toml_tree(name, text, app_rel, direct, private)
     if name == "pdm.lock":
-        return _pdm_tree(text, direct, extras or {})
+        return _pdm_tree(text, direct, extras or {}, private)
     if name == "Pipfile.lock":
         return _pipfile_tree(text, direct, private)
     return None
@@ -641,7 +710,7 @@ def _npm_tree(
     """Walks a v2/v3 `package-lock.json` with npm's `node_modules` resolution."""
     data = json.loads(text)
     if not isinstance(data, dict):
-        raise ValueError("package-lock.json is not a JSON object")
+        raise ValueError("npm lockfile is not a JSON object")
     packages, lock_version = data.get("packages"), data.get("lockfileVersion")
     if not isinstance(packages, dict) or not isinstance(lock_version, int) or lock_version < 2:
         return None
@@ -789,15 +858,44 @@ PDM_NOT_REGISTRY = ("git", "path", "url", "editable")
 PIPFILE_NOT_REGISTRY = ("git", "path", "file", "editable")
 
 
-def _pnpm_lock_version(lines: list[str]) -> float | None:
-    """Gives a `pnpm-lock.yaml` `lockfileVersion`, or None when it has none."""
+def _pnpm_lock_version_text(lines: list[str]) -> str | None:
+    """Gives a `pnpm-lock.yaml` `lockfileVersion` as written, or None when it has none."""
     for line in lines:
         if line.startswith("lockfileVersion:"):
-            try:
-                return float(_unquote(line.partition(":")[2]))
-            except ValueError:
-                raise ValueError("pnpm-lock.yaml: lockfileVersion is not a number") from None
+            return _unquote(line.partition(":")[2])
     return None
+
+
+def _pnpm_lock_version(lines: list[str]) -> float | None:
+    """Gives a `pnpm-lock.yaml` `lockfileVersion`, or None when it has none."""
+    text = _pnpm_lock_version_text(lines)
+    if text is None:
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        raise ValueError("pnpm-lock.yaml: lockfileVersion is not a number") from None
+
+
+def direct_only_reason(name: str, text: str) -> str | None:
+    """Says why a supported lockfile gave no tree (AUDIT-SAFE-INSTALL-AC02).
+
+    Args:
+        name: The lockfile name.
+        text: The lockfile text, for which `transitive_packages` gave None.
+
+    Returns:
+        The reason for an npm lock with no v2 `packages` tree or a pnpm lock
+        below v6 or with no `lockfileVersion`; None for another lockfile.
+    """
+    if name in NPM_LOCKS:
+        return "npm lockfile has no v2 packages tree"
+    if name != "pnpm-lock.yaml":
+        return None
+    version = _pnpm_lock_version_text(text.splitlines())
+    if version is None:
+        return "pnpm lockfileVersion unknown"
+    return f"pnpm lockfileVersion {version} (below 6)"
 
 
 def _pnpm_entries(lines: list[str], section: str) -> dict[str, dict[str, str]]:
@@ -836,8 +934,13 @@ def _pnpm_key(node: str) -> tuple[str, str] | None:
     return (spec[:at], version) if version else None
 
 
-def _pnpm_tree(text: str, app_rel: str, direct: set[str]) -> LockTree | None:
-    """Walks a `pnpm-lock.yaml` v6 or later; None below v6 (AUDIT-TRANSITIVE-AC02, AC04)."""
+def _pnpm_tree(
+    text: str, app_rel: str, direct: set[str], private: frozenset[tuple[str, str]] = frozenset()
+) -> LockTree | None:
+    """Walks a `pnpm-lock.yaml` v6 or later; None below v6 (AUDIT-TRANSITIVE-AC02, AC04).
+
+    `private` keys are neither listed nor walked through (AUDIT-PRIVATE-AC01, AC02).
+    """
     lines = text.splitlines()
     version = _pnpm_lock_version(lines)
     if version is None or version < 6:
@@ -855,6 +958,7 @@ def _pnpm_tree(text: str, app_rel: str, direct: set[str]) -> LockTree | None:
         starts,
         lambda n: [node(p, v) for p, v in sorted(entries[n].items())],
         lambda n: _pnpm_key(n) if n in entries else None,
+        private,
     )
 
 
@@ -964,7 +1068,12 @@ def _pdm_extras(item: dict[str, Any]) -> set[str]:
     return {pep503(e) for e in extras if isinstance(e, str)} if isinstance(extras, list) else set()
 
 
-def _pdm_tree(text: str, direct: set[str], extras: Mapping[str, set[str]]) -> LockTree:
+def _pdm_tree(
+    text: str,
+    direct: set[str],
+    extras: Mapping[str, set[str]],
+    private: frozenset[tuple[str, str]] = frozenset(),
+) -> LockTree:
     """Walks a `pdm.lock` from its PEP 508 `dependencies` lists.
 
     A requirement reaches the plain entries of its name and the entries
@@ -1006,7 +1115,7 @@ def _pdm_tree(text: str, direct: set[str], extras: Mapping[str, set[str]]) -> Lo
         return list(found)
 
     starts = {d: matches(pep503(d), frozenset(extras.get(pep503(d), ()))) for d in direct}
-    return _walk(starts, children, lambda node: _pdm_key(items[int(node)]))
+    return _walk(starts, children, lambda node: _pdm_key(items[int(node)]), private)
 
 
 def _pipfile_tree(
@@ -1025,6 +1134,251 @@ def _pipfile_tree(
         version = registry_value(locked.lstrip("=")) if isinstance(locked, str) else None
         key = (pep503(package), version or "")
         if version and pep503(package) not in named and key not in private:
+            found.setdefault(key, set())
+    return found
+
+
+# ---------------------------------------------------------------- bun.lock, pylock.toml
+
+# `bun.lock` is JSON with `//` and `/* */` comments and trailing commas; both
+# are dropped outside strings before `json` reads it (MORE-LOCKFILES-AC02).
+# An unclosed string or comment is taken to its line or file end, so each
+# start is scanned once (linear time); `json` then refuses the text.
+JSONC_COMMENT_RE = re.compile(r'("(?:[^"\\\n]|\\.)*"?)|//[^\n]*|/\*[\s\S]*?(?:\*/|\Z)')
+JSONC_COMMA_RE = re.compile(r'("(?:[^"\\\n]|\\.)*"?)|,(?=\s*[}\]])')
+BUN_LOCK_VERSIONS = (0, 1)
+PYLOCK_NOT_REGISTRY = ("vcs", "directory", "archive")
+
+
+@functools.lru_cache(maxsize=2)
+def _bun_data(text: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Gives a `bun.lock`'s `workspaces` and `packages` objects.
+
+    Cached by text, so an audit's readers parse one lockfile once; callers
+    only read the result (MORE-LOCKFILES-AC02).
+
+    Raises:
+        ValueError: When the text is not JSON even with trailing commas and
+            comments allowed, `lockfileVersion` is not 0 or 1, or
+            `workspaces` or `packages` is not an object (MORE-LOCKFILES-AC04).
+    """
+    plain = JSONC_COMMENT_RE.sub(lambda m: m.group(1) or "", text)
+    plain = JSONC_COMMA_RE.sub(lambda m: m.group(1) or "", plain)
+    data = json.loads(plain)
+    if not isinstance(data, dict):
+        raise ValueError("bun.lock is not a JSON object")
+    version = data.get("lockfileVersion")
+    if isinstance(version, bool) or version not in BUN_LOCK_VERSIONS:
+        raise ValueError(f"bun.lock: unknown lockfileVersion {version!r}")
+    workspaces, packages = data.get("workspaces", {}), data.get("packages", {})
+    if not isinstance(workspaces, dict) or not isinstance(packages, dict):
+        raise ValueError("bun.lock: workspaces or packages is not an object")
+    return workspaces, packages
+
+
+def _bun_segments(key: str) -> list[str]:
+    """Splits a `bun.lock` package key into names; `@scope/name` is one."""
+    parts = key.split("/")
+    found: list[str] = []
+    while parts:
+        part = parts.pop(0)
+        if part.startswith("@") and parts:
+            part = f"{part}/{parts.pop(0)}"
+        found.append(part)
+    return found
+
+
+def _bun_key(entry: object) -> tuple[str, str] | None:
+    """Gives a `bun.lock` entry's `(name, version)`, or None when not a registry one."""
+    spec = entry[0] if isinstance(entry, list) and entry else None
+    if not isinstance(spec, str):
+        return None
+    at = spec.rfind("@")
+    version = registry_value(spec[at + 1 :]) if at > 0 else None
+    return (spec[:at], version) if version else None
+
+
+def _bun_workspace(workspaces: dict[str, Any], app_rel: str) -> str | None:
+    """Gives the name of the workspace at the app folder, or None."""
+    workspace = workspaces.get(app_rel)
+    name = workspace.get("name") if isinstance(workspace, dict) else None
+    return name if isinstance(name, str) and name else None
+
+
+def _bun_direct_key(packages: dict[str, Any], workspace: str | None, name: str) -> str | None:
+    """Gives the key a direct dependency reads: `<workspace>/<name>`, else `<name>`."""
+    if workspace is not None and f"{workspace}/{name}" in packages:
+        return f"{workspace}/{name}"
+    return name if name in packages else None
+
+
+def read_bun_lock(text: str, app_rel: str, names: Sequence[str]) -> dict[str, str]:
+    """Reads the direct versions of one app from a `bun.lock`.
+
+    Spec: MORE-LOCKFILES-AC02. A dependency reads the key
+    `<workspace name>/<name>` when it exists, else `<name>`; an app folder
+    missing from `workspaces` reads top-level keys only.
+
+    Args:
+        text: The lockfile text.
+        app_rel: The app folder relative to the lockfile's folder.
+        names: The app's dependency names.
+
+    Returns:
+        Names mapped to their locked versions; "" for an entry that is not a
+        registry one (FIX-DEPS-INIT-AC02).
+
+    Raises:
+        ValueError: When the lockfile cannot be parsed.
+    """
+    workspaces, packages = _bun_data(text)
+    workspace = _bun_workspace(workspaces, app_rel)
+    found: dict[str, str] = {}
+    for name in names:
+        key = _bun_direct_key(packages, workspace, name)
+        if key is not None:
+            entry = _bun_key(packages[key])
+            found[name] = entry[1] if entry else ""
+    return found
+
+
+def bun_aliases(text: str, app_rel: str) -> dict[str, str]:
+    """Maps each npm alias key the app reads in a `bun.lock` to its real name.
+
+    Spec: AUDIT-INPUTS-AC01, MORE-LOCKFILES-AC02. The workspace's own key
+    wins over the top-level one, as in `read_bun_lock`.
+
+    Raises:
+        ValueError: When the lockfile cannot be parsed.
+    """
+    workspaces, packages = _bun_data(text)
+    workspace = _bun_workspace(workspaces, app_rel)
+    found: dict[str, str] = {}
+    for key in packages:
+        segments = _bun_segments(key)
+        alias = segments[-1]
+        if _bun_direct_key(packages, workspace, alias) != key:
+            continue
+        entry = _bun_key(packages[key])
+        if entry is not None and entry[0] != alias:
+            found[alias] = entry[0]
+    return found
+
+
+def _bun_private(
+    text: str, public: frozenset[str], app_rel: str
+) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
+    """Gives a `bun.lock`'s private keys and the alias keys the app reads.
+
+    The second item of a registry entry is its registry: `""` records none.
+    """
+    workspaces, packages = _bun_data(text)
+    workspace = _bun_workspace(workspaces, app_rel)
+    found: set[tuple[str, str]] = set()
+    aliases: set[tuple[str, str]] = set()
+    for key, value in packages.items():
+        entry = _bun_key(value)  # a list when not None
+        registry = value[1] if entry is not None and len(value) > 1 else None
+        if entry is None or not (isinstance(registry, str) and registry):
+            continue
+        if _private_url(registry, public):
+            found.add(entry)
+            alias = _bun_segments(key)[-1]
+            if _bun_direct_key(packages, workspace, alias) == key:
+                aliases.add((alias, entry[1]))
+    return found, aliases
+
+
+def _bun_tree(
+    text: str, app_rel: str, direct: set[str], private: frozenset[tuple[str, str]] = frozenset()
+) -> LockTree:
+    """Walks a `bun.lock` from each direct dependency's key (MORE-LOCKFILES-AC02).
+
+    A child `c` of key `a/b` resolves at `a/b/c`, then `a/c`, then `c`.
+    """
+    workspaces, packages = _bun_data(text)
+    workspace = _bun_workspace(workspaces, app_rel)
+
+    def resolve(key: str, child: str) -> str | None:
+        segments = _bun_segments(key)
+        for depth in range(len(segments), -1, -1):
+            path = "/".join([*segments[:depth], child])
+            if path in packages:
+                return path
+        return None
+
+    def children(key: str) -> list[str]:
+        entry = packages[key]  # a registry entry: a list
+        info = entry[2] if len(entry) > 2 and isinstance(entry[2], dict) else {}
+        names: set[str] = set()
+        for field in NPM_DEPENDENCY_LISTS:
+            table = info.get(field)
+            if isinstance(table, dict):
+                names.update(table)
+        return [found for n in sorted(names) if (found := resolve(key, n)) is not None]
+
+    starts = {
+        d: [key] for d in direct if (key := _bun_direct_key(packages, workspace, d)) is not None
+    }
+    return _walk(starts, children, lambda key: _bun_key(packages[key]), private)
+
+
+def _pylock_packages(text: str) -> list[dict[str, Any]]:
+    """Gives a `pylock.toml`'s `[[packages]]` tables that have a string name.
+
+    Raises:
+        ValueError: When the text is not TOML, has no string `lock-version`,
+            its major `lock-version` is not 1 (PEP 751) or `packages` is not
+            an array (MORE-LOCKFILES-AC04).
+    """
+    data = tomllib.loads(text)
+    version = data.get("lock-version")
+    if not isinstance(version, str):
+        raise ValueError("pylock.toml: no lock-version")
+    if version.split(".", 1)[0].strip() != "1":
+        raise ValueError(f"pylock.toml: unknown lock-version {version}")
+    packages = data.get("packages", [])
+    if not isinstance(packages, list):
+        raise ValueError("pylock.toml: [[packages]] is not an array of tables")
+    return [p for p in packages if isinstance(p, dict) and isinstance(p.get("name"), str)]
+
+
+def _pylock_key(item: dict[str, Any]) -> tuple[str, str] | None:
+    """Gives a `pylock.toml` entry's `(name, version)`, or None when not a registry one."""
+    version = item.get("version")
+    if any(k in item for k in PYLOCK_NOT_REGISTRY) or not isinstance(version, str):
+        return None
+    if "index" not in item and any("path" in f for f in _pylock_files(item)):
+        return None  # a local sdist or wheel file, not from a registry
+    return (pep503(item["name"]), version) if registry_value(version) else None
+
+
+def _pylock_files(item: dict[str, Any]) -> list[dict[str, Any]]:
+    """Gives a `pylock.toml` entry's `sdist` and `wheels` tables."""
+    sdist, wheels = item.get("sdist"), item.get("wheels")
+    files = [sdist, *(wheels if isinstance(wheels, list) else [])]
+    return [f for f in files if isinstance(f, dict)]
+
+
+def _pylock_sources(item: dict[str, Any]) -> list[object]:
+    """Gives a `pylock.toml` entry's recorded sources: `index`, else its file URLs."""
+    if "index" in item:
+        return [item["index"]]
+    return [f["url"] for f in _pylock_files(item) if "url" in f]
+
+
+def _pylock_tree(
+    text: str, direct: set[str], private: frozenset[tuple[str, str]] = frozenset()
+) -> LockTree:
+    """Lists a `pylock.toml`'s registry entries the app does not name, with no parents.
+
+    Spec: MORE-LOCKFILES-AC03. Markers are not evaluated: every version is listed.
+    """
+    named = {pep503(d) for d in direct}
+    found: LockTree = {}
+    for item in _pylock_packages(text):
+        key = _pylock_key(item)
+        if key is not None and key[0] not in named and key not in private:
             found.setdefault(key, set())
     return found
 

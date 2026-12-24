@@ -3,6 +3,9 @@
 Read by the verify skill at the point it names. Follow it as if it were
 written there.
 
+Ask every question as [questions.md](questions.md) says: with the
+AskUserQuestion tool when it is present, else as lettered text.
+
 ## No test command
 
 Neither the spec's front matter `test` nor the app's `test` is set (and
@@ -26,9 +29,9 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 ## Mismatches
 
 - A mismatch is the owner's choice. For each, ask: change the code or change the spec? Each
-  question ends with `Suggested: <answer>`. Ask up to 4 per message
+  question ends with `Recommended: <answer>`. Ask up to 4 per message
   (independent questions in one batch). When the same code was already a
-  review finding the user accepted or waived (read
+  review finding the owner waived (read
   `review.sarif` in the spec's folder), suggest that earlier
   decision; still ask. Record each question with `specone metrics add <ID>
   --question - --step verify --json` (stdin: <text>).
@@ -49,7 +52,9 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 
 1. **Print** each failed check from its recorded run (the `specone testrun`
    JSON): `command`, `exit_code` and the last lines of `output_tail`. Never
-   run a command again to get its output.
+   run a command again to get its output. A command that cannot start (exit
+   code 127, or an error from the CLI) is a failed check, with the reason
+   from `output_tail`. A run over the 900 s timeout fails as `timed_out`.
 2. **Round count.** After the move in step 3, read once `verify_rounds`
    from `specone context <ID> --brief --json`; never count rounds yourself. The CLI counts the
    `verifying -> implementing` moves whose note starts `verify failed:`,
@@ -64,7 +69,7 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 4. **At 3** (3 failed rounds: `verify_rounds` of step 2), **stop** and ask, recording the question with `specone metrics add
    <ID> --question - --step verify --json` (stdin: <text>) (this resets the count):
    "Verify failed 3 rounds in a row. Keep fixing, change the AC, or cancel?
-   Suggested: <one, with a reason>".
+   Recommended: <one, with a reason>".
    - keep fixing: go on with step 5;
    - change the AC: hand over to `specone-spec <ID>` (back to `spec_review`);
    - cancel: `specone state set <ID> cancelled --by specone --json`.
@@ -74,9 +79,9 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
      recorded as usual, and the implement step makes its normal move.
    - A fix that changes no behavior (lint, typecheck): change the code and
      commit it (a green run with uncommitted files does not count), run
-     `specone testrun <ID> --phase green --json` with no `--cmd` (the
-     configured test; a green run counts only with the red run's command or
-     the configured test), then `specone state set <ID> <next> --by specone
+     `specone testrun <ID> --phase green --skip-proven --json` with no
+     `--cmd` (the app's full test; a result with `"skipped": "proven"` is a
+     passing green run, reused from a clean run of it at HEAD), then `specone state set <ID> <next> --by specone
      --no-behavior-change --note - --json` (stdin: verify fix <check>, no
      behavior change). `<next>` is `reviewing` in the full lane and `verifying` in the
      quick lane (the CLI allows no other move out of `implementing`).
@@ -86,3 +91,10 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 6. **Again.** When the spec is back in `verifying`, run this step again from
    step 1. In the full lane it reaches `verifying` through the review step,
    which `specone-spec` runs.
+
+## Blocked and handoff
+
+Verify runs one helper agent, the sync reviewer; a `blocked` or `handoff`
+result gets one fresh agent. Fixes go to the implement step, which handles
+its own `blocked` and `handoff` results. If the user cannot answer now, run
+`specone state set <ID> blocked --question - --json` (stdin: <text>) and stop.

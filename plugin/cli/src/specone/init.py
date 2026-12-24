@@ -10,6 +10,7 @@ itself.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import json
 import os
@@ -29,7 +30,23 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.modules import Module, render_module, scan_modules
 from specone.project import DEFAULT_CONFIG, Project, load_config
-from specone.secrets import MAX_TEXT_BYTES, git, is_regular_file, read_bounded, read_text_bounded
+from specone.secrets import (
+    ENV_EXAMPLES,
+    MAX_TEXT_BYTES,
+    SecretRules,
+    config_warning,
+    current_rules,
+    deny_forms,
+    deny_rule_matches,
+    git,
+    git_text,
+    ignored_warnings,
+    is_regular_file,
+    is_secret,
+    read_bounded,
+    read_text_bounded,
+    walk_files,
+)
 from specone.stack.apps import AppRef
 from specone.stack.detect import apps_from_config, detect
 from specone.stack.files import ReadError, list_files, read_text
@@ -39,6 +56,8 @@ from specone.upgrade import migrate
 from specone.validate import APP_NAME_RE
 
 SCHEMA = "specone.init/1"
+# INIT-CONFLICT-HELP-AC02: `--replace-skills` with no tools to check.
+NO_TOOLS = "no tools to check; pass --tools <list>"
 TEMPLATES = Path(__file__).parent / "templates"
 KNOWLEDGE_FILES = (
     "product.md",
@@ -62,10 +81,12 @@ AUDIT_WORKFLOW_PATH = ".github/workflows/specone-audit.yml"
 CHECK_WORKFLOW_PATH = ".github/workflows/specone-check.yml"
 AUDIT_FIRST_LINE_RE = re.compile(r"^# written by specone (\S+)\s*$")
 GITIGNORE_TEXT = (
-    "# specone runtime files (written by `specone init`)\n*.lock\nstate/\n*.handoff.md\nreports/\n"
+    "# specone runtime files (written by `specone init`)\n"
+    "*.lock\nstate/\n*.handoff.md\nreports/\nbackup/\n"
 )
-# `state/` holds only local working files since 0.2.0 (D0045).
-GITIGNORE_LINES = ("*.lock", "state/", "*.handoff.md", "reports/")
+# `state/` holds only local working files since 0.2.0 (D0045); `backup/` holds
+# skill copies replaced by `--replace-skills` (INIT-CONFLICT-HELP-AC02).
+GITIGNORE_LINES = ("*.lock", "state/", "*.handoff.md", "reports/", "backup/")
 AGENTS_MARKERS = ("## specone", ".specone/bin/specone", "<!-- specone -->")
 COMMON_PATH = ".specone/knowledge/common"
 COMMON_FILES = (
@@ -219,6 +240,8 @@ def _migrate_old_names(root: Path, write: bool) -> tuple[list[str], list[dict[st
 def register(subparsers: Subparsers) -> None:
     """Adds `specone init [--app NAME=PATH]... [--knowledge MODE] [--tools LIST] [--dry-run]`.
 
+    Also `--replace-skills` (INIT-CONFLICT-HELP) and the workflow flags.
+
     Args:
         subparsers: The CLI's subparsers object.
     """
@@ -269,6 +292,12 @@ def register(subparsers: Subparsers) -> None:
         "--no-pr-check",
         action="store_true",
         help="save the answer no: write [ci] pr_check = false in the config",
+    )
+    parser.add_argument(
+        "--replace-skills",
+        action="store_true",
+        help="replace each conflicting specone-* skill folder with the current skill; "
+        "the old copy is kept in .specone/backup/skills/",
     )
     parser.add_argument("--dry-run", action="store_true", help="list what would be written")
     parser.set_defaults(run=run)
@@ -620,6 +649,36 @@ def agents_section(template: str) -> str:
     return f"## specone\n\n{body}\n"
 
 
+def _agents_appended(root: Path, section: str) -> str | None:
+    """The existing AGENTS.md with the comment-marked section added (INIT-AGENTS-AC03).
+
+    Args:
+        root: The project root.
+        section: The specone section from `agents_section`.
+
+    Returns:
+        The whole new text: the old bytes unchanged, a newline when the file did
+        not end with one, a blank line (none for an empty file), then the block
+        in the file's own line ending (CRLF when its first line ends in CRLF).
+        None for a link or a file that cannot be read as UTF-8.
+    """
+    path = root / AGENTS_PATH
+    if path.is_symlink() or not path.is_file():
+        return None
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    first = text.split("\n", 1)[0] + "\n" if "\n" in text else ""
+    newline = "\r\n" if first.endswith("\r\n") else "\n"
+    block = f"<!-- specone -->\n{section}<!-- /specone -->\n".replace("\n", newline)
+    if not text:
+        return block
+    if not text.endswith("\n"):
+        text += newline
+    return text + newline + block
+
+
 def default_cli_bin() -> Path:
     """Returns the `bin/specone` script next to this package's `src` folder."""
     return Path(specone.__file__).resolve().parents[2] / "bin" / "specone"
@@ -795,19 +854,161 @@ def _gitignore_file(root: Path) -> PlannedFile:
     return PlannedFile(GITIGNORE_PATH, "update", text + sep + "\n".join(missing) + "\n", None)
 
 
+GITATTRIBUTES_PATH = ".gitattributes"
+MERGE_DRIVER = "specone-state"  # STATE-MERGE-AC04: the `state.json` merge driver's name
+
+
+def gitattributes_line(specs_dir: str) -> str:
+    """The `.gitattributes` line that names the merge driver for every `state.json`."""
+    folder = specs_dir.strip().removeprefix("./").strip("/")
+    return f"{folder}/*/state.json merge={MERGE_DRIVER}"
+
+
+def _gitattributes_file(root: Path, specs_dir: str) -> PlannedFile:
+    """Plans `.gitattributes`: create it, or add the driver line at the end (STATE-MERGE-AC04).
+
+    Other lines never change; a symlink or a file that cannot be read is skipped.
+    """
+    line = gitattributes_line(specs_dir)
+    path = root / GITATTRIBUTES_PATH
+    if not os.path.lexists(path):
+        return PlannedFile(GITATTRIBUTES_PATH, "create", line + "\n", None)
+    try:
+        text = read_text(path)
+    except ReadError:
+        return PlannedFile(GITATTRIBUTES_PATH, "skip", None, None)
+    if line in {item.strip() for item in text.splitlines()} or path.is_symlink():
+        return PlannedFile(GITATTRIBUTES_PATH, "skip", None, None)
+    sep = "" if not text or text.endswith("\n") else "\n"
+    return PlannedFile(GITATTRIBUTES_PATH, "update", text + sep + line + "\n", None)
+
+
+def _driver_warning(code: str, message: str) -> dict[str, Any]:
+    """A `merge_driver_kept` or `merge_driver_not_set` warning (STATE-MERGE-AC04)."""
+    return {"code": code, "app": None, "files": [], "message": message}
+
+
+def _local_config(root: Path, key: str) -> str | None:
+    """Reads one key of the local git config, or None when it is not set."""
+    return git_text(root, "config", "--local", "--get", key)
+
+
+def merge_driver(root: Path, write: bool) -> tuple[dict[str, str], dict[str, Any] | None]:
+    """Sets the `specone-state` merge driver in the local git config (STATE-MERGE-AC04).
+
+    Git runs a driver at the top of the work tree, so the launcher path is
+    relative to it. A driver set to something else is kept.
+
+    Args:
+        root: The project root.
+        write: False for a dry run: report what would be set.
+
+    Returns:
+        `{"action", "driver"}` (`set`, `unchanged`, `kept` or `skipped`) and a
+        warning or None.
+    """
+    prefix = git(root, "rev-parse", "--show-prefix")
+    if prefix is None:
+        message = (
+            "not a git repository: the state.json merge driver is not set; "
+            "run specone init again inside git"
+        )
+        return {"action": "skipped", "driver": ""}, _driver_warning("merge_driver_not_set", message)
+    launcher = shlex.quote(os.fsdecode(prefix).strip() + LAUNCHER_PATH)
+    driver = f"{launcher} state merge %O %A %B %P"
+    wanted = {"name": "specone state.json merge", "driver": driver}
+    current = {key: _local_config(root, f"merge.{MERGE_DRIVER}.{key}") for key in wanted}
+    if current["driver"] is not None and current["driver"] != driver:
+        message = (
+            f"git config merge.{MERGE_DRIVER}.driver is {current['driver']!r}, not {driver!r}; "
+            "it was kept"
+        )
+        return {"action": "kept", "driver": current["driver"]}, _driver_warning(
+            "merge_driver_kept", message
+        )
+    if current == wanted:
+        return {"action": "unchanged", "driver": driver}, None
+    for key, value in wanted.items():
+        if write and git(root, "config", "--local", f"merge.{MERGE_DRIVER}.{key}", value) is None:
+            message = f"git config merge.{MERGE_DRIVER}.{key} could not be set"
+            return {"action": "skipped", "driver": ""}, _driver_warning(
+                "merge_driver_not_set", message
+            )
+    return {"action": "set", "driver": driver}, None
+
+
 CLAUDE_SETTINGS_PATH = ".claude/settings.json"
 PROMPT_SUGGESTION_KEY = "promptSuggestionEnabled"
 
 
-def claude_deny_rules() -> list[str]:
-    """The Claude Code deny rules for the CLI's secret list (SECRET-GUARD-AC04).
+def claude_deny_rules(rules: SecretRules | None = None) -> list[str]:
+    """The Claude Code deny rules for the secret list (SECRET-GUARD-AC04, SECRET-LIST-AC08).
 
-    Bare patterns match at any depth (gitignore syntax); `Read` also covers
-    Grep and Glob, `Edit` every editing tool.
+    The built-in patterns in list order, then the project's adding
+    `[secrets] files` entries in config order, in Claude Code's rule forms
+    (`secrets.deny_forms`): bare names match at any depth (gitignore syntax);
+    `Read` also covers Grep and Glob, `Edit` every editing tool.
+
+    Args:
+        rules: The project's rules (default: the active rules).
     """
-    from specone.secrets import DENYLIST
+    return [f"{tool}({form})" for form in deny_forms(rules) for tool in ("Read", "Edit")]
 
-    return [f"{tool}({pattern})" for pattern in DENYLIST for tool in ("Read", "Edit")]
+
+def secret_allow_warnings(
+    root: Path, settings: PlannedFile | None, rules: SecretRules
+) -> list[dict[str, Any]]:
+    """One `secret_allow_denied` warning per allowed file a deny rule still refuses (AC08).
+
+    Claude Code deny rules have no exceptions, so an example env file or a
+    file a `!` entry allows stays refused there while such a rule is kept.
+
+    Args:
+        root: The project root.
+        settings: The planned `.claude/settings.json` (None: not wanted).
+        rules: The project's rules.
+
+    Returns:
+        The warnings, by file.
+    """
+    if settings is None:
+        return []
+    try:
+        text = (
+            settings.content
+            if settings.content is not None
+            else read_text(root / CLAUDE_SETTINGS_PATH)
+        )
+        data = json.loads(text)
+    except (ReadError, ValueError, RecursionError):
+        return []
+    permissions = data.get("permissions") if isinstance(data, dict) else None
+    deny = permissions.get("deny") if isinstance(permissions, dict) else None
+    if not isinstance(deny, list):
+        return []
+    files = sorted(
+        {
+            path.relative_to(root).as_posix()
+            for path in walk_files(root)
+            if path.name.lower() in ENV_EXAMPLES
+        }
+    )
+    allowed = [entry.text[1:] for entry in rules.entries if entry.allow]
+    files += [rel for rel in allowed if os.path.lexists(root / rel) and not is_secret(rel, rules)]
+    warnings: list[dict[str, Any]] = []
+    for rel in dict.fromkeys(files):
+        rule = next((r for r in deny if isinstance(r, str) and deny_rule_matches(r, rel)), None)
+        if rule is None:
+            continue
+        message = (
+            f"{rel} is allowed by specone, but the Claude Code deny rule {rule} in "
+            f"{CLAUDE_SETTINGS_PATH} still refuses it (deny rules have no exceptions); the "
+            "rule is kept. Narrow or remove it yourself if agents should read this file."
+        )
+        warnings.append(
+            {"code": "secret_allow_denied", "app": None, "files": [rel], "message": message}
+        )
+    return warnings
 
 
 PLUGIN_KEY = "specone@specone"
@@ -842,7 +1043,7 @@ def _plugin_warning() -> dict[str, Any]:
 
 
 def claude_settings_file(
-    root: Path, want: bool
+    root: Path, want: bool, rules: SecretRules | None = None
 ) -> tuple[PlannedFile | None, dict[str, Any] | None]:
     """Plans `.claude/settings.json` with the secret deny rules (SECRET-GUARD-AC04).
 
@@ -852,6 +1053,7 @@ def claude_settings_file(
         root: The project root.
         want: Whether the project uses Claude Code (`--tools claude`, or a
             `.claude/` folder exists).
+        rules: The project's secret rules (default: the active rules).
 
     Returns:
         The planned file (None when not wanted) and a warning (None, or
@@ -860,9 +1062,9 @@ def claude_settings_file(
     if not want:
         return None, None
     path = root / CLAUDE_SETTINGS_PATH
-    rules = claude_deny_rules()
+    deny_rules = claude_deny_rules(rules)
     if not os.path.lexists(path):
-        fresh = {"permissions": {"deny": rules}, PROMPT_SUGGESTION_KEY: True}
+        fresh = {"permissions": {"deny": deny_rules}, PROMPT_SUGGESTION_KEY: True}
         text = json.dumps(fresh, indent=2) + "\n"
         return PlannedFile(CLAUDE_SETTINGS_PATH, "create", text, None), None
     skip = PlannedFile(CLAUDE_SETTINGS_PATH, "skip", None, None)
@@ -882,7 +1084,7 @@ def claude_settings_file(
             "message": message,
         }
         return skip, warning
-    missing = [rule for rule in rules if rule not in deny]
+    missing = [rule for rule in deny_rules if rule not in deny]
     if not isinstance(data, dict) or not isinstance(permissions, dict):  # pragma: no cover
         return skip, None  # unreachable: `deny` is a list only inside a dict
     suggest = PROMPT_SUGGESTION_KEY not in data
@@ -1407,24 +1609,36 @@ def plan_init(
         if agents.action == "skip" and not has_specone_section(root)
         else None
     )
+    appended = _agents_appended(root, section) if section is not None else None
+    if appended is not None:  # INIT-AGENTS-AC03
+        files[files.index(agents)] = PlannedFile(AGENTS_PATH, "update", appended, None)
     modules = scan.modules if scan else ()
     return InitPlan(tuple(files), tuple(warnings), section, launcher, mode, modules)
 
 
-def apply_plan(root: Path, plan: InitPlan) -> None:
+def apply_plan(root: Path, plan: InitPlan) -> list[str]:
     """Writes the planned folders and files that are `create` or `update`.
 
     Args:
         root: The project root.
         plan: The plan from `plan_init`.
 
+    Returns:
+        The paths left unwritten: an AGENTS.md update that cannot be written
+        (INIT-AGENTS-AC03; the output then shows the section to add).
+
     Raises:
-        SpeconeError: When a file or folder cannot be written (exit 1).
+        SpeconeError: When any other file or folder cannot be written (exit 1).
     """
+    unwritten: list[str] = []
     for item in plan.files:
         if item.action == "skip":
             continue
         path = root / item.path
+        if item.path == AGENTS_PATH and item.action == "update" and item.content is not None:
+            if not _append_agents(path, item.content):
+                unwritten.append(item.path)
+            continue
         try:
             if item.content is None:
                 path.mkdir(parents=True, exist_ok=True)
@@ -1436,6 +1650,41 @@ def apply_plan(root: Path, plan: InitPlan) -> None:
                 os.chmod(path, item.mode)
         except OSError as exc:
             raise SpeconeError(f"cannot write {item.path}: {exc}") from exc
+    return unwritten
+
+
+def _append_agents(path: Path, content: str) -> bool:
+    """Appends the specone block to an existing AGENTS.md (INIT-AGENTS-AC03).
+
+    Only the new bytes are written, in append mode, so the team's bytes are never
+    rewritten; a write or flush that fails half way is cut back to the old length
+    by path, after the handle is closed (a buffered `truncate` flushes first, so
+    it fails too after a failed flush).
+
+    Args:
+        path: The AGENTS.md path.
+        content: The whole planned text (the old text plus the block).
+
+    Returns:
+        False when the file changed since the plan or cannot be written (it is
+        then left as it was).
+    """
+    try:
+        old = path.read_bytes()
+    except OSError:
+        return False
+    new = content.encode("utf-8")
+    if not new.startswith(old):
+        return False
+    try:
+        with open(path, "ab") as handle:
+            handle.write(new[len(old) :])
+            handle.flush()
+    except OSError:
+        with contextlib.suppress(OSError):
+            os.truncate(path, len(old))
+        return False
+    return True
 
 
 WARNING_HINTS = {
@@ -1484,6 +1733,7 @@ def _commit_command(plan: InitPlan, root: Path) -> str:
     # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: only a workflow init wrote; a kept one is skipped.
     written = {f.path for f in plan.files if f.action != "skip"}
     add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
+    add += [GITATTRIBUTES_PATH] if GITATTRIBUTES_PATH in written else []  # STATE-MERGE-AC04
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
     return f"git add {' '.join(add)}"
@@ -1564,10 +1814,18 @@ def _report(
     rule_off: bool = False,
     prompts: Sequence[dict[str, str]] = (),
     completions: Sequence[dict[str, str]] = (),
+    replace_command: str | None = None,
+    replace_skills: bool = False,
+    driver_action: str | None = None,
 ) -> str:
     """Builds the text report: paths, facts, warnings, AGENTS.md, next steps.
 
-    `rule_off` adds the line saying `[init] rule = false` (INIT-NUDGE-AC03).
+    `driver_action` names what happened to the `state.json` merge driver in
+    the local git config (STATE-MERGE-AC04).
+
+    `rule_off` adds the line saying `[init] rule = false` (INIT-NUDGE-AC03);
+    `replace_command` is the exact `--replace-skills` command a conflict note
+    names (INIT-CONFLICT-HELP-AC01).
     """
     words = {"create": "created", "skip": "skipped", "update": "updated"}
     lines = []
@@ -1575,7 +1833,10 @@ def _report(
         words = {"create": "would create", "skip": "skipped", "update": "would update"}
         lines.append("dry run: nothing is written")
     lines += [f"{words[f.action]} {f.path}" for f in plan.files]
-    lines += tools.report_lines(plan.tools, dry_run)
+    if driver_action is not None:
+        word = "would set" if dry_run and driver_action == "set" else driver_action
+        lines.append(f"{word} git config merge.{MERGE_DRIVER}.driver")
+    lines += tools.report_lines(plan.tools, dry_run, replace_command, replace_skills)
     for prompt in prompts:
         lines.append(f"{prompt['tool']}: {prompt['guidance']} {prompt['docs_url']}")
     if completions:
@@ -1589,7 +1850,11 @@ def _report(
     for w in plan.warnings:
         hint = WARNING_HINTS.get(w["code"])
         lines.append(f"warning: {w['code']}: {w['message']}" + (f" ({hint})" if hint else ""))
-    if plan.agents_section is not None:
+    adding = next((f for f in plan.files if f.path == AGENTS_PATH and f.action == "update"), None)
+    if plan.agents_section is not None and adding is not None:  # INIT-AGENTS-AC03 (dry run)
+        block = f"<!-- specone -->\n{plan.agents_section}<!-- /specone -->"
+        lines += ["", "AGENTS.md exists; init adds this block at its end:", "", block]
+    elif plan.agents_section is not None:
         lines += ["", "AGENTS.md exists; add this section to it:", "", plan.agents_section]
     elif any(f.path == AGENTS_PATH and f.action == "skip" for f in plan.files):
         lines.append("AGENTS.md already has the specone section")
@@ -1694,6 +1959,17 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     given = tools.parse_tools(args.tools) if args.tools is not None else ()
     recorded = recorded_tools(project.config) if project.has_config else []
     tools_given = args.tools is not None
+    # INIT-AGENTS-AC01, AC02: without --tools and a recorded `tools` line, the
+    # agents the project uses are set up as if they were given with --tools.
+    detected: list[dict[str, str]] = []
+    if not tools_given and "tools" not in (project.config if project.has_config else {}):
+        detected = tools.detect_tools(root)
+        if detected:
+            given = tuple(item["tool"] for item in detected)
+            tools_given = True
+    # INIT-CONFLICT-HELP-AC01: the exact command that replaces this run's conflicts.
+    tools_arg = f" --tools {','.join(given)}" if tools_given else ""
+    replace_command = f"{LAUNCHER_PATH} init{tools_arg} --replace-skills"
     wants_claude = "claude" in (given if tools_given else recorded)
     plugin_skills = wants_claude and claude_plugin_enabled(root)
     if plugin_skills:
@@ -1706,8 +1982,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     # FIX-BATCH-AC02: with --tools, only the given tools count.
     record = tools.order_tools([*recorded, *given]) if given else None
     names = tuple(given) if tools_given else tuple(recorded_names)
+    # INIT-CONFLICT-HELP-AC02: --replace-skills with no tools to check writes nothing.
+    no_tools = bool(args.replace_skills) and not names
+    dry_run = bool(args.dry_run) or no_tools
     refs = parse_app_args(args.app, root)
     appended: tuple[str, ...] = ()
+    taken: list[dict[str, Any]] = []
     if project.has_config:
         # A clone may sit in a folder with another name: keep the committed
         # app names so a re-run creates nothing (CLI-INIT-AC03). `--app` on an
@@ -1716,7 +1996,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         if refs is None:
             refs = known or None
         else:
-            listed = {ref.name for ref in known}
+            listed = {ref.name: ref.path for ref in known}
+            taken = _taken_names(args.app, refs, listed)
             appended = tuple(ref.name for ref in refs if ref.name not in listed)
             refs = [*known, *(ref for ref in refs if ref.name in appended)]
     detection = detect(root, refs)
@@ -1733,6 +2014,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         audit_schedule="on" if args.audit_schedule else "off" if args.no_audit_schedule else None,
         pr_check="on" if args.pr_check else "off" if args.no_pr_check else None,
     )
+    plan = dataclasses.replace(plan, warnings=(*plan.warnings, *taken))
     bad_mode = _invalid_mode(args.knowledge, project.config)
     if bad_mode is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, bad_mode))
@@ -1741,26 +2023,53 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if project.has_config:
         unread = _unread_settings(project.config)
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, *unread))
-    items = tools.plan_tools(root, names, skills_source(root, plan.launcher)) if names else ()
+    items = (
+        tools.plan_tools(root, names, skills_source(root, plan.launcher), bool(args.replace_skills))
+        if names
+        else ()
+    )
     duplicated = tools.duplicate_warning(items)
     if duplicated is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, duplicated))
+    rules = current_rules()
     settings, settings_warning = claude_settings_file(
-        root, wants_claude or (root / ".claude").is_dir()
+        root, wants_claude or (root / ".claude").is_dir(), rules
     )
     if settings is not None:
         extra_warnings = (settings_warning,) if settings_warning else ()
+        allow_warnings = secret_allow_warnings(root, settings, rules)
         plan = dataclasses.replace(
-            plan, files=(*plan.files, settings), warnings=(*plan.warnings, *extra_warnings)
+            plan,
+            files=(*plan.files, settings),
+            warnings=(*plan.warnings, *extra_warnings, *allow_warnings),
         )
+    secrets_warning = config_warning(rules)  # SECRET-LIST-AC05
+    if secrets_warning is not None:
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, secrets_warning))
+    # SECRET-LIST-AC08: an ignored entry gets no deny rule, only this warning.
+    plan = dataclasses.replace(plan, warnings=(*plan.warnings, *ignored_warnings(rules)))
     # INIT-NUDGE-AC01: the rule block, with the tools line as it stands after this run.
     # INIT-NUDGE-AC03: only `[init] rule = false` turns the block off.
     rule_on = rule_enabled(project.config)
     claude_code = settings is not None or plan.launcher.mode == "plugin"
     skills = rule_uses_skills(root, record if record is not None else recorded)
     claude_md, claude_md_warning = claude_md_file(root, rule_on and claude_code, skills)
-    if not args.dry_run:
-        apply_plan(root, plan)
+    specs_dir = str(project.config.get("specs_dir", DEFAULT_CONFIG["specs_dir"]))
+    plan = dataclasses.replace(plan, files=(*plan.files, _gitattributes_file(root, specs_dir)))
+    driver, driver_warning = merge_driver(root, write=not dry_run)
+    if driver_warning is not None:
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, driver_warning))
+    if not dry_run:
+        unwritten = apply_plan(root, plan)
+        agents_update = any(f.path == AGENTS_PATH and f.action == "update" for f in plan.files)
+        if AGENTS_PATH in unwritten:  # INIT-AGENTS-AC03: show the section instead
+            kept = tuple(
+                PlannedFile(f.path, "skip", None, None) if f.path == AGENTS_PATH else f
+                for f in plan.files
+            )
+            plan = dataclasses.replace(plan, files=kept)
+        elif agents_update:
+            plan = dataclasses.replace(plan, agents_section=None)
         # INIT-NUDGE-AC04: CLAUDE.md is checked again when it is written.
         if claude_md is not None and claude_md.action != "skip":
             why = write_claude_md(root, claude_md)
@@ -1773,14 +2082,23 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         plan = dataclasses.replace(
             plan, files=(*plan.files, claude_md), warnings=(*plan.warnings, *md_warnings)
         )
-    migrated, unreadable = _migrate_old_names(root, write=not args.dry_run)
+    migrated, unreadable = _migrate_old_names(root, write=not dry_run)
     plan = dataclasses.replace(plan, warnings=(*plan.warnings, *unreadable))
     if names:
         ignored = tools.ignored_warning(root, items, (".specone", AGENTS_PATH))
-        conflict = tools.conflict_warning(items)
+        conflict = tools.conflict_warning(items, replace_command)
         links = tools.symlinks_warning(root, items)
         extra = tuple(w for w in (ignored, conflict, links) if w is not None)
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, *extra))
+    elif no_tools:
+        # INIT-CONFLICT-HELP-AC02: the JSON names the same message as the text.
+        no_tools_warning: dict[str, Any] = {
+            "code": "no_tools",
+            "app": None,
+            "files": [],
+            "message": NO_TOOLS,
+        }
+        plan = dataclasses.replace(plan, warnings=(*plan.warnings, no_tools_warning))
     plan = dataclasses.replace(plan, tools=items)
 
     def paths(action: Action) -> list[str]:
@@ -1795,7 +2113,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     data = {
         "prompt_guidance": prompts,
         "completion_guidance": completions,
-        "dry_run": bool(args.dry_run),
+        "dry_run": dry_run,
         "apps": [
             {
                 "name": app.name,
@@ -1814,7 +2132,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "updated": paths("update"),
         "migrated": migrated,
         "warnings": list(plan.warnings),
+        "merge_driver": driver,
         "agents_section": plan.agents_section,
+        "tools_detected": detected,
         "launcher": {
             "path": LAUNCHER_PATH,
             "mode": plan.launcher.mode,
@@ -1825,17 +2145,57 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         # FLOW-TRIM-AC02: the printed `git add` command; null on a dry run or outside git.
         "commit": (
             None
-            if args.dry_run or git(root, "rev-parse", "--is-inside-work-tree") is None
+            if dry_run or git(root, "rev-parse", "--is-inside-work-tree") is None
             else _commit_command(plan, root)
         ),
     }
     report = _report(
         plan,
-        bool(args.dry_run),
+        dry_run,
         detection.apps,
         root,
         rule_off=claude_code and not rule_on,
         prompts=prompts,
         completions=completions,
+        replace_command=replace_command,
+        replace_skills=bool(args.replace_skills),
+        driver_action=driver["action"],
     )
+    if no_tools:
+        report = NO_TOOLS
+    if detected:  # INIT-AGENTS-AC01
+        names_text = ", ".join(item["tool"] for item in detected)
+        markers = ", ".join(item["marker"] for item in detected)
+        report = f"detected: {names_text} (from {markers}); pass --tools to choose\n{report}"
+    # INPUT-ROBUST-AC08: the text names each rewritten record, as `migrated` does.
+    report = "\n".join([report, *(f"migrated {path}" for path in migrated)])
     return Result(SCHEMA, data, 0, report)
+
+
+def _taken_names(
+    values: Sequence[str], refs: Sequence[AppRef], listed: dict[str, str]
+) -> list[dict[str, Any]]:
+    """Warns about `--app NAME=PATH` values whose name `[[apps]]` has with another path.
+
+    Args:
+        values: The raw `--app` values, aligned with `refs`.
+        refs: The parsed values.
+        listed: The config's app names and paths.
+
+    Returns:
+        One `app_name_taken` warning per such value (INPUT-ROBUST-AC08).
+    """
+    return [
+        {
+            "code": "app_name_taken",
+            "app": ref.name,
+            "files": [CONFIG_PATH],
+            "message": (
+                f"app {ref.name} is already in [[apps]] with path {listed[ref.name]}; "
+                f"--app {value} was not added; pick another name or change the path in "
+                f"{CONFIG_PATH}"
+            ),
+        }
+        for value, ref in zip(values, refs, strict=True)
+        if ref.name in listed and listed[ref.name] != ref.path
+    ]

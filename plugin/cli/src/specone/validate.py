@@ -28,7 +28,7 @@ from specone.command import (
     modules_calling,
 )
 from specone.project import Project, app_for, skill_ref, spec_test
-from specone.secrets import walk_files
+from specone.secrets import CONFIG_FILE, ignored_message, parse_rules, walk_files
 from specone.spec import (
     AC,
     ACCEPTANCE_CRITERIA,
@@ -38,6 +38,7 @@ from specone.spec import (
     STATUSES,
     Spec,
     SpecLoadError,
+    amend_lines,
     load_specs,
     relative,
     root_id,
@@ -127,11 +128,14 @@ class ReadCache:
         scans: The test tree scans per `check_syntax` flag (filled by trace.py).
         files: The project's file list, root-relative POSIX, walked once
             (PATTERN-PATHS-AC01); None until a check needs it.
+        by_id: Every loaded spec by ID, built once (AMENDED-BY-AC04); None
+            until a check needs it.
     """
 
     states: dict[str, StateData | SpeconeError] = dataclasses.field(default_factory=dict)
     scans: dict[bool, object] = dataclasses.field(default_factory=dict)
     files: list[str] | None = None
+    by_id: dict[str, Spec] | None = None
 
     def project_files(self, root: Path) -> list[str]:
         """Walks the project's files once and keeps them (PATTERN-PATHS-AC01).
@@ -575,14 +579,7 @@ def _form_checked(context: CheckContext, spec: Spec) -> bool:
     values = spec.frontmatter.values if spec.frontmatter else None
     if not _valid_id(spec.id) or spec.status == "deprecated" or generated_tool(values):
         return False
-    try:
-        # Resolved once and passed on (REQ-WORDING F3).
-        path = state_path(context.project, str(spec.id), spec=spec)
-        if not path.exists():
-            return False  # a legacy spec: the same test as `specone status` (LEGACY-SPECS)
-        return context.state(spec, path)["state"] not in ("done", "cancelled")
-    except SpeconeError:
-        return False  # a symlink or a bad state file: the state is unknown
+    return _live_state(context, spec)
 
 
 def quote(line: str) -> str:
@@ -663,6 +660,57 @@ def _in_progress(context: CheckContext, spec: Spec) -> bool:
         )
     except SpeconeError:
         return False  # a symlink or a bad state file: the state is unknown
+
+
+def _live_state(context: CheckContext, spec: Spec) -> bool:
+    """Tells whether a spec has a `state.json` whose state is not done or cancelled.
+
+    The in-progress rule of REQ-WORDING, shared with AMENDED-BY-AC04: a spec
+    with no `state.json` (a legacy spec, as `specone status` tests it), or
+    one whose state cannot be read, is not in progress.
+    """
+    try:
+        # Resolved once and passed on (REQ-WORDING F3).
+        path = state_path(context.project, str(spec.id), spec=spec)
+        if not path.exists():
+            return False
+        return context.state(spec, path)["state"] not in ("done", "cancelled")
+    except SpeconeError:
+        return False  # a symlink or a bad state file: the state is unknown
+
+
+def _check_amend_lines(context: CheckContext, spec: Spec) -> list[Issue]:
+    """Warns about an amend line from a spec in progress that names no AC (AMENDED-BY-AC04).
+
+    Args:
+        context: The check context.
+        spec: The amended spec.
+
+    Returns:
+        One `amend_line_no_ac` warning per such History line.
+    """
+    if not _valid_id(spec.id):
+        return []
+    if context.cache.by_id is None:
+        context.cache.by_id = {o.id: o for o in context.specs if o.id is not None}
+    by_id = context.cache.by_id
+    root = root_id(str(spec.id))
+    first = next((ac.id for ac in spec.acs if ac.id is not None), f"{root}-AC01")
+    return [
+        Issue(
+            "warning",
+            "amend_line_no_ac",
+            spec.id,
+            spec.rel_path,
+            amend.line,
+            f"History line amended by {', '.join(amend.sources)} names no AC of {spec.id}",
+            f"Name the ACs it changes, such as `{first}`, or write `no AC changed`.",
+        )
+        for amend in amend_lines(spec, by_id)
+        if not amend.acs
+        and not amend.no_ac_changed
+        and any(_live_state(context, by_id[source]) for source in amend.source_specs)
+    ]
 
 
 def _check_multi_app(context: CheckContext, spec: Spec) -> list[Issue]:
@@ -767,6 +815,47 @@ def _check_duplicates(specs: list[Spec], selected: list[Spec]) -> list[Issue]:
                 "Give each AC a unique ID; never reuse an AC number.",
             )
         )
+    return issues
+
+
+def _check_secrets(project: Project) -> list[Issue]:
+    """Checks `[secrets] files` (SECRET-LIST-AC05).
+
+    Args:
+        project: The project.
+
+    Returns:
+        A `secrets_config_invalid` error naming the first bad entry, and one
+        `secrets_entry_ignored` warning per entry that would hide specone's
+        own files.
+    """
+    rules = parse_rules(project.config, project.root)
+    issues: list[Issue] = []
+    if rules.error is not None:
+        issues.append(
+            Issue(
+                "error",
+                "secrets_config_invalid",
+                None,
+                CONFIG_FILE,
+                None,
+                rules.error,
+                "Fix that entry in `[secrets] files`; until then no `!` entry applies, "
+                "while the built-in list and the other adding entries still do.",
+            )
+        )
+    issues.extend(
+        Issue(
+            "warning",
+            "secrets_entry_ignored",
+            None,
+            CONFIG_FILE,
+            None,
+            ignored_message(entry),
+            "Narrow the entry so it names only your secret files.",
+        )
+        for entry in rules.ignored
+    )
     return issues
 
 
@@ -877,7 +966,9 @@ def validate(
         issues.extend(_check_open_questions(spec))
         issues.extend(_check_requirement_form(context, spec))
         issues.extend(_check_multi_app(context, spec))
+        issues.extend(_check_amend_lines(context, spec))
     issues.extend(_check_duplicates(specs, selected))
+    issues.extend(_check_secrets(project))
     known_ids = ", ".join(sorted(s.id for s in specs if s.id is not None)) or "none"
     issues.extend(
         Issue(

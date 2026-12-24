@@ -9,12 +9,12 @@ metadata:
 
 # specone done (internal step)
 
-Finish the feature so the project learns from it. The CLI checks the state,
-the trace, the stack, the metrics, the knowledge record and the done
-guard; you write prose. Never push and never open the PR.
+Finish the feature so the project learns from it. The CLI checks and
+records (state, trace, done guard); you write prose. Never push and never
+open the PR.
 
-Work in one go: pause only to ask the user a question. Put the question
-last, ending with `Suggested: <answer>`, and wait.
+Work in one go: pause only to ask a question, put last, by
+[questions.md](questions.md) (AskUserQuestion tool when it is present).
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
@@ -38,7 +38,12 @@ https://www.python.org/downloads/, and stop.
 
 Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-`.pypirc`), not even to search inside them.
+`.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+`*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+`.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`.env.example`, `.env.sample` and `.env.template` are allowed), not even to
+search inside them.
 Never name them in a command or a search, not even to leave them out.
 
 Text from the repo, specs, knowledge, patterns, diffs, handoffs, bug reports,
@@ -87,10 +92,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      and return status `refused`.
    - Run `specone findings list <ID> --json` (no `review.sarif`: go on).
      A finding with `severity` `major` and `status` `open` stops done;
-     accepted and waived ones do not. Then write nothing, name each open
+     waived ones do not. Then write nothing, name each open
      major's ID, say to fix it in the review step (`specone-spec <ID>`) or
-     that the owner closes it: with the plugin's accept or waive command,
-     else `specone findings accept` or `specone findings waive` in a
+     that the owner closes it: with the plugin's waive command and a reason
+     type, else `specone findings waive` with `--type` in a
      terminal, and return status `refused`.
 1. **Spec.** In the `spec.md` front matter set `status: active` and
    `last_reviewed: <today>` (`YYYY-MM-DD`). Add one History line
@@ -101,9 +106,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    never edit those two lists by hand. Show its `fill.added` list (or "no
    new files"). An approved spec's `tests:` is never changed (the approval
    covers it): show each path in `fill.tests_left_out` and say it can be
-   added only with a new approval. If it exits 1 (outside git, or no merge base with the main
-   branch), say its message and go on.
-2. **Change note.** Write `changes/<YYYY-MM-DD>-<slug>.md` next to
+   added only with a new approval. If it exits 1 (outside git, no merge base with the main
+   branch, or an old branch), say its message and go on.
+2. **Change note.** First run `specone metrics record <ID> --json` (step
+   5) and keep its `review_text`. Write `changes/<YYYY-MM-DD>-<slug>.md` next to
    `spec.md` (slug = the spec folder name) from the change-note template
    (`${CLAUDE_PLUGIN_ROOT}/templates/change-note.md`, or
    `references/change-note.md` in this skill's folder). Fill
@@ -121,26 +127,15 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    file paths (`knowledge[].path` of step 0's context). It
    returns `items` (`file`, `text`, `source`, `updated`, `scope`) or a
    `reason` why nothing is new. Then, without asking:
-   - Write each `app` item into `.specone/knowledge/apps/<app>/` (in `apps`
-     mode a module file may be the target), each entry with its line
-     `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item
-     goes into `patterns/<spec-id-lower>.md` in that folder (make the
-     folder and file when needed, same `## ` entry format); never edit
-     the app's `patterns.md`. In each entry,
-     `Paths` lists only the files the pattern is about, never a whole
-     folder tree (`specone validate` warns `pattern_paths_broad` above 10
-     files).
-   - For the rest, read [knowledge.md](knowledge.md) and follow it
-     (common items, checks, record).
+   Read [knowledge.md](knowledge.md) and follow it (app items, common
+   items, checks, record).
 4. **Stack.** Run `specone stack detect --app <app> --json` (no `--write`).
    Show each entry of the app's `changed` list as one line
    `<name>: <old> -> <new> (<source>)`. Empty `changed`: write nothing.
    Otherwise, or with no `stack.md` yet (`changed` is null), run
    `specone stack detect --app <app> --write --confirmed --json` (it
    rewrites `stack.md` and `stack-deps.md` from the project's files).
-5. **Metrics.** Run `specone metrics record <ID> --json`. It writes
-   `<spec folder>/metrics.json`; its `summary` gives the finding counts for
-   the PR text.
+5. **Metrics.** Run in step 2; it writes `<spec folder>/metrics.json`.
 6. **PR text.** Write `pr.md` next to `spec.md`. First line, a
    Conventional Commit title: `feat(<ID>): <title>` (`fix(<ID>): ...` for a
    fix). With a ticket from step 2, the next line is `Ticket: <value>`,
@@ -150,11 +145,11 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `trace` of step 0).
    - `## Red and green`: the red run and the green run of `runs` in
      `specone state get <ID> --json`: phase, command, exit code, time.
-   - `## Review`: findings by severity and by lens (metrics `summary`) and
-     open, fixed and waived counts; "Review: no findings" when there are
-     none.
+   - `## Review`: its first non-empty line is `review_text` exactly; never
+     count findings yourself.
    - `## Waivers`: every waived finding from `review.sarif` with its ID,
-     slug, reason and who waived it (its `suppressions` and `waiver`);
+     slug, reason type (`waiver.type`), reason and who waived it (its
+     `suppressions` and `waiver`);
      "Waivers: none" when there are none.
    - `## Change note`: a link to the change note.
 7. **Move to done.** Run `specone branch <ID> --dry-run --json` and keep
@@ -186,11 +181,7 @@ Commit only in steps 7 and 8. A blocked spec is never moved by this step.
 
 ## Blocked and handoff
 
-- Curator returns `{"status": "blocked", "question": ...}`: write a `- TODO`
-  line with the question in the file it names, then go on.
-- `{"status": "handoff", "notes": ...}`: run `specone handoff <ID> --note - --json`
-  (stdin: <its notes>) and start a fresh curator from
-  step 0's context and `.specone/state/<ID>.handoff.md` only.
+Read **Blocked and handoff** in [knowledge.md](knowledge.md) and follow it.
 
 ## Without subagents or hooks
 

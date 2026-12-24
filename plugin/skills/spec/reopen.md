@@ -2,14 +2,17 @@
 
 ## Reopen (`/specone:spec <ID>`)
 
+Ask every question as [questions.md](questions.md) says: with the
+AskUserQuestion tool when it is present, else as lettered text.
+
 An ID resumes the spec where it is, or reopens it for a change.
 
 1. Run `specone state get <ID> --json`. If it prints `specone.error/1` (an
    unknown ID): say no spec with that ID exists, change no file, and
    offer to start a new spec with that ID in one line, for example "No spec
    with the ID NOPE exists; nothing was changed. Start a new spec with the
-   ID NOPE? Suggested: yes." Wait for the answer. On yes, ask for the idea
-   ("What should NOPE do? Suggested: <a guess from the ID>") and run **New
+   ID NOPE? Recommended: yes." Wait for the answer. On yes, ask for the idea
+   ("What should NOPE do? For example: <a guess from the ID>") and run **New
    spec** with that ID. On no, go to **Finish**.
 2. **Resume** by the state, when the user asked for no change:
    - `approved` to `verifying`, or `blocked`: run **Build**.
@@ -19,7 +22,7 @@ An ID resumes the spec where it is, or reopens it for a change.
      to **Review and approval**.
    - `draft`: run `specone validate <ID> --json` first and show its errors,
      then go on with step 4.
-   - `done`: ask "What should change? Suggested: <a guess from the
+   - `done`: ask "What should change? For example: <a guess from the
      request>", then step 3.
    - `cancelled`: make no move. Run `specone context <ID> --json`, show the
      state and its `allowed_next` moves, and go to **Finish**.
@@ -29,7 +32,12 @@ An ID resumes the spec where it is, or reopens it for a change.
      `specone validate <ID> --json` and fix its errors (at most 3 rounds),
      then run `specone amend <ID> --note - --json` (stdin: the reason). It adds the
      History line and moves the spec to `spec_review` (`done` through
-     `draft`); the CLI clears the approval. Never show `specone amend` to
+     `draft`); the CLI clears the approval. Add `--source <SRC>` only when
+     the AC edit describes behavior that spec SRC already built and proved,
+     as SRC's spec names in its "Amends" line; never for a fix or a new
+     behavior. After approval such a spec goes straight to `verifying`
+     with SRC's proof. If `--source` is refused, amend without it.
+     Never show `specone amend` to
      the user; show the changed ACs. If it fails, show its `error`
      and go to **Finish**.
    - `draft`, `spec_review`: leave it. Edit the spec.

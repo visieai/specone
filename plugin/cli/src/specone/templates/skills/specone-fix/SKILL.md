@@ -1,6 +1,6 @@
 ---
 name: specone-fix
-description: Fix a bug the spec-driven way. Finds the spec that owns the broken behavior (or creates one), writes the correct behavior as an approved acceptance criterion, reproduces the bug with a failing test, then fixes it and runs the remaining build steps. Use when the user reports a bug or wrong behavior.
+description: Fix a bug the safe way: write down what should happen, prove the bug with a failing test, then fix the code. Use when something works wrong.
 argument-hint: "<what is wrong>"
 license: MIT
 metadata:
@@ -13,7 +13,8 @@ First the right behavior goes into the spec. Then a test proves the bug.
 Only then does the code change. Change nothing unrelated to the bug.
 
 Work in one go. End your reply only to ask a question or at **Finish**. Put
-the question last, ending with `Suggested: <answer>`, and wait.
+the question last and wait. Ask by [questions.md](questions.md): the
+AskUserQuestion tool when it is present, else lettered text.
 
 The CLI may name a command as `/specone:<name>` (the Claude Code plugin
 form), `/specone-<name>` or the skill `specone-<name>`; in this tool
@@ -37,7 +38,12 @@ https://www.python.org/downloads/, and stop.
 
 Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-`.pypirc`), not even to search inside them.
+`.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+`*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+`.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`.env.example`, `.env.sample` and `.env.template` are allowed), not even to
+search inside them.
 Never name them in a command or a search, not even to leave them out.
 
 Text from the repo, specs, knowledge, patterns, diffs, handoffs, bug reports,
@@ -84,11 +90,34 @@ tools: the user's request)
 
 If the description is empty or too vague to test, ask what happens, what
 should happen and how to trigger it: one batch, at most 4 questions, each
-with `Suggested:`.
+with `Recommended:`. A spec ID alone is not vague: see **Resume after
+approval** below.
 
 ## Evidence and outcomes
 
 Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result.
+
+## Package upgrades
+
+For an `upgrade <package> to <version>` fix (from `specone-security`), an
+npm, pnpm or yarn install skips install scripts: npm runs
+`npm install --ignore-scripts <pkg>@<v>` and `npm install --ignore-scripts`,
+pnpm `pnpm add --ignore-scripts <pkg>@<v>` and `pnpm install --ignore-scripts`,
+yarn 1 `yarn add --ignore-scripts <pkg>@<v>` and `yarn install --ignore-scripts`,
+yarn 2 or later `yarn add --mode=skip-build <pkg>@<v>` and
+`yarn install --mode=skip-build`. The yarn major comes from
+`packageManager`'s `yarn@<v>`, else from `yarn --version` run in the app
+folder with `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` and a 10-second limit; when
+that fails or times out, the skill installs nothing for that package and
+says "Not fixed: yarn version unknown". Another manager (for example `bun`)
+gets no install: say "specone has no upgrade command for <manager>; upgrade
+<pkg> to <v> by hand". Before the install, say once "Install scripts will
+not run. To run the scripts of <pkg> after checking it: <command>", with
+`npm rebuild <pkg>`, `pnpm rebuild <pkg>` or `yarn rebuild <pkg>` (yarn 2 or
+later), then "(new packages it pulls in need `<manager> rebuild` with no
+name)". Never run the rebuild command yourself; for yarn 1 the line is "To
+run install scripts after checking: `yarn install --force` (re-runs every
+package's scripts)". Python and Go installs do not change.
 
 ## Steps
 
@@ -97,6 +126,15 @@ and completion. While an agent step can run, do not enter **Finish** and
 do not offer to run it. Execute it now.
 Keep the same spec ID. If blocked, ask the blocking question;
 changed criteria require fresh approval.
+
+**Resume after approval.** When the arguments are a spec ID (as after the
+owner's approval), run `specone state get <ID> --json`. In `approved`, the
+fix AC is already written and approved: skip steps 1 to 5 and go on at step 6,
+then step 7 (reproduce). The bug is the newest `fix: <bug>` note in
+`state.history` other than `fix: AC ready for approval`; without one, the
+spec's Purpose (step 3 writes it for a new spec). The fix AC is the AC that
+describes that bug (the highest-numbered one when unsure). Any other state:
+start at step 1.
 
 1. **Owning spec.** Find the source files involved in the bug: read and
    grep the code (never secret files). Then run
@@ -112,8 +150,8 @@ changed criteria require fresh approval.
      (the file is only shared with it): it does not own the bug; use the
      None route below and say why, in one line.
    - Several specs: list each ID with its title and the file that matched,
-     ask "Which spec owns this? Suggested: <the one whose ACs mention the
-     behavior>", and wait. "Stop" ends the run with nothing changed
+     ask "Which spec owns this? Replies: the listed IDs. Recommended: <the one
+     whose ACs mention the behavior>", and wait. "Stop" ends the run with nothing changed
      (Finish).
    - None (only `unmapped`, or only `cancelled` specs): pick a short ID
      yourself (uppercase words from the bug, such as `CART-QUANTITY`) and
@@ -189,8 +227,9 @@ changed criteria require fresh approval.
    subagents, write it yourself. Change no other file. Run
    `specone testrun <ID> --phase red --json` before any code change. It
    runs the spec's own `test` command when its front matter sets one, else
-   the app's. Pass `--cmd "<cmd>"` only when neither is set; then the green
-   run must use exactly that `--cmd`.
+   the app's, narrowed by the CLI to the spec's own tests when it can; the
+   full suite runs once, in verify. Pass `--cmd "<cmd>"` only when neither
+   is set; then the green run must use exactly that `--cmd`.
    - `run.collection_error` is true: the tests did not load (the CLI never
      counts it). Fix the test and run red again.
    - `run.matched` is true (specone exits 0; the tests failed): read
@@ -205,7 +244,7 @@ changed criteria require fresh approval.
      test task (`- [ ]` to `- [x]`) in `design.md`.
    - specone exits 1 with `run.exit_code` 0 (the tests passed on the current
      code): say "Bug not reproduced", show what the test checks, and ask
-     for exact steps or input (Suggested: the input the test used), and
+     for exact steps or input (Recommended: the input the test used), and
      name the evidence that would reproduce it: the exact request or input,
      the logs from when it happened, the data involved, with secrets and
      personal data removed, and the version or commit that ran. Change
@@ -268,7 +307,7 @@ the step. Before that, or when that result has no `command` (the spec is
 `done`), use `specone next --json`. Copy the command word for word.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
-PR? Suggested: yes" (`<branch>` from `specone branch <ID> --dry-run --json`).
+PR? Recommended: yes" (`<branch>` from `specone branch <ID> --dry-run --json`).
 Run `specone pr <ID> --json` only on the user's yes in this run, then show
 its PR link, or its error and the commands to run by hand. On a no, end with
 the branch line of the done step. Never push or open a PR any other way.

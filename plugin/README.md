@@ -13,12 +13,15 @@ plugin/
   .claude-plugin/plugin.json      # manifest: name specone, version, author, license
   skills/
     spec/SKILL.md                 # /specone:spec     idea to done; setup on first use (SKILL-SPEC, SKILL-BUILD)
-    spec/new-spec.md, review-and-approval.md, reopen.md  # parts of /specone:spec read on demand
+    spec/new-spec.md, questions.md, review-and-approval.md,
+         build-exceptions.md, reopen.md  # parts of /specone:spec read on demand
     fix/SKILL.md                  # /specone:fix      (SKILL-FIX)
     status/SKILL.md               # /specone:status   (PLUGIN-BASE)
     help/SKILL.md                 # /specone:help     (SKILL-HELP)
     security/SKILL.md             # /specone:security (SKILL-SECURE)
     init/SKILL.md                 # /specone:init     re-setup and settings (SKILL-INIT)
+    approve/SKILL.md              # /specone:approve  owner only: approve ACs (OWNER-COMMANDS)
+    waive/SKILL.md                # /specone:waive    owner only: waive findings with a reason type, false-positive|accepted-risk|wont-fix (OWNER-COMMANDS, WAIVE-ONE)
     plan/SKILL.md                 # hidden step     (SKILL-PLAN)
     implement/SKILL.md            # hidden step     (SKILL-IMPLEMENT)
     review/SKILL.md               # hidden step     (SKILL-REVIEW)
@@ -33,10 +36,11 @@ plugin/
     reviewer-security.md          # review lens (SKILL-REVIEW, SKILL-SECURE)
     knowledge-curator.md          # read-only knowledge drafting (SKILL-INIT, SKILL-DONE)
   hooks/
-    hooks.json                    # PreToolUse: `specone guard` refuses secret files (SECRET-GUARD) and agent runs of human-only commands (HUMAN-ONLY);
+    hooks.json                    # PreToolUse: `specone guard` refuses secret files (SECRET-GUARD); agent runs of human-only commands,
+                                  # `gh pr review --approve` and writes to state.json or review.sarif (HUMAN-ONLY);
                                   # PostToolUse Write|Edit: adopt Superpowers plans (HOST-SUPERPOWERS)
     superpowers-plan.sh           # POSIX wrapper: runs `specone superpowers hook`, always exits 0
-  templates/                      # spec, design, change note, decision, AGENTS.md, knowledge starters
+  templates/                      # design.md and change-note.md (the skills read them)
   integrations/speckit/           # Spec Kit extension (HOST-SPECKIT), installed with `specify`
   cli/                            # the specone CLI, shipped inside the plugin (D0028)
     bin/specone                   # sh / Python file: finds Python 3.11+, then runs the CLI
@@ -45,14 +49,20 @@ plugin/
 There is no `bin/` folder at the plugin root (claude.ai and Cowork refuse
 plugins with one), and no `engines` field (it
 breaks Claude Code before v2.1.323). Skills call
-`"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; the variable is substituted in the
-skill text, not set in the Bash environment.
+`"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`. Claude Code substitutes the
+variable inline in skill, command and agent Markdown bodies. It is not set
+in the environment of commands Claude runs with the Bash tool. Hook
+commands get it both ways (official plugins manifest reference,
+"Where each variable resolves").
 
 Folder names, the portable `specone-<name>` copies, how skills find the CLI
 (`${CLAUDE_PLUGIN_ROOT}`) and hidden internal steps are defined in
 D0028. Every
-skill ends with one next step from `specone next --json` (D0023) and has a
-"Without subagents or hooks" section (D0014).
+skill but help ends with one `Next:` step (D0023): from `specone next
+--json`, or for the owner's `approve` and `waive` the `Next:` line their one
+CLI command prints; help lists commands only and names no step
+(WAIVE-ONE). Every skill but `approve` and `waive` has a "Without subagents
+or hooks" section (D0014).
 
 ## Install
 

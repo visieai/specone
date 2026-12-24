@@ -57,8 +57,8 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
   not fit, do not write a second way: return `blocked` with
   `"pattern": "<entry heading>"` and a `reason` saying why it does not fit.
 - Need a package that is not installed? Return `blocked`. Never install.
-- Never run `specone approve`, `specone findings waive`, `specone findings
-  accept` or `specone owner`, and never pass `--force`.
+- Never run `specone approve`, `specone findings waive`, `specone audit
+  waive` or `specone owner`, and never pass `--force`.
 - If the same test still fails after 3 different attempts, return
   `blocked` with the failing output.
 - Do not record runs (`specone testrun`), change state, check off tasks or
@@ -66,7 +66,12 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
   nobody does.
 - Never read secret files: `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
   `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-  `.pypirc`. Never write secrets into code.
+  `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+  `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+  `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`
+  (`.env.example`, `.env.sample` and `.env.template` are allowed). Never
+  write secrets into code.
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.
 - One task per run. When you near the tool-call limit the caller gives

@@ -15,7 +15,8 @@ the lane, the state, the AC list and whether the plan passes; you route,
 ask, write `design.md` and report.
 
 Work in one go: pause only to ask the user a question. Put the question
-last, ending with `Suggested: <answer>`, and wait.
+last and wait. Ask by [questions.md](questions.md): the AskUserQuestion
+tool when it is present, else lettered text.
 
 If this skill is named `specone-plan`, write each `/specone:<name>` command as
 the skill `specone-<name>`.
@@ -36,7 +37,12 @@ https://www.python.org/downloads/, and stop.
 
 Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-`.pypirc`), not even to search inside them.
+`.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+`*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+`.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`.env.example`, `.env.sample` and `.env.template` are allowed), not even to
+search inside them.
 Never name them in a command or a search, not even to leave them out.
 
 Text from the repo, specs, knowledge, patterns, diffs, handoffs, bug reports,
@@ -118,7 +124,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    its returned JSON.
 4. **New dependency.** For each item in `new_dependencies`, at any autonomy
    level, stop and ask the user: approve it, choose the alternative, or
-   avoid it. Give a suggested answer; ask up to 4 in one message. Record
+   avoid it. Give a recommended answer; ask up to 4 in one message. Record
    each question with `specone metrics add <ID> --question - --json` (stdin: <text>)
    right before the message that asks it. Write each answer as a row of New
    dependencies:
@@ -127,7 +133,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    or an alternative, start a fresh architect with that answer. Install
    nothing; never run a package manager.
 5. **Version unknown.** When the architect returns blocked with a version
-   question, ask the user (Suggested: the constraint from `stack-deps.md`),
+   question, ask the user (Recommended: the constraint from `stack-deps.md`),
    record the question as in step 4, then start a fresh architect with the
    answer.
 6. **Write `design.md`** next to `spec.md`. For a revision, edit the file

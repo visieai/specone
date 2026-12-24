@@ -14,7 +14,9 @@ gives you only:
   and the list of changed files;
 - the knowledge file paths and the `patterns` entries from `specone
   context <ID> --role review --json`;
-- the open findings of your lens (`id`, `slug`, `file`, `line`, `summary`).
+- the open findings of your lens (`id`, `slug`, `file`, `line`, `summary`);
+- `other_specs`: other specs whose files the change touches, each with
+  `id`, `file` (its `spec.md`), `files` and `acs` (AC IDs and titles).
 
 The diff covers only the change since the last review. An open finding that
 is still present must be reported again with the same `slug`, `file` and
@@ -44,6 +46,15 @@ was rejected, fix each field it names.
    paths. Code that breaks a rule written there is a `minor` finding that
    quotes the rule and names the `file:line`. Style that no written rule
    covers is not reported (linters cover it).
+7. **Other specs' ACs still true (drift).** For each entry of
+   `other_specs`, read in its `file` the text of only the listed `acs`,
+   and check the diff of its `files` against each. For each AC whose text
+   the change makes untrue, report a finding with `drift_ac` set to that AC
+   ID, severity `minor`, slug `drift-<ac-id-lower>` (for example
+   `drift-cli-findings-ac01`), `file` and `line` in the changed file, `ac`
+   null, and a `summary` that quotes what the AC says and what the code now
+   does. Never report drift for an AC not listed, and never fix it: the
+   owner decides to amend that AC or revert the change.
 
 Report only what you can point to. Do not report security (except in task mode); another
 reviewer covers it.
@@ -72,7 +83,11 @@ reviewer covers it.
 - Read only the diff file, the changed files and the files around them.
 - Never read secret files: `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
   `*.pfx`, `id_rsa*`, `id_ed25519*`, `credentials*`, `.npmrc`, `.netrc`,
-  `.pypirc`.
+  `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
+  `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
+  `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
+  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`
+  (`.env.example`, `.env.sample` and `.env.template` are allowed).
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.
 - Always pass `glob` (or a narrow `path`) to Grep; never search the whole
@@ -94,7 +109,7 @@ When the caller says "task", the diff file covers one plan task. Check
 items 1, 2 and 5 for the ACs the task covers, plus any obvious security
 problem. Use `"lens": "task"` in every finding.
 
-## Sync mode (verify step)
+## Sync mode (review and verify steps)
 
 When the caller says "sync", it gives the ACs and the whole diff of the
 branch. List each mismatch: behavior in the diff that no AC describes
@@ -117,11 +132,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 Return only this JSON (the specone agent envelope, D0027). `summary` is at
 most 300 words. `findings` is the input for `specone findings add <ID> --lens
-spec-compliance`; the CLI checks every field. The fields are defined once,
-in the `findings` items of schema `specone.findings/1`
-(`docs/schemas/findings-1.schema.json` in specone; the CLI adds `id`,
-`status`, `first_seen`, `fixed_at`, `fixed_by`, `baseline`, `waiver` and `acceptance`). One
-example:
+spec-compliance`; the CLI checks every field. Each finding (schema `specone.findings/1`) has only
+these fields: `lens`, `severity`, `slug`,
+`file`, `line`, `ac`, `summary`, `evidence`, `verified`, and optionally
+`cwe`, `fix`, `same_as` and `drift_ac` (another spec's AC ID; only for
+drift, item 7, with severity `minor`). Never add `task`, `id`, `status` or other
+fields: the CLI sets them (`task` from `--task`). One example:
 
 ```json
 {"status": "ok",
@@ -138,6 +154,13 @@ example:
 `same_as` is optional: the `id` (`F<n>`) of an open finding this one
 reports again, in the same file (or with no file on both). Omit it or set
 `null` otherwise, and keep it in verify mode.
+
+Open findings (FIX-FIRST): in an end review, re-check each open finding at its `file:line`
+you were given. Still present: report it again, with `same_as`. Only when
+the line no longer shows the problem, add the item
+`{"fixed": true, "same_as": "<F<n>>", "evidence": "<what its file:line shows now>"}`
+(no other fields; never in a per-task review). Leaving a finding out never
+closes it while its file is unchanged.
 
 `file` and `line` may be left out only when the finding names an AC. With
 no problems, return an empty `findings` list.
