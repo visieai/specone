@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "FINISH-TOUCHES",
         "last_review": {
-          "commit": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "2c854fbe4b97a530e7199def20218cbdd0f9970dd5360f773738eab9036eb090",
           "ac_sha256": "5984a491f296ef9c853b57cf630c4cd97205412bf14a33948af496b0e224a7f8",
-          "at": "2026-12-23T18:16:54Z",
+          "at": "2026-12-24T01:42:09Z",
           "lenses": {
-            "spec-compliance": "b52c915311b9cc8e93bf992719761038a7e3ff0c",
-            "security": "b52c915311b9cc8e93bf992719761038a7e3ff0c"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
