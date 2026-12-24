@@ -727,11 +727,11 @@
     "at": "2026-12-23T17:16:02Z"
   },
   "knowledge": {
-    "at": "2026-12-22T11:03:39Z",
+    "at": "2026-12-24T01:16:13Z",
     "by": "specone",
-    "summary": "`specone pr` pushes only a `done` spec, only from the branch `specone branch <ID> --dry-run` names (never the main branch), then reuses an open PR (`g\n`branch.is_fix` reads the current round of moves; for a spec whose last move is to `done` it reads the round that move ended, so a done fix spec keeps\n## How init writes an optional GitHub workflow",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 20
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 40
   }
 }
