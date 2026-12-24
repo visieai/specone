@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "JSON-CONTRACT",
         "last_review": {
-          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+          "commit": "00b49cfc34fd5aa66bffaae65d6b3e20bd2998a8",
           "spec_sha256": "1d24ed49adc7d6e5ee8f91559d4c180cf298bca8f997547bb9e6dbff3b880058",
           "ac_sha256": "b75b5f67949c3bf7f41b346579b739780e1ae3e44e8ccb68fe9aff1e07bcff80",
-          "at": "2026-12-24T01:43:16Z",
+          "at": "2026-12-24T02:06:14Z",
           "lenses": {
-            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
-            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
+            "spec-compliance": "00b49cfc34fd5aa66bffaae65d6b3e20bd2998a8",
+            "security": "00b49cfc34fd5aa66bffaae65d6b3e20bd2998a8"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
