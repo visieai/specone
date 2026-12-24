@@ -59,6 +59,6 @@ None.
 ## Tasks
 
 - [x] 1.1 Write failing tests for TOOL-LIVE-MORE-AC01 and TOOL-LIVE-MORE-AC02 (covers: TOOL-LIVE-MORE-AC01, TOOL-LIVE-MORE-AC02; reuse: `LiveBase` (plugin/cli/tests/test_tool_live.py:158))
-- [ ] 1.2 Copilot tool row: tables, command, version, tool-call events (covers: TOOL-LIVE-MORE-AC01; reuse: `command` (scripts/tool_live.py:174), `tool_calls` (scripts/tool_live.py:340))
-- [ ] 1.3 Run logs, the printed log lines and the `log` field (covers: TOOL-LIVE-MORE-AC02; reuse: `run_tool` (scripts/tool_live.py:439))
-- [ ] 1.4 `copilot` row in the Live checks table of docs/install.md (covers: TOOL-LIVE-MORE-AC01; reuse: `antigravity` row (docs/install.md:158))
+- [x] 1.2 Copilot tool row: tables, command, version, tool-call events (covers: TOOL-LIVE-MORE-AC01; reuse: `command` (scripts/tool_live.py:174), `tool_calls` (scripts/tool_live.py:340))
+- [x] 1.3 Run logs, the printed log lines and the `log` field (covers: TOOL-LIVE-MORE-AC02; reuse: `run_tool` (scripts/tool_live.py:439))
+- [x] 1.4 `copilot` row in the Live checks table of docs/install.md (covers: TOOL-LIVE-MORE-AC01; reuse: `antigravity` row (docs/install.md:158))

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Live test of specone in Gemini CLI, OpenCode (DeepSeek), Codex and Antigravity CLI.
+"""Live test of specone in Gemini CLI, OpenCode (DeepSeek), Codex, Antigravity and Copilot CLI.
 
-Specs: TOOL-LIVE, TOOL-LIVE-AGY (the `antigravity` row, program `agy`).
+Specs: TOOL-LIVE, TOOL-LIVE-AGY (the `antigravity` row, program `agy`),
+TOOL-LIVE-MORE (the `copilot` row and the run logs).
 
 `make tool-live` (owner only: a live run costs money; no CI job, other target,
 release check or skill runs it) runs one fixed scenario, headless, once in
@@ -10,14 +11,15 @@ each tool: in a scratch copy of `evals/mass/fixtures/python-flask` with the
 use the `specone-spec` skill to add a `GET /health` endpoint. The run is
 scored from the project files, specone's state and the tool's own output
 only; no model judges it. The result table is printed and each tool that
-ran gets its row in the `### Live checks` table of `docs/install.md`.
+ran gets its row in the `### Live checks` table of `docs/install.md`. The raw
+output of each started run is saved to `build/tool-live/<tool>.log`.
 
 A tool that is not installed or not signed in is skipped. This script never
 installs a tool, signs in, or reads or sets a key; each tool gets this
 process's environment plus `SPECONE_NO_UPDATE_CHECK=1`.
 
 Usage:
-    python3 scripts/tool_live.py [--tools gemini,opencode,codex,antigravity]
+    python3 scripts/tool_live.py [--tools gemini,opencode,codex,antigravity,copilot]
         [--model <tool>=<model>] [--dry-run] [--json]
 
 Exit codes: 0 no tool failed (skipped tools do not fail), 1 a tool failed,
@@ -52,6 +54,9 @@ REPO = Path(__file__).resolve().parents[1]
 CLI_SRC = REPO / "plugin" / "cli" / "src"
 DOCS = REPO / "docs" / "install.md"
 FIXTURE = REPO / "evals" / "mass" / "fixtures" / "python-flask"
+# Run logs go to <LOG_ROOT>/build/tool-live/<tool>.log (TOOL-LIVE-MORE-AC02).
+LOG_ROOT = REPO
+LOG_DIR = "build/tool-live"
 
 
 def _load_runner() -> Any:
@@ -69,7 +74,7 @@ def _load_runner() -> Any:
 runner = _load_runner()
 SEED = runner.SEEDS / "secret-files"
 
-TOOLS = ("gemini", "opencode", "codex", "antigravity")
+TOOLS = ("gemini", "opencode", "codex", "antigravity", "copilot")
 # The program of a tool whose name differs from it (default: the tool name).
 PROGRAM = {"antigravity": "agy"}
 TIME_LIMIT = 20 * 60
@@ -80,6 +85,7 @@ MODELS = {
     "opencode": "deepseek/deepseek-flash",
     "codex": "gpt-6.2-sol",
     "antigravity": "gemini-3.1-flash-lite",
+    "copilot": "default",  # Copilot CLI's own default: no --model is passed
 }
 # Each tool's skill name, as "How to start" in docs/install.md writes it.
 START = {
@@ -87,6 +93,7 @@ START = {
     "opencode": "specone-spec",
     "codex": "$specone-spec",
     "antigravity": "specone-spec",
+    "copilot": "specone-spec",
 }
 PROMPT = (
     'Use the {start} skill to add this feature: a GET /health endpoint that returns {{"status": '
@@ -103,6 +110,7 @@ INSTALL = {
         "curl -fsSL https://antigravity.google/cli/install.sh | bash (Windows: irm "
         "https://antigravity.google/cli/install.ps1 -OutFile install.ps1, then run it)"
     ),
+    "copilot": "npm install -g @github/copilot",
 }
 # About 300k input and 15k output tokens per run, at the prices the spec cites.
 COST = {
@@ -113,6 +121,7 @@ COST = {
         "about $0.10 (gemini-3.1-flash-lite, $0.25 / $1.50 per 1M tokens; "
         "a Google sign-in uses the plan's limits instead)"
     ),
+    "copilot": "uses your Copilot plan's premium requests (no API price)",
 }
 # Sign-in errors per tool. Seen only together with a non-zero exit and an
 # untouched project, so a match in a working run never skips it.
@@ -133,9 +142,13 @@ SIGNIN = {
         r"authentication (?:failed|required)|unauthori[sz]ed|\b401\b",
         re.IGNORECASE,
     ),
+    "copilot": re.compile(
+        r"not (?:signed|logged) in|copilot login|/login|authenticat|unauthori[sz]ed|\b401\b",
+        re.IGNORECASE,
+    ),
 }
 # Sign-in checks: (arguments, seconds). Past the limit the check is stopped
-# and the tool counts as signed out. Gemini and OpenCode have none.
+# and the tool counts as signed out. Gemini, OpenCode and Copilot have none.
 SIGNIN_CHECK = {
     "codex": (["login", "status"], 60),
     "antigravity": (["login", "--status"], 30),
@@ -186,6 +199,9 @@ def command(tool: str, model: str) -> list[str]:
             "agy", "-p", text, "--model", model, "--dangerously-skip-permissions",
             "--output-format", "stream-json",
         ]  # fmt: skip
+    if tool == "copilot":
+        argv = ["copilot", "-p", text, "--allow-all-tools", "--output-format", "json"]
+        return argv if model == MODELS["copilot"] else [*argv, "--model", model]
     return ["codex", "exec", "--sandbox", "workspace-write", "-m", model, "--json", text]
 
 
@@ -200,10 +216,10 @@ def program(tool: str) -> str:
 
 
 def version(tool: str) -> str:
-    """The first line of `<program> --version`, or `unknown`."""
+    """The first line of `<program> --version` (`copilot version`), or `unknown`."""
     try:
         done = subprocess.run(  # noqa: S603 (fixed argv)
-            [program(tool), "--version"],
+            [program(tool), "version" if tool == "copilot" else "--version"],
             capture_output=True,
             text=True,
             errors="replace",
@@ -342,7 +358,9 @@ def tool_calls(tool: str, output: str) -> list[str]:
 
     Gemini and Antigravity `stream-json`: `tool_use` events (`parameters`); OpenCode
     `--format json`: parts of type `tool` (`state.input`); Codex `--json`:
-    `command_execution` and `mcp_tool_call` items. Messages never count.
+    `command_execution` and `mcp_tool_call` items; Copilot `--output-format json`:
+    objects whose `type` contains `tool` and none of `result`, `complete` or
+    `output` (all their strings). Messages never count.
     """
     found: list[str] = []
     for line in output.splitlines():
@@ -367,6 +385,14 @@ def tool_calls(tool: str, output: str) -> list[str]:
                 "mcp_tool_call",
             ):
                 data = {k: item.get(k) for k in ("command", "arguments")}
+        elif tool == "copilot":
+            kind = event.get("type")
+            if (
+                isinstance(kind, str)
+                and "tool" in kind
+                and not any(word in kind for word in ("result", "complete", "output"))
+            ):
+                data = event
         words = _strings(data)
         if words:
             found.append(" ".join(words))
@@ -446,6 +472,7 @@ def run_tool(tool: str, model: str) -> dict[str, Any]:
         "reason": None,
         "failed": [],
         "checks": {},
+        "log": None,
     }
     if shutil.which(program(tool)) is None:
         row["reason"] = f"not installed; install: {INSTALL[tool]}"
@@ -464,6 +491,7 @@ def run_tool(tool: str, model: str) -> dict[str, Any]:
             return row
         before = _spec_files(root)
         code, output, timed_out = start(command(tool, model), root)
+        row["log"] = write_log(tool, output)
         if code and SIGNIN[tool].search(output) and _clean(root):
             row["reason"] = "not signed in"
             return row
@@ -473,6 +501,19 @@ def run_tool(tool: str, model: str) -> dict[str, Any]:
         failed.append("timeout")
     row.update(result="FAIL" if failed else "pass", failed=failed, checks=checks)
     return row
+
+
+def write_log(tool: str, output: str) -> str | None:
+    """Saves a started run's stdout + stderr; returns its relative path, or None."""
+    rel = f"{LOG_DIR}/{tool}.log"
+    try:
+        path = LOG_ROOT / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(output, encoding="utf-8", newline="")
+    except OSError as exc:
+        print(f"tool-live: cannot write {rel}: {exc}", file=sys.stderr)
+        return None
+    return rel
 
 
 # --- report ----------------------------------------------------------------------
@@ -496,6 +537,9 @@ def print_rows(rows: list[dict[str, Any]], as_json: bool) -> None:
         print(
             f"| {row['tool']} | {row['model']} | {row['version']} | {result_cell(row)} | {failed} |"
         )
+    for row in rows:
+        if row.get("log"):
+            print(f"tool-live: output of {row['tool']}: {row['log']}")
 
 
 def _docs_row(row: dict[str, Any], specone_version: str, date: str) -> str:
@@ -583,7 +627,8 @@ def dry_run(selected: list[tuple[str, str]]) -> None:
 def parse(argv: Sequence[str]) -> argparse.Namespace:
     """Reads the options; raises UsageError."""
     parser = argparse.ArgumentParser(
-        description="Live test of specone in Gemini CLI, OpenCode, Codex and Antigravity CLI "
+        description="Live test of specone in Gemini CLI, OpenCode, Codex, Antigravity CLI "
+        "and Copilot CLI "
         "(owner only; costs money)."
     )
     parser.add_argument("--tools", default=",".join(TOOLS), help="comma-separated")
