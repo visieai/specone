@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SKILL-SECURE",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -247,6 +247,15 @@
       "at": "2026-12-24T12:10:36Z",
       "by": "specone",
       "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T12:13:07Z",
+      "by": "specone",
+      "note": "review clean",
       "rework": false,
       "forced": false
     }
