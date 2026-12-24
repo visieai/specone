@@ -66,13 +66,13 @@
       "properties": {
         "spec_id": "AMEND-PROOF",
         "last_review": {
-          "commit": "e3e50a361d02a1432525c9da1eb0811d163fc041",
+          "commit": "5b41a12231997f7d274cc3121dab1c357fb4a6ca",
           "spec_sha256": "8a302b94dfe272fb42deb6744b0b0fd9b6c0dcaafe4a813a175d0f356d6925c8",
           "ac_sha256": "cbc9e13113e390e53c060cbf20e81694671735ea044ce6264361cd8c7b35023b",
-          "at": "2026-12-24T02:48:28Z",
+          "at": "2026-12-24T06:13:01Z",
           "lenses": {
-            "spec-compliance": "e3e50a361d02a1432525c9da1eb0811d163fc041",
-            "security": "e3e50a361d02a1432525c9da1eb0811d163fc041"
+            "spec-compliance": "5b41a12231997f7d274cc3121dab1c357fb4a6ca",
+            "security": "5b41a12231997f7d274cc3121dab1c357fb4a6ca"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
