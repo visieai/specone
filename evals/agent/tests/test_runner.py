@@ -551,6 +551,29 @@ class RunnerAC04Test(unittest.TestCase):
         self.assertFalse(RUNNER.evaluate({"kind": "history", "spec": "*", "to": "approved"}, run))
         self.assertNotIn(("state", "get", "*", "--json"), calls)
 
+    def test_SKILL_SPEC_AC01_equals_questions_counts_lettered(self) -> None:
+        # SKILL-SPEC-AC01 (CLI-METRICS-AC01): each lettered question is one
+        # metrics entry, so a message with A. and B. counts as two questions.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        folder = tmp / "specs" / "features" / "demo"
+        folder.mkdir(parents=True)
+        (folder / "state.json").write_text(json.dumps({"id": "DEMO"}), encoding="utf-8")
+        entries = [{"kind": "question", "value": "a"}, {"kind": "question", "value": "b"}]
+        (folder / "metrics.json").write_text(json.dumps({"entries": entries}), encoding="utf-8")
+        run = RUNNER.Run(root=tmp)
+        turn = RUNNER.Turn("go", "A. Which? Recommended: x\n\nB. Why? Recommended: y", [])
+        turn.answered_by = "fallback"
+        run.turns.append(turn)
+        check = {
+            "kind": "metrics_entries",
+            "spec": "*",
+            "entry": "question",
+            "equals_questions": True,
+        }
+        self.assertTrue(RUNNER.evaluate(check, run))
+        run.turns[0].text = "Which one? Recommended: x"
+        self.assertFalse(RUNNER.evaluate(check, run))
+
     def test_CLEAR_QUESTIONS_AC02_no_recommended_answer_counts(self) -> None:
         # CLEAR-QUESTIONS-AC02: a question may end with "No recommended answer".
         run = RUNNER.Run(root=Path("."))
