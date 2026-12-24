@@ -541,12 +541,12 @@
     "at": "2026-12-23T08:18:02Z"
   },
   "knowledge": {
-    "at": "2026-12-22T11:03:41Z",
+    "at": "2026-12-24T01:18:30Z",
     "by": "specone",
-    "summary": "## How we keep secrets out of a model request",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 21
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 29
   },
   "previous_ac_hashes": {
     "REVIEW-HARDEN-AC01": "6e168cb59a1fe3fa0e831e07c9b4e5b536b467ad6062a50b30e8522405009d35",
