@@ -117,13 +117,13 @@
       "properties": {
         "spec_id": "MORE-LOCKFILES",
         "last_review": {
-          "commit": "d2ee453e9aa035eecd4d8e29efaa77510177e2f2",
+          "commit": "37dca1914f3b638d9f01df2841383bd03ff97fca",
           "spec_sha256": "f4dc9cdd096595dd7a2409ee3c0b86de1e6adb8d7d00c0878403c57290154d66",
           "ac_sha256": "123c47237c0fc21cc78b92ed538fc72aac261d31ea19bb283ae4d09163cb7664",
-          "at": "2026-12-24T05:35:57Z",
+          "at": "2026-12-24T05:42:24Z",
           "lenses": {
-            "spec-compliance": "d2ee453e9aa035eecd4d8e29efaa77510177e2f2",
-            "security": "d2ee453e9aa035eecd4d8e29efaa77510177e2f2"
+            "spec-compliance": "37dca1914f3b638d9f01df2841383bd03ff97fca",
+            "security": "37dca1914f3b638d9f01df2841383bd03ff97fca"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
