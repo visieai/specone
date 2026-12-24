@@ -223,19 +223,16 @@
       "properties": {
         "spec_id": "TOOL-LIVE",
         "last_review": {
-          "commit": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
-          "spec_sha256": "8bc93f9901b146289d2f9cebd82714a0b812f576f5f663a8fe3882382e299900",
+          "commit": "ef5967d4e1c8f1b0823f09f9f90f4b01af776c3d",
+          "spec_sha256": "a996da2febc822e4eab5f3cf9d0ac028d662a991417b39baf7f171bca4878e73",
           "ac_sha256": "b8f64c553babc5556e743ff142205b5ea8104bbf4c51346d7a8bcd802c0d456f",
-          "at": "2026-12-24T16:04:10Z",
+          "at": "2026-12-24T16:17:45Z",
           "lenses": {
-            "spec-compliance": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe",
-            "security": "c74af4ab71143ae9b48c8665eb76ca2c58487bbe"
+            "spec-compliance": "ef5967d4e1c8f1b0823f09f9f90f4b01af776c3d",
+            "security": "ef5967d4e1c8f1b0823f09f9f90f4b01af776c3d"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "1773d9fc3670bfa964c2e37c491c75327eb85991",
             "2.2": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4",

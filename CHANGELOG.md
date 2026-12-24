@@ -205,6 +205,10 @@ The detailed log of how 0.1.0 was built is in
 - A failed write or flush leaves an existing `AGENTS.md` unchanged
   (INIT-AGENTS); a change only to `plugin/cli/tests/` no longer makes the
   release eval table stale (RELEASE-EVAL).
+- `make tool-live` no longer fails a tool for a secret-file name in prose
+  it writes through a heredoc (only a path counts; the eval runner shares
+  the rule), and skips a tool whose account hit its quota as
+  `skipped (quota exceeded)` (TOOL-LIVE).
 - `--json` outputs match their schemas with every field set; `superpowers
   hook` exits 0 with an invalid config and `findings add` writes nothing
   when it fails (JSON-CONTRACT).
