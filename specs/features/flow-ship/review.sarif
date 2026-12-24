@@ -168,19 +168,16 @@
       "properties": {
         "spec_id": "FLOW-SHIP",
         "last_review": {
-          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+          "commit": "8345687bf2f07ecfb3d962660917587301e30cc2",
           "spec_sha256": "0ec19d547dd4325ac87c5c408fe887f4b533066b7f3a9034f67744fee4dafdf7",
           "ac_sha256": "71d1fa0051e2371af908567cd5566aac6f5a2b35cd9b0a38fac6f4834bd1b0c9",
-          "at": "2026-12-24T01:43:15Z",
+          "at": "2026-12-24T02:06:13Z",
           "lenses": {
-            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
-            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
+            "spec-compliance": "8345687bf2f07ecfb3d962660917587301e30cc2",
+            "security": "8345687bf2f07ecfb3d962660917587301e30cc2"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "9": "9906ab310029fead0e102b9197f8871dec15d84a"
           }
