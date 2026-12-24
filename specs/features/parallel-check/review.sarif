@@ -116,19 +116,16 @@
       "properties": {
         "spec_id": "PARALLEL-CHECK",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "250386ef75a7a73c2f891f83d92d01a7ae815962",
           "spec_sha256": "1f63371081a972fffca6eeca3017524534e8a1251eb41062d360e4ef7405b3dc",
           "ac_sha256": "b1216d534c7c6a35de7b1a010df5bd4df978a69d2fc15458351a68784ecd19da",
-          "at": "2026-12-24T01:41:38Z",
+          "at": "2026-12-24T03:59:25Z",
           "lenses": {
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "security": "250386ef75a7a73c2f891f83d92d01a7ae815962",
+            "spec-compliance": "250386ef75a7a73c2f891f83d92d01a7ae815962"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.2": "7cc9537e892a7480c61a2012518cdeb94abc3720"
           }
