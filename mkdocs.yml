@@ -7,7 +7,6 @@ site_url: https://visieai.github.io/specone/
 site_description: Feature-spec driven development for AI coding agents
 repo_url: https://github.com/visieai/specone
 repo_name: visieai/specone
-edit_uri: edit/main/docs/
 docs_dir: docs
 
 theme:
