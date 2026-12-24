@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "DRIFT-CHECK",
         "last_review": {
-          "commit": "db224462077f080bba06b4621883426cd483bfa0",
+          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
           "spec_sha256": "995c434487d5ba4597fff822dee05d4f31eb8574370aed1ab507aec000247b8d",
           "ac_sha256": "c2b50593816edf4776bd00a48acf788d796d8c3e2fde331395e965944bf86c05",
-          "at": "2026-12-23T18:16:16Z",
+          "at": "2026-12-24T01:43:14Z",
           "lenses": {
-            "spec-compliance": "db224462077f080bba06b4621883426cd483bfa0",
-            "security": "db224462077f080bba06b4621883426cd483bfa0"
+            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
           },
           "base_from": "last_review",
           "dirty_lenses": [
