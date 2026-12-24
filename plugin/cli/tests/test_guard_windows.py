@@ -164,6 +164,15 @@ class SlashFormTest(unittest.TestCase):
         self.assertEqual(guard._links_first("C:/../proj/x"), "C:/proj/x")
         self.assertEqual(guard._links_first("C:\\proj\\..\\..\\y"), "C:/y")
 
+    def test_GUARD_WINDOWS_AC01_dotdot_after_a_link_to_another_drive_stays_there(self) -> None:
+        # GUARD-WINDOWS-AC01 (review F4): `C:/jd` links to `D:\\a`; bash reads
+        # `C:/jd/../../proj/x` as `D:/proj/x`.
+        with (
+            mock.patch.object(guard, "_is_link", lambda p: p == "C:/jd"),
+            mock.patch.object(guard.os, "readlink", lambda _p: "\\\\?\\D:\\a"),
+        ):
+            self.assertEqual(guard._links_first("C:/jd/../../proj/x"), "D:/proj/x")
+
     @unittest.skipIf(os.name == "nt", "a folder named `C:` exists only outside Windows")
     def test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links(self) -> None:
         # GUARD-WINDOWS-AC01 (review F1): outside Windows a real `C:` folder is still a

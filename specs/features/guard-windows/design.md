@@ -65,3 +65,5 @@ None.
 - [x] 5.2 Code: on Windows `_proof_file` also resolves links before `..`, as bash does (covers: GUARD-WINDOWS-AC02; reuse: `_realpath` (plugin/cli/src/specone/guard.py:127))
 - [x] 5.3 Test: a junction before `..` is refused; `..` at a drive root keeps the drive (covers: GUARD-WINDOWS-AC01, GUARD-WINDOWS-AC02; review F2, F3; reuse: `test_GUARD_WINDOWS_AC02_link_before_dotdot_as_bash_does` (plugin/cli/tests/test_guard_windows.py))
 - [x] 5.4 Code: `_links_first` follows junctions and keeps the drive at its root (covers: GUARD-WINDOWS-AC01, GUARD-WINDOWS-AC02; reuse: `_links_first` (plugin/cli/src/specone/guard.py))
+- [x] 5.5 Test: `..` after a link to another drive stays on that drive (covers: GUARD-WINDOWS-AC01; review F4; reuse: `test_GUARD_WINDOWS_AC01_dotdot_at_a_drive_root_keeps_the_drive` (plugin/cli/tests/test_guard_windows.py))
+- [ ] 5.6 Code: `_links_first` takes the root from the current drive (covers: GUARD-WINDOWS-AC01; reuse: `_links_first` (plugin/cli/src/specone/guard.py))
