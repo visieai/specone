@@ -63,7 +63,6 @@
               "at": "2026-12-22T18:54:55Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "8656f8108219cddd87d2864e06cf9b8f2ee43d021665eefb8959d0f462f50d4b"
             }
@@ -111,7 +110,6 @@
               "at": "2026-12-22T18:54:55Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "8656f8108219cddd87d2864e06cf9b8f2ee43d021665eefb8959d0f462f50d4b"
             }
@@ -159,7 +157,6 @@
               "at": "2026-12-23T16:46:41Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "9829b3ed76d2a7e8c9fed3f093171d072e8ecc49c8aa890ab23f89cefffec73f"
             }
@@ -169,17 +166,18 @@
       "properties": {
         "spec_id": "DIST-SMOKE",
         "last_review": {
-          "commit": "7b83d72e07c854dffc9576d4a61fadd18daa7a12",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "a2204bbcc43e4ef402f4a6c036eb0e4c70a4abfbf52f5e85fdf192e27ee3db00",
           "ac_sha256": "63e30f53f8bba8c273a3ecd50d172754f16dcd86cdc129e030edc3a8c190d6b5",
-          "at": "2026-12-23T16:46:41Z",
+          "at": "2026-12-24T01:42:01Z",
           "lenses": {
-            "spec-compliance": "7b83d72e07c854dffc9576d4a61fadd18daa7a12",
-            "security": "00c80a3869c90dd1e3dca89efd64b5179f9ab108"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
-            "security"
+            "security",
+            "spec-compliance"
           ],
           "task_reviews": {
             "2.2": "4e99b550c8730ce183fd829ebc74d967acc3fe53"
