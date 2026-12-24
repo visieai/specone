@@ -157,6 +157,41 @@ TOOLS += (
 )
 TOOL_NAMES = tuple(t.name for t in TOOLS)
 
+# INIT-AGENTS-AC01: project paths that show a project uses an agent, first match
+# wins per tool. Each is the project folder or file the tool's docs name (the
+# sources in TOOLS, read on CHECKED). claude is never detected (the plugin brings
+# its own skills); zed and antigravity have no marker of their own.
+MARKERS: dict[str, tuple[str, ...]] = {
+    "codex": (".codex",),
+    "cursor": (".cursor",),
+    "gemini": (".gemini",),
+    "copilot": (".github/copilot-instructions.md",),
+    "windsurf": (".windsurf",),
+    "cline": (".clinerules", ".cline"),
+    "opencode": ("opencode.json", ".opencode"),
+}
+
+
+def detect_tools(root: Path) -> list[dict[str, str]]:
+    """Finds the agents a project uses from their markers (INIT-AGENTS-AC01).
+
+    A marker matches when its path exists as a file or a folder; a broken link
+    does not match. No file inside an agent folder is opened.
+
+    Args:
+        root: The project root.
+
+    Returns:
+        `{"tool", "marker"}` items in `TOOLS` order, with the first matching
+        marker of each tool.
+    """
+    found = []
+    for name in TOOL_NAMES:
+        marker = next((m for m in MARKERS.get(name, ()) if os.path.exists(root / m)), None)
+        if marker is not None:
+            found.append({"tool": name, "marker": marker})
+    return found
+
 
 @dataclass(frozen=True)
 class ToolItem:

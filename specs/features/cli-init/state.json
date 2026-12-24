@@ -228,6 +228,23 @@
       "dirty": false,
       "move_index": 20,
       "proven_by": "AC-HASH-FULL"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CLI-INIT",
+      "command_sha256": "72192ab7620b4d901144dd52fecbed1315b4059551e463789d220cbc05facf9e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bf7718430bfd2b9c86553127a653c12df943f011",
+      "dirty": false,
+      "duration_s": 29.211,
+      "started_at": "2026-12-24T08:06:46Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-INIT\"\n==== FAILED cli: tests.test_init (exit 1) ====\n................................................................................F..........................................\n======================================================================\nFAIL: test_CLI_INIT_AC03_agents_section_shown (tests.test_init.NeverOverwriteTests.test_CLI_INIT_AC03_agents_section_shown)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init.py\", line 791, in test_CLI_INIT_AC03_agents_section_shown\n    self.assertEqual(text, f\"# Ours\\n\\n<!-- specone -->\\n{section}<!-- /specone -->\\n\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '# Ours\\n' != '# Ours\\n\\n<!-- specone -->\\n## specone\\n\\n<!-- sp[3538 chars]->\\n'\nDiff is 3657 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 123 tests in 21.905s\n\nFAILED (failures=1)\nFAILED: 1 of 10 modules failed (10 modules, 353 tests, 5 workers (load 17.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 26,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

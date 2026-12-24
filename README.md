@@ -80,14 +80,17 @@ Cline and Zed use the same skills, copied into the project.
    specone init --tools codex
    ```
 
-   Always pass `--tools`: a plain `specone init` expects the Claude Code
-   plugin and places no skills. Then follow the setup steps init prints:
+   A plain `specone init` finds the agents the project already uses (for
+   example a `.cursor/` folder or `.github/copilot-instructions.md`), sets up
+   their skills and prints `detected: ...`; pass `--tools` to choose
+   yourself. Then follow the setup steps init prints:
    check the detected app stacks and test commands, resolve any warnings,
    confirm the stack with `specone stack detect --write --confirmed`, fill
    the TODO notes in `.specone/knowledge/`, and commit the files init
    created, including the skills folder. If the project already has an
-   `AGENTS.md`, init does not edit it: paste the section init prints (it is
-   the [project template](plugin/cli/src/specone/templates/AGENTS.md)).
+   `AGENTS.md`, init adds the specone section at its end between
+   `<!-- specone -->` lines and leaves your own lines as they are (the
+   section is the [project template](plugin/cli/src/specone/templates/AGENTS.md)).
 
 3. Start a new agent session and ask for the skill:
 

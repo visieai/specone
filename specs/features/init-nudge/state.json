@@ -1,29 +1,9 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T16:27:02Z",
-    "hash": "0cc20dcfcaa742afa6422c2b21961adfa9645d474ab5dc3f7725c6bc05c7feba",
-    "ac_hashes": {
-      "INIT-NUDGE-AC01": "0b76d4e218a6468cb034ee18ae143b834ee7fd0f1d68fdef9bc9512242b4457f",
-      "INIT-NUDGE-AC02": "2f22bd7b0a24a7dc02ab401652ad0b06229fc2a48bf6bceec91a86f22a2823cf",
-      "INIT-NUDGE-AC03": "53c77d1805e9b968d5c3a273b4df0542b9c3f2ce5c47c5a451ef9eb4c39f9f78",
-      "INIT-NUDGE-AC04": "bc0e0c549a19e50873213fa0423db7457d986008df1f219f84bb6a3d5224d064"
-    },
-    "hash_version": 2,
-    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
-    "test_field_hashes": {
-      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -554,13 +534,31 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-24T08:13:17Z",
+      "by": "specone",
+      "note": "INIT-AGENTS-AC03: an existing AGENTS.md gets the specone section appended, not only shown (owner decision 2026-12-24)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-24T08:13:18Z",
+      "by": "specone",
+      "note": "INIT-AGENTS-AC03: an existing AGENTS.md gets the specone section appended, not only shown (owner decision 2026-12-24)",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
-    "INIT-NUDGE-AC01": "23d6d1b95d2f4487a893d26aed090424eadf0b22ac25c3c30418e2020c27b1cb",
-    "INIT-NUDGE-AC02": "9b37a409f7fcf0faa5df923b95b6d35a0a641049ad6a79c47d76ee205f5f1d6b",
-    "INIT-NUDGE-AC03": "602267ce0229831f017abb3de1e7875cc1936cb03030651d7516eccd8a55e29d",
-    "INIT-NUDGE-AC04": "2c6b48616edb29e699c5d36a0e704ebf55f027191aff7bc1f0d61e7dec1a0098"
+    "INIT-NUDGE-AC01": "0b76d4e218a6468cb034ee18ae143b834ee7fd0f1d68fdef9bc9512242b4457f",
+    "INIT-NUDGE-AC02": "2f22bd7b0a24a7dc02ab401652ad0b06229fc2a48bf6bceec91a86f22a2823cf",
+    "INIT-NUDGE-AC03": "53c77d1805e9b968d5c3a273b4df0542b9c3f2ce5c47c5a451ef9eb4c39f9f78",
+    "INIT-NUDGE-AC04": "bc0e0c549a19e50873213fa0423db7457d986008df1f219f84bb6a3d5224d064"
   },
   "branch_base": "efe0d17ba351f34acb0215f2a6812422fab6091d",
   "last_review": {
@@ -574,5 +572,6 @@
     "nothing_new": true,
     "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
     "move_index": 30
-  }
+  },
+  "previous_hash_version": 2
 }

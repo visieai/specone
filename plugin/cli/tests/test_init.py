@@ -683,7 +683,8 @@ class NeverOverwriteTests(InitTestCase):
 
     def test_CLI_INIT_AC03_existing_files_unchanged_and_skipped(self) -> None:
         existing = {
-            "AGENTS.md": "# Our own agent notes\n",
+            # A merged section (INIT-AGENTS-AC03 appends only when it is missing).
+            "AGENTS.md": "# Our own agent notes\n\n<!-- specone -->\nWe use specone.\n",
             ".specone/knowledge/apps/api/stack.md": "hand-written stack\n",
             ".specone/knowledge/apps/api/product.md": "our product\n",
             CONFIG: 'autonomy = "careful"\n',
@@ -997,7 +998,7 @@ class NeverOverwriteTests(InitTestCase):
             code, out, _err = run_cli(["--root", str(root), "init"])
             self.assertEqual(code, 0, out)
             self.assertIn(f"created {CONFIG}", out)
-            self.assertIn("skipped AGENTS.md", out)
+            self.assertIn("updated AGENTS.md", out)  # INIT-AGENTS-AC03
 
 
 class SharedKnowledgeTests(InitTestCase):
@@ -1849,8 +1850,11 @@ class KnowledgeModeTests(InitTestCase):
             )
             payload = self.init_ok(root)
             self.assertIsNone(payload["agents_section"])
+            # INIT-AGENTS-AC03: the word alone is not the section; it is appended.
             other = write_files(tmp / "other", {"app.py": "", "AGENTS.md": "# Ours\nspecone\n"})
-            self.assertIsNotNone(self.init_ok(other)["agents_section"])
+            self.assertIn("AGENTS.md", self.init_ok(other)["updated"])
+            text = (other / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("# Ours\nspecone\n\n<!-- specone -->\n"), text)
         template = (TEMPLATES / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("<!-- specone -->", template)
 

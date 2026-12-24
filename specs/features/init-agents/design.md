@@ -44,7 +44,7 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Write failing tests for INIT-AGENTS-AC01, INIT-AGENTS-AC02, INIT-AGENTS-AC03 (covers: INIT-AGENTS-AC01, INIT-AGENTS-AC02, INIT-AGENTS-AC03; reuse: `InitTestCase` (plugin/cli/tests/test_init.py:224))
-- [ ] 1.2 `MARKERS` and `detect_tools`; detection in `init.run` (covers: INIT-AGENTS-AC01, INIT-AGENTS-AC02; reuse: `order_tools` (plugin/cli/src/specone/tools.py), `recorded_tools` (plugin/cli/src/specone/init.py:392))
-- [ ] 1.3 AGENTS.md append and write fallback (covers: INIT-AGENTS-AC03; reuse: `_gitignore_file` (plugin/cli/src/specone/init.py:806), `agents_section` (plugin/cli/src/specone/init.py:634))
-- [ ] 1.4 Docs (covers: INIT-AGENTS-AC01, INIT-AGENTS-AC03; new pattern: doc lines only)
+- [x] 1.1 Write failing tests for INIT-AGENTS-AC01, INIT-AGENTS-AC02, INIT-AGENTS-AC03 (covers: INIT-AGENTS-AC01, INIT-AGENTS-AC02, INIT-AGENTS-AC03; reuse: `InitTestCase` (plugin/cli/tests/test_init.py:224))
+- [x] 1.2 `MARKERS` and `detect_tools`; detection in `init.run` (covers: INIT-AGENTS-AC01, INIT-AGENTS-AC02; reuse: `order_tools` (plugin/cli/src/specone/tools.py), `recorded_tools` (plugin/cli/src/specone/init.py:392))
+- [x] 1.3 AGENTS.md append and write fallback (covers: INIT-AGENTS-AC03; reuse: `_gitignore_file` (plugin/cli/src/specone/init.py:806), `agents_section` (plugin/cli/src/specone/init.py:634))
+- [x] 1.4 Docs (covers: INIT-AGENTS-AC01, INIT-AGENTS-AC03; new pattern: doc lines only)

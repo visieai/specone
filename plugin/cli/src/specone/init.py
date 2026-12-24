@@ -648,6 +648,36 @@ def agents_section(template: str) -> str:
     return f"## specone\n\n{body}\n"
 
 
+def _agents_appended(root: Path, section: str) -> str | None:
+    """The existing AGENTS.md with the comment-marked section added (INIT-AGENTS-AC03).
+
+    Args:
+        root: The project root.
+        section: The specone section from `agents_section`.
+
+    Returns:
+        The whole new text: the old bytes unchanged, a newline when the file did
+        not end with one, a blank line (none for an empty file), then the block
+        in the file's own line ending (CRLF when its first line ends in CRLF).
+        None for a link or a file that cannot be read as UTF-8.
+    """
+    path = root / AGENTS_PATH
+    if path.is_symlink() or not path.is_file():
+        return None
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    first = text.split("\n", 1)[0] + "\n" if "\n" in text else ""
+    newline = "\r\n" if first.endswith("\r\n") else "\n"
+    block = f"<!-- specone -->\n{section}<!-- /specone -->\n".replace("\n", newline)
+    if not text:
+        return block
+    if not text.endswith("\n"):
+        text += newline
+    return text + newline + block
+
+
 def default_cli_bin() -> Path:
     """Returns the `bin/specone` script next to this package's `src` folder."""
     return Path(specone.__file__).resolve().parents[2] / "bin" / "specone"
@@ -1578,20 +1608,28 @@ def plan_init(
         if agents.action == "skip" and not has_specone_section(root)
         else None
     )
+    appended = _agents_appended(root, section) if section is not None else None
+    if appended is not None:  # INIT-AGENTS-AC03
+        files[files.index(agents)] = PlannedFile(AGENTS_PATH, "update", appended, None)
     modules = scan.modules if scan else ()
     return InitPlan(tuple(files), tuple(warnings), section, launcher, mode, modules)
 
 
-def apply_plan(root: Path, plan: InitPlan) -> None:
+def apply_plan(root: Path, plan: InitPlan) -> list[str]:
     """Writes the planned folders and files that are `create` or `update`.
 
     Args:
         root: The project root.
         plan: The plan from `plan_init`.
 
+    Returns:
+        The paths left unwritten: an AGENTS.md update that cannot be written
+        (INIT-AGENTS-AC03; the output then shows the section to add).
+
     Raises:
-        SpeconeError: When a file or folder cannot be written (exit 1).
+        SpeconeError: When any other file or folder cannot be written (exit 1).
     """
+    unwritten: list[str] = []
     for item in plan.files:
         if item.action == "skip":
             continue
@@ -1606,7 +1644,11 @@ def apply_plan(root: Path, plan: InitPlan) -> None:
             if item.mode is not None:
                 os.chmod(path, item.mode)
         except OSError as exc:
+            if item.path == AGENTS_PATH and item.action == "update":
+                unwritten.append(item.path)
+                continue
             raise SpeconeError(f"cannot write {item.path}: {exc}") from exc
+    return unwritten
 
 
 WARNING_HINTS = {
@@ -1772,7 +1814,11 @@ def _report(
     for w in plan.warnings:
         hint = WARNING_HINTS.get(w["code"])
         lines.append(f"warning: {w['code']}: {w['message']}" + (f" ({hint})" if hint else ""))
-    if plan.agents_section is not None:
+    adding = next((f for f in plan.files if f.path == AGENTS_PATH and f.action == "update"), None)
+    if plan.agents_section is not None and adding is not None:  # INIT-AGENTS-AC03 (dry run)
+        block = f"<!-- specone -->\n{plan.agents_section}<!-- /specone -->"
+        lines += ["", "AGENTS.md exists; init adds this block at its end:", "", block]
+    elif plan.agents_section is not None:
         lines += ["", "AGENTS.md exists; add this section to it:", "", plan.agents_section]
     elif any(f.path == AGENTS_PATH and f.action == "skip" for f in plan.files):
         lines.append("AGENTS.md already has the specone section")
@@ -1877,6 +1923,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     given = tools.parse_tools(args.tools) if args.tools is not None else ()
     recorded = recorded_tools(project.config) if project.has_config else []
     tools_given = args.tools is not None
+    # INIT-AGENTS-AC01, AC02: without --tools and a recorded `tools` line, the
+    # agents the project uses are set up as if they were given with --tools.
+    detected: list[dict[str, str]] = []
+    if not tools_given and "tools" not in (project.config if project.has_config else {}):
+        detected = tools.detect_tools(root)
+        if detected:
+            given = tuple(item["tool"] for item in detected)
+            tools_given = True
     # INIT-CONFLICT-HELP-AC01: the exact command that replaces this run's conflicts.
     tools_arg = f" --tools {','.join(given)}" if tools_given else ""
     replace_command = f"{LAUNCHER_PATH} init{tools_arg} --replace-skills"
@@ -1970,7 +2024,16 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     if driver_warning is not None:
         plan = dataclasses.replace(plan, warnings=(*plan.warnings, driver_warning))
     if not dry_run:
-        apply_plan(root, plan)
+        unwritten = apply_plan(root, plan)
+        agents_update = any(f.path == AGENTS_PATH and f.action == "update" for f in plan.files)
+        if AGENTS_PATH in unwritten:  # INIT-AGENTS-AC03: show the section instead
+            kept = tuple(
+                PlannedFile(f.path, "skip", None, None) if f.path == AGENTS_PATH else f
+                for f in plan.files
+            )
+            plan = dataclasses.replace(plan, files=kept)
+        elif agents_update:
+            plan = dataclasses.replace(plan, agents_section=None)
         # INIT-NUDGE-AC04: CLAUDE.md is checked again when it is written.
         if claude_md is not None and claude_md.action != "skip":
             why = write_claude_md(root, claude_md)
@@ -2035,6 +2098,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "warnings": list(plan.warnings),
         "merge_driver": driver,
         "agents_section": plan.agents_section,
+        "tools_detected": detected,
         "launcher": {
             "path": LAUNCHER_PATH,
             "mode": plan.launcher.mode,
@@ -2063,6 +2127,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     )
     if no_tools:
         report = NO_TOOLS
+    if detected:  # INIT-AGENTS-AC01
+        names_text = ", ".join(item["tool"] for item in detected)
+        markers = ", ".join(item["marker"] for item in detected)
+        report = f"detected: {names_text} (from {markers}); pass --tools to choose\n{report}"
     # INPUT-ROBUST-AC08: the text names each rewritten record, as `migrated` does.
     report = "\n".join([report, *(f"migrated {path}" for path in migrated)])
     return Result(SCHEMA, data, 0, report)

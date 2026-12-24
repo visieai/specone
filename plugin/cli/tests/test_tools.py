@@ -792,8 +792,9 @@ class RerunAC03Test(ToolsTestCase):
             after = snapshot(root)
             for rel, entry in siblings.items():
                 self.assertEqual(after[rel], entry, rel)
-            self.assertEqual((root / "AGENTS.md").read_text("utf-8"), "# Spec Kit project\n")
-            self.assertIsNotNone(payload["agents_section"])
+            # INIT-AGENTS-AC03: the team's lines stay; the specone block is added after them.
+            agents = (root / "AGENTS.md").read_text("utf-8")
+            self.assertTrue(agents.startswith("# Spec Kit project\n\n<!-- specone -->\n"), agents)
 
 
 class AcceptedToolsTest(ToolsTestCase):

@@ -393,4 +393,4 @@ Edge and failure cases covered beyond the ACs' main path:
 
 ### Amend (2026-12-24)
 
-- [ ] 9.1 The AGENTS.md test follows amended CLI-INIT-AC03: an existing AGENTS.md gets the section appended (covers: CLI-INIT-AC03; reuse: `test_CLI_INIT_AC03_agents_section_shown` (plugin/cli/tests/test_init.py:771); code in INIT-AGENTS task 1.3)
+- [x] 9.1 The AGENTS.md test follows amended CLI-INIT-AC03: an existing AGENTS.md gets the section appended (covers: CLI-INIT-AC03; reuse: `test_CLI_INIT_AC03_agents_section_shown` (plugin/cli/tests/test_init.py:771); code in INIT-AGENTS task 1.3)

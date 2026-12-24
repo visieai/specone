@@ -166,10 +166,13 @@ class AgentsFileAC03(InitTestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = project(tmp, {"AGENTS.md": "# Ours\n"})
             os.chmod(root / "AGENTS.md", 0o444)
-            self.addCleanup(os.chmod, root / "AGENTS.md", 0o644)
-            payload = self.init_ok(root)
-            self.assertIsNotNone(payload["agents_section"])
-            self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "# Ours\n")
+            try:
+                payload = self.init_ok(root)
+                self.assertIsNotNone(payload["agents_section"])
+                self.assertIn("AGENTS.md", payload["skipped"])
+                self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "# Ours\n")
+            finally:
+                os.chmod(root / "AGENTS.md", 0o644)
 
 
 if __name__ == "__main__":

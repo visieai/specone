@@ -20,11 +20,15 @@ itself off.
 uv tool install "git+https://github.com/visieai/specone.git@v0.32.0#subdirectory=plugin/cli"
 ```
 
-Then run `specone init --tools <name>` once in your project (names:
-[Supported AI tools](#supported-ai-tools)). Always pass `--tools` for a
-tool other than Claude Code: a plain `specone init` expects the Claude Code
-plugin and places no skills. When the project already has an `AGENTS.md`,
-init does not edit it; it prints the specone section for you to paste.
+Then run `specone init` once in your project. It finds the agents the
+project already uses from their folders (`.codex/`, `.cursor/`, `.gemini/`,
+`.github/copilot-instructions.md`, `.windsurf/`, `.clinerules` or `.cline/`,
+`opencode.json` or `.opencode/`), sets up their skills and prints
+`detected: ...`. Pass `--tools <name>` to choose yourself (names:
+[Supported AI tools](#supported-ai-tools)); once a tool list is recorded,
+init uses it and detects nothing. When the project already has an
+`AGENTS.md`, init adds the specone section at its end between
+`<!-- specone -->` lines and changes nothing else in the file.
 
 ## Check it works
 

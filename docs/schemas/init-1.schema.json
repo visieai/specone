@@ -240,6 +240,26 @@
         "null"
       ]
     },
+    "tools_detected": {
+      "description": "Agents found from their project markers when neither --tools nor a recorded tools line was given (INIT-AGENTS-AC01).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "marker": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool",
+          "marker"
+        ],
+        "additionalProperties": false
+      }
+    },
     "launcher": {
       "type": "object",
       "properties": {
@@ -365,6 +385,7 @@
     "warnings",
     "merge_driver",
     "agents_section",
+    "tools_detected",
     "launcher",
     "tools",
     "completion_guidance",
