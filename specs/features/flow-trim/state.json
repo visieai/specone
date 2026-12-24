@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FLOW-TRIM",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -389,11 +389,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:19Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "159b95946ddeed308a17fb5d95e50b5ca974623a",
-    "at": "2026-12-24T02:06:24Z"
+    "commit": "e05c5f809fb4304c2d930222cd77437e6e499245",
+    "at": "2026-12-24T06:14:17Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:21Z",

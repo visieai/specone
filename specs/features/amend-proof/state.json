@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "AMEND-PROOF",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -397,11 +397,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:13:02Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "e3e50a361d02a1432525c9da1eb0811d163fc041",
-    "at": "2026-12-24T02:48:28Z"
+    "commit": "5b41a12231997f7d274cc3121dab1c357fb4a6ca",
+    "at": "2026-12-24T06:13:01Z"
   },
   "previous_ac_hashes": {
     "AMEND-PROOF-AC01": "bc9d9b0d196884a90e766bb3993cc0870b543f9e9d9caaf839e6c9d22304833b",

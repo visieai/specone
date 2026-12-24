@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "STATE-MERGE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -262,11 +262,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:47Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "f4fe0fd2326fc016263bb1cfa6acf5298d7ae7d5",
-    "at": "2026-12-24T03:01:31Z"
+    "commit": "0918099f967a58d3874b91b511350693484e122a",
+    "at": "2026-12-24T06:14:45Z"
   },
   "previous_ac_hashes": {
     "STATE-MERGE-AC01": "c3eb79cbf7c28e4ac78d87bb55e4a81a391120532e2917a74caae5ebca5b92df",

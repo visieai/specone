@@ -66,13 +66,13 @@
       "properties": {
         "spec_id": "STATE-MERGE",
         "last_review": {
-          "commit": "f4fe0fd2326fc016263bb1cfa6acf5298d7ae7d5",
+          "commit": "0918099f967a58d3874b91b511350693484e122a",
           "spec_sha256": "e068f5262d2003d842067e6dbc0f2871805d4581c9586e610ec6bf4078f102e2",
           "ac_sha256": "546fe19ed40978ae202b799e9850606300a8ba973f4569e190a26b10b2e154a6",
-          "at": "2026-12-24T03:01:31Z",
+          "at": "2026-12-24T06:14:45Z",
           "lenses": {
-            "spec-compliance": "f4fe0fd2326fc016263bb1cfa6acf5298d7ae7d5",
-            "security": "f4fe0fd2326fc016263bb1cfa6acf5298d7ae7d5"
+            "spec-compliance": "0918099f967a58d3874b91b511350693484e122a",
+            "security": "0918099f967a58d3874b91b511350693484e122a"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

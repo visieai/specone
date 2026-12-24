@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "RELEASE-EVAL",
         "last_review": {
-          "commit": "104ed0580ac5d5d2e5a010c56513651070692e7a",
+          "commit": "d113abf4992a8436173386d00e711e1dbda434b4",
           "spec_sha256": "2395ff8c90ec1bf54d36a3216ac5d29fe4ab41d96de2fb0bc95a43b82d3d9464",
           "ac_sha256": "d37ae85832e66f7f59dee5d5ee518d4d073ce3ecfcc93028e56457514e03b1fc",
-          "at": "2026-12-24T02:06:28Z",
+          "at": "2026-12-24T06:14:35Z",
           "lenses": {
-            "spec-compliance": "104ed0580ac5d5d2e5a010c56513651070692e7a",
-            "security": "104ed0580ac5d5d2e5a010c56513651070692e7a"
+            "spec-compliance": "d113abf4992a8436173386d00e711e1dbda434b4",
+            "security": "d113abf4992a8436173386d00e711e1dbda434b4"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -373,13 +373,13 @@
       "properties": {
         "spec_id": "VERIFY-ONCE",
         "last_review": {
-          "commit": "580d431b2414f024e017ad4ea3e98b9889a7fffc",
+          "commit": "209215d9a39351c900b5a14039ab4799bf51da35",
           "spec_sha256": "7fa48a1c63570a5e625d4320caddc249372b2c408145c9f6540456e370b4d47a",
           "ac_sha256": "9223e7888fb67b3c955eea8975289e61adc61cf31840f1190301b10de7e1734b",
-          "at": "2026-12-24T03:01:32Z",
+          "at": "2026-12-24T06:14:48Z",
           "lenses": {
-            "spec-compliance": "580d431b2414f024e017ad4ea3e98b9889a7fffc",
-            "security": "580d431b2414f024e017ad4ea3e98b9889a7fffc"
+            "spec-compliance": "209215d9a39351c900b5a14039ab4799bf51da35",
+            "security": "209215d9a39351c900b5a14039ab4799bf51da35"
           },
           "base_from": "last_review",
           "dirty_lenses": []
