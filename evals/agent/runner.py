@@ -940,7 +940,11 @@ def _metrics_entries(check: dict[str, Any], run: Run) -> bool:
                 if isinstance(e, dict) and ("entry" not in check or e.get("kind") == check["entry"])
             )
     equal = check.get("equals_questions") or check.get("equals_subagent_findings")
-    if check.get("equals_questions") and count != len(_questions_before(run, check.get("before"))):
+    asked = _questions_before(run, check.get("before"))
+    # One entry per lettered question (A., B., ...); a message without letters is one.
+    if check.get("equals_questions") and count != sum(
+        max(1, len(lettered_questions(text))) for text in asked
+    ):
         return False
     if check.get("equals_subagent_findings") and count != _subagent_findings(run):
         return False
