@@ -92,6 +92,18 @@
       "value": "Accept the word recommended too? Answer: yes",
       "step": null,
       "at": "2026-12-22T17:07:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: open questions use Recommended: not Suggested:, since AC02 forbids Suggested:",
+      "step": null,
+      "at": "2026-12-24T11:52:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: AC06 says any reply other than an accept word is the user's own answer, word for word",
+      "step": null,
+      "at": "2026-12-24T11:52:36Z"
     }
   ],
   "summary": {

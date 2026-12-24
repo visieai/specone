@@ -70,7 +70,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 - **Given** a release commit
 - **When** `make release-check` runs
 - **Then** after the other parts of RELEASE-CHECK-AC01 it runs a last part, `release-eval`, which starts no agent and reads only `CHANGELOG.md` and git
-- **And** the part fails when the current version's section has no `### Evals` subsection, when a row's result is `FAIL (regression)`, or when files under `plugin/` changed between the commit named in the subsection and `HEAD` (the table is stale); its log names which case and the command to run
+- **And** the part fails when the current version's section has no `### Evals` subsection, when a row's result is `FAIL (regression)`, or when files under `plugin/` other than those under `plugin/cli/tests/` changed between the commit named in the subsection and `HEAD` (the table is stale); its log names which case and the command to run
 - **And** when that commit is not in the history of `HEAD`, or `git` cannot run, the table counts as stale and the log says why
 - **And** it passes when every regression row was changed by the owner to `FAIL (accepted: <reason>)` with a non-empty reason; a plain `FAIL` that is not a regression, or a `skipped` row, does not fail it
 - **And** its summary line comes last, after `releases-stale`, and it follows RELEASE-CHECK-AC02 for logs, order and exit code
@@ -91,7 +91,7 @@ A skill can break while every unit test passes, because only a live agent run sh
 - The six scenarios are a fixed list in `scripts/release_eval.py`, one per core skill (init, spec, spec-review, fix, security) and one live Go build last (GO-FIXTURE-AC05). Changing the list is a spec change. A scenario added later has `-` as its previous result.
 - No new file or folder for results: the table in `CHANGELOG.md` is the only record, so the comparison reads the previous section.
 - A re-run replaces the whole table, so an owner's acceptance is dropped and must be written again if the regression remains.
-- A table is stale when anything under `plugin/` changed after the commit it names (the dist is built from `plugin/`); a change to docs, `evals/` or `CHANGELOG.md` alone needs no new run.
+- A table is stale when anything under `plugin/` other than `plugin/cli/tests/` changed after the commit it names (the dist is built from `plugin/`, and the CLI tests are not shipped); a change to docs, `evals/`, `plugin/cli/tests/` or `CHANGELOG.md` alone needs no new run.
 - Owner acceptance is a text change in `CHANGELOG.md`, so it is a process rule (AC06), as recording the release-check result in `docs/PROGRESS.md` is (RELEASE-CHECK-AC04); no hook blocks an agent from the edit.
 - The dist build writes the local `dist` branch as `make dist` does (INSTALL-ANY-TOOL); nothing is pushed.
 - Not covered: a per-scenario timeout (the runner's own limits apply), parallel scenarios (`--jobs` stays 1), and comparing agent calls; a rise in calls is shown, never blocks.
@@ -129,3 +129,4 @@ A skill can break while every unit test passes, because only a live agent run sh
 - 2026-12-23: Amended by GO-FIXTURE: AC01 runs six scenarios (`evals/build/13-go-quick-lane.toml` last); AC02, AC03 and AC05 add the result `skipped` (0 runs), neither a pass nor a regression; the Constraint and Glossary say six.
 - 2026-12-23: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC05 amended: GO-FIXTURE (v0.32): RELEASE-EVAL-AC01 runs six scenarios with evals/build/13-go-quick-lane.toml last; AC02, AC03 and AC05 add the result skipped (0 runs), neither a pass nor a regression.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-release-eval.md.
+- 2026-12-24: RELEASE-EVAL-AC05 amended: fix: test-only CI fixes made the eval table stale; files under plugin/cli/tests/ are not shipped, so they no longer make it stale (owner decision 2026-12-24)

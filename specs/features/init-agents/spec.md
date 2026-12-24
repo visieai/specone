@@ -83,3 +83,4 @@ Today a plain `specone init` sets up only the Claude Code plugin. A team that us
 
 - 2026-12-24: Created (owner decision 2026-12-24: fix the two init gaps for non-Claude agents in v0.32).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-init-agents.md.
+- 2026-12-24: Reopened (fix): a write or flush that fails leaves the old bytes (AC03 unchanged).

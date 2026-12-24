@@ -34,8 +34,9 @@ last_reviewed: 2026-12-24
 
 - **Given** a project with specone initialized
 - **When** the user runs `/specone:security [folder]` to the end
-- **Then** the audit runs without a spec ID and creates no spec and no pipeline state; it reports counts of found, fixed and waived findings; nothing is pushed or committed to the base branch
-- **And** the last message gives exactly one next step and offers to run it (D0023): when fixes were made, "Review and commit the branch `fix/secure-<date>`"; otherwise the step from `specone next --json`
+- **Then** the audit runs without a spec ID and creates no spec and no pipeline state; nothing is pushed or committed to the base branch
+- **And** the audit's last message, sent after the user's last answer, has the found, fixed and waived counts
+- **And** that last message gives exactly one next step, as one `Next:` line, and offers to run it (D0023): when fixes were made, "Review and commit the branch `fix/secure-<date>`"; otherwise the step from `specone next --json`
 
 ### SKILL-SECURE-AC02: Code scan without reading secrets
 
@@ -105,3 +106,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: To be amended by WAIVER-HUMAN (draft): SKILL-SECURE-AC05's new advisory waiver is stored only when the owner types the shown command. AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: SKILL-SECURE-AC05 amended: WAIVER-HUMAN: a new advisory waiver is stored only through the owner's command (AC05)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-secure.md.
+- 2026-12-24: SKILL-SECURE-AC01 amended: fix: final message misses counts and Next line (release eval secure/01-no-spec-needed)

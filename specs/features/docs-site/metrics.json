@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "DOCS-SITE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "AC01 (scope): Material loads Google Fonts by default, a third-party request against the no-tracking non-goal; added font: false.",
+      "step": null,
+      "at": "2026-12-24T11:53:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC01/AC03 (edge): strict build ignores broken #anchors by default; added validation anchors: warn and an AC03 anchor clause.",
+      "step": null,
+      "at": "2026-12-24T11:53:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC02 (edge): unanchored exclude_docs patterns such as README.md match files in any subfolder; patterns now anchored with a leading /.",
+      "step": null,
+      "at": "2026-12-24T11:53:09Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "Requirements (readable): four requirements not in EARS form; rewritten with When/Where triggers.",
+      "step": null,
+      "at": "2026-12-24T11:53:09Z"
+    }
+  ],
+  "summary": null
+}

@@ -2,7 +2,20 @@
   "schema": "specone.metrics/1",
   "schema_version": 1,
   "id": "SKILL-SECURE",
-  "entries": [],
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC01 Then and new And both stated the counts; counts kept only in the last-message clause",
+      "step": null,
+      "at": "2026-12-24T11:52:36Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: 'after every question is answered' was unclear when a question stays unanswered; now 'after the user's last answer'",
+      "step": null,
+      "at": "2026-12-24T11:52:37Z"
+    }
+  ],
   "summary": {
     "recorded_at": "2026-12-24T01:13:18Z",
     "questions": 0,

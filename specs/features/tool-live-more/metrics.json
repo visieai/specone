@@ -1,0 +1,38 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "TOOL-LIVE-MORE",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "AC01 edge: a tool-call rule of any type containing 'tool' would count tool-result events (file listings naming secret files) and falsely fail no_secret_read; excluded types containing result, complete or output.",
+      "step": null,
+      "at": "2026-12-24T11:52:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC02 edge: a run skipped as signed out after it started had no log rule; it now writes its log so the sign-in error can be read.",
+      "step": null,
+      "at": "2026-12-24T11:52:13Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC02 failure: no behaviour when the log cannot be written; now a stderr warning, row, exit code and docs unchanged.",
+      "step": null,
+      "at": "2026-12-24T11:52:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC02 contradiction: printing log paths would break --json stdout; --json rows get a log field (path or null) instead.",
+      "step": null,
+      "at": "2026-12-24T11:52:14Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "AC02 edge: Ctrl-C log behaviour was unstated; the stopped tool writes none, earlier logs stay, exit 130.",
+      "step": null,
+      "at": "2026-12-24T11:52:14Z"
+    }
+  ],
+  "summary": null
+}

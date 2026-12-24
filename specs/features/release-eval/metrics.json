@@ -26,6 +26,12 @@
       "value": "Constraints: two release-eval runs in one folder at once were not addressed; now stated as not supported.",
       "step": null,
       "at": "2026-12-23T06:26:46Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: AC05 extra And clause repeated the 'other than plugin/cli/tests/' case; removed",
+      "step": null,
+      "at": "2026-12-24T11:52:36Z"
     }
   ],
   "summary": {
