@@ -510,12 +510,12 @@
     "at": "2026-12-23T12:11:46Z"
   },
   "knowledge": {
-    "at": "2026-12-22T11:03:35Z",
+    "at": "2026-12-24T01:12:39Z",
     "by": "specone",
-    "summary": "## How par_tests orders test modules across suites\n## Worker count per OS in CI",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 12
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 20
   },
   "previous_ac_hashes": {
     "CI-WINDOWS-FAST-AC01": "7d225d69b3be2884bf727f8bc9beec2d2f99cbcdb85b3d62c09560343d45b8e4",
