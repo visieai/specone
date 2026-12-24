@@ -353,5 +353,13 @@
   "previous_ac_hashes": {
     "CI-DOCS-FAST-AC01": "191ccf699a0404a7a39d29229129bee003823e2c54848ba8c50efe8db84e10fb",
     "CI-DOCS-FAST-AC02": "2913e0609292fe666d9e5793dcee13d81f69da2d6f3abef4ed767a9b65cc306d"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:42Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   }
 }

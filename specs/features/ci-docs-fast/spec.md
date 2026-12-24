@@ -1,13 +1,13 @@
 ---
 id: CI-DOCS-FAST
 title: A docs-only pull request runs the macOS check on Linux
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [CI-QUEUE-MACOS, CI-HYGIENE, CI-DEDUP, CI-FAST, CI-CACHE]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # A docs-only pull request runs the macOS check on Linux
@@ -79,3 +79,4 @@ Branch protection requires the `os-tests (macos-latest)` check in `.github/workf
 - 2026-12-23: CI-DOCS-FAST-AC01 and AC02 amended by CI-SPEED-AC01/AC05: `os-tests` runs on Linux, steps skipped, for every pull request, not only docs-only ones, and on `matrix.os` in the merge queue; the matrix gains 2 Windows shards.
 - 2026-12-23: CI-DOCS-FAST-AC01, CI-DOCS-FAST-AC02 amended: CI-SPEED-AC01/AC05: os-tests runs on Linux, steps skipped, for every pull request and on matrix.os in the merge queue
 - 2026-12-23: Purpose, scenarios, Requirements and Constraints updated to the amended ACs (v0.32 final audit): no `changes` job or `scripts/ci_changes.py`; every pull request runs the OS entries on Linux with steps skipped. AC text unchanged.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-docs-fast.md.
