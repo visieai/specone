@@ -10,6 +10,12 @@
           "rules": [
             {
               "id": "security/drive-form-skips-link"
+            },
+            {
+              "id": "task/links-first-drops-drive-at-root"
+            },
+            {
+              "id": "task/links-first-skips-junctions"
             }
           ]
         }
@@ -62,6 +68,92 @@
               "file_sha256": "46ad683511324162fb4c6b91d523a3ffe0c6a4e81750692a6ade7e95fad2983c"
             }
           }
+        },
+        {
+          "ruleId": "task/links-first-skips-junctions",
+          "level": "error",
+          "message": {
+            "text": "_links_first follows a step only when os.path.islink is true, which is False for Windows directory junctions, so a write to `dj/../login/state.json` with `dj` a junction (mklink /J, no admin needed) to a spec folder still gets through on Windows."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1592
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "links-first-skips-junctions",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1592,
+            "ac": "GUARD-WINDOWS-AC02",
+            "summary": "_links_first follows a step only when os.path.islink is true, which is False for Windows directory junctions, so a write to `dj/../login/state.json` with `dj` a junction (mklink /J, no admin needed) to a spec folder still gets through on Windows.",
+            "evidence": "guard.py:1592 `if not os.path.islink(step):` treats a junction as a plain folder; Python 3.8 What's New: os.readlink reads junctions but islink() returns False for them; os.path.realpath (the other check) applies `..` lexically first on Windows, so neither check sees the junction. Not reproduced on a real Windows runner (macOS here). Fix idea: also follow a step whose os.lstat st_reparse_tag is IO_REPARSE_TAG_MOUNT_POINT (os.readlink works on it), and add a junction case to the Windows test.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T15:19:30Z",
+            "seen_commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "c04c8588e0b973103cbe970d578299f7e5ad51132160259b52448eb897f1bf20"
+            }
+          }
+        },
+        {
+          "ruleId": "task/links-first-drops-drive-at-root",
+          "level": "warning",
+          "message": {
+            "text": "A `..` at a drive root drops the drive: `_links_first('C:/../proj/x')` returns `/proj/x` (and `C:\\a\\..\\..\\b` gives `/b`), because posixpath.dirname('C:') is '' and `or \"/\"` runs before the drive check."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1589
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "links-first-drops-drive-at-root",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1589,
+            "ac": "GUARD-WINDOWS-AC02",
+            "summary": "A `..` at a drive root drops the drive: `_links_first('C:/../proj/x')` returns `/proj/x` (and `C:\\a\\..\\..\\b` gives `/b`), because posixpath.dirname('C:') is '' and `or \"/\"` runs before the drive check.",
+            "evidence": "Reproduced with os.path.splitdrive patched to ntpath.splitdrive: _links_first('C:/../proj/x') -> '/proj/x', _links_first('C:/a/../b') -> 'C:/b'. Later islink calls then use the current drive, not the path's; the `specs` name check still matches, so no write seen getting through.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T15:19:30Z",
+            "seen_commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "5.2",
+            "baseline": {
+              "file_sha256": "c04c8588e0b973103cbe970d578299f7e5ad51132160259b52448eb897f1bf20"
+            }
+          }
         }
       ],
       "properties": {
@@ -76,7 +168,25 @@
             "security": "c063a2bf539ce071bd51e07d16808a67beca969d"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [],
+          "task_reviews": {
+            "5.1": "11a98eaa3d0f4fb4170a15f069678d8155347841",
+            "5.2": "11a98eaa3d0f4fb4170a15f069678d8155347841"
+          },
+          "task_rounds": {
+            "5.1": [
+              {
+                "commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
+                "at": "2026-12-24T15:19:26Z"
+              }
+            ],
+            "5.2": [
+              {
+                "commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
+                "at": "2026-12-24T15:19:30Z"
+              }
+            ]
+          }
         }
       }
     }
