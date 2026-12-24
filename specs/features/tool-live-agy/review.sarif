@@ -67,19 +67,16 @@
       "properties": {
         "spec_id": "TOOL-LIVE-AGY",
         "last_review": {
-          "commit": "d0e45466df10286c49fa35fadaa9c8d2e9aa8126",
+          "commit": "5faa35e5b1366465325f2dfcd9e19cb36d29e0cf",
           "spec_sha256": "b4ed0c97a1c288cae8fb0d9654202204fd65dc72162791c13888ea015e40c58a",
           "ac_sha256": "8534d209645e33fa4eb4bea591cc048a284be7654a9996f6de5d76d14b87604b",
-          "at": "2026-12-24T13:50:02Z",
+          "at": "2026-12-24T14:02:39Z",
           "lenses": {
-            "spec-compliance": "d0e45466df10286c49fa35fadaa9c8d2e9aa8126",
-            "security": "d0e45466df10286c49fa35fadaa9c8d2e9aa8126"
+            "spec-compliance": "5faa35e5b1366465325f2dfcd9e19cb36d29e0cf",
+            "security": "5faa35e5b1366465325f2dfcd9e19cb36d29e0cf"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "965e47ae1c8e774f8ca06c78f7425963547f119e",
             "2.2": "0026903a860f8ae5067c4a0f60def483d5a2f8a5"
