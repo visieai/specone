@@ -67,7 +67,8 @@
         },
         {
           "ruleId": "spec-compliance/glossary-misses-review-sarif",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Glossary's 'Shared batch files' list, which the Requirements line refers to, omits another spec's review.sarif that the 2026-12-24 AC01 amend and _shared_file now treat as shared."
           },
@@ -96,11 +97,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T02:07:02Z",
             "seen_commit": "eb053abce696202639ec055ab19f149c4761eea5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T05:42:37Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "5e6cffa8f344bbba0fdd6fcd36e749d475d954d6",
+              "at": "2026-12-24T05:42:37Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "791bf19dd24fdf2db54e71566277bcc0f0fbb64b6ccbbe87498400a79b594bc6"
@@ -111,13 +117,13 @@
       "properties": {
         "spec_id": "DONE-SHARED-FILES",
         "last_review": {
-          "commit": "eb053abce696202639ec055ab19f149c4761eea5",
-          "spec_sha256": "791bf19dd24fdf2db54e71566277bcc0f0fbb64b6ccbbe87498400a79b594bc6",
+          "commit": "5e6cffa8f344bbba0fdd6fcd36e749d475d954d6",
+          "spec_sha256": "30b3521b930db1124f76ddd315ac9d68ec7c28d68d5d86fedc82509fe7e3ba47",
           "ac_sha256": "95d1d671ad06e8eb5aa45fb2d4f2f43c250e1e6873e09ee1fa6d02c32ef579eb",
-          "at": "2026-12-24T02:07:02Z",
+          "at": "2026-12-24T05:42:37Z",
           "lenses": {
-            "security": "eb053abce696202639ec055ab19f149c4761eea5",
-            "spec-compliance": "eb053abce696202639ec055ab19f149c4761eea5"
+            "security": "5e6cffa8f344bbba0fdd6fcd36e749d475d954d6",
+            "spec-compliance": "5e6cffa8f344bbba0fdd6fcd36e749d475d954d6"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
