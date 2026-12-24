@@ -7,7 +7,7 @@ app: cli
 code: [.github/workflows/ci.yml, specs/features/ci-cache/spec.md, specs/features/ci-fast/spec.md]
 tests: [plugin/cli/tests/test_ci_queue_macos.py]
 depends_on: []
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # The merge queue does not wait on macOS runners
@@ -53,4 +53,3 @@ The merge queue re-runs CI before it merges a pull request. Twice during the v0.
 - 2026-12-23: Amended by CI-SPEED-AC01/AC02: CI-QUEUE-MACOS-AC01: the macOS entry runs on `macos-latest` in the merge queue and on `ubuntu-latest`, steps skipped, on every pull request. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
 - 2026-12-23: CI-QUEUE-MACOS-AC01 amended by CI-SPEED-AC01/AC02: the macOS entry runs on `macos-latest` in the merge queue and on `ubuntu-latest`, steps skipped, on every pull request; the matrix gains 2 Windows shards.
 - 2026-12-23: CI-QUEUE-MACOS-AC01 amended: CI-SPEED-AC01/AC02: macOS runs on macOS in the merge queue and on Linux, steps skipped, on every pull request; 2 Windows shards
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-queue-macos.md.

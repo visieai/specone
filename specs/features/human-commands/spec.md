@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/state.py, plugin/skills/spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/review/findings.md, plugin/cli/src/specone/templates/skills/specone-spec/review-and-approval.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-review/findings.md, docs/cli-json.md]
 tests: [plugin/cli/tests/test_human_commands.py]
 depends_on: [HUMAN-NEXT-STEP, HUMAN-ONLY, FINDINGS-CLOSE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-21
 ---
 
 # Short human commands: git name default and no full CLI path
@@ -139,4 +139,3 @@ spec also gives no next step. D0056 items 1 and 6.
 - 2026-12-23: HUMAN-COMMANDS-AC01 amended: WAIVE-ONE: findings accept removed; waive takes a reason type; waive takes several findings
 - 2026-12-23: HUMAN-COMMANDS-AC02 amended: WAIVE-ONE: findings accept removed
 - 2026-12-23: HUMAN-COMMANDS-AC01, HUMAN-COMMANDS-AC02 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-human-commands.md.

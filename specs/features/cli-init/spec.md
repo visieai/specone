@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/modules.py, plugin/cli/src/specone/templates/]
 tests: [plugin/cli/tests/test_init.py]
 depends_on: [CLI-STACK]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # Initialize specone in a project
@@ -142,4 +142,3 @@ Files that already exist are left alone.
 - 2026-12-23: To be amended by STATE-MERGE (STATE-MERGE-AC04): CLI-INIT-AC02 also writes the `.gitattributes` merge-driver line and the local git config; CLI-INIT-AC03 adds that line to an existing `.gitattributes`. Applies only through `specone amend` after the owner approves STATE-MERGE; AC text unchanged now.
 - 2026-12-23: CLI-INIT-AC02 and CLI-INIT-AC03 amended by STATE-MERGE-AC04: init writes the `.gitattributes` merge-driver line (appended to an existing file) and sets the driver in the local git config.
 - 2026-12-23: CLI-INIT-AC02, CLI-INIT-AC03 amended: STATE-MERGE-AC04: init also writes the .gitattributes merge-driver line (added to an existing file) and the local git config
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-init.md.

@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/context.py, plugin/skills/, docs/cli-json.md, plug
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [HUMAN-NEXT-STEP]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-11
 ---
 
 # The next step is always one clear step
@@ -62,4 +62,3 @@ spec skill; and one reply cut a command mid-line (`!.specone/bin/specone new
 - 2026-12-23: Amended by OWNER-COMMANDS-AC04 (owner-approved with that spec): NEXT-ONE-STEP-AC03: owner steps show `owner_command` (the slash form in Claude Code), no `! `. AC text unchanged.
 - 2026-12-23: NEXT-ONE-STEP-AC02 amended: help shows no next step (WAIVE-ONE-AC06) (v0.32 consistency pass).
 - 2026-12-23: NEXT-ONE-STEP-AC02 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-next-one-step.md.

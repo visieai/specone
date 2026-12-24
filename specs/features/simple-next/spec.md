@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/context.py, plugin/skills/, plugin/cli/src/specone/templates/skills/]
 tests: [plugin/cli/tests/test_simple_next.py]
 depends_on: [HUMAN-NEXT-STEP, HUMAN-COMMANDS, HUMAN-ONLY]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # The next step is one short command
@@ -70,4 +70,3 @@ Taking the next step should be easy: read one line, run one command. Today `spec
 - 2026-12-22: Amended by COMMAND-CONSISTENCY-AC03: AC01's `re-approve` prints `run: <skill spec> <ID>` for an active spec (the agent moves it to spec_review); a done spec keeps `you run: <cli_command>`. AC text unchanged.
 - 2026-12-23: SIMPLE-NEXT-AC02 amended: help shows no next step (WAIVE-ONE-AC06) (v0.32 consistency pass).
 - 2026-12-23: SIMPLE-NEXT-AC02 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-simple-next.md.

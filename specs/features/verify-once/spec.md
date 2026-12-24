@@ -1,13 +1,13 @@
 ---
 id: VERIFY-ONCE
 title: One clean verify run at a commit counts for every spec with the same command
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [DONE-LEAN, FLOW-TRIM, VERIFY-CHECK, RUN-HASH, CLI-WORKFLOW]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # One clean verify run at a commit counts for every spec with the same command
@@ -123,4 +123,3 @@ When several specs close together, each one runs the same app `check` at the sam
 - 2026-12-23: VERIFY-ONCE-AC04 amended: Commit ebf42cf0 changed the status skill to show proven by <ID> from specone state list on table rows (end review F7)
 - 2026-12-23: VERIFY-ONCE-AC04 amended: v0.32 final audit: `specone state list --json` is megabytes on a large project, so the status skill reads `proven_by` from the `specone status --json` row it already reads
 - 2026-12-23: VERIFY-ONCE-AC04 amended: v0.32 final audit fix (2026-12-23): AC text or test command aligned with the code
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-verify-once.md.

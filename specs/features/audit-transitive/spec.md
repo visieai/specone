@@ -15,7 +15,7 @@ code:
   - plugin/cli/src/specone/stack/python.py
 tests: []
 depends_on: [CLI-AUDIT, AUDIT-MAJOR, SKILL-SECURE, GO-AUDIT]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-20
 ---
 
 # Audit transitive dependencies from lockfiles
@@ -162,4 +162,3 @@ last_reviewed: 2026-12-24
 - 2026-12-23: MORE-LOCKFILES (draft) changes AC01: `npm-shrinkwrap.json` and `bun.lock` trees are walked and `pylock.toml` packages are listed without parents; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
 - 2026-12-23: AUDIT-TRANSITIVE-AC01 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json` and `bun.lock` trees are walked, and `pylock.toml` packages are listed without parents.
 - 2026-12-23: AUDIT-TRANSITIVE-AC01 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
-- 2026-12-24: Done (quick lane); change note changes/2026-12-24-audit-transitive.md.

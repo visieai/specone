@@ -1,14 +1,14 @@
 ---
 id: TEST-WORKERS
 title: Test workers fit the machine
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [scripts/par_tests.py, scripts/test_spec.py, CONTRIBUTING.md]
 tests: [plugin/cli/tests/test_test_workers.py]
 test: make -C ../.. test
 depends_on: [TEST-FAST, CI-FAST, CI-WINDOWS-FAST, SLOW-TESTS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # Test workers fit the machine
@@ -101,4 +101,3 @@ last_reviewed: 2026-12-24
 - 2026-12-23: Redundancy pass: AC04 (CONTRIBUTING row test) cut to a Constraint; And-lines on spaces, above-CPU counts, digit-only and `cpu_count() is None` (today's behaviour) cut; bad-value list shortened.
 - 2026-12-23: TEST-WORKERS-AC03 amended: v0.32 speed audit: owner decision 2026-12-23 ("Floor at half the CPUs"): a busy machine still starts at least half the CPUs as workers, so a full test run fits the 900 s limit.
 - 2026-12-23: TEST-WORKERS-AC03 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-test-workers.md.

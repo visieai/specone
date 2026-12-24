@@ -1,13 +1,13 @@
 ---
 id: AUDIT-SAFE-INSTALL
 title: Safer upgrade installs and unsupported-lockfile warnings
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [SKILL-SECURE, CLI-AUDIT, AUDIT-TRANSITIVE, AUDIT-MAJOR, SECURITY-CLARITY, CLEAR-QUESTIONS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # Safer upgrade installs and unsupported-lockfile warnings
@@ -136,4 +136,3 @@ last_reviewed: 2026-12-24
 - 2026-12-23: AUDIT-SAFE-INSTALL-AC01 and AC03 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` are read, so only `bun.lockb` and `pylock.<name>.toml` stay unread.
 - 2026-12-23: AUDIT-SAFE-INSTALL-AC01, AUDIT-SAFE-INSTALL-AC03 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
 - 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-audit-safe-install.md.

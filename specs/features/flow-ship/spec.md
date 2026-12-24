@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [OWNER-COMMANDS, SCHEDULED-AUDIT, CLI-FINDINGS, SKILL-SPEC]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # From approval to an open PR without extra steps
@@ -84,4 +84,3 @@ After approval the user types the build command again, and after done they push 
 - 2026-12-23: FLOW-SHIP-AC01 amended: owner decision 2026-12-23: after approve, a fix spec continues with the fix skill
 - 2026-12-23: FLOW-SHIP-AC01 amended: WAIVE-ONE: the accept skill is removed
 - 2026-12-23: FLOW-SHIP-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-flow-ship.md.

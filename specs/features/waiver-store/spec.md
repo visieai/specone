@@ -1,13 +1,13 @@
 ---
 id: WAIVER-STORE
 title: Stored waivers for audit advisories, with an expiry date
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/guard.py, plugin/skills/security/, plugin/cli/src/specone/templates/skills/specone-security/, docs/schemas/audit-1.schema.json, docs/cli-json.md]
 tests: [plugin/cli/tests/test_waiver_store.py]
 depends_on: [CLI-AUDIT, SKILL-SECURE, AUDIT-NO-FIX, HUMAN-ONLY, GUARD-GAPS-TWO, SECURITY-NEXT, SCHEDULED-AUDIT, CLEAR-QUESTIONS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 test: make -C ../.. test-spec SPEC=WAIVER-STORE
 ---
 
@@ -120,4 +120,3 @@ test: make -C ../.. test-spec SPEC=WAIVER-STORE
 - 2026-12-23: Constraint "Human-only" renamed "Control" (audit, owner decision 2026-12-23): the committed file's pull request diff is the control for stored waivers; the guard blocks direct writes only, and the CLI report path stays. AC text unchanged.
 - 2026-12-23: To be amended by WAIVER-HUMAN (draft): AC01 (the report run stores no waiver; `specone audit waive`, run only by the owner, stores it), AC03 (step 9 shows the owner's `/specone:waive` command instead of storing), AC05 (refusal names `/specone:waive`), the Constraints lines "One waive path ... No new command" and "Human-only ... pull request diff" (the guard is the control; the diff a second check) the non-goal "a `specone audit waive` command", the Purpose, measure and first Requirement, and the corner cases on unknown IDs, expiry removal by the next report write and concurrent report runs. AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: WAIVER-STORE-AC01, WAIVER-STORE-AC03, WAIVER-STORE-AC05 amended: WAIVER-HUMAN: only the owner stores an advisory waiver (specone audit waive or /specone:waive); the report run keeps input waivers in the report only; AC01, AC03, AC05 and the Constraints follow
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-waiver-store.md.

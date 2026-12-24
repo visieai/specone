@@ -1,13 +1,13 @@
 ---
 id: README-SECURITY
 title: The README shows what the security check does
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [SKILL-SECURE, SECURE-VIA-SPEC, SECURITY-NEXT, SCHEDULED-AUDIT, SECURITY-CLARITY, COMMAND-CONSISTENCY, AUDIT-NO-FIX, AUDIT-PRIVATE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # The README shows what the security check does
@@ -102,4 +102,3 @@ The README names `/specone:security` in one row of the command table only, and r
 - 2026-12-22: Spec review applied: AC02 claims match the skill and docs (private registries, fix commands, coverage, reviewer, offline, fix branch); exact test strings; example ends at the step 9 list; placeholders; Status line moved to Constraints; "first screen" renamed.
 - 2026-12-22: Amended (owner decision 2026-12-22): AC02 matches AUDIT-NO-FIX (every open item has a fix command; no "listed to watch") and AUDIT-PRIVATE (packages with no recorded source are withheld when a private setting exists).
 - 2026-12-23: README-SECURITY-AC01, README-SECURITY-AC02 amended: README-SECURITY-AC01, README-SECURITY-AC02 amended (v0.32 docs pass, owner plan): the Security check section moves after Commands so Quick start follows How it works (Standard Readme order); the no-fix advisory wording is 'replaced (or removed), mitigated in code, or waived with a reason' (AUDIT-NO-FIX, WAIVER-HUMAN).
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-readme-security.md.

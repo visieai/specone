@@ -1,13 +1,13 @@
 ---
 id: INIT-CONFLICT-HELP
 title: A skill conflict names its fix, and init --replace-skills replaces it with a backup
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [INSTALL-ANY-TOOL, SKILL-UPGRADE, SWAP-ROLLBACK-FAIL]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # A skill conflict names its fix, and init --replace-skills replaces it with a backup
@@ -116,4 +116,3 @@ last_reviewed: 2026-12-24
 - 2026-12-22: Amended (owner decision 2026-12-22): `specone init` adds `backup/` to `.specone/.gitignore`, so backups are never committed; the project's own `.gitignore` is never touched.
 - 2026-12-22: INIT-CONFLICT-HELP-AC02 amended: Owner decision 2026-12-22: init adds backup/ to .specone/.gitignore
 - 2026-12-23: INIT-CONFLICT-HELP-AC02, INIT-CONFLICT-HELP-AC04 amended: BACKUP-LIGHT: no re-check before a move to the backup (AC02: a copy changed since planning moves whole with its changes); a later plain init after a double failure reports a plain placement (AC04); Constraints on the lstat re-check and two inits racing updated
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-init-conflict-help.md.

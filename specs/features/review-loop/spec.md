@@ -1,14 +1,14 @@
 ---
 id: REVIEW-LOOP
 title: Pipelined task review with a bounded fix loop
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/context.py, docs/cli-json.md, docs/schemas/findings-1.schema.json, docs/schemas/context-brief-1.schema.json, docs/schemas/state-1.schema.json, plugin/skills/implement/full-lane.md, plugin/skills/review/SKILL.md, plugin/skills/spec/SKILL.md]
 test: make -C ../.. test-spec SPEC=REVIEW-LOOP
 tests: [plugin/cli/tests/]
 depends_on: [SKILL-IMPLEMENT, SKILL-REVIEW, SKILL-BUILD, CLI-STATE, CLI-FINDINGS, TASK-REVIEW-SINCE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # Pipelined task review with a bounded fix loop
@@ -89,4 +89,3 @@ In the implement step's full lane, a code task's commit is already reviewed in t
 ## History
 
 - 2026-12-23: Created (owner decision 2026-12-23: task reviews run next to the coding of the next task; blocker and major findings are fixed in a loop of at most 3 rounds, then the owner is asked; the CLI counts the rounds).
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-review-loop.md.

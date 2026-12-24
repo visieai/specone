@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [OWNER-COMMANDS, SIMPLE-NEXT, HUMAN-NEXT-STEP, CLI-CONTEXT, CLI-CORE, SKILL-HELP, PLUGIN-BASE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # Every command shown to the user has one form per tool; fewer repeated calls
@@ -94,4 +94,3 @@ An audit (2026-12-22) found commands shown to users in several forms for the sam
 - 2026-12-23: COMMAND-CONSISTENCY-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-23: COMMAND-CONSISTENCY-AC04 amended: the help skill's command groups are now in step 3 (WAIVE-ONE renumbered it) (v0.32 consistency pass).
 - 2026-12-23: COMMAND-CONSISTENCY-AC04 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-command-consistency.md.

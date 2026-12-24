@@ -1,14 +1,14 @@
 ---
 id: REVIEW-SKIP
 title: Skip a re-review when nothing of the spec changed
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/workflow.py, docs/cli-json.md]
 test: make -C ../.. test-spec SPEC=REVIEW-SKIP
 tests: [plugin/cli/tests/]
 depends_on: [REVIEW-REUSE, REVIEW-SCOPE, EARLY-SYNC, CLI-FINDINGS, CLI-WORKFLOW, DONE-LEAN, PROOF-INPUTS, HARDENING]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # Skip a re-review when nothing of the spec changed
@@ -77,4 +77,3 @@ A spec's last review can be reused when later changes do not touch the spec's fi
 ## History
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-review-skip.md.

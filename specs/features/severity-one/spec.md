@@ -1,13 +1,13 @@
 ---
 id: SEVERITY-ONE
 title: One severity mapping, stated where the two scales meet
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/audit.py, docs/security.md, plugin/skills/security/SKILL.md]
 tests: [plugin/cli/tests/test_severity_one.py]
 depends_on: [CLI-AUDIT, CLI-FINDINGS, SKILL-SECURE, SECURITY-CLARITY]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # One severity mapping, stated where the two scales meet
@@ -97,4 +97,3 @@ specone uses two severity scales. Code review, `/specone:status` and the stored 
 - 2026-12-23: Created (proposal S5 in `docs/proposals/2026-12-22-standards-followups.md`; owner put it into v0.32 on 2026-12-23).
 - 2026-12-23: Spec review applied: exact docs sentences, line absent on OSV failure, step 5 sentence replaced, mapping counted once in the skill, item lines unchanged.
 - 2026-12-23: Redundancy pass: AC01 column names, word-for-word sentences and link checks moved to an untested docs Constraint; AC02 "not typed twice" (already a Constraint) and the invalid-input/OSV cases cut; AC03 And-line restating SECURITY-CLARITY-AC02 cut.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-severity-one.md.

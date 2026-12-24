@@ -1,14 +1,14 @@
 ---
 id: LEGACY-BASELINE
 title: One-time baseline approval for legacy specs
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/amend.py, plugin/cli/src/specone/owner.py, plugin/cli/src/specone/status.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/state.py, plugin/skills/approve/SKILL.md, docs/cli-json.md, docs/schemas/approve-1.schema.json, docs/schemas/state-1.schema.json]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [LEGACY-SPECS, CLI-APPROVE, SPEC-AMEND, OWNER-COMMANDS, HUMAN-ONLY, CLI-STATE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # One-time baseline approval for legacy specs
@@ -132,4 +132,3 @@ last_reviewed: 2026-12-24
 - 2026-12-23: Spec review applied: AC02 (no ID) folded into AC01; results match `approve-1.schema.json` (approved, approval, state), both schemas gain `approval.baseline`, dry run shows the record, broken state file refused, deprecated spec with no AC, stale baselined spec stays out of `next`.
 - 2026-12-23: Redundancy pass: `--dry-run` cut (AC02, its Requirement, schema field, owner words and Glossary entry); History-line format referred to AMENDED-BY.
 - 2026-12-23: To be amended by AC-HASH-FULL (AC01): the baseline approval records `hash_version: 2`; the "unchanged" check on a second run compares with the approval's hash version. AC01 changes through `specone amend` after the owner approves AC-HASH-FULL.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-legacy-baseline.md.

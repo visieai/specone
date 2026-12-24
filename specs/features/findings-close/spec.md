@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/findings.py, docs/schemas/findings-1.schema.json, docs/cli-json.md]
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, PROOF-INPUTS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-07
 ---
 
 # A finding closes only when its code changed, and says which review closed it
@@ -163,4 +163,3 @@ D0051, item 2).
 - 2026-12-23: Changed by FIX-FIRST-AC01: FINDINGS-CLOSE-AC01 gets an And: an unchanged-file finding closes on a fixed claim confirmed by a full two-lens review at a newer commit.
 - 2026-12-23: FINDINGS-CLOSE-AC04 amended: WAIVE-ONE: findings accept removed; old accepted findings read as waived
 - 2026-12-23: FINDINGS-CLOSE-AC04 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-findings-close.md.

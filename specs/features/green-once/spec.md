@@ -1,14 +1,14 @@
 ---
 id: GREEN-ONCE
 title: One full green run at a commit proves green for every spec
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/shared_proof.py, plugin/cli/src/specone/state.py, plugin/skills/implement/when-stuck.md, plugin/skills/verify/failures.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/guide.md]
 test: make -C ../.. test-spec SPEC=GREEN-ONCE
 tests: [plugin/cli/tests/]
 depends_on: [VERIFY-ONCE, NO-BEHAVIOR-CHANGE, DONE-LEAN, RUN-HASH, RUN-SCOPE, CLI-WORKFLOW]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # One full green run at a commit proves green for every spec
@@ -109,4 +109,3 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count per commit th
 ## History
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-green-once.md.

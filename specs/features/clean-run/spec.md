@@ -1,14 +1,14 @@
 ---
 id: CLEAN-RUN
 title: Verify runs in a clean checkout of HEAD
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/checkout.py, plugin/cli/src/specone/project.py, plugin/cli/src/specone/secrets.py, .specone/config.toml, docs/guide.md, docs/contract.md, docs/cli-json.md, docs/schemas/testrun-1.schema.json, docs/schemas/context-1.schema.json, docs/schemas/handoff-1.schema.json, docs/schemas/state-1.schema.json, docs/schemas/state-list-1.schema.json, docs/schemas/move-1.schema.json]
 test: make -C ../.. test-spec SPEC=CLEAN-RUN
 tests: [plugin/cli/tests/]
 depends_on: [CLI-WORKFLOW, VERIFY-ONCE, GREEN-ONCE, PARALLEL-CHECK, CLI-HARDENING, HARDENING]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # Verify runs in a clean checkout of HEAD
@@ -104,4 +104,3 @@ How measured: CLI tests for AC01 to AC03; in the next batch, count the verify ru
 - 2026-12-23: CLEAN-RUN-AC01 amended: a dependency folder that is itself a link to a folder (common in git worktrees) is linked too; found when the verify round failed in a worktree.
 - 2026-12-23: CLEAN-RUN-AC01 amended: v0.32 final audit: a run with a linked dependency folder records the work tree's `dirty`, so an editable install that loads uncommitted code never counts as clean proof at HEAD.
 - 2026-12-23: CLEAN-RUN-AC01 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-clean-run.md.

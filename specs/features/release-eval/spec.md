@@ -1,14 +1,14 @@
 ---
 id: RELEASE-EVAL
 title: One paid eval run per release on the built dist, compared with the previous release
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [scripts/release_eval.py, scripts/release_check.py, evals/agent/runner.py, Makefile, CONTRIBUTING.md]
 tests: [plugin/cli/tests/, evals/agent/tests/]
 test: make -C ../.. test-spec SPEC=RELEASE-EVAL
 depends_on: [QA-MASS, RELEASE-CHECK, MAKE-RELEASE, INSTALL-ANY-TOOL]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # One paid eval run per release on the built dist, compared with the previous release
@@ -128,4 +128,3 @@ A skill can break while every unit test passes, because only a live agent run sh
 - 2026-12-23: To be amended by GO-FIXTURE (v0.32): RELEASE-EVAL-AC01 (a sixth scenario, `evals/build/13-go-quick-lane.toml`, last) and AC02, AC03, AC05 (a scenario the runner skips reads `skipped`, neither a pass nor a regression); the Constraint "five scenarios" becomes six. AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: Amended by GO-FIXTURE: AC01 runs six scenarios (`evals/build/13-go-quick-lane.toml` last); AC02, AC03 and AC05 add the result `skipped` (0 runs), neither a pass nor a regression; the Constraint and Glossary say six.
 - 2026-12-23: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC05 amended: GO-FIXTURE (v0.32): RELEASE-EVAL-AC01 runs six scenarios with evals/build/13-go-quick-lane.toml last; AC02, AC03 and AC05 add the result skipped (0 runs), neither a pass nor a regression.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-release-eval.md.

@@ -1,13 +1,13 @@
 ---
 id: DIST-SMOKE
 title: The release tries the built package before it publishes it
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [RELEASE-GUARD, SLIM-TAG, INSTALL-ANY-TOOL]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # The release tries the built package before it publishes it
@@ -102,4 +102,3 @@ last_reviewed: 2026-12-24
 - 2026-12-22: DIST-SMOKE-AC01, DIST-SMOKE-AC03 amended: Owner decision 2026-12-22: no make dist-smoke target; --timeout and --ref dropped
 - 2026-12-23: Constraint note: on Windows the launcher runs with `sys.executable`, as `python3` may be missing there (review nit F3). AC text unchanged.
 - 2026-12-23: FINISH-TOUCHES-AC05: the two Windows launcher bullets merged into one that names `sys.executable` (review F3 fixed). AC text unchanged.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-dist-smoke.md.

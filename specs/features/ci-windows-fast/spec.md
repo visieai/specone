@@ -7,7 +7,7 @@ app: cli
 code: [scripts/par_tests.py, .github/workflows/ci.yml]
 tests: [plugin/cli/tests/test_ci_windows_fast.py]
 depends_on: [CI-FAST, TEST-FAST]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # Faster Windows CI: one queue, biggest first, more workers
@@ -64,4 +64,3 @@ The Windows test job takes about 10 minutes (test step 558 s with 4 workers) whi
 - 2026-12-23: Amended by CI-SPEED-AC03: CI-WINDOWS-FAST-AC02: the Windows test step also passes `--shard <n>/2`, on 2 runners. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
 - 2026-12-23: CI-WINDOWS-FAST-AC02 amended by CI-SPEED-AC03: the Windows test step also passes `--shard <n>/2`, on 2 runners.
 - 2026-12-23: CI-WINDOWS-FAST-AC02 amended: CI-SPEED-AC03: the Windows test step also passes --shard <n>/2, on 2 runners
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-windows-fast.md.

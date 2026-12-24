@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [HUMAN-ONLY, HUMAN-NEXT-STEP, SIMPLE-NEXT]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # The owner's steps are slash commands too
@@ -93,4 +93,3 @@ In Claude Code every step is a slash command (`/specone:spec <ID>`) except the o
 - 2026-12-23: OWNER-COMMANDS-AC03 amended: WAIVE-ONE: the waive command takes a reason type
 - 2026-12-23: OWNER-COMMANDS-AC04 amended: WAIVE-ONE: the waive command takes a reason type
 - 2026-12-23: OWNER-COMMANDS-AC01, OWNER-COMMANDS-AC02, OWNER-COMMANDS-AC03, OWNER-COMMANDS-AC04 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-owner-commands.md.

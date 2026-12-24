@@ -1,14 +1,14 @@
 ---
 id: SECURITY-BENCH
 title: Measure how well the security audit finds real issues, on a seeded benchmark app
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [scripts/security_bench.py, evals/security-bench/, evals/seeds/security-bench/, Makefile, docs/security.md, CONTRIBUTING.md, evals/README.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=SECURITY-BENCH
 depends_on: [SKILL-SECURE, CLI-AUDIT, QA-MASS, RELEASE-EVAL]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # Measure how well the security audit finds real issues, on a seeded benchmark app
@@ -132,4 +132,3 @@ specone's security audit has two parts. The `/specone:security` skill sends the 
 ## History
 
 - 2026-12-23: Created (owner: final review must measure the security audit; docs must say it)
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-security-bench.md.

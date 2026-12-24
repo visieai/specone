@@ -1,14 +1,14 @@
 ---
 id: AMENDED-BY
 title: Show which later specs amend each AC
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/spec.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/trace.py, plugin/cli/src/specone/validate.py, docs/spec-format.md, docs/cli-json.md, docs/schemas/context-1.schema.json, docs/schemas/trace-1.schema.json, plugin/cli/ARCHITECTURE.md]
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-CONTEXT, CLI-TRACE, CLI-VALIDATE, REQ-WORDING, SPEC-AMEND]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # Show which later specs amend each AC
@@ -116,4 +116,3 @@ Approved ACs are frozen (D0034). When a later spec changes how an old AC works, 
 
 - 2026-12-23: Created (owner put proposal P2 of docs/proposals/2026-12-23-spec-protection.md into v0.32).
 - 2026-12-23: Redundancy pass: AC05 (docs and schema text test) and its Requirement cut to a Constraint; the schemas are checked by AC02 and AC03; this spec is the one owner of the amend-line form.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-amended-by.md.

@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/trace.py, plugin/cli/src/specone/context.py, plugi
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-CORE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-11
 ---
 
 # Small fixes from the second backend pilot
@@ -57,4 +57,3 @@ yet.
 - 2026-12-11: Done (full lane); change note changes/2026-12-11-friction-fixes.md.
 - 2026-12-23: FRICTION-FIXES-AC02 amended: the reason follows `step`, so text and JSON agree (v0.32 next-step check).
 - 2026-12-23: FRICTION-FIXES-AC02 amended: v0.32 next-step check (2026-12-23): AC follows WAIVE-ONE; owner re-approval
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-friction-fixes.md.

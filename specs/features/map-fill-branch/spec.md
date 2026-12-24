@@ -1,13 +1,13 @@
 ---
 id: MAP-FILL-BRANCH
 title: map --fill uses a spec branch only when it is based on the current base branch
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [CLI-MAP, BRANCH-BASE, STALE-MAIN]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # map --fill uses a spec branch only when it is based on the current base branch
@@ -99,4 +99,3 @@ last_reviewed: 2026-12-24
 - 2026-12-23: METRICS-SINCE (draft) makes an old-branch refusal add one `fill_refused` entry to the spec's `metrics.json` (MAP-FILL-BRANCH-AC01's "every other file is unchanged" then excludes that entry); the AC text here changes only through `specone amend` after METRICS-SINCE is built and approved.
 - 2026-12-23: AC01 amended by METRICS-SINCE (built): an old-branch refusal adds one `fill_refused` entry to the spec's `metrics.json`; every other file is unchanged. Needs the owner's re-approval.
 - 2026-12-23: MAP-FILL-BRANCH-AC01 amended: METRICS-SINCE: AC01 lets the spec's metrics.json gain one fill_refused entry on an old-branch refusal
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-map-fill-branch.md.

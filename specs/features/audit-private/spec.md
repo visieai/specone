@@ -1,13 +1,13 @@
 ---
 id: AUDIT-PRIVATE
 title: Never send possibly private packages to OSV
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [PRIVATE-REGISTRY, CLI-AUDIT, GO-AUDIT, AUDIT-TRANSITIVE, FIX-DEPS-INIT]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # Never send possibly private packages to OSV
@@ -170,4 +170,3 @@ last_reviewed: 2026-12-24
 - 2026-12-23: AUDIT-PRIVATE-AC02 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json`, `bun.lock` and `pylock.toml` join the lockfiles whose recorded source is read.
 - 2026-12-23: AUDIT-PRIVATE-AC02 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
 - 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-audit-private.md.

@@ -1,13 +1,13 @@
 ---
 id: JSON-CONTRACT
 title: Every JSON output matches its schema; two commands keep their exit promises
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [docs/schemas/move-1.schema.json, docs/schemas/state-list-1.schema.json, docs/schemas/findings-scope-1.schema.json, docs/cli-json.md, plugin/cli/src/specone/superpowers.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/findings.py]
 tests: [plugin/cli/tests/test_json_contract.py]
 depends_on: [CLI-CORE, CLI-STATE, CLI-FINDINGS, EARLY-SYNC, CLI-APPROVE, NO-BEHAVIOR-CHANGE, HOST-SUPERPOWERS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # Every JSON output matches its schema; two commands keep their exit promises
@@ -168,4 +168,3 @@ invalid TOML, although it must always exit 0 (HOST-SUPERPOWERS-AC02); and
   makes the code and schemas meet them, so no approved AC text changes.
 - 2026-12-23: Redundancy pass: AC05 no longer names the over-size state file (STATE-SIZE-AC06 owns it) or restates today's readable-state result; AC02 docs And-line moved to an untested Constraint.
 - 2026-12-23: JSON-CONTRACT-AC01 amended: v0.32 final audit: REVIEW-LOOP-AC02 also keeps `review_fix_rounds` out of the `state list` and `state set` records, as the test's `STATE_ONLY` set already says.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-json-contract.md.

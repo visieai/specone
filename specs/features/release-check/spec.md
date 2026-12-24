@@ -1,13 +1,13 @@
 ---
 id: RELEASE-CHECK
 title: One local release check runs the CI checks that can run before the release push
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [QA-MASS, TEST-FAST, MAKE-RELEASE, RELEASE-GUARD]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # One local release check runs the CI checks that can run before the release push
@@ -104,4 +104,3 @@ The release pull request of v0.31.0 failed its first CI run on stale eval data t
 - 2026-12-22: Revised after spec review: output order, Ctrl-C, log folder, dirty-tree timing, CI jobs not covered, owner answers.
 - 2026-12-23: Amended by RELEASE-EVAL-AC05: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02: a sixth part `release-eval` reads the release's eval table and runs last, after `releases-stale`. AC text unchanged.
 - 2026-12-23: RELEASE-CHECK-AC01, RELEASE-CHECK-AC02 amended: AC01, AC02: audit 2026-12-23 (owner decision): a changelog part fails when a spec added since the previous tag and past implementing is not named in CHANGELOG [Unreleased] (or the current version's section); the summary lists it before release-eval.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-release-check.md.

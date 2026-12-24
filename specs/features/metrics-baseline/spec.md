@@ -7,7 +7,7 @@ app: cli
 code: [docs/cli-json.md, docs/schemas/metrics-1.schema.json, docs/schemas/metrics-summary-1.schema.json, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/skills/spec/SKILL.md, specs/features/cli-metrics/spec.md]
 tests: []
 depends_on: [CLI-METRICS, CLI-STATE, CLI-FINDINGS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-12
 ---
 
 # Measure every build the same way
@@ -154,4 +154,3 @@ on single runs.
 - 2026-12-23: METRICS-BASELINE-AC03 amended: METRICS-SINCE: AC03 gains the since field and the --since text line
 - 2026-12-23: METRICS-BASELINE-AC02 amended: WAIVE-ONE: accepted is no longer a status; waivers counted by type
 - 2026-12-23: METRICS-BASELINE-AC02 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-metrics-baseline.md.

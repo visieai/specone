@@ -7,7 +7,7 @@ app: action
 code: [review/action.yml, review/src/specone_review/github.py, review/src/specone_review/run.py, review/src/specone_review/publish.py, review/src/specone_review/prompts.py, review/src/specone_review/llm.py, review/src/specone_review/budget.py, review/src/specone_review/store.py, review/src/specone_review/workspace.py, review/src/specone_review/gitcmd.py, review/README.md, review/ARCHITECTURE.md, review/src/specone_review/errors.py, review/src/specone_review/summary.py]
 tests: [review/tests/test_review_harden.py]
 depends_on: [FORK-SECURITY, ACTION-IO, FINDINGS-STORE, REVIEW-INCREMENTAL, COST-NOISE, PARTIAL-RUNS, REVIEW-PUBLISH]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # Review Action with a safe install, retries and cheaper prompts
@@ -223,4 +223,3 @@ D0056 item 5 decides the cost and store items; the rest are bugs.
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-review-harden.md.
 - 2026-12-23: SECRET-LIST (draft) extends the secret list (token files, `.ssh/`, `.aws/` and `secrets/` folders, path rules), allows `.env.example`, `.env.sample` and `.env.template`, and adds `[secrets] files` in `.specone/config.toml`; the AC text here changes only through `specone amend` and the owner's approval once SECRET-LIST is approved.
 - 2026-12-23: REVIEW-HARDEN-AC08 amended: SECRET-LIST (owner scope 2026-12-23): AC08 covers path and folder rules and [secrets] files adding entries from base and head
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-review-harden.md.

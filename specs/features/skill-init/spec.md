@@ -1,13 +1,13 @@
 ---
 id: SKILL-INIT
 title: /specone:init: set up and learn the project from its code
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/skills/init/, plugin/agents/knowledge-curator.md]
 tests: [evals/init/]
 depends_on: [PLUGIN-BASE, CLI-INIT]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-11-30
 ---
 
 # /specone:init: set up and learn the project from its code
@@ -101,4 +101,3 @@ last_reviewed: 2026-12-24
 - 2026-12-22: Changed by CLEAR-QUESTIONS (owner decision 2026-12-22): AC01 and AC05 state a missing test command and write it at once (CLEAR-QUESTIONS-AC04); a `no` asks for another.
 - 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES: a human-only next step (approve, developer review, waive) is shown and never offered, as the skill's Finish section and SKILL-FIX already say (HUMAN-ONLY).
 - 2026-12-23: SKILL-INIT-AC03 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-init.md.

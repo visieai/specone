@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/findings.py, plugin/skills/review/SKILL.md, docs/s
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, FINDINGS-CLOSE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-09
 ---
 
 # A review can re-report a known finding under its ID
@@ -72,4 +72,3 @@ stored finding it is re-reporting.
 - 2026-12-23: Amended by FIX-FIRST-AC01: FINDING-SAME-AS-AC01: `same_as` with `"fixed": true` records a fixed claim instead of a re-report. Applies only through `specone amend` after the owner approves FIX-FIRST. AC text unchanged.
 - 2026-12-23: Changed by FIX-FIRST-AC01: FINDING-SAME-AS-AC01 gets an And: `same_as` with `"fixed": true` records a fixed claim instead of a re-report.
 - 2026-12-23: FINDING-SAME-AS-AC01 amended: FIX-FIRST (approved): a reviewer's evidenced fixed claim, confirmed by a full two-lens review at a newer commit, closes an unchanged-file finding; findings store seen_commit and fix_claim; same_as with "fixed": true records a claim.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-finding-same-as.md.

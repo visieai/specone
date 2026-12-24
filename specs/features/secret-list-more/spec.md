@@ -1,14 +1,14 @@
 ---
 id: SECRET-LIST-MORE
 title: More token files on the secret list
-status: active
+status: draft
 owner: akmamun
 app: [cli, action]
 code: [plugin/cli/src/specone/secrets.py, review/src/specone_review/secrets.py]
 test: make -C ../.. test-spec SPEC=SECRET-LIST-MORE
 tests: [plugin/cli/tests/, review/tests/]
 depends_on: [SECRET-LIST, CLI-PROJECT, PLUGIN-BASE, SKILL-TRIM]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # More token files on the secret list
@@ -88,4 +88,3 @@ SECRET-LIST grows specone's secret list to 27 patterns. It left out a few token 
 - 2026-12-23: Redundancy pass: three ACs merged into one; the hook, diff, deny-rule, skills and docs checks are SECRET-LIST's and are not restated; `docs/security.md` `.yarnrc` line cut.
 - 2026-12-23: Review F1: Constraints name the move of the implement and spec skills' "Without subagents or hooks" sections into part files (to keep the SKILL-TRIM limit). AC text unchanged.
 - 2026-12-23: Front matter `test` changed from `make check` (no Makefile in the app folder) to `make -C ../.. test-spec SPEC=SECRET-LIST-MORE` (v0.32 final audit); needs the owner's re-approval. AC text unchanged.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-secret-list-more.md.

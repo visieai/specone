@@ -1,13 +1,13 @@
 ---
 id: CLI-AUDIT
 title: specone audit: dependency vulnerabilities and the security report
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/audit.py]
 tests: [plugin/cli/tests/test_audit.py]
 depends_on: [CLI-STACK, CLI-FINDINGS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-11-30
 ---
 
 # specone audit: dependency vulnerabilities and the security report
@@ -83,4 +83,3 @@ last_reviewed: 2026-12-24
 - 2026-12-23: CLI-AUDIT-AC02 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; a stored waiver shows the advisory as waived in the report without an input waiver.
 - 2026-12-23: To be amended by WAIVER-HUMAN (draft): CLI-AUDIT-AC02's report run no longer stores advisory waivers; the owner stores them with `specone audit waive`. AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: CLI-AUDIT-AC02 amended: WAIVER-HUMAN: the report run no longer stores advisory waivers; the owner stores them with specone audit waive (AC02)
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-audit.md.

@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/stack/python.py, plugin/cli/src/specone/stack/lock
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_fix_deps_init.py]
 depends_on: [AUDIT-TRANSITIVE, CLI-AUDIT, CLI-INIT, CLI-VALIDATE, CLI-STACK]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-21
 ---
 
 # Dependency audit, init and validate fixes from the v0.30.0 audit
@@ -160,4 +160,3 @@ apps, and `reports/` in `.specone/.gitignore`.
 - 2026-12-21: AC02's rule (never sent to OSV) widened by PRIVATE-REGISTRY: entries from a private registry host and `GOPRIVATE` modules are not sent either, with the reason `private registry`; git, path, file and URL entries keep `not a registry entry`. AC text unchanged.
 - 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC01 (`-r` includes are read or named in a warning). AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: FIX-DEPS-INIT-AC01 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-fix-deps-init.md.

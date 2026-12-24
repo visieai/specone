@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [CLI-AUDIT, SECURE-VIA-SPEC, SCHEDULED-AUDIT]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # Security results end with how to fix them
@@ -67,4 +67,3 @@ A security review or a dependency audit lists problems but does not say how to f
 - 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC03 (the fix commands count toward the 60,000-character cap). AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: SECURITY-NEXT-AC03 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
 - 2026-12-23: SECURITY-NEXT-AC02 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; `next` counts only advisories with no stored waiver.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-security-next.md.

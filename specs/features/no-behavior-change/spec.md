@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/state.py, plugin/cli/src/specone/workflow.py, plugin/skills/implement/SKILL.md, plugin/skills/verify/SKILL.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/schemas/state-1.schema.json, docs/schemas/move-1.schema.json, docs/cli-json.md]
 tests: [plugin/cli/tests/]
 depends_on: [CLI-STATE, CLI-WORKFLOW, CLI-APPROVE, SKILL-IMPLEMENT, SKILL-VERIFY, SKILL-REVIEW]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-07
 ---
 
 # A fix with no behavior change waives only the red/green guard
@@ -142,4 +142,3 @@ item 4).
   in the code list; glossary.
 - 2026-12-12: Changed by RUN-HASH (owner-approved): the passing green run must use the configured test command, matched by `command_sha256` (masked text only for runs recorded before it).
 - 2026-12-23: NO-BEHAVIOR-CHANGE-AC03 amended: Owner decision 2026-12-23 (audit): AC03 - a spec-scoped green run (scope spec or the resolved test_spec) satisfies --no-behavior-change, as the red/green guard counts it; the refusal names the testrun command the skills use.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-no-behavior-change.md.

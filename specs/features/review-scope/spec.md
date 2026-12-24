@@ -1,14 +1,14 @@
 ---
 id: REVIEW-SCOPE
 title: Review diff holds only the spec's own files
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/trace.py, docs/schemas/findings-scope-1.schema.json, docs/cli-json.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/]
 test: make -C ../.. test-spec SPEC=REVIEW-SCOPE
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, SKILL-REVIEW, REVIEW-REUSE, REVIEW-BASE, PROOF-INPUTS, HARDENING, FINDINGS-CLOSE, FULL-DIFF]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # Review diff holds only the spec's own files
@@ -89,4 +89,3 @@ Each review reads a diff that `specone findings scope` writes: every file change
 ## History
 
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-review-scope.md.

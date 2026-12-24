@@ -1,14 +1,14 @@
 ---
 id: STATE-SIZE
 title: State and metrics files stay readable
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/cli.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/knowledge.py, plugin/cli/src/specone/project.py, docs/cli-json.md]
 test: make -C ../.. test-spec SPEC=STATE-SIZE
 tests: [plugin/cli/tests/]
 depends_on: [CLI-CORE, CLI-WORKFLOW, CLI-METRICS, CLI-KNOWLEDGE, VERIFY-ONCE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # State and metrics files stay readable
@@ -136,4 +136,3 @@ specone reads a spec's `state.json` and `metrics.json` only up to 1,000,000 byte
 - 2026-12-23: STATE-SIZE-AC04 amended: AC04: trimming keeps the newest failed run per command, cwd and commit (owner decision 2026-12-23, review F1)
 - 2026-12-23: STATE-SIZE-AC04 amended: Owner decision 2026-12-23 (audit): AC04 - per-commit failed-run spoilers are kept only for the newest 50 distinct commits, so state.json stays bounded with many commits.
 - 2026-12-23: Front matter `test` changed from `make check` (no Makefile in the app folder) to `make -C ../.. test-spec SPEC=STATE-SIZE` (v0.32 final audit); needs the owner's re-approval. AC text unchanged.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-state-size.md.

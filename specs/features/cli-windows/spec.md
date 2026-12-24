@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/secrets.py, .github/workflows/ci.yml, .gitattributes, docs/install.md, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/templates/launcher.tmpl]
 tests: [plugin/cli/tests/, review/tests/]
 depends_on: [INSTALL-ANY-TOOL, CLI-CORE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-07
 ---
 
 # specone runs and is tested on Windows and macOS
@@ -129,4 +129,3 @@ It ends the Windows waiver (D0041).
 - 2026-12-23: Amended by CI-SPEED-AC01/AC02: CLI-WINDOWS-AC03: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
 - 2026-12-23: CLI-WINDOWS-AC03 amended by CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped.
 - 2026-12-23: CLI-WINDOWS-AC03 amended: CI-SPEED-AC01/AC02: the macOS and Windows tests run in the merge queue; a pull request reports their checks with the steps skipped
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-windows.md.

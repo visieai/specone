@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/knowledge.py]
 tests: [plugin/cli/tests/test_knowledge.py]
 depends_on: [CLI-STATE, CLI-VALIDATE, CLI-CONTEXT, CLI-INIT]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-18
 ---
 
 # Knowledge: real sources, the knowledge step and patterns
@@ -84,4 +84,3 @@ Agents must not invent facts, and the same problem must get the same solution (o
 - 2026-12-18: Done (full lane). See changes/2026-12-18-cli-knowledge.md.
 - 2026-12-23: STATE-SIZE (draft) adds a 10,000-character limit to AC02's texts; the AC text here changes only through `specone amend` and the owner's approval once STATE-SIZE is approved.
 - 2026-12-23: CLI-KNOWLEDGE-AC02 amended: STATE-SIZE: text and title limits, run trimming, size refusal
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-knowledge.md.

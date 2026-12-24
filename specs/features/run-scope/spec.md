@@ -1,14 +1,14 @@
 ---
 id: RUN-SCOPE
 title: Red and green run only the spec's own tests
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/trace.py, plugin/cli/src/specone/project.py, docs/guide.md, docs/contract.md, .specone/config.toml, scripts/test_spec.py, docs/cli-json.md, docs/schemas/testrun-1.schema.json, docs/schemas/context-1.schema.json, docs/schemas/handoff-1.schema.json, docs/schemas/state-1.schema.json, docs/schemas/state-list-1.schema.json, docs/schemas/move-1.schema.json, plugin/skills/implement/SKILL.md, plugin/skills/implement/when-stuck.md, plugin/skills/fix/SKILL.md]
 test: make -C ../.. test-spec SPEC=RUN-SCOPE
 tests: [plugin/cli/tests/]
 depends_on: [CLI-WORKFLOW, RUN-HASH, VERIFY-CHECK, VERIFY-ONCE, FLOW-TRIM, TEST-FAST]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # Red and green run only the spec's own tests
@@ -109,4 +109,3 @@ Every spec records a failing red run and a passing green run before review. Toda
 - 2026-12-23: AC05 added (owner decision 2026-12-23): an app may set `test_spec`, a spec-scoped red and green command with `{id}`; its runs count by hash, also runs recorded before this change. Constraints line on setting `test: make test-spec` per spec removed.
 - 2026-12-23: RUN-SCOPE-AC05 amended: AC05 added (owner decision 2026-12-23): app test_spec setting for spec-scoped red and green; runs of it count by hash
 - 2026-12-23: Constraints line on `--no-behavior-change` changed (owner decision 2026-12-23, audit): a spec-scoped green run satisfies it, as NO-BEHAVIOR-CHANGE-AC03 now says.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-run-scope.md.

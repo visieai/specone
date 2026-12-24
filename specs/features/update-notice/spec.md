@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [CLI-CONTEXT, COMMAND-CONSISTENCY]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # specone tells the user when a newer release is out
@@ -78,4 +78,3 @@ Users stay on an old specone because nothing tells them a new release exists. `s
 - 2026-12-22: Done (full lane); change note changes/2026-12-22-update-notice.md.
 - 2026-12-23: UPDATE-NOTICE-AC03 amended: help no longer shows the notice, since it lists commands only (WAIVE-ONE-AC06).
 - 2026-12-23: UPDATE-NOTICE-AC03 amended: v0.32 next-step check (2026-12-23): AC follows WAIVE-ONE; owner re-approval
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-update-notice.md.

@@ -1,14 +1,14 @@
 ---
 id: GO-FIXTURE
 title: Go end to end: a Go fixture in the matrix and one live Go scenario
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [evals/mass/fixtures/go-module/, evals/mass/fixtures/go-workspace/, evals/mass/fixtures/README.md, evals/build/13-go-quick-lane.toml, evals/seeds/go-greet-shout-spec/, evals/README.md, scripts/release_eval.py, README.md, CONTRIBUTING.md]
 tests: [evals/mass/tests/test_go_fixture.py, plugin/cli/tests/test_release_eval.py, plugin/cli/tests/test_go_fixture_docs.py]
 test: make -C ../.. test-spec SPEC=GO-FIXTURE && cd ../.. && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -q evals.mass.tests.test_go_fixture
 depends_on: [QA-MASS, GO-STACK, GO-AUDIT, AUDIT-GO-STDLIB, RUN-SCOPE, RELEASE-EVAL]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # Go end to end: a Go fixture in the matrix and one live Go scenario
@@ -114,4 +114,3 @@ specone detects Go apps (GO-STACK) and audits Go modules (GO-AUDIT, AUDIT-GO-STD
 - 2026-12-23: Owner: installs Go 1.22+ locally (`brew install go`); until then the local Go row is skipped, CI runs it.
 - 2026-12-23: AC02: the required modules are named in `stack-deps.md`, which `stack.md` links (the code's split). AC03: the stored fixture test names no AC; the test gives the copy's test the GREET AC name, so the repository's validate stays clean. Front matter `test:` also runs `evals/mass/tests/test_go_fixture.py`.
 - 2026-12-23: GO-FIXTURE-AC02, GO-FIXTURE-AC03 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-go-fixture.md.

@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/stack/, docs/cli-
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-AUDIT, GO-STACK]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-12
 ---
 
 # specone audit checks Go modules
@@ -56,4 +56,3 @@ against OSV. Go modules are skipped, so a Go project gets no dependency check.
 - 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC01 (a Go module `upgrade_to` keeps its `v`). AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: AUDIT-GO-STDLIB adds a standard-library check from the go.mod `go`/`toolchain` line; the checked modules stay the `require` lines (Constraints). AC text unchanged.
 - 2026-12-23: GO-AUDIT-AC01 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-go-audit.md.

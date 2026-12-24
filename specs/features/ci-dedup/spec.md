@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [CI-FAST, CI-HYGIENE, TEST-FAST]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-22
 ---
 
 # CI runs each check once; clone tests build their fixture once
@@ -63,4 +63,3 @@ The `check` job runs lint, typecheck and coverage one after another, and lint an
 - 2026-12-23: Amended by CI-SPEED-AC01: CI-DEDUP-AC02: `mass` has no `needs`; its steps skip on every pull request and run on any other event. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
 - 2026-12-23: CI-DEDUP-AC02 amended by CI-SPEED-AC01: `mass` has no `needs`; its steps skip on every pull request and run on any other event.
 - 2026-12-23: CI-DEDUP-AC02 amended: CI-SPEED-AC01: mass has no needs; its steps skip on every pull request and run on any other event
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-dedup.md.

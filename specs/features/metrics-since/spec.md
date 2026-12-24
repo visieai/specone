@@ -1,13 +1,13 @@
 ---
 id: METRICS-SINCE
 title: "Batch outcome report: metrics summary --since <ref>"
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/map.py, docs/cli-json.md, docs/schemas/metrics-1.schema.json, docs/schemas/metrics-summary-1.schema.json]
 tests: [plugin/cli/tests/test_metrics_since.py]
 depends_on: [CLI-METRICS, METRICS-BASELINE, MAP-FILL-BRANCH, CLI-STATE, CLI-FINDINGS, STATE-SIZE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 test: make -C ../.. test-spec SPEC=METRICS-SINCE
 ---
 
@@ -191,4 +191,3 @@ release-please all take the range from a tag to the current commit.
 
 - 2026-12-23: Created (v0.32, proposal H2 in `docs/proposals/2026-12-22-harness-measure.md` and S4 in `docs/proposals/2026-12-22-standards-followups.md`; owner moved every open proposal into v0.32 on 2026-12-23).
 - 2026-12-23: Spec review applied: STATE-SIZE in depends_on, fill refusals counted over `since.specs`, a non-object `findings.by_severity` is unreadable, a busy metrics lock, ref paths from the repository top.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-metrics-since.md.

@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/command.py, plugin/cli/src/specone/approve.py, plugin/skills/spec/review-and-approval.md, plugin/skills/fix/SKILL.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md]
 tests: [plugin/cli/tests/]
 depends_on: [SECRET-GUARD, CLI-APPROVE, CLI-FINDINGS, SKILL-SPEC-REVIEW, SKILL-FIX, SKILL-REVIEW, NO-BEHAVIOR-CHANGE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-07
 ---
 
 # Only the owner approves, waives, accepts or forces
@@ -208,4 +208,3 @@ for forced moves (decision D0051, item 5).
 - 2026-12-23: HUMAN-ONLY-AC05 amended: v0.32 consistency pass (2026-12-23): AC text matches WAIVE-ONE and today's skills; owner re-approval
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit: the refusal names the owner's slash command (OWNER-COMMANDS-AC04), or a terminal run for `--force` and a `gh` approval, not `! <command>`; AC text now matches the guard and its tests.
 - 2026-12-23: HUMAN-ONLY-AC01 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-human-only.md.

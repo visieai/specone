@@ -1,13 +1,13 @@
 ---
 id: BACKUP-LIGHT
 title: A lighter --replace-skills backup with the same safety
-status: active
+status: draft
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/tools.py]
 tests: []
 depends_on: [INIT-CONFLICT-HELP, SKILL-CLEANUP, SKILL-UPGRADE]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-23
 ---
 
 # A lighter --replace-skills backup with the same safety
@@ -98,4 +98,3 @@ last_reviewed: 2026-12-24
 - 2026-12-23: Created (v0.32, proposal S6 in `docs/proposals/2026-12-22-standards-followups.md`; owner put it into v0.32 on 2026-12-23).
 - 2026-12-23: Spec review applied: AC01 names the ACs it keeps, cleanup after an undone move, test count in Expected outcome.
 - 2026-12-23: Redundancy pass: AC01 no longer restates INIT-CONFLICT-HELP and SKILL-CLEANUP results (their tests stay the proof); the double-failure And-line and the unchanged delete re-check And-line cut.
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-backup-light.md.

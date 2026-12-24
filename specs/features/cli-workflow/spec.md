@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/status.py]
 tests: [plugin/cli/tests/test_workflow.py]
 depends_on: [CLI-STATE, CLI-APPROVE, CLI-TRACE, CLI-FINDINGS]
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-02
 ---
 
 # Workflow commands: new, lane, testrun, guards, status
@@ -155,4 +155,3 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-23: To be amended by CLEAN-RUN (CLEAN-RUN-AC01): with an app's `clean_run`, CLI-WORKFLOW-AC04's verify runs run in a clean checkout of HEAD and the record may have `checkout`. Applies only through `specone amend` after the owner approves CLEAN-RUN; AC text unchanged now.
 - 2026-12-23: Amended by CLEAN-RUN (CLEAN-RUN-AC01): AC04's command runs in a clean checkout of HEAD for a verify run (and a green run with `--skip-proven`) of an app with `clean_run = true`, and the run then has `checkout: "clean"` (owner approval of CLEAN-RUN, D0034).
 - 2026-12-23: CLI-WORKFLOW-AC04 amended: CLEAN-RUN: verify runs of an app with clean_run run in a clean checkout of HEAD (CLEAN-RUN-AC01)
-- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-workflow.md.
