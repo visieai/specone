@@ -237,5 +237,13 @@
     "WAIVE-ONE-AC06": "ec1fa3ad5c7979bec5e3f7281303fcf0106b5bd2a15f2b5ab8144f9bb9cb698c",
     "WAIVE-ONE-AC07": "f6ab02d948777e7ded2abd55a70b13932a64bb00be8cf8cc11764d4a2b5fce47"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:16:18Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 12
+  }
 }

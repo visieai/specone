@@ -1,14 +1,14 @@
 ---
 id: WAIVE-ONE
 title: One waive command with a reason type; help lists commands only
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/owner.py, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/cli.py, plugin/skills/waive/SKILL.md, plugin/skills/help/SKILL.md, plugin/skills/done/SKILL.md, plugin/skills/spec/SKILL.md, plugin/skills/fix/SKILL.md, plugin/skills/review/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/schemas/findings-1.schema.json, docs/schemas/metrics-1.schema.json, docs/cli-json.md, README.md, docs/guide.md]
 test: make -C ../.. test-spec SPEC=WAIVE-ONE
 tests: [plugin/cli/tests/test_waive_one.py]
 depends_on: [OWNER-COMMANDS, WAIVER-HUMAN, HUMAN-ONLY, HUMAN-COMMANDS, CLI-FINDINGS, SKILL-HELP, GUARD-GAPS, METRICS-BASELINE, PR-TEXT-FROM-METRICS]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # One waive command with a reason type; help lists commands only
@@ -239,3 +239,4 @@ lists the commands; the one next step is shown by `/specone:status`.
   shared next-step block.
 - 2026-12-23: WAIVE-ONE-AC02 amended: old waivers without a type count as `untyped` (owner, review F2).
 - 2026-12-23: WAIVE-ONE-AC02 amended: review and build findings (2026-12-23): AC wording follows the owner decisions; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-waive-one.md.
