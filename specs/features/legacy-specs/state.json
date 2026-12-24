@@ -621,12 +621,12 @@
     "at": "2026-12-23T10:33:52Z"
   },
   "knowledge": {
-    "at": "2026-12-18T11:31:24Z",
+    "at": "2026-12-24T01:17:48Z",
     "by": "specone",
-    "summary": "architecture.md: legacy spec entry updated for specs that lost state.json\npatterns/legacy-specs.md: how a lost-state spec is told apart from a legacy spec",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 17
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 25
   },
   "previous_ac_hashes": {
     "LEGACY-SPECS-AC01": "f5ea91348df22b7d1bb40fbff5820b6a5cb4760afc512b63fceabb20727651af",
