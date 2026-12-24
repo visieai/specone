@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "SIMPLE-NEXT",
         "last_review": {
-          "commit": "db224462077f080bba06b4621883426cd483bfa0",
+          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
           "spec_sha256": "121bbd03e6149d51b9115f861675a0899d8a0b7b1b0acc6304b69a88ff3602a8",
           "ac_sha256": "5f99d5ae7192e0e5e09bf7bad55a64d11980ee7c4198f2938fbdf9539da91ac8",
-          "at": "2026-12-23T18:16:07Z",
+          "at": "2026-12-24T01:43:19Z",
           "lenses": {
-            "spec-compliance": "db224462077f080bba06b4621883426cd483bfa0",
-            "security": "db224462077f080bba06b4621883426cd483bfa0"
+            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
           },
           "base_from": "last_review",
           "dirty_lenses": [
