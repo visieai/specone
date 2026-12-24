@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "CI-FAST",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T12:05:06Z",
+    "hash": "0e391297e42fe350e73b7727cbc6d3e2813950ff060e692e324d3e319cf88798",
+    "ac_hashes": {
+      "CI-FAST-AC01": "47419035f8bef61400100273eec3dfbeec001d8c09e73baa1d6785b636da2cf6",
+      "CI-FAST-AC02": "3a1ac8d95b849df8763be0cc1979f8dc66109055de09efb340b2b78f44ccd9f9",
+      "CI-FAST-AC03": "79f3a8c779b721dcdf8f6e8bc83fe02167187e6af1c9f0831fbd2caafab26e8f"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -160,6 +179,15 @@
       "at": "2026-12-24T11:58:29Z",
       "by": "specone",
       "note": "GUARD-WINDOWS-AC03 adds a manual workflow_dispatch trigger so the Windows and macOS tests can run on a branch before the merge queue (owner: all fixes in v0.32)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T12:05:06Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

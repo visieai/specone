@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "INIT-AGENTS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T12:05:04Z",
+    "hash": "41027e5b56f6f6da902b113f6f6e8ce261d13bb365ef98a64d3e576044e29c57",
+    "ac_hashes": {
+      "INIT-AGENTS-AC01": "354719297de71579dadec01c49271c7f4aedd9531730a85676476b6aacfee50c",
+      "INIT-AGENTS-AC02": "aaa0237c0f8b3fdc287588a8ff994dd4fe6b5bc8e815d8deff266343f773406c",
+      "INIT-AGENTS-AC03": "e6fc82170303868f997a5e7b66b67205b5f61ead630f70fa502e8d23aa352ef3"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -199,6 +218,15 @@
       "at": "2026-12-24T11:52:27Z",
       "by": "specone",
       "note": "fix: a failed flush may skip the cut-back; AC03 unchanged, ready for review",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T12:05:04Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }

@@ -1,9 +1,31 @@
 {
   "schema_version": 1,
   "id": "CLEAR-QUESTIONS",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T12:05:03Z",
+    "hash": "c6dd2fa5c8682ddef14482209b07ccde2181dc3fca044be06ebec62e82785b99",
+    "ac_hashes": {
+      "CLEAR-QUESTIONS-AC01": "ceabe482b72dd495159a5277a5a0aef412b34ee9fc5d6e95d14a29e610e21bfb",
+      "CLEAR-QUESTIONS-AC02": "83c70794ddd8d611cd7a4a900cfa5480145e498cf0d9c24bb853c4a58087f611",
+      "CLEAR-QUESTIONS-AC03": "7ce92b7b410d20efb0b7341ca344ee9c8c9eb0476106582614be3e4f27590816",
+      "CLEAR-QUESTIONS-AC04": "1c7aa0e110d24d672f6be97ceba5c95113842e5b7dc2176675348c8b45e63ebf",
+      "CLEAR-QUESTIONS-AC05": "b0c2f0c670d2d516bad456cdac14715aec4f9b47c68dff07b16fedd638825959",
+      "CLEAR-QUESTIONS-AC06": "9e445388ca0b10c800187df2b241fcdfa64c3659afa7eeef47ea0a396afe198f"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -697,6 +719,15 @@
       "at": "2026-12-24T11:52:19Z",
       "by": "specone",
       "note": "fix: open questions had no recommended answer (release eval init/01-confirm-stack questions check); owner rule: always a recommended answer (new AC06)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T12:05:03Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
