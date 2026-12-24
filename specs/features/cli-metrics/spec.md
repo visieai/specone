@@ -1,13 +1,13 @@
 ---
 id: CLI-METRICS
 title: Metrics: add entries and record a summary
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/metrics.py]
 tests: [plugin/cli/tests/test_metrics.py]
 depends_on: [CLI-STATE, CLI-FINDINGS, CLI-TRACE, CLI-APPROVE]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-24
 ---
 
 # Metrics: add entries and record a summary
@@ -79,3 +79,4 @@ specone counts a few things per spec so the team can see how well the process wo
 - 2026-12-23: CLI-METRICS-AC01 amended by STATE-SIZE-AC01 and STATE-SIZE-AC06 (text limit, size refusal); `specone amend` cannot run on this spec (no state file), so the owner re-approves it with STATE-SIZE.
 - 2026-12-23: CLI-METRICS-AC01 amended: FINISH-TOUCHES: `--tokens` and `--agents` above 10^15 exit 2, as the code does (METRICS-BASELINE added `--agents`).
 - 2026-12-23: CLI-METRICS-AC01 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-metrics.md.
