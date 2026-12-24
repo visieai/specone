@@ -93,7 +93,7 @@ class SlashFormTest(unittest.TestCase):
 
         with (
             mock.patch.object(guard, "WINDOWS", True),
-            mock.patch.object(guard.os.path, "realpath", side_effect=win_real),
+            mock.patch.object(os.path, "realpath", side_effect=win_real),
         ):
             found = guard.setting_write("Bash", {"command": "rm -rf .speco?e"}, "C:\\proj", rules())
             self.assertTrue(found)
