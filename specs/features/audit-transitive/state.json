@@ -1054,12 +1054,12 @@
     "at": "2026-12-23T09:23:43Z"
   },
   "knowledge": {
-    "at": "2026-12-20T07:10:13Z",
+    "at": "2026-12-24T01:12:38Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "patterns/audit-transitive.md already covers the Go graph run; the shared deadline is in the _go_graph docstring",
-    "move_index": 48
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 55
   },
   "previous_ac_hashes": {
     "AUDIT-TRANSITIVE-AC01": "3220eb0f458e69f8dd5f0585b596e387801bebba514e00f2daa598588f9a077d",
