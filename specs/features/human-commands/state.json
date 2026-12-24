@@ -268,12 +268,12 @@
     "at": "2026-12-23T17:15:50Z"
   },
   "knowledge": {
-    "at": "2026-12-21T01:22:46Z",
+    "at": "2026-12-24T01:17:27Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "Reuses the existing git_identity fallback from approve and the existing next/launcher rules; no new reusable pattern or domain fact.",
-    "move_index": 7
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   },
   "previous_ac_hashes": {
     "HUMAN-COMMANDS-AC01": "1449b4dc6c3f6fab9f6db2bfc7533c8b09651b912d2bb5cf4fcc92e8e6542819",
