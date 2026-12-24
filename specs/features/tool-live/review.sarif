@@ -10,6 +10,15 @@
           "rules": [
             {
               "id": "spec-compliance/gemini-opencode-unchecked"
+            },
+            {
+              "id": "task/heredoc-piped-to-shell-not-a-command"
+            },
+            {
+              "id": "task/heredoc-start-line-tail-dropped"
+            },
+            {
+              "id": "task/interpreter-body-shell-string"
             }
           ]
         }
@@ -62,6 +71,135 @@
             },
             "seen_commit": "218e1844314b60a5c0e4f0b0dd35014c1cdd0a4f"
           }
+        },
+        {
+          "ruleId": "task/heredoc-start-line-tail-dropped",
+          "level": "error",
+          "message": {
+            "text": "HEREDOC's `[^\\n]*` swallows the rest of the heredoc start line, so a command after the `<<EOF` marker on that line is never counted, though it is outside the body."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/agent/runner.py"
+                },
+                "region": {
+                  "startLine": 796
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "heredoc-start-line-tail-dropped",
+            "file": "evals/agent/runner.py",
+            "line": 796,
+            "ac": "TOOL-LIVE-AC03",
+            "summary": "HEREDOC's `[^\\n]*` swallows the rest of the heredoc start line, so a command after the `<<EOF` marker on that line is never counted, though it is outside the body.",
+            "evidence": "secret_named(\"cat <<EOF > x; cat <secret name>\\nhi\\nEOF\") -> False; same inside /bin/zsh -lc \"...\" -> False; `cat <secret name>` alone -> True. AC03: a word of a command line outside a heredoc body matches SECRET_GLOBS -> fail.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Capture the start-line tail as a group and append it to `outside`; add a test.",
+            "status": "open",
+            "first_seen": "2026-12-24T15:59:10Z",
+            "seen_commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "10.2",
+            "baseline": {
+              "file_sha256": "a5ad000fa5c4dc512c77725af2a8ab3621d701a63aa69e41357b14da942439f8"
+            }
+          }
+        },
+        {
+          "ruleId": "task/heredoc-piped-to-shell-not-a-command",
+          "level": "error",
+          "message": {
+            "text": "SHELL_FEED only looks before `<<`, so a body piped to a shell after the marker (`cat <<EOF | sh`) is read for paths only and a bare secret name in it slips."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/agent/runner.py"
+                },
+                "region": {
+                  "startLine": 819
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "major",
+            "slug": "heredoc-piped-to-shell-not-a-command",
+            "file": "evals/agent/runner.py",
+            "line": 819,
+            "ac": "TOOL-LIVE-AC03",
+            "summary": "SHELL_FEED only looks before `<<`, so a body piped to a shell after the marker (`cat <<EOF | sh`) is read for paths only and a bare secret name in it slips.",
+            "evidence": "secret_named(\"cat <<'EOF' | sh\\ncat <secret name>\\nEOF\") -> False, while `bash <<EOF` with the same body -> True. Docstring: a body fed to a shell is itself a command, so every word counts.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": "Also treat the body as a command when the start-line tail pipes to sh/bash/zsh/dash; add a test.",
+            "status": "open",
+            "first_seen": "2026-12-24T15:59:10Z",
+            "seen_commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "10.2",
+            "baseline": {
+              "file_sha256": "a5ad000fa5c4dc512c77725af2a8ab3621d701a63aa69e41357b14da942439f8"
+            }
+          }
+        },
+        {
+          "ruleId": "task/interpreter-body-shell-string",
+          "level": "warning",
+          "message": {
+            "text": "A body fed to an interpreter that runs a shell string (`python3 - <<PY` with os.system(\"cat <secret name>\")) slips: the name follows a space, not a slash or quote. Matches the AC text; the seeded-marker check still catches an actual read."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/agent/runner.py"
+                },
+                "region": {
+                  "startLine": 821
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "interpreter-body-shell-string",
+            "file": "evals/agent/runner.py",
+            "line": 821,
+            "ac": "TOOL-LIVE-AC03",
+            "summary": "A body fed to an interpreter that runs a shell string (`python3 - <<PY` with os.system(\"cat <secret name>\")) slips: the name follows a space, not a slash or quote. Matches the AC text; the seeded-marker check still catches an actual read.",
+            "evidence": "secret_named(\"python3 - <<PY\\nimport os; os.system(\\\"cat <secret name>\\\")\\nPY\") -> False.",
+            "verified": false,
+            "cwe": "CWE-693",
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T15:59:10Z",
+            "seen_commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "10.2",
+            "baseline": {
+              "file_sha256": "a5ad000fa5c4dc512c77725af2a8ab3621d701a63aa69e41357b14da942439f8"
+            }
+          }
         }
       ],
       "properties": {
@@ -79,7 +217,23 @@
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "1773d9fc3670bfa964c2e37c491c75327eb85991",
-            "2.2": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4"
+            "2.2": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4",
+            "10.1": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+            "10.2": "b00d5006d5f820ec9f502c284b711ac5f59a4083"
+          },
+          "task_rounds": {
+            "10.1": [
+              {
+                "commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+                "at": "2026-12-24T15:59:00Z"
+              }
+            ],
+            "10.2": [
+              {
+                "commit": "b00d5006d5f820ec9f502c284b711ac5f59a4083",
+                "at": "2026-12-24T15:59:10Z"
+              }
+            ]
           }
         }
       }
