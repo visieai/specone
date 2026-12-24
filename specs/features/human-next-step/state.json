@@ -590,12 +590,12 @@
     "at": "2026-12-23T18:16:21Z"
   },
   "knowledge": {
-    "at": "2026-12-21T18:54:32Z",
+    "at": "2026-12-24T01:15:00Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "A one-sentence skill wording fix; the rule lives in the skills and the spec. No app knowledge or pattern changes.",
-    "move_index": 15
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 27
   },
   "previous_ac_hashes": {
     "HUMAN-NEXT-STEP-AC01": "4f8c29c5b84eab48f53a57ba61cd913c751ddff3a19e9f902e0f3aa25c712cfb",
