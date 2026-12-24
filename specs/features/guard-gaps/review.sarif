@@ -167,7 +167,8 @@
         },
         {
           "ruleId": "spec-compliance/stale-submodule-non-goal",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Constraints still say `python3 -m specone.__main__ ...` and other submodule forms are not caught, but History (line 147) says GUARD-GAPS-TWO-AC01 lifted that and the guard now refuses them."
           },
@@ -196,11 +197,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T17:16:03Z",
             "seen_commit": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T01:40:02Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+              "at": "2026-12-24T01:40:02Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "24f582e622bdc28db88d3297f9cf768d08ff22990947dd4254e361c299b6c05f"
@@ -211,13 +217,13 @@
       "properties": {
         "spec_id": "GUARD-GAPS",
         "last_review": {
-          "commit": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
-          "spec_sha256": "24f582e622bdc28db88d3297f9cf768d08ff22990947dd4254e361c299b6c05f",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "spec_sha256": "8a31b8df7167572208e7a5e1258860297198b9960271b173bfdf202f6cfc7a13",
           "ac_sha256": "4424755d9c71b9f7255fd64da550993e79fa1d619b870761c32ef17cc17462da",
-          "at": "2026-12-23T17:16:03Z",
+          "at": "2026-12-24T01:40:02Z",
           "lenses": {
-            "security": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
-            "spec-compliance": "4deea9eeb4709d8e47229bab5c63969bc48679bd"
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
