@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": []
         }
       },
@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "CI-SPEED",
         "last_review": {
-          "commit": "fcfcc79f903bbc4cf7e37fabc4b13f083b08a0be",
-          "spec_sha256": "6dc088ce07123fb8401f582246814ddce443ae9a9762bb71e97256dc006ca1b1",
-          "ac_sha256": "2c9ce3139b4f84aa6d976417c522af2bda764d2f14f2e5a039054c8b0b0ad1b0",
-          "at": "2026-12-24T06:13:58Z",
+          "commit": "b7da641496b4cace73628e43b945df695d32e486",
+          "spec_sha256": "c454604311454edfde2ab8997cab8a2411032ca0c3b0da628e3c2066089655be",
+          "ac_sha256": "e030369023698cfa4cb7166033f38eca058c1f05903da3751879300ebce79af4",
+          "at": "2026-12-24T12:31:42Z",
           "lenses": {
-            "spec-compliance": "fcfcc79f903bbc4cf7e37fabc4b13f083b08a0be",
-            "security": "fcfcc79f903bbc4cf7e37fabc4b13f083b08a0be"
+            "spec-compliance": "b7da641496b4cace73628e43b945df695d32e486",
+            "security": "b7da641496b4cace73628e43b945df695d32e486"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

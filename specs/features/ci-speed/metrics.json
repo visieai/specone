@@ -4,7 +4,7 @@
   "id": "CI-SPEED",
   "entries": [],
   "summary": {
-    "recorded_at": "2026-12-24T01:13:38Z",
+    "recorded_at": "2026-12-24T12:32:14Z",
     "questions": 0,
     "spec_findings": 0,
     "tokens": null,
@@ -28,15 +28,17 @@
         "untyped": 0
       }
     },
-    "rework_loops": 0,
+    "rework_loops": 1,
     "forced_moves": 0,
     "seconds_per_state": {
       "draft": 228.0,
-      "spec_review": 412.0,
-      "approved": 854.0,
-      "planned": 0.0,
-      "implementing": 598.0,
-      "reviewing": 17.0
+      "spec_review": 809.0,
+      "approved": 1685.0,
+      "planned": 7.0,
+      "implementing": 1337.0,
+      "reviewing": 38.0,
+      "verifying": 73446.0,
+      "done": 20668.0
     },
     "acs": 5,
     "tested_acs": 5,
@@ -44,7 +46,7 @@
     "lane": "full",
     "tokens_by_step": null,
     "agent_runs": null,
-    "build_seconds": 1469.0,
+    "build_seconds": 1598.0,
     "verify_rounds_total": 0
   }
 }

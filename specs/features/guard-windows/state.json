@@ -177,5 +177,13 @@
   "last_review": {
     "commit": "a619a6ec9d8c3ec1e76759c1bf580e6ee1ca7710",
     "at": "2026-12-24T12:18:15Z"
+  },
+  "knowledge": {
+    "at": "2026-12-24T12:33:42Z",
+    "by": "specone",
+    "summary": "patterns/guard-windows.md: how the guard reads drive paths (_absolute, _join, _colon_pieces, _realpath in / form)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 9
   }
 }

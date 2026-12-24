@@ -99,3 +99,4 @@ Every pull request to `main` runs the full CI twice: once on `pull_request` and 
 - 2026-12-23: Created (owner decision 2026-12-23: light pull request run with lint, types and Linux tests; macOS, Windows and fixture tests once in the merge queue; Windows tests on 2 runners; stale runs cancelled).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-speed.md.
 - 2026-12-24: CI-SPEED-AC01 amended: GUARD-WINDOWS-AC03 adds a manual workflow_dispatch trigger so the Windows and macOS tests can run on a branch before the merge queue (owner: all fixes in v0.32)
+- 2026-12-24: Done (full lane), amended AC01; change note changes/2026-12-24-ci-speed-2.md.

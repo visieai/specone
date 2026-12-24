@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "CI-FAST",
+        "last_review": {
+          "commit": "b7da641496b4cace73628e43b945df695d32e486",
+          "spec_sha256": "3bc070d2b64f6b2e66c54642095c6f2fa125e22f34cbb1c1be3f956375725c51",
+          "ac_sha256": "26ba07dcebebb85348504226a2fc4ca709749edb048797ba44bbcf1a185c2007",
+          "at": "2026-12-24T12:31:44Z",
+          "lenses": {
+            "spec-compliance": "b7da641496b4cace73628e43b945df695d32e486",
+            "security": "b7da641496b4cace73628e43b945df695d32e486"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
+        }
+      }
+    }
+  ]
+}

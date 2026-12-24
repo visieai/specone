@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-SPEED",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -261,6 +261,23 @@
       "output_tail": "python3 scripts/test_spec.py \"CI-SPEED\"\nOK: 11 modules, 132 tests, 5 workers (load 162.6 on 10 CPUs)\n",
       "move_index": 13,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b7da641496b4cace73628e43b945df695d32e486",
+      "dirty": false,
+      "duration_s": 398.349,
+      "started_at": "2026-12-24T12:24:36Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 215 modules, 5325 tests, 5 workers (load 128.6 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -380,19 +397,38 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T12:31:22Z",
+      "by": "specone",
+      "note": "amended trigger test only, no behavior change: GUARD-WINDOWS-AC03 added the workflow_dispatch trigger",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T12:31:43Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "fcfcc79f903bbc4cf7e37fabc4b13f083b08a0be",
-    "at": "2026-12-24T06:13:58Z"
+    "commit": "b7da641496b4cace73628e43b945df695d32e486",
+    "at": "2026-12-24T12:31:42Z"
   },
   "knowledge": {
-    "at": "2026-12-24T01:15:49Z",
+    "at": "2026-12-24T12:33:42Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 7
+    "reason": "Only the trigger test changed for the amended AC; the manual trigger is recorded under GUARD-WINDOWS and CONTRIBUTING.",
+    "move_index": 15
   },
   "previous_ac_hashes": {
     "CI-SPEED-AC01": "658af4b96dc04f4802731517e082b91441e6bb2ffd09a9e37f241d15621208ab",

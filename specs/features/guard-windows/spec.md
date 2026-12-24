@@ -1,7 +1,7 @@
 ---
 id: GUARD-WINDOWS
 title: The secret guard reads Windows paths like POSIX ones
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/guard.py, .github/workflows/ci.yml, CONTRIBUTING.md]
@@ -79,3 +79,4 @@ Expected outcome: the guard decides the same way on Windows as on Linux and macO
 ## History
 
 - 2026-12-24: Created after the v0.32 merge-queue run failed on Windows (owner: all fixes in v0.32).
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-guard-windows.md.

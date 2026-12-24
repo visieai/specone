@@ -7,7 +7,7 @@ app: cli
 code: [.github/workflows/ci.yml, README.md, specs/features/ci-hygiene/spec.md, specs/features/cli-windows/spec.md]
 tests: []
 depends_on: [CI-HYGIENE, CLI-WINDOWS, TEST-FAST]
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-24
 ---
 
 # Faster CI with no duplicate runs
@@ -131,3 +131,4 @@ run on `main`.
 - 2026-12-22: Changed by CI-DEDUP: the `check` job runs `make check BIN=` on 3.11 and typecheck and coverage in parallel on 3.15, so lint and validate-specs run once (CI-DEDUP-AC01). No AC changed.
 - 2026-12-22: The AC01 test accepts the CI-DOCS-FAST `runs-on` instead of the CI-QUEUE-MACOS one (the macOS entry also runs on Linux on a docs-only pull request). AC text unchanged.
 - 2026-12-24: CI-FAST-AC03 amended: GUARD-WINDOWS-AC03 adds a manual workflow_dispatch trigger so the Windows and macOS tests can run on a branch before the merge queue (owner: all fixes in v0.32)
+- 2026-12-24: Done (full lane), amended AC03; change note changes/2026-12-24-ci-fast.md.

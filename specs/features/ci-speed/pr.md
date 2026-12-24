@@ -2,7 +2,7 @@ feat(CI-SPEED): Faster CI: quick pull request checks, full OS tests in the merge
 
 ## What changed
 
-A pull request CI run now does only lint, types and the Linux tests (`check (3.11)` and `check (3.15)`); `os-tests` and `mass` report success in seconds with their steps skipped. macOS, Windows and the fixture, tool-check and benchmark steps run once, in the merge queue. The Windows tests split over 2 runners (`par_tests.py --shard K/N`), a new push cancels the older pull request run, and the docs say where each check runs. Expected outcome: median pull request CI time 6 minutes or less (from 10.4).
+CI-SPEED-AC01 now lists a third trigger: the `ci` workflow can be started by hand (`workflow_dispatch`, GUARD-WINDOWS-AC03), and that run, like the merge queue, runs every macOS, Windows and fixture step. Pull request runs are unchanged and still skip those steps.
 
 ## Acceptance criteria
 
@@ -18,10 +18,10 @@ A pull request CI run now does only lint, types and the Linux tests (`check (3.1
 
 | Phase | Command | Exit | Time (UTC) |
 |---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=CI-SPEED` (in `plugin/cli`) | 2 | 2026-12-23T09:42:35Z |
-| green | `make -C ../.. test-spec SPEC=CI-SPEED` (in `plugin/cli`) | 0 | 2026-12-23T09:48:18Z |
-| verify | `make -C ../.. check` (in `plugin/cli`) | 0 | 2026-12-24T00:45:07Z |
-| verify | `make -C ../.. test-spec SPEC=CI-SPEED` (in `plugin/cli`) | 0 | 2026-12-24T00:55:03Z |
+| red | `make -C ../.. test-spec SPEC=CI-SPEED` (in `plugin/cli`) | 0 | 2026-12-24T12:19:17Z |
+| green | `make -C ../.. test-spec SPEC=CI-SPEED` (in `plugin/cli`) | 0 | 2026-12-24T12:22:01Z |
+
+The red run passed: GUARD-WINDOWS had already added the trigger, so the amended test held at once (behavior already exists; the move used `--no-behavior-change`).
 
 ## Review
 
@@ -33,4 +33,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-24-ci-speed.md](changes/2026-12-24-ci-speed.md)
+[changes/2026-12-24-ci-speed-2.md](changes/2026-12-24-ci-speed-2.md)

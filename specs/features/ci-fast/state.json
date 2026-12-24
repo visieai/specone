@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FAST",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -123,6 +123,23 @@
       "move_index": 13,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "commit": "b7da641496b4cace73628e43b945df695d32e486",
+      "duration_s": 398.349,
+      "started_at": "2026-12-24T12:24:36Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 215 modules, 5325 tests, 5 workers (load 128.6 on 10 CPUs)\n",
+      "collection_error": false,
+      "matched": true,
+      "dirty": false,
+      "move_index": 13,
+      "proven_by": "CI-SPEED"
     }
   ],
   "history": [
@@ -242,19 +259,38 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T12:31:23Z",
+      "by": "specone",
+      "note": "amended trigger test only, no behavior change: GUARD-WINDOWS-AC03 added the workflow_dispatch trigger",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T12:31:45Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "27df59643fbbdc06d40b3d56343ec93fe3a1a788",
-    "at": "2026-12-18T16:55:05Z"
+    "commit": "b7da641496b4cace73628e43b945df695d32e486",
+    "at": "2026-12-24T12:31:44Z"
   },
   "knowledge": {
-    "at": "2026-12-18T16:58:27Z",
+    "at": "2026-12-24T12:33:43Z",
     "by": "specone",
-    "summary": "Updated CI-HYGIENE with parallel OS runner, trigger and skip behavior.",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 7
+    "summary": null,
+    "nothing_new": true,
+    "reason": "Only the trigger test changed for the amended AC; the manual trigger is recorded under GUARD-WINDOWS and CONTRIBUTING.",
+    "move_index": 15
   },
   "previous_ac_hashes": {
     "CI-FAST-AC01": "b69ffd11505a3fab86a0e7f3238126647412a77fc599184b0a03425817502d9a",
