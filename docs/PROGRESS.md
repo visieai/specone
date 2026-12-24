@@ -107,10 +107,13 @@ final audit fixes and are merged into `v032`.
    `make release-check` green; required checks on `main` updated.
 6. Done: PR #151 queued; the merge queue's Windows run failed; the
    v0.32-fixes round (Batch line above) built every gap to done.
-7. Next: push `v032-fixes`, `gh workflow run ci --ref v032-fixes`
-   (macOS and Windows), owner runs `make tool-live` and
-   `make release-eval`, `make release-check`.
-8. Open one PR into `main` (closes #151), enqueue it; after the merge,
+7. Done (2026-12-24): GUARD-WINDOWS fix (links and junctions before `..`
+   on Windows, review F2-F5) and TOOL-LIVE fix (heredoc paths only,
+   quota skip) done; manual `ci` run green on macOS and Windows; owner
+   ran `make tool-live` (Codex pass, Copilot skipped: quota exceeded,
+   others not installed) and `make release-eval` (4 pass, init/01 FAIL on
+   `questions`, not a regression, Go skipped); `make release-check` ok.
+8. Next: push `v032-fixes` to `v032` (PR #151), enqueue it; after the merge,
    tag the merge commit (`git tag v0.32.0 <merge-sha> && git push origin
    v0.32.0`); owner turns on Pages (Source "GitHub Actions").
 9. Refresh the installs and the pilot projects' skill copies.
