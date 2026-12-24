@@ -14,16 +14,19 @@
       "properties": {
         "spec_id": "FINDING-SAME-AS",
         "last_review": {
-          "commit": "fa01e0eb19b7faf4ea41ae571885ef55f076bc02",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "ac9346e2fe38066a2e0f67ce5b46f05b9c56a06ff5e86284102fd24fb2680d81",
           "ac_sha256": "d1b41f2670bb209839d0ac8e7b82ff9bf26f59c560adffe6e1d61df3ada6c96d",
-          "at": "2026-12-23T12:11:35Z",
+          "at": "2026-12-24T01:39:25Z",
           "lenses": {
-            "spec-compliance": "fa01e0eb19b7faf4ea41ae571885ef55f076bc02",
-            "security": "fa01e0eb19b7faf4ea41ae571885ef55f076bc02"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": []
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
