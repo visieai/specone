@@ -444,12 +444,12 @@
     "at": "2026-12-23T17:15:43Z"
   },
   "knowledge": {
-    "at": "2026-12-13T06:33:14Z",
+    "at": "2026-12-24T01:13:29Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "Fixes reuse the bounded reader and existing error types; no new reusable pattern.",
-    "move_index": 7
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 23
   },
   "previous_ac_hashes": {
     "CLI-HARDENING-AC01": "f7b4f76f6c3c88dc6dfa52898ed665d5d98543d34f8e0b1a50932b9068b4ff47",
