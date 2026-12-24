@@ -50,7 +50,7 @@ Rejected: a per-run log folder (owner: one log per tool, replaced).
 | Library or API | Version in use | How it was verified |
 |---|---|---|
 | Python standard library (`subprocess`, `json`, `pathlib`) | 3.11+ | already used by `scripts/tool_live.py` |
-| GitHub Copilot CLI flags | docs read 2026-12-24 (spec Constraints) | spec sources; `copilot` not installed here, so `copilot --help` not checked |
+| GitHub Copilot CLI flags (`-p`, `--allow-all-tools`, `--output-format`, `--model`, `version`) | 1.0.127 | `copilot --help` and `copilot version` run locally on 2026-12-24 |
 
 ## New dependencies
 
