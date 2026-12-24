@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "CI-DEDUP",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "99326a6bd756631eaab63aee291ddd53a60d7e4a",
           "spec_sha256": "5c4e88a9c3051cb831a2aaa2ae476dbb5b39c27c95ed541160d5260f7330377a",
           "ac_sha256": "1acbb4858c419c0004294a97d6caa4bde40394b5c155b1af56d24b613bb537f8",
-          "at": "2026-12-24T01:39:13Z",
+          "at": "2026-12-24T02:06:21Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "99326a6bd756631eaab63aee291ddd53a60d7e4a",
+            "security": "99326a6bd756631eaab63aee291ddd53a60d7e4a"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
