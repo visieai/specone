@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "CLI-TRACE",
         "last_review": {
-          "commit": "d7a64651d51fc380cebe83c4f859ada750629b27",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "1d53cfd62838b67ff8260068456d8245b5305031c1df93638a149efb0a673c2a",
           "ac_sha256": "70cbf5897ae18b218c14d4e010c665a7c015125037da983064e50a43106d3c4c",
-          "at": "2026-12-23T10:15:22Z",
+          "at": "2026-12-24T01:39:15Z",
           "lenses": {
-            "spec-compliance": "d7a64651d51fc380cebe83c4f859ada750629b27",
-            "security": "d7a64651d51fc380cebe83c4f859ada750629b27"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
