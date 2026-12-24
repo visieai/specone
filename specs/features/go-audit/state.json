@@ -374,12 +374,12 @@
   ],
   "branch_base": "6505c00e3e3f9efa7b5fbcd2c5e3d66dfa653a2d",
   "knowledge": {
-    "at": "2026-12-13T04:16:17Z",
+    "at": "2026-12-24T01:14:58Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "Follows the ecosystem pattern recorded by GO-STACK (patterns/go-stack.md); no new reusable pattern.",
-    "move_index": 7
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   },
   "last_review": {
     "commit": "6e0acfb884deffb5c7ef2dfd27f8fff33ea9350b",
