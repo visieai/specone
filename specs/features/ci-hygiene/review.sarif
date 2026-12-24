@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/stale-ci-changes-constraints",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "After the CI-SPEED amendment, the Requirements, the Constraints (git diff / code=true, GITHUB_OUTPUT) and the code: list still describe scripts/ci_changes.py and a docs-only skip, which AC01 now says must not exist."
           },
@@ -46,13 +47,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T12:11:44Z",
             "seen_commit": "96c20a3d498f86268db6ac3a55ea2495cc726f15",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T01:42:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+              "at": "2026-12-24T01:42:06Z"
+            },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "52a2ddadbb7f40e2168db673e00f8a23a89db96ece73852298153ecdc67afd09"
             }
@@ -62,16 +67,19 @@
       "properties": {
         "spec_id": "CI-HYGIENE",
         "last_review": {
-          "commit": "96c20a3d498f86268db6ac3a55ea2495cc726f15",
-          "spec_sha256": "52a2ddadbb7f40e2168db673e00f8a23a89db96ece73852298153ecdc67afd09",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "spec_sha256": "085496b2b6a850c6b0cc288f9d8142fb495a5b52970cf869e5b0554cd2776030",
           "ac_sha256": "1bb9460e6a02378d82a7f3ae30c560ccfa7eeceb6f4f283c1e19a35a24017ddb",
-          "at": "2026-12-23T12:11:45Z",
+          "at": "2026-12-24T01:42:07Z",
           "lenses": {
-            "spec-compliance": "96c20a3d498f86268db6ac3a55ea2495cc726f15",
-            "security": "96c20a3d498f86268db6ac3a55ea2495cc726f15"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": []
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
