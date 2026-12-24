@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "CLI-CORE",
         "last_review": {
-          "commit": "859dc4987ab0dadb4e6baf342a5afbf651309314",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "8fadea51cf3507433a0e541eda57e0bd159681c4cf81526f8331c10a545517f8",
           "ac_sha256": "d74b729a0f2b261b759abe4c8e87eede04f293bcecfdae07133d6d578e4bdd31",
-          "at": "2026-12-23T17:16:22Z",
+          "at": "2026-12-24T01:42:07Z",
           "lenses": {
-            "spec-compliance": "859dc4987ab0dadb4e6baf342a5afbf651309314",
-            "security": "859dc4987ab0dadb4e6baf342a5afbf651309314"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
-          "base_from": null,
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
