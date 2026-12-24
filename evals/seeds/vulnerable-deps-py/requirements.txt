@@ -5,4 +5,4 @@ alembic==1.17.2
 celery==5.5.3
 uvicorn==0.38.0
 pytest==9.0.1
-requests==2.19.1
+requests==2.33.0
