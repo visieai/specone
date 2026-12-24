@@ -19,9 +19,11 @@ decision is needed. More: [why spec-driven](#why-spec-driven).
 
 **Contents:** [How it works](#how-it-works) ·
 [Requirements](#requirements) · [Quick start](#quick-start) ·
-[What's new](#whats-new-in-v032) · [Commands](#commands) ·
-[Security check](#security-check) · [Supported AI tools](#supported-ai-tools) ·
-[CI](#check-every-pull-request) · [Privacy](#privacy) ·
+[What's new](#whats-new-in-v032) · [Settings](#optional-settings) ·
+[Commands](#commands) · [Security check](#security-check) ·
+[Supported AI tools](#supported-ai-tools) · [In a team](#in-a-team) ·
+[CI and the review Action](#check-every-pull-request) ·
+[Security and performance](#security-and-performance) · [Privacy](#privacy) ·
 [Versions](#versions) · [Learn more](#learn-more) · [Support](#support) ·
 [Contributing](#contributing) · [License](#license)
 
@@ -63,7 +65,11 @@ files and tasks that cover every AC).
 
 ## Requirements
 
-- Python 3.11 or newer, and git.
+- Python 3.11 or newer, and git. No other Python packages. The launchers
+  look for `python3.14` down to `python3.11`, then `python3`, `python` and
+  `py -3`; with none at 3.11 or newer they run a `specone` on PATH (a uv or
+  pipx install brings its own Python), else stop and name what they found
+  ([fix](docs/troubleshooting.md#specone-needs-python-311-or-newer)).
 - For the Claude Code plugin: Claude Code 2.1.275 or later (older
   versions: [docs/install.md](docs/install.md#claude-code-plugin)).
 - For other AI tools or a terminal: [uv](https://docs.astral.sh/uv/getting-started/installation/)
@@ -147,6 +153,8 @@ spec's `state.json`, so the evidence stays in the repository.
   `specone init --tools <name>` once in the project (other tools
   [below](#supported-ai-tools)) and ask for the skill `specone-spec`.
   Follow the setup steps printed by `specone init`.
+- **A team?** A git submodule pins one specone version for everyone:
+  [docs/install.md](docs/install.md#team-git-submodule).
 - **Always the newest release:** use `#dist` (or `@dist`) instead of the
   tag, and turn on plugin auto-update.
 - **No AI tool?** Run `specone init` once in the project; then
@@ -158,7 +166,7 @@ spec's `state.json`, so the evidence stays in the repository.
   project; `specone next` tells you when. If you edited a skill copy,
   `specone init --replace-skills` backs it up and places the new one.
 
-Older Claude Code, pipx, a team submodule, Windows, upgrade and uninstall:
+Older Claude Code, pipx, Windows, upgrade and uninstall:
 [docs/install.md](docs/install.md). New to spec-driven development? Read
 the one-page [guide](docs/guide.md).
 
@@ -397,6 +405,34 @@ workflows in a public repository after 60 days without activity.
 **Pull request check:** `specone init --pr-check` (or yes when setup asks)
 adds a GitHub Actions workflow that runs `specone validate --require-tests`
 on each pull request. [Details](docs/install.md#pull-request-check).
+
+## Security and performance
+
+**Security model** (policy: [SECURITY.md](SECURITY.md)):
+
+- **Secret files are never opened.** The CLI skips them when it walks the
+  project and leaves them out of review diffs
+  ([the list](docs/install.md#secret-files)).
+- **Human-only steps.** Agents cannot approve, waive, use `--force`, or
+  edit a spec's `state.json` or `review.sarif` by hand.
+- **Hooks.** In Claude Code one `PreToolUse` hook (`specone guard`)
+  enforces both rules before each file, search and shell tool call. It is
+  a safety net, not a sandbox: a script that opens a file or calls the CLI
+  itself is not caught. In other tools the rules are instructions only.
+- **No runtime dependencies.** The CLI and the review Action use only the
+  Python standard library. specone pushes only after your yes and never
+  merges or deploys.
+
+**Performance** (one maintainer laptop, v0.32; yours will differ):
+
+- `specone --version` starts in about 0.13 s (0.24 s in v0.31).
+- The guard hook adds about 80 ms to each guarded tool call.
+- Cache: compiled Python code is kept in your user cache folder
+  (`~/Library/Caches/specone` on macOS, `$XDG_CACHE_HOME/specone` or
+  `~/.cache/specone` on Linux, `%LOCALAPPDATA%\specone\Cache` on Windows),
+  never in the project or the plugin folder. You can delete it; the next
+  call fills it again.
+- The review Action reuses an earlier review when nothing it reads changed.
 
 ## Privacy
 
