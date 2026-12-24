@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "CI-SPEED",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "469a1bc00faaff226ab72f90608e2e7212f0c5c6",
           "spec_sha256": "6dc088ce07123fb8401f582246814ddce443ae9a9762bb71e97256dc006ca1b1",
           "ac_sha256": "2c9ce3139b4f84aa6d976417c522af2bda764d2f14f2e5a039054c8b0b0ad1b0",
-          "at": "2026-12-24T01:39:20Z",
+          "at": "2026-12-24T05:35:52Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "469a1bc00faaff226ab72f90608e2e7212f0c5c6",
+            "security": "469a1bc00faaff226ab72f90608e2e7212f0c5c6"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe",
             "2.2": "40a1e393b35704035cd7fd2f2be194ef37a4f2fe",
