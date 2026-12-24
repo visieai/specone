@@ -24,6 +24,7 @@ import importlib
 import importlib.util
 import io
 import re
+import sys
 import tempfile
 import unittest
 from collections.abc import Sequence
@@ -119,7 +120,11 @@ def _load_cli_secrets() -> ModuleType:
     spec = importlib.util.spec_from_file_location("_specone_cli_secrets", CLI_SECRETS)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    sys.modules[spec.name] = module  # dataclasses look the module up while it loads
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.modules.pop(spec.name, None)
     return module
 
 
