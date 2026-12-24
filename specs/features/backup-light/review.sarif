@@ -57,7 +57,6 @@
               "at": "2026-12-23T08:46:22Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "770ffafc60083982220308746f8e1863e3e9542d2a38de2960f4758120d24ded"
             }
@@ -67,16 +66,19 @@
       "properties": {
         "spec_id": "BACKUP-LIGHT",
         "last_review": {
-          "commit": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
+          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
           "spec_sha256": "527fe80087d97cbb669b4b61340125c4b8b6e0a8355c702614c846214f51f4af",
           "ac_sha256": "93f380eb6cdcb8d4db21c8d56f3895bc3b1cd8e76f652916932ad5704cf9ed4c",
-          "at": "2026-12-23T08:46:23Z",
+          "at": "2026-12-24T01:43:12Z",
           "lenses": {
-            "security": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
-            "spec-compliance": "693467a55bd660a6565694b1bfeeaebf20ad54c1"
+            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
