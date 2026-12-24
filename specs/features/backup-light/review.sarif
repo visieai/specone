@@ -66,19 +66,16 @@
       "properties": {
         "spec_id": "BACKUP-LIGHT",
         "last_review": {
-          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+          "commit": "0b5797b8cdb84fa8445d6ef3f3a6e81136e31691",
           "spec_sha256": "527fe80087d97cbb669b4b61340125c4b8b6e0a8355c702614c846214f51f4af",
           "ac_sha256": "93f380eb6cdcb8d4db21c8d56f3895bc3b1cd8e76f652916932ad5704cf9ed4c",
-          "at": "2026-12-24T01:43:12Z",
+          "at": "2026-12-24T02:06:09Z",
           "lenses": {
-            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66",
-            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66"
+            "security": "0b5797b8cdb84fa8445d6ef3f3a6e81136e31691",
+            "spec-compliance": "0b5797b8cdb84fa8445d6ef3f3a6e81136e31691"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
