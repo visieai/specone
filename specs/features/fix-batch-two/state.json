@@ -390,12 +390,12 @@
     "at": "2026-12-23T12:11:37Z"
   },
   "knowledge": {
-    "at": "2026-12-14T07:12:51Z",
+    "at": "2026-12-24T01:13:29Z",
     "by": "specone",
-    "summary": "patterns/done-lean.md: the two-shape JSON output now uses oneOf (was: no oneOf)\npatterns/fix-batch-two.md: test classes share helpers through a base class with no tests\npatterns/fix-batch-two.md: skills keep each inline code span on one line",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 9
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 17
   },
   "previous_ac_hashes": {
     "FIX-BATCH-TWO-AC01": "73b74363e9f3cc8ad378f58681ad186694a74ab3bc18612ed04b9b694e544359",
