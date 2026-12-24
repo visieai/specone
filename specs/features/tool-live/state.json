@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TOOL-LIVE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -143,6 +143,22 @@
       "move_index": 13,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=TOOL-LIVE",
+      "command_sha256": "e7a2958f27c6e193889fce5ef1c21c968686df37e91fc63f1eb0e4277deb1a4a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "46686db7347b4e62e4bcdbe1820db46c65b3e1b8",
+      "dirty": false,
+      "duration_s": 34.169,
+      "started_at": "2026-12-24T13:48:51Z",
+      "output_tail": "python3 scripts/test_spec.py \"TOOL-LIVE\"\nOK: 1 modules, 27 tests, 5 workers (load 7.1 on 10 CPUs)\n",
+      "move_index": 19,
+      "collection_error": false
     }
   ],
   "history": [
@@ -317,6 +333,16 @@
       "note": "amend: five tools (TOOL-LIVE-MORE)",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T13:49:25Z",
+      "by": "specone",
+      "note": "amend: AC text lists five tools; code and tests in TOOL-LIVE-MORE",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
