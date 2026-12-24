@@ -11,13 +11,13 @@ itself off.
 **Claude Code** (2.1.275 or later), in Claude Code:
 
 ```text
-/plugin install specone --marketplace visieai/specone#dist-v0.31.0
+/plugin install specone --marketplace visieai/specone#dist-v0.32.0
 ```
 
 **Any other AI tool, or a terminal:** install the CLI with uv (or pipx):
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.32.0#subdirectory=plugin/cli"
 ```
 
 Then run `specone init --tools <name>` once in your project (names:
@@ -30,9 +30,9 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
 
 ## Claude Code plugin
 
-- Older Claude Code: `/plugin marketplace add visieai/specone#dist-v0.31.0`,
+- Older Claude Code: `/plugin marketplace add visieai/specone#dist-v0.32.0`,
   then `/plugin install specone@specone`. From a shell (2.1.292 or later):
-  `claude plugin install specone --marketplace visieai/specone#dist-v0.31.0`.
+  `claude plugin install specone --marketplace visieai/specone#dist-v0.32.0`.
 - `/specone:init` is only for setting up again or changing settings.
 - **Upgrade:** `claude plugin marketplace remove specone`, then the install
   line with the new tag. Restart Claude Code, then update with
@@ -41,7 +41,7 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
   then `/plugin install specone@specone`; the `dist` branch moves only when a
   release is published. Turn on auto-update in `/plugin`, **Marketplaces**,
   `specone` (Claude Code keeps it off for non-official marketplaces), or run
-  `claude plugin update specone@specone`. A tag such as `#dist-v0.31.0`
+  `claude plugin update specone@specone`. A tag such as `#dist-v0.32.0`
   stays on that release, even after `claude plugin update`.
 - **Uninstall:** `claude plugin marketplace remove specone` (it also removes
   the plugin).
@@ -57,8 +57,8 @@ Then start with `/specone:spec <idea>`; the first run sets the project up.
 
 ## One person: uv or pipx
 
-- Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=plugin/cli"`.
-- `@v0.31.0` pins the version: you stay on it until you upgrade.
+- Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.32.0#subdirectory=plugin/cli"`.
+- `@v0.32.0` pins the version: you stay on it until you upgrade.
 - **Upgrade:** run the install line again with the new tag and `--force`,
   then `specone init` once in each project (`specone next` tells you when;
   an edited skill: `specone init --replace-skills`,

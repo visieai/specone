@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-24
+
 ### Added
 
 - `specone init --replace-skills`: a skill copy you edited is moved to

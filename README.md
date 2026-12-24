@@ -15,7 +15,7 @@ acceptance criterion has a test that failed first and passes now.
 what you asked. specone checks it by code, and asks you only when a
 decision is needed. More: [why spec-driven](#why-spec-driven).
 
-**Status:** version 0.31.0, see [Versions](#versions).
+**Status:** version 0.32.0, see [Versions](#versions).
 
 **Contents:** [How it works](#how-it-works) ·
 [Requirements](#requirements) · [Quick start](#quick-start) ·
@@ -87,13 +87,13 @@ projects are each tested end to end in CI on fixture projects. In Claude
 Code, install once:
 
 ```text
-/plugin install specone --marketplace visieai/specone#dist-v0.31.0
+/plugin install specone --marketplace visieai/specone#dist-v0.32.0
 ```
 
 For any other AI tool, or a terminal, install the CLI once:
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.31.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.32.0#subdirectory=plugin/cli"
 ```
 
 Then, in your project:
@@ -448,7 +448,7 @@ provider whose key you give it. Details:
 
 ## Versions
 
-The latest stable release is v0.31.0, and releases follow semantic
+The latest stable release is v0.32.0, and releases follow semantic
 versioning. The spec format, the CLI and its JSON output, the settings, the
 commands, the review Action and the Spec Kit and Superpowers integration are
 stable: none of them breaks without a notice one release ahead

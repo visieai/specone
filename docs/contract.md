@@ -30,10 +30,10 @@ listed under **Changed** with the step to take.
 
 ## Which version to install
 
-- **A tag:** exactly that release. Plugin installs pin `#dist-v0.31.0`;
+- **A tag:** exactly that release. Plugin installs pin `#dist-v0.32.0`;
   that tag holds the same files as the `dist` branch at that release (the
   launcher, the plugin and the CLI; no tests, docs or dev files). CLI
-  installs with `uv` or `pipx` and the review Action pin `@v0.31.0`. Use
+  installs with `uv` or `pipx` and the review Action pin `@v0.32.0`. Use
   the latest stable release named in the [README](../README.md#versions).
 - **`#dist` / `@dist`:** always the newest release, as soon as it is
   published (never unreleased work).

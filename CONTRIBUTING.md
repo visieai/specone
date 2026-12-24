@@ -197,8 +197,8 @@ The full index of docs is [docs/README.md](docs/README.md).
 - `make release` moves the `## [Unreleased]` section of `CHANGELOG.md` to
   `## [X.Y.Z] - YYYY-MM-DD` in the release commit; the release workflow
   uses that section as the release notes.
-- Docs and examples name a release tag (`@v0.31.0`; plugin installs
-  `#dist-v0.31.0`) or the release-only `dist` branch, never `main`.
+- Docs and examples name a release tag (`@v0.32.0`; plugin installs
+  `#dist-v0.32.0`) or the release-only `dist` branch, never `main`.
 - `make release` updates the latest stable release named in
   `README.md` (Status and Versions) and the release tags in `README.md`,
   `docs/install.md` and the other docs and examples.
