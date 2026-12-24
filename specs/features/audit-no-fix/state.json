@@ -512,5 +512,13 @@
     "AUDIT-NO-FIX-AC03": "2225ed2785d303dc7ae7991fc41f1e0881cfdc5f96f12829e2360007ef3ea8f9",
     "AUDIT-NO-FIX-AC04": "c6168a64ea676a98b8f9727b440eb391bc5a9ed56dc4ffefcf57e302f2f10306"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:15:07Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 25
+  }
 }
