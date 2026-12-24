@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-WINDOWS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -335,6 +335,22 @@
       "move_index": 26,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2be3ed0b27baf8aba637ba87c8d846042bf64dc0",
+      "dirty": false,
+      "duration_s": 0.608,
+      "started_at": "2026-12-24T15:38:56Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\nOK: 4 modules, 50 tests, 5 workers (load 6.7 on 10 CPUs)\n",
+      "move_index": 27,
+      "collection_error": false
     }
   ],
   "history": [
@@ -581,6 +597,16 @@
       "note": "verify fix: tests patch os directly (mypy) and compare the junction in / form (Windows)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T15:38:57Z",
+      "by": "specone",
+      "note": "verify fix: test-only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
