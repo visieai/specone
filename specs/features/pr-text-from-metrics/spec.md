@@ -1,13 +1,13 @@
 ---
 id: PR-TEXT-FROM-METRICS
 title: The CLI writes the review counts of pr.md and the change note
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [CLI-METRICS, SKILL-DONE]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # The CLI writes the review counts of pr.md and the change note
@@ -78,3 +78,4 @@ The done step writes the `## Review` section of `pr.md` by hand from the `summar
 - 2026-12-22: Amended (owner decision 2026-12-22): AC03 (the `done_review_counts` guard) dropped; the CLI still builds the Review line and the done step copies it.
 - 2026-12-23: PR-TEXT-FROM-METRICS-AC01 amended: WAIVE-ONE: accepted is no longer a status; waivers counted by type
 - 2026-12-23: PR-TEXT-FROM-METRICS-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-pr-text-from-metrics.md.
