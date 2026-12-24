@@ -206,6 +206,22 @@
       "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\n==== FAILED cli: tests.test_guard_windows (exit 1) ====\n........FFs.\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC02_link_before_dotdot_as_bash_does (tests.test_guard_windows.SlashFormTest.test_GUARD_WINDOWS_AC02_link_before_dotdot_as_bash_does) (tool='Bash')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 130, in test_GUARD_WINDOWS_AC02_link_before_dotdot_as_bash_does\n    self.assertTrue(guard.proof_file_write(tool, data, str(root)))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None is not true\n\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC02_link_before_dotdot_as_bash_does (tests.test_guard_windows.SlashFormTest.test_GUARD_WINDOWS_AC02_link_before_dotdot_as_bash_does) (tool='Write')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 130, in test_GUARD_WINDOWS_AC02_link_before_dotdot_as_bash_does\n    self.assertTrue(guard.proof_file_write(tool, data, str(root)))\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: None is not true\n\n----------------------------------------------------------------------\nRan 11 tests in 0.028s\n\nFAILED (failures=2, skipped=1)\nFAILED: 1 of 4 modules failed (4 modules, 46 tests, 5 workers (load 39.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 18,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ff0e40bc05a3e1397b08ded76917d60f3ed45bc5",
+      "dirty": false,
+      "duration_s": 0.549,
+      "started_at": "2026-12-24T15:17:39Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\nOK: 4 modules, 46 tests, 5 workers (load 25.5 on 10 CPUs)\n",
+      "move_index": 18,
+      "collection_error": false
     }
   ],
   "history": [
