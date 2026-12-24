@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-WINDOWS",
-  "state": "approved",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -51,6 +51,15 @@
       "at": "2026-12-24T12:05:05Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T12:08:52Z",
+      "by": "specone",
+      "note": "plan written",
       "rework": false,
       "forced": false
     }
