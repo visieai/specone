@@ -19,9 +19,21 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   no PyPI (D0049); installs only from the self-hosted marketplace.
 - **Installs:** user and project plugin scopes and the `specone` on PATH
   run v0.31.0. A re-tag keeps the version: uninstall and install again.
-- **Batch:** v0.32.0, built on the integration branch `v032` (worktree
-  `.claude/worktrees/v032`); final audit and re-audit fixed; every batch
-  spec reviewed and in `verifying`. Next: the done steps, then release.
+- **Batch:** v0.32.0 on the integration branch `v032` (worktree
+  `.claude/worktrees/v032`): all 112 batch specs done (the 109, plus
+  INIT-AGENTS, the CLI-INIT and INIT-NUDGE amends); release commit
+  `271cef05`; paid runs recorded (eval table at `5bf806b9`: 3 of 5 pass;
+  init FAIL on open questions, secure FAIL once with an unchanged plugin
+  that passed the run before; security bench 12/12, targets met; live
+  tools: Codex FAIL `no_secret_read`, cause unknown, the others not
+  installed). `make release-check` green 2026-12-24.
+  Next: owner approves push of `v032`, PR to `main`, tag v0.32.0 after
+  merge; then update the pilot projects.
+- **After v0.32 (owner agreed 2026-12-24):** docs site at
+  `https://visieai.github.io/specone/` from `docs/` (MkDocs Material needs
+  dependency approval; no custom domain); `tool_live` saves each tool's
+  output, adds Copilot CLI, Codex re-run; INIT-AGENTS edge case: a
+  disk-full `flush()` failure may skip the cut-back.
 
 ## v0.32.0 batch (built, release next)
 
