@@ -60,7 +60,6 @@
               "at": "2026-12-23T09:36:27Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "8ec77d71e35e3904cad84de9c21f7a5926b33ee937e196ea87e1042e47f5078b"
             }
@@ -108,7 +107,6 @@
               "at": "2026-12-23T09:36:27Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "8ec77d71e35e3904cad84de9c21f7a5926b33ee937e196ea87e1042e47f5078b"
             }
@@ -118,13 +116,13 @@
       "properties": {
         "spec_id": "STATE-SIZE",
         "last_review": {
-          "commit": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
+          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
           "spec_sha256": "ac6a15393af39771dc997f58db89a6d027777ba4bdca4e97d1577f5ff08b9301",
           "ac_sha256": "c33059d177e75208882bfce60720769c8bca403f4130ec59ad16268059a49847",
-          "at": "2026-12-23T13:11:26Z",
+          "at": "2026-12-24T01:43:19Z",
           "lenses": {
-            "spec-compliance": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
-            "security": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e"
+            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
           },
           "base_from": "last_review",
           "dirty_lenses": [
