@@ -57,7 +57,6 @@
               "at": "2026-12-23T08:20:09Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "5b853f311ae2d4c15d4883efa5171c57983411be06f81dbbe5e559a61826d045"
             }
@@ -67,13 +66,13 @@
       "properties": {
         "spec_id": "SECRET-LIST-MORE",
         "last_review": {
-          "commit": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "5807ce109008772a5bf506adb69bcb91c130e17bb71cd28c227f9bfe5f6db3be",
           "ac_sha256": "1c3d8795b2f4dad1adb96649bfd00b2e388ae2f7dc0103cadd8be2de0def191b",
-          "at": "2026-12-23T13:11:26Z",
+          "at": "2026-12-24T01:41:39Z",
           "lenses": {
-            "spec-compliance": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
-            "security": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
