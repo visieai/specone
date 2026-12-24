@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-WORKFLOW",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -541,11 +541,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:13:46Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c94fcf2f06585b3003458b7c33f33c35d99374d6",
-    "at": "2026-12-24T03:59:21Z"
+    "commit": "e495f55f79f7eb1a74b8a8b25d6b09419116f029",
+    "at": "2026-12-24T06:13:45Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:14:53Z",
