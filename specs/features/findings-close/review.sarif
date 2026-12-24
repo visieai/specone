@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "FINDINGS-CLOSE",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "7721ead678f3de2c69242cf2aafadb25272e48f2",
           "spec_sha256": "5322c12c554a76ef9e5f758383d19290e18f72eb9c3adcfe20bd5e6257f41b23",
           "ac_sha256": "266e9e3b63e86366102171d07fd4824638c8b66a8747e25c0b41f613d32b955f",
-          "at": "2026-12-24T01:41:34Z",
+          "at": "2026-12-24T03:59:22Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "7721ead678f3de2c69242cf2aafadb25272e48f2",
+            "security": "7721ead678f3de2c69242cf2aafadb25272e48f2"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

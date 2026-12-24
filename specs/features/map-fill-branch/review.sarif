@@ -66,19 +66,16 @@
       "properties": {
         "spec_id": "MAP-FILL-BRANCH",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "b4dac305d8f9e318300d8222d9f0852f10e8749a",
           "spec_sha256": "85987a72c1c3b37b12ac939f8f810a11d4f9ca7dcd5b1b31edc532a4a09486e3",
           "ac_sha256": "eff0a6d09ffa7bcbda09359fe0452578ef3ad4a27f25897282df8cac85facd2d",
-          "at": "2026-12-24T01:41:37Z",
+          "at": "2026-12-24T03:59:24Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "b4dac305d8f9e318300d8222d9f0852f10e8749a",
+            "security": "b4dac305d8f9e318300d8222d9f0852f10e8749a"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "1.2": "efd97c2bc5910359e097961cd49a6d6f9afbab09",
             "1.3": "efd97c2bc5910359e097961cd49a6d6f9afbab09"

@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "CLI-AUDIT",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "50716aa8b0081f880ed8021149a68822fa34268d",
           "spec_sha256": "59d3ca30329715613bd5c9efc35702b35390073650e21cb53c3904f285e4c544",
           "ac_sha256": "eb67ab300ca6164795fbcde895d68b10bb60774dbc5bcfac0d9dff63427542d3",
-          "at": "2026-12-24T01:41:33Z",
+          "at": "2026-12-24T03:45:20Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "50716aa8b0081f880ed8021149a68822fa34268d",
+            "security": "50716aa8b0081f880ed8021149a68822fa34268d"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

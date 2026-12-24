@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "GO-AUDIT",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "8a2f604d5166a8af7be43211a94cca99b542b88e",
           "spec_sha256": "c61385a9b7f057658aca02ece894c02a3da54b1664c58a9c8466073e25d1a893",
           "ac_sha256": "bf9a8c7888444a07e1353607c448ffba03fc5310571aeea843c71e7db06b50b0",
-          "at": "2026-12-24T01:41:35Z",
+          "at": "2026-12-24T03:59:23Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "8a2f604d5166a8af7be43211a94cca99b542b88e",
+            "security": "8a2f604d5166a8af7be43211a94cca99b542b88e"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
