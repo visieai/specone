@@ -463,5 +463,13 @@
     "CLEAN-RUN-AC02": "5c40613083f29b8a0fb1136e55d43ba5725b35183588a7de33afa1a71cda8b39",
     "CLEAN-RUN-AC03": "fe1f8e8ce5b669b0a992847e9aedd45cff05d6dc3fcedf3a51ab5e74a138d77c"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:16:11Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 19
+  }
 }
