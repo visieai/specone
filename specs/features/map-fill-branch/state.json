@@ -339,5 +339,13 @@
     "MAP-FILL-BRANCH-AC02": "a6b1192ae3350ee17b2bb83fe63bfbf1effc8db44aff8c6eda3171efbadc52ee",
     "MAP-FILL-BRANCH-AC03": "f0d9e7d7b9de68b363e4dd2f08ca43359c2dd2b9ecf424d821407f0c5a331d16",
     "MAP-FILL-BRANCH-AC04": "7e3fee4e9921bf43018995aa0e3b32d686c5b1a759c4b0a1257fcfcb26e11dc3"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:03Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   }
 }
