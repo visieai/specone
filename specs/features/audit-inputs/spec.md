@@ -1,14 +1,14 @@
 ---
 id: AUDIT-INPUTS
 title: Audit reads every input it is given and reports it safely
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/stack/python.py, plugin/cli/src/specone/stack/locks.py]
 test: make -C ../.. test-spec SPEC=AUDIT-INPUTS
 tests: [plugin/cli/tests/]
 depends_on: [CLI-AUDIT, FIX-DEPS-INIT, GO-AUDIT, CLI-HARDENING, SCHEDULED-AUDIT, SECURITY-NEXT]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Audit reads every input it is given and reports it safely
@@ -166,3 +166,4 @@ A command check of `specone audit` found seven gaps. An npm alias is sent to OSV
 - 2026-12-23: AUDIT-INPUTS-AC01 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
 - 2026-12-23: AUDIT-INPUTS-AC02 amended: AUDIT-INPUTS-AC02 amended (owner 2026-12-23): a URL include is shown as <URL> (AC03); an include on the secret list (secret patterns plus [secrets] files) is never read and counts as unreadable, so the app is private and its packages are not sent to OSV.
 - 2026-12-23: Front matter `test` changed from `make check` (no Makefile in the app folder) to `make -C ../.. test-spec SPEC=AUDIT-INPUTS` (v0.32 final audit); needs the owner's re-approval. AC text unchanged.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-audit-inputs.md.

@@ -1,13 +1,13 @@
 ---
 id: UPGRADE-TEST
 title: CI proves an upgrade from the previous release keeps skills, specs and state
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [SKILL-UPGRADE, INSTALL-ANY-TOOL, CLI-INIT, CLI-STATE]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # CI proves an upgrade from the previous release keeps skills, specs and state
@@ -119,3 +119,4 @@ Pilot projects hit `conflict` when they upgraded: `specone init` from the new re
 - 2026-12-23: Constraint on the one-tag fetch updated (v0.32 final audit): there is no docs-only path since CI-SPEED. AC text unchanged.
 - 2026-12-23: UPGRADE-TEST-AC04 amended: v0.32 final audit: CI-SPEED skips the os-tests steps on a pull request, so macOS and Windows run the upgrade tests in the merge queue; a test checks the `if:` condition.
 - 2026-12-23: UPGRADE-TEST-AC04 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-upgrade-test.md.

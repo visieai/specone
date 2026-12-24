@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DONE-SHARED-FILES",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -624,6 +624,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:15:20Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -636,11 +645,11 @@
     "DONE-SHARED-FILES-AC03": "4ce23906bf8eda5c68a4bcaa2048b2756966b5fb8e6dbd229b693045f3de26af"
   },
   "knowledge": {
-    "at": "2026-12-24T01:12:40Z",
+    "at": "2026-12-24T06:15:18Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
     "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 16
+    "move_index": 22
   }
 }

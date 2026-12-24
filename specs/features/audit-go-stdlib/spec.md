@@ -1,13 +1,13 @@
 ---
 id: AUDIT-GO-STDLIB
 title: Check the Go standard library version for advisories
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [CLI-AUDIT, GO-AUDIT, GO-STACK, SKILL-SECURE, AUDIT-TRANSITIVE, PRIVATE-REGISTRY]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Check the Go standard library version for advisories
@@ -149,3 +149,4 @@ last_reviewed: 2026-12-22
 - 2026-12-23: AUDIT-GO-STDLIB-AC01, AC02 and AC04 amended by GO-VERSION-OVERRIDE (built): `[audit] go_version` replaces the go.mod version for every Go app (directive `config`, `line: null`, no stdlib `not_checkable` row), and the security skill runs no `go get toolchain` for such a row.
 - 2026-12-23: AUDIT-GO-STDLIB-AC01, AUDIT-GO-STDLIB-AC02, AUDIT-GO-STDLIB-AC04 amended: amended by GO-VERSION-OVERRIDE: [audit] go_version replaces the go.mod Go version
 - 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-audit-go-stdlib.md.

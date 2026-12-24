@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [CLI-AUDIT, CLI-INIT]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # A weekly dependency check in GitHub Actions
@@ -83,3 +83,4 @@ last_reviewed: 2026-12-22
 - 2026-12-23: To be amended by AUDIT-INPUTS (fix, v0.32): AC03 (the 60,000-character cap counts the whole text, the "How to fix" section included). AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: SCHEDULED-AUDIT-AC03 amended: amended by AUDIT-INPUTS (v0.32 audit input fixes)
 - 2026-12-23: SCHEDULED-AUDIT-AC03 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; the issue table leaves waived advisories out and counts them in one line.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-scheduled-audit.md.

@@ -1,13 +1,13 @@
 ---
 id: SKILL-CLEANUP
 title: specone init removes untouched skills a release no longer ships
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [SKILL-UPGRADE, INIT-CONFLICT-HELP]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # specone init removes untouched skills a release no longer ships
@@ -253,3 +253,4 @@ can move it to the backup with `--replace-skills` (INIT-CONFLICT-HELP).
 - 2026-12-22: Spec review applied: real-path dedupe, `-rm-` staging name, backup and failed-write cases in AC04, empty and unlistable folders, moved-submodule links, item order, untagged names out of scope.
 - 2026-12-23: SKILL-CLEANUP-AC04 amended: BACKUP-LIGHT: with --replace-skills no re-check before the move to the backup (AC02); a copy changed since planning is moved whole with its changes (AC04)
 - 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-cleanup.md.

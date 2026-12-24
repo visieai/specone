@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/context.py, plugin/cli/src/specone/status.py, docs
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-STATE, NEXT-ONE-STEP, FAST-STATUS]
-last_reviewed: 2026-12-18
+last_reviewed: 2026-12-24
 ---
 
 # Specs from before the state machine are not shown as waiting work
@@ -119,3 +119,4 @@ offering them as the next step and labels them clearly.
 - 2026-12-16: Done (full lane); change note changes/2026-12-16-legacy-specs.md.
 - 2026-12-23: To be amended by LEGACY-BASELINE (LEGACY-BASELINE-AC05): a spec whose `state.json` holds only a baseline approval (state `draft`, empty history) is still legacy; Glossary, AC01 and AC02 change through `specone amend` after the owner approves LEGACY-BASELINE.
 - 2026-12-23: LEGACY-SPECS-AC01, LEGACY-SPECS-AC02 amended: LEGACY-BASELINE covers specs whose only record is a baseline approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-legacy-specs.md.

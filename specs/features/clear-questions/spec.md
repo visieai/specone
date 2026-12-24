@@ -1,13 +1,13 @@
 ---
 id: CLEAR-QUESTIONS
 title: Questions say what to reply, and one yes accepts every recommendation
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [SKILL-SPEC, SKILL-FIX, SKILL-SECURE, SKILL-INIT, INSTALL-ANY-TOOL]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Questions say what to reply, and one yes accepts every recommendation
@@ -149,3 +149,4 @@ The skills ask up to 4 numbered questions in one message, each ending with `Sugg
 - 2026-12-23: CLEAR-QUESTIONS-AC01 amended: SECURITY-CLARITY-AC02 (owner-approved) changed the security skill's second set to Only critical, high and unknown (end review F6)
 - 2026-12-23: CLEAR-QUESTIONS-AC05 amended: WAIVE-ONE: one waive command with a reason type; accept removed
 - 2026-12-23: CLEAR-QUESTIONS-AC05 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-clear-questions.md.

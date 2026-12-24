@@ -7,7 +7,7 @@ app: cli
 code: [.github/workflows/ci.yml, docs/cli-json.md, docs/schemas/init-1.schema.json, plugin/cli/src/specone/audit.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/metrics.py, plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/stack/cmd.py, plugin/cli/src/specone/stack/go.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/upgrade.py, plugin/cli/src/specone/workflow.py]
 tests: []
 depends_on: [CLI-AUDIT, CLI-METRICS, CLI-STATE, CLI-FINDINGS, CI-HYGIENE, GO-STACK]
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-24
 ---
 
 # CLI hardening from the v0.21.0 audit
@@ -221,3 +221,4 @@ committed run output. This spec fixes them. Only the stored run output
 - 2026-12-23: CLI-HARDENING-AC02 amended: WAIVE-ONE: findings accept removed; an old `accepted` record is still checked when read
 - 2026-12-23: CLI-HARDENING-AC06 amended: WAIVE-ONE: findings accept removed
 - 2026-12-23: CLI-HARDENING-AC02, CLI-HARDENING-AC06 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-hardening.md.

@@ -1,14 +1,14 @@
 ---
 id: AMEND-PROOF
 title: An AC amended to match built behavior reuses the amending spec's proof
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/amend.py, plugin/cli/src/specone/approve.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/shared_proof.py, plugin/skills/spec/reopen.md, plugin/cli/src/specone/templates/skills/, docs/PROJECT_BRIEF.md, docs/cli-json.md, docs/schemas/amend-1.schema.json, docs/schemas/approve-1.schema.json, docs/schemas/state-1.schema.json, docs/guide.md]
 test: make -C ../.. test-spec SPEC=AMEND-PROOF
 tests: [plugin/cli/tests/]
 depends_on: [SPEC-AMEND, AMENDED-BY, GREEN-ONCE, VERIFY-ONCE, CLI-STATE, CLI-APPROVE, CLI-WORKFLOW]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # An AC amended to match built behavior reuses the amending spec's proof
@@ -110,3 +110,4 @@ How measured: CLI tests for AC01 to AC04; in the next batch, count the amended s
 - 2026-12-23: Created (owner: all 8 improvements in v0.32; owner decision 2026-12-23: an amended spec needs a proof link and the end review before done).
 - 2026-12-23: AC02: `move_index` wording made exact: the history length right after the move, as every recorded run gets (review F1).
 - 2026-12-23: AMEND-PROOF-AC02 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-amend-proof.md.

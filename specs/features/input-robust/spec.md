@@ -1,14 +1,14 @@
 ---
 id: INPUT-ROBUST
 title: Robust input and clear errors
-status: draft
+status: active
 owner: akmamun
 app: [cli, action]
 code: [plugin/cli/src/specone/project.py, plugin/cli/src/specone/spec.py, plugin/cli/src/specone/status.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/map.py, plugin/cli/src/specone/findings.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/init.py, review/src/specone_review/inputs.py, review/src/specone_review/event.py, review/src/specone_review/cli.py, docs/cli-json.md, docs/schemas/]
 test: make -C ../.. test-spec SPEC=INPUT-ROBUST
 tests: [plugin/cli/tests/test_input_robust.py, review/tests/test_input_robust.py]
 depends_on: [CLI-CORE, CLI-PROJECT, CLI-HARDENING, CLI-WORKFLOW, CLI-INIT, CLI-STATE, CLI-MAP, CLI-FINDINGS, CLI-CONTEXT, ACTION-IO]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Robust input and clear errors
@@ -148,3 +148,4 @@ A command check of specone 0.31.0 found small input and message bugs. A spec or 
 - 2026-12-23: Open questions closed: the owner accepted every recommended answer (4); moved to Constraints.
 - 2026-12-23: INPUT-ROBUST-AC02 amended: INPUT-ROBUST-AC02 amended (owner 2026-12-23, review finding F1): with no warnings, status --json has no warnings key; the code already does this and FAST-STATUS-AC02 outputs stay.
 - 2026-12-23: Front matter `test` changed from `make check` (no Makefile in the app folder) to `make -C ../.. test-spec SPEC=INPUT-ROBUST` (v0.32 final audit); needs the owner's re-approval. AC text unchanged.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-input-robust.md.

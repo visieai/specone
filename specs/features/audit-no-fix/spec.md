@@ -1,13 +1,13 @@
 ---
 id: AUDIT-NO-FIX
 title: Clear next steps for advisories with no fixed version
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [SKILL-SECURE, SECURITY-NEXT, AUDIT-TRANSITIVE, SECURE-VIA-SPEC, SECURITY-CLARITY, CLEAR-QUESTIONS, AUDIT-GO-STDLIB]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Clear next steps for advisories with no fixed version
@@ -139,3 +139,4 @@ Some vulnerable packages have no fixed version yet. Today `/specone:security` on
 - 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
 - 2026-12-23: To be amended by WAIVER-HUMAN (draft): AUDIT-NO-FIX-AC02's `waive` choice is kept in the report only; it is stored for 30 days only when the owner types the shown `/specone:waive` command. Its "Re-runs" corner case changes with it. AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: AUDIT-NO-FIX-AC02 amended: WAIVER-HUMAN: the waive choice is kept in the report only; it is stored for 30 days only when the owner types the shown command (AC02, Re-runs corner case)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-audit-no-fix.md.

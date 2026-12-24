@@ -14,7 +14,7 @@ code:
   - docs/README.md
 tests: []
 depends_on: [CLI-AUDIT, SKILL-SECURE]
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-24
 ---
 
 # Flag major-version security upgrades
@@ -96,3 +96,4 @@ last_reviewed: 2026-12-19
 - 2026-12-19: Done (quick lane); change note changes/2026-12-19-audit-major-lockfiles.md.
 - 2026-12-22: Changed by CLEAR-QUESTIONS and SECURITY-CLARITY (owner decision 2026-12-22): AC02 says "recommended" for "suggested", and a non-major upgrade is asked in the one upgrade plan, not one question per package.
 - 2026-12-22: AUDIT-MAJOR-AC02 amended: Owner decision 2026-12-22: CLEAR-QUESTIONS and SECURITY-CLARITY: recommended wording, non-major upgrades in one plan
+- 2026-12-24: Done (quick lane); change note changes/2026-12-24-audit-major.md.

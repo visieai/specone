@@ -1,13 +1,13 @@
 ---
 id: OWNER-NEXT
 title: Owner steps name the next step of the spec they acted on
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/owner.py]
 tests: []
 depends_on: [OWNER-COMMANDS, SIMPLE-NEXT]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Owner steps name the next step of the spec they acted on
@@ -89,3 +89,4 @@ although the owner typed a Claude Code slash command. This change makes the
 - 2026-12-23: Expected outcome section added with its measures (release audit); no AC text changed.
 - 2026-12-23: OWNER-NEXT-AC01 amended: WAIVE-ONE: owner accept removed; waive takes a reason type; waive takes several findings
 - 2026-12-23: OWNER-NEXT-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-owner-next.md.

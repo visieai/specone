@@ -1,14 +1,14 @@
 ---
 id: SECRET-LIST
 title: Common token files on the secret list
-status: draft
+status: active
 owner: akmamun
 app: [cli, action]
 code: [plugin/cli/src/specone/secrets.py, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/validate.py, review/src/specone_review/secrets.py]
 test: make -C ../.. test-spec SPEC=SECRET-LIST
 tests: [plugin/cli/tests/, review/tests/]
 depends_on: [CLI-PROJECT, SECRET-GUARD, PLUGIN-BASE, REVIEW-HARDEN, AUDIT-PRIVATE, SKILL-TRIM]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Common token files on the secret list
@@ -212,3 +212,4 @@ specone keeps agents away from secret files: no specone command opens them, the 
 - 2026-12-23: AC01, AC07, AC09, Expected outcome and "Not in scope" amended by SECRET-LIST-MORE: the list holds 34 patterns; two names leave AC01's not-secret list and the seven new files leave "Not in scope".
 - 2026-12-23: SECRET-LIST-AC01, SECRET-LIST-AC05, SECRET-LIST-AC06, SECRET-LIST-AC07, SECRET-LIST-AC08, SECRET-LIST-AC09 amended: AC05 pattern bound and linear matching (F12), AC06/AC07 links resolved (F13), AC06 other project config edits (F15), AC08 ignored entries get no deny rule, AC01/AC07/AC09 amended by SECRET-LIST-MORE (owner decisions 2026-12-23)
 - 2026-12-23: SECRET-LIST-AC07 amended: AC07: audit 2026-12-23 (owner decision): a head-only [secrets] files entry that hides changed files is still applied, and the Action reports a deterministic major finding naming the entry and the hidden files.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-secret-list.md.

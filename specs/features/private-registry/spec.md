@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/stack/locks.py, plugin/cli/src/specone/audit.py, d
 test: make -C ../.. test
 tests: [plugin/cli/tests/test_private_registry.py]
 depends_on: [FIX-DEPS-INIT, AUDIT-TRANSITIVE, CLI-AUDIT, GO-AUDIT]
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-24
 ---
 
 # Keep private-registry packages out of OSV
@@ -152,3 +152,4 @@ None.
 - 2026-12-23: MORE-LOCKFILES (draft) changes AC01 and AC02: `bun.lock`'s registry field and `pylock.toml`'s `index` and file URLs are read as recorded sources; the AC text here changes only through `specone amend` and the owner's approval once MORE-LOCKFILES is approved.
 - 2026-12-23: PRIVATE-REGISTRY-AC01 and AC02 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json`, `bun.lock`'s registry item and `pylock.toml`'s `index` and file URLs are read as recorded sources.
 - 2026-12-23: PRIVATE-REGISTRY-AC01 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-private-registry.md.

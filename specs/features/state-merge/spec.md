@@ -1,14 +1,14 @@
 ---
 id: STATE-MERGE
 title: A git merge driver for state.json
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/state.py, plugin/cli/src/specone/state_merge.py, plugin/cli/src/specone/init.py, plugin/cli/src/specone/workflow.py, .gitattributes, docs/cli-json.md, docs/schemas/state-merge-1.schema.json, docs/schemas/init-1.schema.json, docs/guide.md, plugin/cli/ARCHITECTURE.md]
 test: make -C ../.. test-spec SPEC=STATE-MERGE
 tests: [plugin/cli/tests/]
 depends_on: [CLI-STATE, CLI-INIT, STATE-SIZE, VERIFY-ONCE, CLI-WORKFLOW]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # A git merge driver for state.json
@@ -106,3 +106,4 @@ How measured: CLI tests for AC01 to AC04 with three-way fixtures and a real `git
 - 2026-12-23: Created (owner: all 8 improvements in v0.32).
 - 2026-12-23: AC04: the `git add` commit step names `.gitattributes` when init created or updated it (review note: the code did this with no AC).
 - 2026-12-23: STATE-MERGE-AC04 amended: AC text aligned with the code after the v0.32 integration (merge fixes, 2026-12-23)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-state-merge.md.

@@ -1,13 +1,13 @@
 ---
 id: SLOW-TESTS
 title: CI names the 10 slowest tests; every re-run is written down
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [TEST-FAST, TEST-HYGIENE]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # CI names the 10 slowest tests; every re-run is written down
@@ -109,3 +109,4 @@ In v0.31.0 a timing-sensitive test failed under parallel load; it was found by c
 - 2026-12-22: Revised after spec review: timing file option, write and read rules, one list per suite, no timeout, owner answers.
 - 2026-12-22: Amended (owner decision 2026-12-22): the 10-slowest list is printed only when the `CI` environment variable is set; without it nothing is measured or printed.
 - 2026-12-22: SLOW-TESTS-AC01, SLOW-TESTS-AC02, SLOW-TESTS-AC04 amended: Owner decision 2026-12-22: slowest list only when CI is set
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-slow-tests.md.

@@ -1,14 +1,14 @@
 ---
 id: CI-SPEED
 title: Faster CI: quick pull request checks, full OS tests in the merge queue
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [.github/workflows/ci.yml, scripts/par_tests.py, CONTRIBUTING.md]
 test: make -C ../.. test-spec SPEC=CI-SPEED
 tests: [plugin/cli/tests/]
 depends_on: [CI-FAST, CI-HYGIENE, CI-DEDUP, CI-QUEUE-MACOS, CI-DOCS-FAST, CI-WINDOWS-FAST, CI-FETCH-TAGS, CI-CACHE, TEST-WORKERS, SLOW-TESTS]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Faster CI: quick pull request checks, full OS tests in the merge queue
@@ -97,3 +97,4 @@ Every pull request to `main` runs the full CI twice: once on `pull_request` and 
 ## History
 
 - 2026-12-23: Created (owner decision 2026-12-23: light pull request run with lint, types and Linux tests; macOS, Windows and fixture tests once in the merge queue; Windows tests on 2 runners; stale runs cancelled).
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-speed.md.

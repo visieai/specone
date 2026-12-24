@@ -3,6 +3,7 @@ feat(DONE-SHARED-FILES): Shared batch files never make another spec's proof stal
 ## What changed
 
 Committing another spec's done files (its `spec.md` status and History with unchanged AC hashes, its `pr.md` and its change note) no longer makes every other spec's verify run stale, so a batch can close its specs one after another without a new verify round. Every other file still makes the verify run stale, and paths are matched exactly. The end review follows REVIEW-REUSE-AC03 only.
+- AC01 amended (owner decision 2026-12-24): another spec's `review.sarif` is a shared batch file, so specs reviewed one after another keep their verify runs current (`_shared_file` in `workflow.py`; test `test_DONE_SHARED_FILES_AC01_other_review_sarif_keeps_verify`, red then green).
 
 ## Acceptance criteria
 

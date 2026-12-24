@@ -1,14 +1,14 @@
 ---
 id: TOOL-LIVE
 title: Live test of specone in Gemini CLI, OpenCode with DeepSeek and Codex
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/tool_live.py, Makefile, docs/install.md, CONTRIBUTING.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=TOOL-LIVE
 depends_on: [INSTALL-ANY-TOOL, TOOL-CHECK-ALL, QA-MASS]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Live test of specone in Gemini CLI, OpenCode with DeepSeek and Codex
@@ -127,3 +127,4 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
 - 2026-12-23: To be amended by TOOL-LIVE-AGY (draft): AC01 and AC02 gain a fourth tool, `antigravity` (`agy`, sign-in check `agy login --status`); the Constraints lines "tests Gemini CLI only", "Not covered: ... other tools", the fakes list and the cost line, and the closed question "Antigravity later" (owner 2026-12-23: nothing left for v0.33). AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: Amended by TOOL-LIVE-AGY: AC01 runs a fourth tool, `antigravity` (`agy`), last and with no settings file; AC02 adds `agy login --status` as a sign-in check; the Constraints' per-tool lists, cost line, fakes list, "Gemini CLI only" and "Not covered" lines point to TOOL-LIVE-AGY; the closed question "Antigravity later" is superseded.
 - 2026-12-23: TOOL-LIVE-AC01, TOOL-LIVE-AC02 amended: TOOL-LIVE-AGY (approved 2026-12-23) adds Antigravity CLI as a fourth tool: AC01 runs antigravity last with no settings file, AC02 adds agy login --status as a sign-in check; Constraints point to TOOL-LIVE-AGY.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-tool-live.md.

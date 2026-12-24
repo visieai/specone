@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PRIVATE-REGISTRY",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -624,6 +624,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:15:18Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -631,12 +640,12 @@
     "at": "2026-12-24T05:42:07Z"
   },
   "knowledge": {
-    "at": "2026-12-24T01:15:53Z",
+    "at": "2026-12-24T06:15:16Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
     "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 23
+    "move_index": 26
   },
   "previous_ac_hashes": {
     "PRIVATE-REGISTRY-AC01": "44e5517bff2e3df7ae3ac7ea60c3adf7511d6c11e3c27b908e1d868d242aa127",

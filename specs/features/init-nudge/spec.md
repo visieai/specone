@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/init.py, plugin/cli/src/specone/templates/AGENTS.m
 test: make -C ../.. test
 tests: [plugin/cli/tests/]
 depends_on: [CLI-INIT, INSTALL-ANY-TOOL]
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-24
 ---
 
 # specone init adds a rule that points feature work to specone
@@ -156,3 +156,4 @@ rule.
 - 2026-12-15: Done (full lane); change note changes/2026-12-15-init-nudge.md.
 - 2026-12-23: INIT-NUDGE-AC02 amended: FINISH-TOUCHES-AC02: the plugin copy `plugin/templates/AGENTS.md` is removed (D0060), so the CLI copy is the one template.
 - 2026-12-23: INIT-NUDGE-AC02 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-init-nudge.md.

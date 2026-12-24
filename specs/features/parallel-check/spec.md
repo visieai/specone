@@ -1,13 +1,13 @@
 ---
 id: PARALLEL-CHECK
 title: Two make check runs in one folder both pass
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [GUARD-COVERAGE, TEST-FAST, CI-DEDUP]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Two make check runs in one folder both pass
@@ -85,3 +85,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Spec review applied: recipe moves to one script; separate data folders; stop at first failure; data deleted; signals, stray files, caches and Windows named.
 - 2026-12-22: Amended (owner decision 2026-12-22): the recipe stays in the Makefile with `mktemp -d` and a shell `trap`; no `scripts/coverage_run.py`; AC03 says what a trap gives for INT and TERM.
 - 2026-12-22: PARALLEL-CHECK-AC01, PARALLEL-CHECK-AC02, PARALLEL-CHECK-AC03 amended: Owner decision 2026-12-22: Makefile mktemp -d and shell trap, no Python script
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-parallel-check.md.

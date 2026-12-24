@@ -1,13 +1,13 @@
 ---
 id: REVIEW-REUSE
 title: Reuse a spec's last review when a change does not touch its files
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [CLI-FINDINGS, FLOW-TRIM, DONE-LEAN, PROOF-INPUTS, CLI-WORKFLOW, HARDENING, DONE-SHARED-FILES, VERIFY-ONCE]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Reuse a spec's last review when a change does not touch its files
@@ -108,3 +108,4 @@ Today `specone findings scope <ID>` reuses a spec's last review only when no fil
 - 2026-12-23: Changed by REVIEW-SCOPE-AC01: REVIEW-REUSE-AC01: AC text now says `changed_files` lists the review's kept files and `left_out` counts the rest.
 - 2026-12-23: REVIEW-REUSE-AC01 amended: REVIEW-SCOPE-AC01 (approved): the default review's changed_files now lists only the kept files, and left_out counts the rest, so REVIEW-REUSE-AC01's clause "changed_files still lists every changed file" is updated to match.
 - 2026-12-23: Changed by REVIEW-SKIP-AC01/AC02/AC03: REVIEW-REUSE-AC01, REVIEW-REUSE-AC02, REVIEW-REUSE-AC03: AC text now says reuse uses REVIEW-SCOPE's kept-file rule from C (files B's commits changed or that name B's AC IDs also block reuse), a spec with no `code` or `tests` may reuse, and the done guard uses the same rule.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-review-reuse.md.

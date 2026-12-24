@@ -1,13 +1,13 @@
 ---
 id: EARLY-SYNC
 title: The spec sync runs for each spec right after its green run
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [SKILL-REVIEW, SKILL-VERIFY, FULL-DIFF, FLOW-TRIM, CLI-FINDINGS, REVIEW-REUSE]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # The spec sync runs for each spec right after its green run
@@ -113,3 +113,4 @@ The spec sync checks that the code does what the ACs say and nothing more. Today
 - 2026-12-23: Amended by REVIEW-SKIP-AC03: EARLY-SYNC-AC01: `sync_reuse` uses REVIEW-SKIP's reuse rule from `last_sync`'s commit. Applies only through `specone amend` after the owner approves REVIEW-SKIP. AC text unchanged.
 - 2026-12-23: Changed by REVIEW-SKIP-AC03: EARLY-SYNC-AC01: AC text now says `sync_reuse` uses REVIEW-SKIP's kept-file rule from `last_sync`'s commit.
 - 2026-12-23: EARLY-SYNC-AC01 amended: REVIEW-SKIP (approved): sync_reuse uses REVIEW-SKIP's kept-file rule from last_sync's commit, through the same shared function as reuse (AC03).
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-early-sync.md.

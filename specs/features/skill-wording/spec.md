@@ -7,7 +7,7 @@ app: cli
 code: [plugin/agents/spec-reviewer.md, plugin/cli/src/specone/templates/skills/specone-done/SKILL.md, plugin/cli/src/specone/templates/skills/specone-fix/SKILL.md, plugin/cli/src/specone/templates/skills/specone-fix/references/test-writer.md, plugin/cli/src/specone/templates/skills/specone-implement/SKILL.md, plugin/cli/src/specone/templates/skills/specone-init/SKILL.md, plugin/cli/src/specone/templates/skills/specone-plan/SKILL.md, plugin/cli/src/specone/templates/skills/specone-review/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/SKILL.md, plugin/cli/src/specone/templates/skills/specone-spec/references/spec-reviewer.md, plugin/cli/src/specone/templates/skills/specone-verify/SKILL.md, plugin/cli/src/specone/templates/skills/specone-verify/failures.md, plugin/skills/done/SKILL.md, plugin/skills/fix/SKILL.md, plugin/skills/implement/SKILL.md, plugin/skills/init/SKILL.md, plugin/skills/plan/SKILL.md, plugin/skills/review/SKILL.md, plugin/skills/security/SKILL.md, plugin/skills/spec/SKILL.md, plugin/skills/verify/SKILL.md, plugin/skills/verify/failures.md, specs/features/skill-done/spec.md, specs/features/skill-spec-review/spec.md]
 tests: []
 depends_on: [SKILL-SPEC-REVIEW, SKILL-DONE, SKILL-VERIFY, SKILL-FIX, PLUGIN-BASE]
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-24
 ---
 
 # Skill wording: portable references, stdin rule, verify and done text, requirement check
@@ -117,3 +117,4 @@ behaviour and adds no dependency.
   the implementer items moved to IMPLEMENTER-WORDING after spec review.
 - 2026-12-12: Done (full lane); change note changes/2026-12-12-skill-wording.md.
 - 2026-12-23: SKILL-WORDING-AC04 amended: WAIVE-ONE: findings accept removed
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-wording.md.

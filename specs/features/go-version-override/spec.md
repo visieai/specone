@@ -1,14 +1,14 @@
 ---
 id: GO-VERSION-OVERRIDE
 title: Set the Go version the stdlib check uses
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/audit.py, plugin/skills/security/SKILL.md, plugin/skills/security/upgrades.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/upgrades.md, docs/cli-json.md, docs/schemas/audit-1.schema.json, docs/guide.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=GO-VERSION-OVERRIDE
 depends_on: [AUDIT-GO-STDLIB, CLI-AUDIT, GO-AUDIT, AUDIT-NO-FIX]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Set the Go version the stdlib check uses
@@ -111,3 +111,4 @@ last_reviewed: 2026-12-23
 
 - 2026-12-23: Created (v0.32, owner moved proposal S1 into v0.32 on 2026-12-23).
 - 2026-12-23: Spec review applied: AC01 covers the text output run; AC03 names the open-item fix command so it never points to a go.mod upgrade.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-go-version-override.md.

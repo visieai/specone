@@ -9,6 +9,7 @@
 ## What changed
 
 AC text amended in v0.32 only; the behavior was built and proven by MORE-LOCKFILES. PRIVATE-REGISTRY-AC01 and AC02: `npm-shrinkwrap.json`, `bun.lock`'s registry item and `pylock.toml`'s `index` and file URLs are read as recorded sources, so private entries in them are not sent to OSV. The earlier change note `changes/2026-12-21-private-registry.md` covers v0.30.
+- Review F25 closed: new test `test_PRIVATE_REGISTRY_AC02_pylock_private_file_urls_not_sent` (a `pylock.toml` entry with no index and private-host sdist or wheels URLs is not sent and is listed as "private registry"); test only, no behavior change.
 
 ## Acceptance criteria
 

@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/trace.py]
 tests: [plugin/cli/tests/test_trace.py]
 depends_on: [CLI-VALIDATE, CLI-PROJECT]
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-24
 ---
 
 # Trace acceptance criteria to tests
@@ -104,3 +104,4 @@ The core promise of specone is that every AC is covered by a test. Tracing finds
 - 2026-12-22: TRACE-TIMING: the linear-time test of AC02 now compares a small and a 4 times larger input instead of a fixed 5 s limit; test changed, AC text unchanged.
 - 2026-12-23: Amended by AMENDED-BY-AC03: CLI-TRACE-AC04: each AC row gains `amended_by`, the specs that amend that AC, read from History lines; the text line ends with `(amended by ...)`. AC text unchanged.
 - 2026-12-23: CLI-TRACE-AC04 amended: AMENDED-BY-AC03: each AC row of the trace report gains amended_by, the later specs that amend that AC.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-trace.md.

@@ -8,7 +8,7 @@ code: [plugin/cli/src/specone/guard.py, plugin/cli/src/specone/init.py, plugin/h
 test: make check
 tests: [plugin/cli/tests/]
 depends_on: []
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-24
 ---
 
 # The AI cannot read or change secret files
@@ -104,3 +104,4 @@ adds the same deny rules to the project's Claude Code settings.
 - 2026-12-23: Constraints and the open-question note brought in line with SECRET-LIST (end review): one list is the built-in list plus `[secrets] files`; the example env files are allowed. No AC text change.
 - 2026-12-23: AC03 names the hook's read of another project's `.specone/config.toml`, added by the owner's SECRET-LIST F15 decision (end review F8).
 - 2026-12-23: SECRET-GUARD-AC03 amended: Owner's SECRET-LIST F15 decision: the hook also reads another project's .specone/config.toml to allow an edit that leaves [secrets] unchanged (end review F8)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-secret-guard.md.
