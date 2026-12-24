@@ -235,5 +235,13 @@
   },
   "previous_ac_hashes": {
     "SECRET-LIST-MORE-AC01": "9f964e5b6b3fd60a646dca43126f3915ef99c231f1f1c4c488e2fc1d79a0cd75"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:09Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
   }
 }
