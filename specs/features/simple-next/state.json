@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SIMPLE-NEXT",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -261,11 +261,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:45Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "462af5239b6065924ec762f670ddb7a4c7916e23",
-    "at": "2026-12-24T02:06:18Z"
+    "commit": "398c34cc1099458f7d91b024fbc637af77c75d40",
+    "at": "2026-12-24T06:14:44Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:16:17Z",
