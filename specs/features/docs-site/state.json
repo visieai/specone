@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -28,7 +28,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE",
+      "command_sha256": "c71eaeb579d5262a60734da96bd0defdd4c0d2dfad7f79ad0c6c222a5459601c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9f66892acbe243cd8b1618880df801aea84e4f3a",
+      "dirty": true,
+      "duration_s": 0.912,
+      "started_at": "2026-12-24T12:10:23Z",
+      "output_tail": "a-team-someone-else-approves-the-spec-engineers-build', 'docs/install.md#ci', 'review/README.md', 'docs/install.md#weekly-dependency-check', 'docs/install.md#pull-request-check', 'SECURITY.md', 'docs/install.md#secret-files', 'docs/install.md#network-use', 'docs/contract.md', 'CHANGELOG.md', 'docs/guide.md', 'docs/install.md', 'docs/USE_CASES.md', 'docs/spec-format.md', 'docs/cli-json.md', 'docs/contract.md', 'review/README.md', 'docs/troubleshooting.md', 'docs/README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md', 'https://github.com/visieai/specone/issues', 'SECURITY.md', 'CONTRIBUTING.md', 'LICENSE']\n\n======================================================================\nFAIL: test_DOCS_SITE_AC06_readme_and_docs_index_link_the_site (tests.test_docs_site.SiteLinkedTest.test_DOCS_SITE_AC06_readme_and_docs_index_link_the_site) (file='docs/README.md')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_site.py\", line 364, in test_DOCS_SITE_AC06_readme_and_docs_index_link_the_site\n    self.assertIn(SITE, link_targets(read(path)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'https://visieai.github.io/specone/' not found in ['../README.md', 'guide.md', 'install.md', 'USE_CASES.md', '../plugin/cli/README.md', '../review/README.md', 'spec-format.md', 'schemas/spec-format-1.schema.json', 'contract.md', 'security.md', 'troubleshooting.md', 'cli-json.md', 'schemas/', '../SECURITY.md', '../CODE_OF_CONDUCT.md', '../CHANGELOG.md', '../CONTRIBUTING.md', 'PROJECT_BRIEF.md', 'ROADMAP.md', 'PROGRESS.md', 'archive/PROGRESS-v024-v032.md', 'archive/PROGRESS-history-2026-12.md', 'decisions/README.md', 'decisions/review/', 'proposals/', 'research/', '../plugin/cli/ARCHITECTURE.md', '../review/ARCHITECTURE.md', '../plugin/README.md', 'review/PROJECT_BRIEF.md', 'review/ROADMAP.md', 'review/PROGRESS.md', 'pilot-notes.md', 'history/changelog-before-0.1.0.md', '../evals/README.md', 'decisions/0037-rename-to-specone.md']\n\n======================================================================\nFAIL: test_DOCS_SITE_AC03_outside_links_are_absolute_github_urls (tests.test_docs_site.SiteLinksTest.test_DOCS_SITE_AC03_outside_links_are_absolute_github_urls)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_site.py\", line 243, in test_DOCS_SITE_AC03_outside_links_are_absolute_github_urls\n    self.assertIn(BLOB + \"README.md#quick-start\", guide)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'https://github.com/visieai/specone/blob/main/README.md#quick-start' not found in {'install.md#spec-kit-and-superpowers', 'spec-format.md', '../README.md#where-you-type-what', '../review/README.md', '../README.md#quick-start'}\n\n======================================================================\nFAIL: test_DOCS_SITE_AC03_relative_links_stay_in_the_site (tests.test_docs_site.SiteLinksTest.test_DOCS_SITE_AC03_relative_links_stay_in_the_site)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_site.py\", line 222, in test_DOCS_SITE_AC03_relative_links_stay_in_the_site\n    for page in nav_pages():\n                ~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_docs_site.py\", line 97, in nav_pages\n    return [p for _, paths in nav(read(MKDOCS)) for p in paths if not SCHEME.match(p)]\n                                  ~~~~^^^^^^^^\n  File \"<project>/plugin/cli/tests/test_docs_site.py\", line 54, in read\n    raise AssertionError(f\"{path.relative_to(REPO)} is missing\")\nAssertionError: mkdocs.yml is missing\n\n----------------------------------------------------------------------\nRan 20 tests in 0.434s\n\nFAILED (failures=19)\nFAILED: 1 of 1 modules failed (1 modules, 20 tests, 5 workers (load 11.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -54,6 +72,24 @@
       "at": "2026-12-24T12:05:05Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T12:08:44Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T12:08:44Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
