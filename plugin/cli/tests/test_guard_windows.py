@@ -11,7 +11,9 @@ from __future__ import annotations
 import io
 import json
 import os
+import stat
 import tempfile
+import types
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -128,6 +130,42 @@ class SlashFormTest(unittest.TestCase):
                 ):
                     with self.subTest(tool=tool):
                         self.assertTrue(guard.proof_file_write(tool, data, str(root)))
+
+    def test_GUARD_WINDOWS_AC02_junction_before_dotdot_is_refused(self) -> None:
+        # GUARD-WINDOWS-AC02 (review F2): a directory junction (`mklink /J`) is no link to
+        # `os.path.islink`; it is followed before `..` too. Simulated: `dj` reports the
+        # junction reparse tag and `islink` says False.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            (root / "specs/features/login").mkdir(parents=True)
+            (root / "specs/features/login/state.json").write_text("{}\n", encoding="utf-8")
+            (root / "dj").symlink_to(root / "specs/features/login")
+            junction = str(root / "dj")
+            real_lstat = os.lstat
+
+            def lstat(path: object) -> object:
+                if str(path).replace("\\", "/") == junction:
+                    return types.SimpleNamespace(
+                        st_reparse_tag=stat.IO_REPARSE_TAG_MOUNT_POINT, st_mode=0
+                    )
+                return real_lstat(path)  # type: ignore[arg-type]
+
+            lexical = lambda path: os.path.normpath(os.path.abspath(path))  # noqa: E731
+            with (
+                mock.patch.object(guard, "WINDOWS", True),
+                mock.patch.object(guard.os.path, "realpath", lexical),
+                mock.patch.object(guard.os.path, "islink", lambda _p: False),
+                mock.patch.object(guard.os, "lstat", lstat),
+            ):
+                found = guard.proof_file_write(
+                    "Write", {"file_path": "dj/../login/state.json", "content": "{}"}, str(root)
+                )
+            self.assertTrue(found)
+
+    def test_GUARD_WINDOWS_AC01_dotdot_at_a_drive_root_keeps_the_drive(self) -> None:
+        # GUARD-WINDOWS-AC01 (review F3): `..` at a drive root stays at that root.
+        self.assertEqual(guard._links_first("C:/../proj/x"), "C:/proj/x")
+        self.assertEqual(guard._links_first("C:\\proj\\..\\..\\y"), "C:/y")
 
     @unittest.skipIf(os.name == "nt", "a folder named `C:` exists only outside Windows")
     def test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links(self) -> None:
