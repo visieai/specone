@@ -14,16 +14,19 @@
       "properties": {
         "spec_id": "NEXT-ONE-STEP",
         "last_review": {
-          "commit": "db224462077f080bba06b4621883426cd483bfa0",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "7473f382ba8ea5480906ba73838826ca078af7910aba01d7949dd5c72503f4ab",
           "ac_sha256": "3169a57637e32086ad8cbd19f980de41902d8524552af750957b823d8f5aef55",
-          "at": "2026-12-23T18:16:06Z",
+          "at": "2026-12-24T01:40:12Z",
           "lenses": {
-            "spec-compliance": "db224462077f080bba06b4621883426cd483bfa0",
-            "security": "db224462077f080bba06b4621883426cd483bfa0"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": []
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
