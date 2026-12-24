@@ -434,11 +434,11 @@
     "CI-QUEUE-MACOS-AC01": "484849771271f09671808ecef909363827ed65ef5698fc66a9e1b783a042f723"
   },
   "knowledge": {
-    "at": "2026-12-21T18:02:32Z",
+    "at": "2026-12-24T01:13:29Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "A one-job CI runner choice; the reason and the residual risk live in the ci.yml job comment and the spec. No app knowledge or pattern changes.",
-    "move_index": 16
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 24
   }
 }
