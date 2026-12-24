@@ -1,13 +1,13 @@
 ---
 id: DONE-SHARED-FILES
 title: Shared batch files never make another spec's proof stale
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [DONE-LEAN, CLI-WORKFLOW, PROOF-INPUTS, HARDENING]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Shared batch files never make another spec's proof stale
@@ -92,3 +92,4 @@ specone keeps a verify run valid only while no real file changes after it. Today
 - 2026-12-22: Spec review applied: another spec's spec.md with unchanged hashes is shared; renames turned off; dirty runs, doc-lint gap, review.sarif and part-way failure named.
 - 2026-12-22: Amended (owner decision 2026-12-22): one rule; `docs/PROGRESS.md` is no longer a shared file; this spec covers only the verify run, and the end review follows REVIEW-REUSE-AC03 only (fixes the AC02 conflict with REVIEW-REUSE-AC03).
 - 2026-12-22: DONE-SHARED-FILES-AC01, DONE-SHARED-FILES-AC02, DONE-SHARED-FILES-AC03 amended: Owner decision 2026-12-22: one rule; PROGRESS.md dropped; verify run only, review follows REVIEW-REUSE-AC03
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-done-shared-files.md.

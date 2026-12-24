@@ -528,5 +528,13 @@
     "DONE-SHARED-FILES-AC01": "11937686bc91666c9fccda5c135f8fc2d4a3638b11faeca0c197f16dcd678309",
     "DONE-SHARED-FILES-AC02": "6d81ee2271d349115e756ddc124e3cca6b701673a38b7fa173301b2f2359826b",
     "DONE-SHARED-FILES-AC03": "c919bf16987fc2759536eacbeb8841195c5bdc4d58dffba3e8449dbbf0159e08"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:12:40Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 16
   }
 }
