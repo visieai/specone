@@ -222,13 +222,13 @@
       "properties": {
         "spec_id": "WAIVE-ONE",
         "last_review": {
-          "commit": "48b1231725afb791c69199c14be2ad081a2f2e11",
+          "commit": "945734ea7cd29292ef8852cd67ce4bafedf208d7",
           "spec_sha256": "a3a2f717d918fc14042fdc8998ffdc6001c162e46b90335be2ca44b4171b8e38",
           "ac_sha256": "19e889efb76863aa3e8a7066d45765c923d25404fb40a535f4f2c84ce1e21da4",
-          "at": "2026-12-24T02:06:20Z",
+          "at": "2026-12-24T06:14:44Z",
           "lenses": {
-            "spec-compliance": "48b1231725afb791c69199c14be2ad081a2f2e11",
-            "security": "48b1231725afb791c69199c14be2ad081a2f2e11"
+            "spec-compliance": "945734ea7cd29292ef8852cd67ce4bafedf208d7",
+            "security": "945734ea7cd29292ef8852cd67ce4bafedf208d7"
           },
           "base_from": "last_review",
           "dirty_lenses": []
