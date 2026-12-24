@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "SKILL-CLEANUP",
         "last_review": {
-          "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-          "spec_sha256": "80f9ef69b2e035291d5126ebf3fd502ec59e907ec0d827c9bb3ebdab142cfac0",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "spec_sha256": "0ad88636db54151da470d659c76cec55bd374a3ddb6c594a4e5a90fc701e4ff4",
           "ac_sha256": "24ebe3d2b1baa6081d84c3030e79f76fdb1cc832182f0a10e757b385f84f03b0",
-          "at": "2026-12-23T09:24:06Z",
+          "at": "2026-12-24T01:39:23Z",
           "lenses": {
-            "spec-compliance": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-            "security": "d6e28eeecedddebb6e381daa9c0faf42246152b3"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
           "base_from": "last_review",
           "dirty_lenses": [
