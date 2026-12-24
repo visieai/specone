@@ -67,16 +67,19 @@
       "properties": {
         "spec_id": "OWNER-COMMANDS",
         "last_review": {
-          "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "4bb84d72c7aed4a1dcb41455c5621bf7119f89d238990476ee8d7ddf83339985",
           "ac_sha256": "112705db991069e0791f9dac6491409d0c8b6e3d13481cbc50162358f6f59068",
-          "at": "2026-12-23T17:15:09Z",
+          "at": "2026-12-24T01:39:20Z",
           "lenses": {
-            "spec-compliance": "f14b27b21b4ed71fab413c73952b180c17562906",
-            "security": "f14b27b21b4ed71fab413c73952b180c17562906"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
