@@ -122,7 +122,8 @@
         },
         {
           "ruleId": "spec-compliance/accept-command-left-in-project-docs",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The accept rows are fixed, but PROJECT_BRIEF still describes /specone:help as 'What to do now in this project (D0023)' (:289) and says every user command ends with one suggested next step (:294), which help no longer does (AC06)."
           },
@@ -151,11 +152,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T16:38:57Z",
             "seen_commit": "f14b27b21b4ed71fab413c73952b180c17562906",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T01:43:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+              "at": "2026-12-24T01:43:20Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "99540b7a0d84b97e29caabfda7debfd0f81c0f2d2333d282b5f2ea8942b8f47d"
@@ -164,7 +170,8 @@
         },
         {
           "ruleId": "spec-compliance/help-next-step-block-removed",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Fix 30762e87 deleted the help skill's shared '## Tell the human the next step' block (both copies) and narrowed the SIMPLE-NEXT/NEXT-ONE-STEP/NEXT-HINT/HUMAN-NEXT-STEP tests to skip help, but WAIVE-ONE Constraints say help keeps that block and SIMPLE-NEXT-AC02 (help listed) and NEXT-ONE-STEP-AC03 still require it in every copy; no amend records the change."
           },
@@ -195,11 +202,16 @@
             "fix": null,
             "drift_ac": "SIMPLE-NEXT-AC02",
             "drift_ac_sha256": "5bf887b5cf5dca8b2977280007197f7faf812d140326b48e21e9222504f1167e",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T17:15:12Z",
             "seen_commit": "f14b27b21b4ed71fab413c73952b180c17562906",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T01:43:20Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+              "at": "2026-12-24T01:43:20Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "dbd45a56f449c33ef6f8f880e5bb4b2a2c9a67c82b44fd67fa29393f2b7034ca"
@@ -210,13 +222,13 @@
       "properties": {
         "spec_id": "WAIVE-ONE",
         "last_review": {
-          "commit": "f14b27b21b4ed71fab413c73952b180c17562906",
-          "spec_sha256": "d0e069fac5c7b45ce06addc24deaba3b29cde7c8b818802866e644770e8b0fbb",
+          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+          "spec_sha256": "a3a2f717d918fc14042fdc8998ffdc6001c162e46b90335be2ca44b4171b8e38",
           "ac_sha256": "19e889efb76863aa3e8a7066d45765c923d25404fb40a535f4f2c84ce1e21da4",
-          "at": "2026-12-23T17:15:12Z",
+          "at": "2026-12-24T01:43:20Z",
           "lenses": {
-            "spec-compliance": "f14b27b21b4ed71fab413c73952b180c17562906",
-            "security": "f14b27b21b4ed71fab413c73952b180c17562906"
+            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
           },
           "base_from": "last_review",
           "dirty_lenses": [
