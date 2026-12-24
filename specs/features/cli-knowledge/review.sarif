@@ -60,7 +60,6 @@
               "at": "2026-12-18T11:20:48Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "f95352cdfecf046196479f879483a91d80baee17fbe990604f204f3d8a12b183"
             }
@@ -88,7 +87,10 @@
             {
               "kind": "external",
               "status": "accepted",
-              "justification": "accepted in review by akmamun"
+              "justification": "accepted in review",
+              "properties": {
+                "type": "accepted-risk"
+              }
             }
           ],
           "properties": {
@@ -104,14 +106,15 @@
             "verified": false,
             "cwe": null,
             "fix": "Build the text line from the masked record values (record['summary'] / record['reason']).",
-            "status": "accepted",
+            "status": "waived",
             "first_seen": "2026-12-18T01:36:27Z",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
-            "acceptance": {
+            "waiver": {
               "by": "akmamun",
-              "at": "2026-12-20T11:12:36Z"
+              "at": "2026-12-20T11:12:36Z",
+              "type": "accepted-risk",
+              "reason": "accepted in review"
             },
             "baseline": {
               "file_sha256": "9b434eff40e033bb75eb69cfd42f608641a34fc8be16999d5bbf728849e0b274"
@@ -122,13 +125,13 @@
       "properties": {
         "spec_id": "CLI-KNOWLEDGE",
         "last_review": {
-          "commit": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "8f71376618e8ed7e34f34e26e9bed24ba5d56ebe0217b256f33dbb517afb2eb4",
           "ac_sha256": "0daeef2d7322261a6324695bee3a331091df509386ed852fb6cf5011bd7b014b",
-          "at": "2026-12-23T10:01:27Z",
+          "at": "2026-12-24T01:40:09Z",
           "lenses": {
-            "spec-compliance": "f66010d90753ab5108f682d466ff4c5a49b8730c",
-            "security": "f66010d90753ab5108f682d466ff4c5a49b8730c"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
