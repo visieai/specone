@@ -286,5 +286,13 @@
     "SECURITY-CLARITY-AC02": "4618b463f8d463256aa420cdd4011bceff90558f58ce61f1964fe9ad16d1f743",
     "SECURITY-CLARITY-AC03": "ea3dc9b6cee571a1164a609ad26f791374736000e4af6cb1d98a00b0f82c88cf",
     "SECURITY-CLARITY-AC04": "7769e735dca1111687d436be9fdce734b974a5317730dd55e914cbac65eb902d"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:13:30Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
   }
 }
