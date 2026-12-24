@@ -105,6 +105,30 @@ class SlashFormTest(unittest.TestCase):
         found = guard.proof_file_write("Bash", {"command": command}, "C:\\proj")
         self.assertTrue(found)
 
+    @unittest.skipIf(
+        os.name == "nt", "simulates Windows on another OS; the Windows runner runs it for real"
+    )
+    def test_GUARD_WINDOWS_AC02_link_before_dotdot_as_bash_does(self) -> None:
+        # GUARD-WINDOWS-AC02 (HUMAN-ONLY-AC06, manual CI run 2026-12-24): Windows path
+        # resolution applies `..` before links; bash follows the link first. A write to
+        # `dl/../login/state.json`, with `dl` a link to the spec folder, is refused.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            (root / "specs/features/login").mkdir(parents=True)
+            (root / "specs/features/login/state.json").write_text("{}\n", encoding="utf-8")
+            (root / "dl").symlink_to(root / "specs/features/login")
+            lexical = lambda path: os.path.normpath(os.path.abspath(path))  # noqa: E731
+            with (
+                mock.patch.object(guard, "WINDOWS", True),
+                mock.patch.object(guard.os.path, "realpath", lexical),
+            ):
+                for tool, data in (
+                    ("Bash", {"command": "echo F > dl/../login/state.json"}),
+                    ("Write", {"file_path": "dl/../login/state.json", "content": "{}"}),
+                ):
+                    with self.subTest(tool=tool):
+                        self.assertTrue(guard.proof_file_write(tool, data, str(root)))
+
     @unittest.skipIf(os.name == "nt", "a folder named `C:` exists only outside Windows")
     def test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links(self) -> None:
         # GUARD-WINDOWS-AC01 (review F1): outside Windows a real `C:` folder is still a

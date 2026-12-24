@@ -58,3 +58,8 @@ None.
 - [x] 2.1 Drive helper, colon pieces, `_realpath` and bash folder in `/` form (covers: GUARD-WINDOWS-AC01, GUARD-WINDOWS-AC02; reuse: _full (plugin/cli/src/specone/guard.py:103), _bash_writes (plugin/cli/src/specone/guard.py:1718))
 - [x] 2.2 `ci.yml` trigger, CONTRIBUTING note, CI-CACHE test and History (covers: GUARD-WINDOWS-AC03; reuse: the event step condition (.github/workflows/ci.yml:98))
 - [x] 2.3 Five test-only Windows fixes (covers: GUARD-WINDOWS-AC02; new pattern: test-only fixes with no AC, named in the spec's constraints)
+
+### Fix (2026-12-24)
+
+- [x] 5.1 Test: a write to `dl/../login/state.json` is refused with Windows path resolution simulated (covers: GUARD-WINDOWS-AC02; reuse: `test_GUARD_WINDOWS_AC02_write_through_a_link_from_a_drive_folder_is_refused` (plugin/cli/tests/test_guard_windows.py:102))
+- [ ] 5.2 Code: on Windows `_proof_file` also resolves links before `..`, as bash does (covers: GUARD-WINDOWS-AC02; reuse: `_realpath` (plugin/cli/src/specone/guard.py:127))
