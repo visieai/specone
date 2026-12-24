@@ -57,7 +57,6 @@
               "at": "2026-12-23T06:21:32Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "fce91353bdc0b22f96b16b06d71062569a122f3e0da2db1cadbfdb83b3295610"
             }
@@ -67,13 +66,13 @@
       "properties": {
         "spec_id": "REVIEW-HARDEN",
         "last_review": {
-          "commit": "ca67c611c87b614a6efe573b479b2c785bdd6f9f",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "b17d1a6f2f5be8bcab37db82b16df7ee4a3745bb6d14a25cfbfa8224ab965854",
           "ac_sha256": "4567cffce046961b5bf53f24f176e010ad407fa7104644dc29eb889769132d00",
-          "at": "2026-12-23T08:18:02Z",
+          "at": "2026-12-24T01:39:31Z",
           "lenses": {
-            "spec-compliance": "b96a216f9c79785b04582f341bd25dfc93cc2100",
-            "security": "ca67c611c87b614a6efe573b479b2c785bdd6f9f"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
           "base_from": "last_review",
           "dirty_lenses": [
