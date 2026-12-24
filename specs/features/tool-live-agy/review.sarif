@@ -54,26 +54,23 @@
             "baseline": {
               "file_sha256": "71c7ab7e333b0537d720b06e8c75efc7caf65fad5de707a5171e4454e3d49592"
             },
-            "seen_commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "seen_commit": "73563c747ba122f144bc738aecdf57de70a41f03"
           }
         }
       ],
       "properties": {
         "spec_id": "TOOL-LIVE-AGY",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "73563c747ba122f144bc738aecdf57de70a41f03",
           "spec_sha256": "d8e5b103e149a763008450be166be7b6d6b85337a730a70774ef5eda0b0e4280",
           "ac_sha256": "4c496c6aeb5ca660e0498fd8bdb9b1d94c1b28c58c87fb27a935bec303c86fa5",
-          "at": "2026-12-24T01:41:41Z",
+          "at": "2026-12-24T03:59:28Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "73563c747ba122f144bc738aecdf57de70a41f03",
+            "security": "73563c747ba122f144bc738aecdf57de70a41f03"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "965e47ae1c8e774f8ca06c78f7425963547f119e",
             "2.2": "0026903a860f8ae5067c4a0f60def483d5a2f8a5"
