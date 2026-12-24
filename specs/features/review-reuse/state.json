@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-REUSE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -388,11 +388,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:35Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c162476a5efa6884ccb877434a34795d77c5fa58",
-    "at": "2026-12-24T02:07:00Z"
+    "commit": "94f5acc8cb50be7a9928229d20788c09c948fcd1",
+    "at": "2026-12-24T06:14:33Z"
   },
   "previous_ac_hashes": {
     "REVIEW-REUSE-AC01": "06a1df3fc4a75afcfb3bdc243a893fdcec8625be644ac47d036c14ef4d1c62f1",
