@@ -63,7 +63,6 @@
               "at": "2026-12-23T08:17:10Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "757c0c0d9ff2f6f3d8a9ab0121adf4de4b95cbdb7ec3be551aa16c8f3bb06245"
             }
@@ -111,7 +110,6 @@
               "at": "2026-12-23T06:40:55Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "e37057ba89af1b9be15d6e374e71eb44ce28f1c1b0b3d3071e7b94e764093311"
             }
@@ -159,7 +157,6 @@
               "at": "2026-12-23T08:17:10Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "757c0c0d9ff2f6f3d8a9ab0121adf4de4b95cbdb7ec3be551aa16c8f3bb06245"
             }
@@ -169,13 +166,13 @@
       "properties": {
         "spec_id": "WAIVER-STORE",
         "last_review": {
-          "commit": "c4cd859c070879a510b7f13808646e9b00b15239",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "f4fd431607419860e4350f522b4870f5244f30c368ece97351558739200d5589",
           "ac_sha256": "ecae14d647196ac021fd77a0290e023a05bfc96b7b0acace9302d31f320c36c2",
-          "at": "2026-12-23T12:13:32Z",
+          "at": "2026-12-24T01:39:35Z",
           "lenses": {
-            "spec-compliance": "c4cd859c070879a510b7f13808646e9b00b15239",
-            "security": "c4cd859c070879a510b7f13808646e9b00b15239"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
           "base_from": "last_review",
           "dirty_lenses": [
