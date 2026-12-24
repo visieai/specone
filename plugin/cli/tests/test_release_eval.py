@@ -544,6 +544,23 @@ class ReleaseCheckPartAC05(unittest.TestCase):
         self.assertRegex(out, r"(?i)stale")
         self.assertIn("plugin/skill.md", out)
 
+    def test_RELEASE_EVAL_AC05_cli_tests_change_alone_is_not_stale(self) -> None:
+        project, _head = self.repo(self.good())
+        tests = project.root / "plugin" / "cli" / "tests"
+        tests.mkdir(parents=True)
+        (tests / "test_x.py").write_text("x = 1\n", encoding="utf-8")
+        git(project.root, "add", "-A")
+        git(project.root, "commit", "-q", "-m", "test-only fix")
+        code, out = self.check(project)
+        self.assertEqual(code, 0, out)
+        (project.root / "plugin" / "cli" / "tool.py").write_text("y = 2\n", encoding="utf-8")
+        git(project.root, "add", "-A")
+        git(project.root, "commit", "-q", "-m", "cli change")
+        code, out = self.check(project)
+        self.assertEqual(code, 1)
+        self.assertIn("plugin/cli/tool.py", out)
+        self.assertNotIn("test_x.py", out)
+
     def test_RELEASE_EVAL_AC05_unknown_commit_or_no_git_is_stale_with_reason(self) -> None:
         project, _head = self.repo(table(every(*["pass"] * len(LABELS)), "deadbeef0000"))
         code, out = self.check(project)

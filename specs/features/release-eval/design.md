@@ -30,13 +30,15 @@ the new one at the section's end, before its trailing blank lines, so every
 other line is kept. The header line names the model as `main` (the runner's
 `--model-main`).
 
-`release_eval.py --check` is the sixth part of `release_check.parts()`. It
+`release_eval.py --check` is the last part of `release_check.parts()`. It
 reads the version file, `CHANGELOG.md` and git only: no section, no table,
 an unreadable table, a `FAIL (regression)` row, a `FAIL (accepted: )` row
 without a reason, or a stale table fail it. Stale: the commit named in the
 header line is missing, is not an ancestor of `HEAD`
 (`git merge-base --is-ancestor`), git cannot run, or `git diff --name-only
-<commit> HEAD -- plugin/` lists a file. Each problem is one log line naming
+<commit> HEAD -- plugin/ ':(exclude)plugin/cli/tests/'` lists a file
+(amended AC05, 2026-12-24: the CLI tests are not shipped, so a change
+there alone does not make the table stale). Each problem is one log line naming
 the command to run. No option writes an acceptance.
 
 The runner gains `--plugin-dir <folder>` (resolved to an absolute path, as
@@ -76,3 +78,5 @@ None.
 - [x] 1.2 Runner `--plugin-dir` and `agent_calls` (covers: RELEASE-EVAL-AC01; reuse: `claude_agent` (evals/agent/runner.py:319), `dry_run_plan` (evals/agent/runner.py:1484))
 - [x] 1.3 `scripts/release_eval.py` run and check modes, `make release-eval` (covers: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC04, RELEASE-EVAL-AC05; reuse: `run_part` pattern (scripts/release_check.py:73))
 - [x] 1.4 Sixth release-check part and the release rules in CONTRIBUTING.md (covers: RELEASE-EVAL-AC05, RELEASE-EVAL-AC06; reuse: `parts` (scripts/release_check.py:33))
+- [x] 2.1 Failing test: a change only under `plugin/cli/tests/` keeps the table fresh (covers: RELEASE-EVAL-AC05; reuse: `test_RELEASE_EVAL_AC05_plugin_change_after_eval_commit_is_stale` (plugin/cli/tests/test_release_eval.py:534))
+- [ ] 2.2 `stale_reason` leaves out `plugin/cli/tests/` with a git pathspec exclude (covers: RELEASE-EVAL-AC05; reuse: `stale_reason` (scripts/release_eval.py:366))

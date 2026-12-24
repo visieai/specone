@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RELEASE-EVAL",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -244,6 +244,22 @@
       "move_index": 16,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=RELEASE-EVAL",
+      "command_sha256": "2f5c75af88f2ab532853b31b90f902944318162bbff076c81c77f3e595d7a9b8",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9f66892acbe243cd8b1618880df801aea84e4f3a",
+      "dirty": true,
+      "duration_s": 4.76,
+      "started_at": "2026-12-24T12:06:20Z",
+      "output_tail": "python3 scripts/test_spec.py \"RELEASE-EVAL\"\n==== FAILED cli: tests.test_release_eval (exit 1) ====\n...............F............\n======================================================================\nFAIL: test_RELEASE_EVAL_AC05_cli_tests_change_alone_is_not_stale (tests.test_release_eval.ReleaseCheckPartAC05.test_RELEASE_EVAL_AC05_cli_tests_change_alone_is_not_stale)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_release_eval.py\", line 555, in test_RELEASE_EVAL_AC05_cli_tests_change_alone_is_not_stale\n    self.assertEqual(code, 0, out)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 1 != 0 : release-eval: the Evals table is stale: files under plugin/ changed since 7ee86fd89aa4: plugin/cli/tests/test_x.py; the owner runs make release-eval\n\n\n----------------------------------------------------------------------\nRan 28 tests in 2.525s\n\nFAILED (failures=1)\nFAILED: 1 of 2 modules failed (2 modules, 43 tests, 7 workers (load 3.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 22,
+      "collection_error": false
     }
   ],
   "history": [
@@ -425,6 +441,24 @@
       "at": "2026-12-24T12:05:03Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T12:06:13Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T12:06:20Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }
