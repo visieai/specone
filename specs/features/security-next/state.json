@@ -528,11 +528,11 @@
     "at": "2026-12-23T10:01:28Z"
   },
   "knowledge": {
-    "at": "2026-12-22T11:03:41Z",
+    "at": "2026-12-24T01:15:54Z",
     "by": "specone",
-    "summary": "- `specone audit`'s `next` text (last text line and `--json` `next`) comes from `next_step`: it names the security and fix skills with `skill_ref`, as\n- The `audit --issue` \"How to fix\" section uses fixed skill names (`/specone:security`, or the skill `specone-security` in other tools) and not `skill",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 17
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 31
   }
 }
