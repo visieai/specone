@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
             {
               "id": "spec-compliance/agent-runner-rule-answers-not-lettered"
@@ -16,6 +16,9 @@
             },
             {
               "id": "spec-compliance/init-auto-mode-asks-test-default"
+            },
+            {
+              "id": "spec-compliance/init-curator-questions-no-recommended"
             },
             {
               "id": "spec-compliance/readme-single-question-not-lettered"
@@ -311,18 +314,60 @@
               "file_sha256": "2eda8be90002aefb239d92d72df99318756a8ce37879a03f5132cb913f2843cf"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/init-curator-questions-no-recommended",
+          "level": "warning",
+          "message": {
+            "text": "init step 4 asks the knowledge-curator questions (product goals) in a batch without naming the Recommended: ending, the open questions the release eval init/01 counted; only the shared rule says it"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/init/SKILL.md"
+                },
+                "region": {
+                  "startLine": 163
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "init-curator-questions-no-recommended",
+            "file": "plugin/skills/init/SKILL.md",
+            "line": 163,
+            "ac": "CLEAR-QUESTIONS-AC06",
+            "summary": "init step 4 asks the knowledge-curator questions (product goals) in a batch without naming the Recommended: ending, the open questions the release eval init/01 counted; only the shared rule says it",
+            "evidence": "Ask the user its `questions` (product goals among them) in one batch of at most 4.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say each curator question ends with `Recommended:` from the draft (questions.md, Open questions).",
+            "status": "open",
+            "first_seen": "2026-12-24T12:12:04Z",
+            "seen_commit": "47e4f14caaeee98daa9590bfbcb3875c8c86a26e",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8091e53959cd78a0542f924af7cb97c773cf6c0679f4067bf0846e29a46b236c"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "CLEAR-QUESTIONS",
         "last_review": {
-          "commit": "19d349544461229b808194dc26a1243b7227b4ce",
-          "spec_sha256": "a544eb0bb3d72b51f32056b83b7792289ceb088c080028b8cde9311a8a0a5012",
-          "ac_sha256": "7845e314c97e5c71e67ce63682a8e0e9e57622ade264fd68498f887bd062371f",
-          "at": "2026-12-24T02:06:21Z",
+          "commit": "47e4f14caaeee98daa9590bfbcb3875c8c86a26e",
+          "spec_sha256": "c3e25000087b093f5e8085c26155ab4af97e1f1c99f7a9d087b3ebeaf8a7ae8f",
+          "ac_sha256": "4ed02b288ed832530d6f3459d49cb81606efc8858955468a078dc4cb1fffc35f",
+          "at": "2026-12-24T12:12:04Z",
           "lenses": {
-            "spec-compliance": "19d349544461229b808194dc26a1243b7227b4ce",
-            "security": "19d349544461229b808194dc26a1243b7227b4ce"
+            "spec-compliance": "47e4f14caaeee98daa9590bfbcb3875c8c86a26e",
+            "security": "47e4f14caaeee98daa9590bfbcb3875c8c86a26e"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

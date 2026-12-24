@@ -412,6 +412,16 @@ class OpenQuestionAC06(RuleTest):
             r"open question.{0,500}a waiver reason \(below\) has no recommendation",
         )
 
+    def test_CLEAR_QUESTIONS_AC06_init_curator_questions_recommend(self) -> None:
+        # CLEAR-QUESTIONS-AC06 (review F7): init's knowledge questions are open
+        # questions, each with the recommended answer from the draft.
+        text = norm((SKILLS / "init" / "SKILL.md").read_text(encoding="utf-8"))
+        self.has(
+            text,
+            r"its `questions` \(product goals among them\) in one batch of at most 4, "
+            r"each ending with `Recommended:` and the answer the draft points to",
+        )
+
 
 def portable_rule(skill: str) -> str:
     """The question rule in the portable copy of one skill ("" when missing)."""
