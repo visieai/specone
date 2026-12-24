@@ -251,12 +251,12 @@
     "at": "2026-12-23T18:16:07Z"
   },
   "knowledge": {
-    "at": "2026-12-21T19:39:30Z",
+    "at": "2026-12-24T01:16:17Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "Output format and skill wording; the rules live in the spec and the skills. No app knowledge or pattern changes.",
-    "move_index": 7
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   },
   "previous_ac_hashes": {
     "SIMPLE-NEXT-AC01": "92496645e82a21037024ce4ed13120e2ded7a211e6618659cd5059ef296d5f0c",
