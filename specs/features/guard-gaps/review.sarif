@@ -217,19 +217,16 @@
       "properties": {
         "spec_id": "GUARD-GAPS",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "eb0c86f7ce3c6aca73b8b2c69e93e7cf65a7d78f",
           "spec_sha256": "8a31b8df7167572208e7a5e1258860297198b9960271b173bfdf202f6cfc7a13",
           "ac_sha256": "4424755d9c71b9f7255fd64da550993e79fa1d619b870761c32ef17cc17462da",
-          "at": "2026-12-24T01:40:02Z",
+          "at": "2026-12-24T02:59:30Z",
           "lenses": {
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "security": "eb0c86f7ce3c6aca73b8b2c69e93e7cf65a7d78f",
+            "spec-compliance": "eb0c86f7ce3c6aca73b8b2c69e93e7cf65a7d78f"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
