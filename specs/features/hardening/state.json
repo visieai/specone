@@ -456,12 +456,12 @@
     "at": "2026-12-23T12:12:40Z"
   },
   "knowledge": {
-    "at": "2026-12-07T17:46:06Z",
+    "at": "2026-12-24T01:15:21Z",
     "by": "specone",
-    "summary": "Recorded in .specone/knowledge/apps/cli/patterns.md",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 11
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 19
   },
   "previous_ac_hashes": {
     "HARDENING-AC01": "f268ce275bfd1c08168ed79aebe91218cf487014b470866cd9a54fa2983b5abb",

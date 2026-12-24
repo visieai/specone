@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/findings.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/trace.py, docs/cli-json.md]
 tests: [plugin/cli/tests/]
 depends_on: [CLI-FINDINGS, CLI-WORKFLOW, CLI-TRACE, FULL-DIFF]
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-24
 ---
 
 # Review and proof hardening
@@ -136,3 +136,4 @@ branch. And the rule for which files count as tests is written exactly.
   listed (Constraints and scenario wording; no AC change).
 - 2026-12-23: To be amended by CLEAN-RUN (CLEAN-RUN-AC01): HARDENING-AC02 lists no `ignored_loaders` for a run in a clean checkout, where those files are absent. Applies only through `specone amend` after the owner approves CLEAN-RUN; AC text unchanged now.
 - 2026-12-23: Amended by CLEAN-RUN (CLEAN-RUN-AC01): AC02 lists no `ignored_loaders` and gives no warning for a run in a clean checkout, where those files are absent (owner approval of CLEAN-RUN, D0034).
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-hardening.md.
