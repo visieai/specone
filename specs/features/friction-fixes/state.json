@@ -312,12 +312,12 @@
     "at": "2026-12-23T17:16:21Z"
   },
   "knowledge": {
-    "at": "2026-12-11T00:14:18Z",
+    "at": "2026-12-24T01:17:06Z",
     "by": "specone",
-    "summary": "patterns/friction-fixes.md: trace scan drops duplicate AC mention inside one test",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 7
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   },
   "previous_ac_hashes": {
     "FRICTION-FIXES-AC01": "7834b48b685c5657ada5377a71e4d707f6fd26a0e7bff4c9fb8901c93c8b1410",
