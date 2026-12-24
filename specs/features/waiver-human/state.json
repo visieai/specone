@@ -290,5 +290,13 @@
     "WAIVER-HUMAN-AC04": "69f1987b8b4d8d86322d274e1c2bf0fcd0bc6007bde470bd7948d086399cb038",
     "WAIVER-HUMAN-AC05": "c29d0eef367039ed86fdbc7d2c96fdf108be86b452f04f6e5d839205477ebf1f"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:15:26Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
+  }
 }

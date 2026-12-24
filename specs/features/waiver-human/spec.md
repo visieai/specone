@@ -1,14 +1,14 @@
 ---
 id: WAIVER-HUMAN
 title: Only the owner stores an advisory waiver
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/audit.py, plugin/cli/src/specone/guard.py, plugin/cli/src/specone/owner.py, plugin/skills/waive/SKILL.md, plugin/skills/security/, plugin/cli/src/specone/templates/skills/specone-security/, docs/schemas/audit-waive-1.schema.json, docs/cli-json.md]
 test: make -C ../.. test-spec SPEC=WAIVER-HUMAN
 tests: [plugin/cli/tests/test_waiver_human.py]
 depends_on: [WAIVER-STORE, HUMAN-ONLY, OWNER-COMMANDS, AUDIT-NO-FIX, CLI-AUDIT, GUARD-GAPS-TWO]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Only the owner stores an advisory waiver
@@ -124,3 +124,4 @@ Expected outcome: no advisory waiver is stored unless a person ran the command. 
 - 2026-12-23: Spec review applied: `waive` first after `audit` (guard bypass), broken file keeps WAIVER-STORE-AC04, refusal list, skill step 8 wording, single-quoted reason for other tools, `--by` hint, wider WAIVER-STORE and AUDIT-NO-FIX amend list, expired entries and older-launcher corner cases.
 - 2026-12-23: WAIVER-HUMAN-AC03 amended: WAIVE-ONE: the finding form takes a reason type; waive takes several findings
 - 2026-12-23: WAIVER-HUMAN-AC03 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-waiver-human.md.
