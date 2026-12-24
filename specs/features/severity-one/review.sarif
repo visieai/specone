@@ -57,7 +57,6 @@
               "at": "2026-12-23T08:46:24Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "d7eb473471787c27784e312319269d0469f1081bdb01ed4a81186ca33e8cbd59"
             }
@@ -67,13 +66,13 @@
       "properties": {
         "spec_id": "SEVERITY-ONE",
         "last_review": {
-          "commit": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "fd61d48be56af773f17518a932b3b2cd913f800cd7d26f5adfa925f0f1595126",
           "ac_sha256": "bb7b35085f166911f6442fa3e75bfce8a185c0aa8c224ac93129949a0cc67754",
-          "at": "2026-12-23T08:46:24Z",
+          "at": "2026-12-24T01:40:15Z",
           "lenses": {
-            "spec-compliance": "693467a55bd660a6565694b1bfeeaebf20ad54c1",
-            "security": "693467a55bd660a6565694b1bfeeaebf20ad54c1"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
