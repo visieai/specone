@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GO-AUDIT",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -404,6 +404,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:03Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "6505c00e3e3f9efa7b5fbcd2c5e3d66dfa653a2d",
@@ -416,8 +425,8 @@
     "move_index": 15
   },
   "last_review": {
-    "commit": "8a2f604d5166a8af7be43211a94cca99b542b88e",
-    "at": "2026-12-24T03:59:23Z"
+    "commit": "02d1ddb0bb6a00962b62ac352b5896e2f09ab6ae",
+    "at": "2026-12-24T06:14:01Z"
   },
   "previous_ac_hashes": {
     "GO-AUDIT-AC01": "9f0563976f822199ff1da404ecd6c6fff73d3dbf32498737d2ac8472a6ed8c1d",
