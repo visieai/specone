@@ -14,16 +14,19 @@
       "properties": {
         "spec_id": "SKILL-WORDING",
         "last_review": {
-          "commit": "2d0750f31e1cee6282e2fcdec62792e8e9086556",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "23e7cd68f71fa0b06671feb532dfaa2d7f3ca06712e9ae7daa84421de7446be7",
           "ac_sha256": "7d62ffb1a8092079cc903159a849b25e8e821daf5a94377820a9bd6449d3465b",
-          "at": "2026-12-23T17:14:50Z",
+          "at": "2026-12-24T01:42:15Z",
           "lenses": {
-            "spec-compliance": "2d0750f31e1cee6282e2fcdec62792e8e9086556",
-            "security": "2d0750f31e1cee6282e2fcdec62792e8e9086556"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": []
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
