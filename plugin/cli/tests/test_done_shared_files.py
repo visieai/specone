@@ -247,6 +247,19 @@ class SharedKeepsVerifyAC01Test(VerifySide):
         _code, payload = self.skip_proven(root)
         self.assertEqual(payload.get("skipped"), "proven", payload)
 
+    def test_DONE_SHARED_FILES_AC01_other_review_sarif_keeps_verify(self) -> None:
+        # DONE-SHARED-FILES-AC01 (amended 2026-12-24): another spec's review.sarif
+        # is a shared batch file, so specs reviewed one after another stay proven.
+        root, c = self.base()
+        self.verifying(root, [proof_run("verify", PASS, c)])
+        commit_files(root, {spec_rel(OTHER, "review.sarif"): '{"version": "2.1.0"}\n'})
+        _code, payload = self.skip_proven(root)
+        self.assertEqual(payload.get("skipped"), "proven", payload)
+        self.assertNotIn(
+            "done_verify_missing",
+            self.done_codes({spec_rel(OTHER, "review.sarif"): '{"version": "2.1.0"}\n'}),
+        )
+
     def test_DONE_SHARED_FILES_AC01_done_has_no_verify_refusal(self) -> None:
         # DONE-SHARED-FILES-AC01: no done_verify_missing after shared files.
         self.assertNotIn("done_verify_missing", self.done_codes({}))

@@ -52,3 +52,7 @@ None.
 - [x] 1.3 History lines in DONE-LEAN and CLI-WORKFLOW (covers: DONE-SHARED-FILES-AC01; new pattern: doc-only History lines, no code)
 - [x] 2.1 Change the tests for the amended ACs: `docs/PROGRESS.md` makes the verify run stale; the end review follows REVIEW-REUSE-AC03 only (covers: DONE-SHARED-FILES-AC01, DONE-SHARED-FILES-AC02, DONE-SHARED-FILES-AC03; reuse: `ReviewSide`, `VerifySide` (plugin/cli/tests/test_done_shared_files.py))
 - [x] 2.2 Drop `SHARED_DOCS`; `review_at_head` uses only `review_untouched` plus own done files; drop the `spec_file` switch (covers: DONE-SHARED-FILES-AC01, DONE-SHARED-FILES-AC02, DONE-SHARED-FILES-AC03; reuse: `review_untouched` (plugin/cli/src/specone/findings.py))
+
+### Amend (2026-12-24)
+
+- [ ] 4.1 reuse: `_shared_file` (plugin/cli/src/specone/workflow.py:694): another spec's `review.sarif` is a shared batch file; test first in plugin/cli/tests/test_done_shared_files.py (covers: DONE-SHARED-FILES-AC01)
