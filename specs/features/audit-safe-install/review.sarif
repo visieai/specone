@@ -63,7 +63,6 @@
               "at": "2026-12-22T17:24:19Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "815ee866799a622cdd39dfd45c293cddfd95d4a5448cd06b71185346bf171b57"
             }
@@ -111,7 +110,6 @@
               "at": "2026-12-22T17:24:19Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "fdf73fcbf863ab1ee9bfec4639574bcebfc566051aa87d1e9a72a6116f3b737d"
             }
@@ -159,7 +157,6 @@
               "at": "2026-12-23T09:24:00Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "365b235e38f9c457e93b4b7cd9aa92836e2fbbc6af300d6ce33de0663275a43d"
             }
@@ -169,13 +166,13 @@
       "properties": {
         "spec_id": "AUDIT-SAFE-INSTALL",
         "last_review": {
-          "commit": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-          "spec_sha256": "3e37d56f2c3b4c5738c12985c519bce786a1a335139b3d733a984068db66934f",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "spec_sha256": "0658ec8588faf3984eb758a6bb586f7fe6cbbef9309b30bf805775e7d1f889c0",
           "ac_sha256": "4db81d9b66fcf1c8eead18e5cbebb64ba5db2a62a44e5021c40b106d84f63050",
-          "at": "2026-12-23T09:24:00Z",
+          "at": "2026-12-24T01:39:19Z",
           "lenses": {
-            "spec-compliance": "d6e28eeecedddebb6e381daa9c0faf42246152b3",
-            "security": "d6e28eeecedddebb6e381daa9c0faf42246152b3"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
           "base_from": "last_review",
           "dirty_lenses": [
