@@ -23,7 +23,7 @@ from specone.secrets import mask_local_paths
 from tests.flow_support import json_out, read_state, spec_md, write_state
 from tests.git_support import git
 from tests.schema_check import check, load_schema
-from tests.support import PY, run_cli
+from tests.support import PY, rmtree_force, run_cli
 from tests.test_done_lean import sha
 from tests.test_verify_once import SharedProofCase
 from tests.test_workflow import SPEC, path_to
@@ -224,7 +224,8 @@ class CleanCheckoutAC01Test(CleanRunCase):
         self.assertEqual(code, 0, payload)
         run = payload["run"]
         self.assertEqual(run.get("checkout"), "clean", run)
-        self.assertIn(f"top is {mask_local_paths(str(top), root)}\n", run["output_tail"])
+        tail = run["output_tail"].replace("\r\n", "\n")  # Windows writes `\r\n`
+        self.assertIn(f"top is {mask_local_paths(str(top), root)}\n", tail)
         self.assertNotIn("specone-run-", run["output_tail"])
 
     def test_CLEAN_RUN_AC01_text_notes_head_and_uncommitted_count(self) -> None:
@@ -290,7 +291,7 @@ class FallbackAC02Test(CleanRunCase):
         # half-made checkout is removed.
         with self.subTest("no git"):
             root = self.repo()
-            shutil.rmtree(root / ".git")
+            rmtree_force(root / ".git")  # git objects are read-only on Windows
             code, out = self.text(root)
             self.assertEqual(code, 0, out)
             self.assert_work_tree(root, self.seen())

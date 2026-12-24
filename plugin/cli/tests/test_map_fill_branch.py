@@ -24,12 +24,17 @@ OLD_REASON = "{branch} is not based on the current {base}"
 UNRELATED_REASON = "{branch} has no merge base with {base}"
 
 
-def files_bytes(root: Path) -> dict[str, bytes]:
-    """Every file outside `.git` with its bytes."""
+def files_bytes(root: Path, skip: frozenset[str] = frozenset()) -> dict[str, bytes]:
+    """Every file outside `.git` with its bytes, except the `skip` paths (never read).
+
+    A held lock file cannot be read on Windows, so it is skipped before reading.
+    """
     return {
-        p.relative_to(root).as_posix(): p.read_bytes()
+        rel: p.read_bytes()
         for p in sorted(root.rglob("*"))
-        if p.is_file() and ".git" not in p.relative_to(root).parts
+        if p.is_file()
+        and ".git" not in p.relative_to(root).parts
+        and (rel := p.relative_to(root).as_posix()) not in skip
     }
 
 
@@ -102,11 +107,11 @@ class FillBranchCase(MapCase):
         # file); every other file keeps its bytes.
         metrics = f"{spec_file('DEMO').rsplit('/', 1)[0]}/metrics.json"
         lock = ".specone/state/DEMO.metrics.json.lock"
-        before = {k: v for k, v in files_bytes(root).items() if k not in (metrics, lock)}
+        before = files_bytes(root, frozenset({metrics, lock}))
         code, payload = self.fill(root)
         self.assertEqual(code, 1, payload)
         self.assertEqual(payload["schema"], "specone.error/1")
-        after = {k: v for k, v in files_bytes(root).items() if k not in (metrics, lock)}
+        after = files_bytes(root, frozenset({metrics, lock}))
         self.assertEqual(after, before)
         message: str = payload["error"]
         return message

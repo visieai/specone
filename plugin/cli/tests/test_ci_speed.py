@@ -145,7 +145,8 @@ class FastPullRequestTest(unittest.TestCase):
         users = [
             p.name
             for p in TESTS.glob("test_*.py")
-            if p.name != Path(__file__).name and 'load("ci_changes")' in p.read_text()
+            if p.name != Path(__file__).name
+            and 'load("ci_changes")' in p.read_text(encoding="utf-8")
         ]
         self.assertEqual(users, [], "tests still load ci_changes")
 

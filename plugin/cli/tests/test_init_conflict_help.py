@@ -543,7 +543,7 @@ class ConflictHelpAC04Test(ConflictHelpTestCase):
             "copy": ("copytree", lambda *a: Path(a[0]).name == "specone-beta"),
             "backup move": (
                 "replace",
-                lambda *a: os.fspath(a[1]).endswith(f"{FLAT}/specone-beta"),
+                lambda *a: Path(a[1]).as_posix().endswith(f"{FLAT}/specone-beta"),
             ),
             "into place": ("replace", lambda *a: os.fspath(a[1]) == str(self.root / BETA)),
         }
