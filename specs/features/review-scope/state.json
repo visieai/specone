@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "REVIEW-SCOPE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -206,11 +206,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:34Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "d6bebb8ca56b3b585aca09e24d3634ddb7623994",
-    "at": "2026-12-24T02:06:34Z"
+    "commit": "5dbb0b48fb5dccc2a553ded29b0bfa629d821e8c",
+    "at": "2026-12-24T06:14:33Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:13:30Z",
