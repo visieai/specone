@@ -1,0 +1,56 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "INIT-AGENTS",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "scope: detection on existing projects and the recorded tools line",
+      "step": null,
+      "at": "2026-12-24T08:02:49Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: CLI-INIT-AC03 exclusive rewrite list",
+      "step": null,
+      "at": "2026-12-24T08:02:49Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: skip conditions differ",
+      "step": null,
+      "at": "2026-12-24T08:02:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: newline, CRLF, empty, write failure",
+      "step": null,
+      "at": "2026-12-24T08:02:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: tools_detected shape",
+      "step": null,
+      "at": "2026-12-24T08:02:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: marker type, shared folder",
+      "step": null,
+      "at": "2026-12-24T08:02:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: marker wording, glossary",
+      "step": null,
+      "at": "2026-12-24T08:02:50Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "testable: provisional marker list",
+      "step": null,
+      "at": "2026-12-24T08:02:50Z"
+    }
+  ],
+  "summary": null
+}

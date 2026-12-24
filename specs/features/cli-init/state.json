@@ -1,33 +1,9 @@
 {
   "schema_version": 1,
   "id": "CLI-INIT",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T11:21:02Z",
-    "hash": "8da44767aa7fa2df90b877ffe1f4cd1b5c843d8a0c04d7089dba3c30ee3ad4bd",
-    "ac_hashes": {
-      "CLI-INIT-AC01": "eb6ab9916889c5ab4699b4f2db54d836bc1ce6038f4616e806358cc8cb686a31",
-      "CLI-INIT-AC02": "c1aeba04048a066c638d3a3395f610589e17a7f14e5c2ccba4f5234d6cd262d0",
-      "CLI-INIT-AC03": "615141aab320686a5ae5e1b9f767fcf2a09e9aa6887b34db624f5be2e48b7ea1",
-      "CLI-INIT-AC04": "7907ad6ee9567346a176668472bad0d8dc1ee77de23f5d1567d4b7a38552c59e",
-      "CLI-INIT-AC05": "4ae5813119ec739f36a9799701ba164616e162684bf430f0b461c1507a5259c4",
-      "CLI-INIT-AC06": "557ed15cd93838faf0150460fa176aa2bfb033e146b62053b2ddc2812930449a",
-      "CLI-INIT-AC07": "3f16e6bf54de28df0679c857f5ca0f8e0188ba0968cbf63f5e670d41b6978f7a",
-      "CLI-INIT-AC08": "226e2e0f7249be94d1581b6a98bb76f5735ba70e215141ae2867ae5a6fe1e27b"
-    },
-    "hash_version": 2,
-    "test_hash": "2b10861096b1647217386c5e77d1a5ea90949eedfee2d53bd1673d97317176f2",
-    "test_field_hashes": {
-      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "tests": "2800231e51718a96370c9fbbcf585cbf9c1ff737a6ef103d240dd91163455fc9"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -420,12 +396,30 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-24T08:01:40Z",
+      "by": "specone",
+      "note": "INIT-AGENTS-AC03: an existing AGENTS.md without the specone section gets it appended (owner decision 2026-12-24)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-24T08:01:40Z",
+      "by": "specone",
+      "note": "INIT-AGENTS-AC03: an existing AGENTS.md without the specone section gets it appended (owner decision 2026-12-24)",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
     "CLI-INIT-AC01": "eb6ab9916889c5ab4699b4f2db54d836bc1ce6038f4616e806358cc8cb686a31",
-    "CLI-INIT-AC02": "8444be5311ae3228f243f315d0bf2363b8daef246c7a606f7421b7e2c183d370",
-    "CLI-INIT-AC03": "90f51f656ef52487cbb7b584205832ff20907d4033d2320db4d236cde56dffdd",
+    "CLI-INIT-AC02": "c1aeba04048a066c638d3a3395f610589e17a7f14e5c2ccba4f5234d6cd262d0",
+    "CLI-INIT-AC03": "615141aab320686a5ae5e1b9f767fcf2a09e9aa6887b34db624f5be2e48b7ea1",
     "CLI-INIT-AC04": "7907ad6ee9567346a176668472bad0d8dc1ee77de23f5d1567d4b7a38552c59e",
     "CLI-INIT-AC05": "4ae5813119ec739f36a9799701ba164616e162684bf430f0b461c1507a5259c4",
     "CLI-INIT-AC06": "557ed15cd93838faf0150460fa176aa2bfb033e146b62053b2ddc2812930449a",
