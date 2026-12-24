@@ -696,12 +696,12 @@
     "at": "2026-12-23T10:40:42Z"
   },
   "knowledge": {
-    "at": "2026-12-07T16:26:13Z",
+    "at": "2026-12-24T01:15:24Z",
     "by": "specone",
-    "summary": "Front matter names make check; the long-command fix is in patterns.md",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 16
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 37
   },
   "previous_ac_hashes": {
     "SECRET-GUARD-AC01": "e31bdbe50c0f56beda08d2dc02c359e1a1061b8450f79cd95794f84038aa7b04",
