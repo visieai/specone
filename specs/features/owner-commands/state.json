@@ -663,12 +663,12 @@
     "OWNER-COMMANDS-AC04": "337eb0653bdde1e28d0c4338a7984dfe4f6ef23c2785e701157e984a786bcb9c"
   },
   "knowledge": {
-    "at": "2026-12-22T12:27:56Z",
+    "at": "2026-12-24T01:15:23Z",
     "by": "specone",
-    "summary": "patterns/owner-commands.md: owner steps hand off to the project launcher; /specone:approve takes several IDs (unchanged entry, still current)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 22
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 38
   },
   "previous_hash_version": 2
 }
