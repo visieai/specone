@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "AUDIT-GO-STDLIB",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "eb053abce696202639ec055ab19f149c4761eea5",
           "spec_sha256": "dccc13a75e7bf1db4d7706062f26c5e7117e2d9f72c71fa7c5ce617b1746ec01",
           "ac_sha256": "e64051963db5f9c2cfa206e1a0d2e87553e39eb8d50b7ebd05b90c5bee90db24",
-          "at": "2026-12-24T01:39:13Z",
+          "at": "2026-12-24T02:06:20Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "eb053abce696202639ec055ab19f149c4761eea5",
+            "security": "eb053abce696202639ec055ab19f149c4761eea5"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
