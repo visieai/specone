@@ -888,6 +888,17 @@ def _questions_before(run: Run, spec: dict[str, Any] | None) -> list[str]:
     return asked
 
 
+def _summary(text: str) -> str:
+    """A subagent result's `summary` field when it returns JSON, else the whole text."""
+    start = text.find("{")
+    if start >= 0:
+        with contextlib.suppress(ValueError):
+            data, _end = json.JSONDecoder().raw_decode(text[start:])
+            if isinstance(data, dict) and isinstance(data.get("summary"), str):
+                return data["summary"]
+    return text
+
+
 def _subagent_findings(run: Run) -> int:
     """Counts the items in the `findings` lists of the subagent results."""
     total = 0
@@ -903,12 +914,24 @@ def _subagent_findings(run: Run) -> int:
     return total
 
 
+def _metrics_files(root: Path, spec: str) -> list[Path]:
+    """Each spec's `<spec folder>/metrics.json` (D0045); `*` means every spec."""
+    found = []
+    for path in sorted(root.glob("**/metrics.json")):
+        if ".git" in path.parts or "node_modules" in path.parts:
+            continue
+        with contextlib.suppress(ValueError, OSError):
+            sid = json.loads(_read(path.with_name("state.json"))).get("id")
+            if spec == "*" or sid == spec:
+                found.append(path)
+    return found
+
+
 def _metrics_entries(check: dict[str, Any], run: Run) -> bool:
     """The `metrics_entries` check: entries recorded with `specone metrics add`."""
-    folder = run.root / ".specone" / "metrics"
     spec = str(check.get("spec", "*"))
     count = 0
-    for path in sorted(folder.glob(f"{spec}.json")) if folder.is_dir() else []:
+    for path in _metrics_files(run.root, spec):
         with contextlib.suppress(ValueError, OSError):
             entries = json.loads(_read(path)).get("entries") or []
             count += sum(
@@ -1050,6 +1073,10 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
                 if not got or any(not re.search(str(want), str(v)) for v in got):
                     return False
         return True
+    if kind in ("state", "history", "runs") and str(check["spec"]) == "*":
+        code, out = specone(root, "state", "list", "--json")
+        ids = [s.get("id") for s in json.loads(out).get("specs", [])] if code == 0 else []
+        return any(evaluate({**check, "spec": sid}, run) for sid in ids if sid)
     if kind in ("state", "history", "runs"):
         code, out = specone(root, "state", "get", str(check["spec"]), "--json")
         if code != 0:
@@ -1109,7 +1136,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
             limit = int(check["summary_max_words"])
             name = str(check.get("name", ""))
             if any(
-                len(text.split()) > limit
+                len(_summary(text).split()) > limit
                 for t in run.turns
                 for agent_name, text in t.results
                 if re.search(name, agent_name)
@@ -1119,7 +1146,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
     if kind == "questions":
         asked = _questions(run, check.get("before_file"))
         if check.get("each_has_suggestion") and any(
-            not re.search(r"(?i)suggested:|recommended:", q) for q in asked
+            not re.search(r"(?i)suggested:|recommended:|no recommended answer", q) for q in asked
         ):
             return False
         per = max(
