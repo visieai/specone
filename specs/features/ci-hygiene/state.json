@@ -382,12 +382,12 @@
     "at": "2026-12-23T12:11:45Z"
   },
   "knowledge": {
-    "at": "2026-12-12T11:23:13Z",
+    "at": "2026-12-24T01:15:26Z",
     "by": "specone",
-    "summary": "patterns/ci-hygiene.md: how CI skips slow jobs on a docs-only pull request\npatterns/ci-hygiene.md: how a test loads a repo script (load)\npatterns/ci-hygiene.md: how a test reads a CI job from ci.yml (job_block, steps)\narchitecture.md: evals/ lint scope; one version everywhere; coverage citations moved (Makefile:53, :60)\npatterns/tool-check-all.md: ci.yml citation moved to :133",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 9
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 17
   },
   "previous_ac_hashes": {
     "CI-HYGIENE-AC01": "9adf54388d291dffafe9d3d0958a593df246f734910a278d2b11680fa908a701",

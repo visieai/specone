@@ -2,15 +2,17 @@ feat(CI-HYGIENE): CI hygiene: docs-only PRs, evals lint, one version everywhere
 
 ## What changed
 
-Docs-only pull requests no longer wait for the macOS and Windows test steps: a new `changes` job runs `scripts/ci_changes.py`, and `os-tests` skips its test steps (but still runs and reports, so the required checks never block). The merge queue, pushes and any git error run everything. `make lint` and `make format` now cover `evals/` (E and F rules plus formatting; fixtures left out; 63 files reformatted, no behavior change). A test ties every release-file version and specone release tag in the docs to the CLI version. The example review workflows say how to replace `RELEASE_SHA` instead of a `TODO(owner)`.
+- Only amended in v0.32 (AC text, no code of its own); the earlier change is in `changes/2026-12-12-ci-hygiene.md`.
+- AC01 to AC03 amended by CI-SPEED-AC01: the `changes` job and `scripts/ci_changes.py` are gone; the `os-tests` and `mass` steps after checkout skip on every pull request and run on any other event.
+- Purpose, scenarios, Requirements, Constraints and Glossary were updated to match (v0.32 final audit).
 
 ## Acceptance criteria
 
 | AC | Title | Tests |
 |---|---|---|
-| CI-HYGIENE-AC01 | Docs-only changes are recognised | plugin/cli/tests/test_ci_hygiene.py |
+| CI-HYGIENE-AC01 | No docs-only check is left | plugin/cli/tests/test_ci_hygiene.py |
 | CI-HYGIENE-AC02 | The OS jobs still report | plugin/cli/tests/test_ci_hygiene.py |
-| CI-HYGIENE-AC03 | Everything runs outside a readable pull request | plugin/cli/tests/test_ci_hygiene.py |
+| CI-HYGIENE-AC03 | Everything runs outside a pull request | plugin/cli/tests/test_ci_hygiene.py |
 | CI-HYGIENE-AC04 | evals is linted | plugin/cli/tests/test_ci_hygiene.py |
 | CI-HYGIENE-AC05 | One version everywhere | plugin/cli/tests/test_ci_hygiene.py |
 | CI-HYGIENE-AC06 | The example workflow has no stale TODO | plugin/cli/tests/test_ci_hygiene.py |
@@ -20,15 +22,13 @@ Docs-only pull requests no longer wait for the macOS and Windows test steps: a n
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
 | red (first) | `make -C ../.. test` | 2 | 2026-12-12T10:43:38Z |
-| green (last) | `make -C ../.. test` | 0 | 2026-12-12T11:13:05Z |
+| green (last) | `make -C ../.. test-spec SPEC=CI-HYGIENE` | 0 | 2026-12-23T11:22:05Z |
 
 Verify: `make -C ../.. check` passed (exit 0).
 
 ## Review
 
-- By severity: 0 blocker, 1 major, 4 minor, 0 nit.
-- By lens: task 3, spec-compliance 2; security: no findings.
-- 4 fixed, 1 open (minor, resolved by the reworded constraint), 0 waived.
+Review: 1 finding; by severity: blocker 0, major 0, minor 1, nit 0; by lens: spec-compliance 1; open 1, fixed 0, waived 0.
 
 ## Waivers
 
@@ -36,4 +36,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-12-ci-hygiene.md](changes/2026-12-12-ci-hygiene.md)
+[changes/2026-12-24-ci-hygiene.md](changes/2026-12-24-ci-hygiene.md)
