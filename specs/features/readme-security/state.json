@@ -275,5 +275,13 @@
   "last_review": {
     "commit": "c53cf14e8342d7ab2ae900240f40840e6b2fb24e",
     "at": "2026-12-23T13:11:25Z"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:12:43Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   }
 }
