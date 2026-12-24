@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/baseline-next-skip-test-vacuous",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The amended AC01 And clause (baselined spec skipped by next) has no test citing LEGACY-SPECS-AC01, and the only covering test asserts step.get(\"id\") != A, which is always true because specone.next/1 uses spec_id."
           },
@@ -46,12 +47,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T10:33:52Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T01:39:28Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+              "at": "2026-12-24T01:39:28Z"
+            },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "95c64ce905e95d8bd94ac1deffc9760a8e045112057fb7835908a5e058e60f28"
             }
@@ -61,15 +66,15 @@
       "properties": {
         "spec_id": "LEGACY-SPECS",
         "last_review": {
-          "commit": "a697d88890cf5b25391006869765b134655cfef0",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "75b647c9a19f668033a46459d9600547387fc14171efa2a3826814eb5d948697",
           "ac_sha256": "16bbd8ecfc843c86397dc28826dc23601b70de2f205a7d162891936225cb6c47",
-          "at": "2026-12-23T10:33:52Z",
+          "at": "2026-12-24T01:39:29Z",
           "lenses": {
-            "spec-compliance": "a697d88890cf5b25391006869765b134655cfef0",
-            "security": "a697d88890cf5b25391006869765b134655cfef0"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
-          "base_from": "first_red_run",
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
