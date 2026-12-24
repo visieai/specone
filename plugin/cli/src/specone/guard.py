@@ -1601,7 +1601,8 @@ def _links_first(path: str) -> str | None:
             target_drive = target[:2] if DRIVE.match(target) else ""
             parts = [p for p in target[len(target_drive) :].split("/") if p not in ("", ".")]
             if _absolute(target):
-                current = (target_drive or drive) + "/"
+                here = current[:2] if DRIVE.match(current) else ""  # `\\x`: the link's drive (F5)
+                current = (target_drive or here) + "/"
             todo = parts + todo
     except (OSError, ValueError):
         return None
