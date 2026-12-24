@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DONE-SHARED-FILES",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -389,6 +389,23 @@
       "move_index": 20,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DONE-SHARED-FILES",
+      "command_sha256": "5d3cdc1f55d43cdc579ce6800f0cb97d8b41662804e1b050d4b44931083873bd",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0f381de7f585bfe45962292a722fb3087fcb5d9a",
+      "dirty": false,
+      "duration_s": 17.487,
+      "started_at": "2026-12-24T01:58:10Z",
+      "output_tail": "python3 scripts/test_spec.py \"DONE-SHARED-FILES\"\nOK: 2 modules, 45 tests, 5 workers (load 6.5 on 10 CPUs)\n",
+      "move_index": 20,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -570,6 +587,15 @@
       "at": "2026-12-24T01:55:18Z",
       "by": "specone",
       "note": "AC01 amend: plan task 4.1",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T01:58:28Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
