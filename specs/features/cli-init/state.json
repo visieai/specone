@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-INIT",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -508,6 +508,15 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T08:16:57Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -521,8 +530,8 @@
     "CLI-INIT-AC08": "226e2e0f7249be94d1581b6a98bb76f5735ba70e215141ae2867ae5a6fe1e27b"
   },
   "last_review": {
-    "commit": "be891d5bd5912085057a417c6278cf5ab01f0e13",
-    "at": "2026-12-24T05:35:53Z"
+    "commit": "ebde5e2a33de72728cecf6bac9d9788b32f17158",
+    "at": "2026-12-24T08:16:53Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:49Z",

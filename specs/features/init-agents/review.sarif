@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/agents-md-truncated-on-write-failure"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/agents-md-truncated-on-write-failure",
+          "level": "error",
+          "message": {
+            "text": "apply_plan opens the existing AGENTS.md with mode \"w\" (truncate) before writing the old text plus the block; a write that fails after open (disk full, quota, I/O error) leaves the team's AGENTS.md empty while the output says 'skipped AGENTS.md' and init exits 0. AC03 says an AGENTS.md that cannot be written is not changed. Append only the block (mode \"a\") or write a temp file and os.replace."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/init.py"
+                },
+                "region": {
+                  "startLine": 1642
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "agents-md-truncated-on-write-failure",
+            "file": "plugin/cli/src/specone/init.py",
+            "line": 1642,
+            "ac": "INIT-AGENTS-AC03",
+            "summary": "apply_plan opens the existing AGENTS.md with mode \"w\" (truncate) before writing the old text plus the block; a write that fails after open (disk full, quota, I/O error) leaves the team's AGENTS.md empty while the output says 'skipped AGENTS.md' and init exits 0. AC03 says an AGENTS.md that cannot be written is not changed. Append only the block (mode \"a\") or write a temp file and os.replace.",
+            "evidence": "Reproduced: AGENTS.md 'team rules\\n', open() patched so handle.write raises OSError(28); `specone init` exit 0, text 'skipped AGENTS.md' and 'add this section to it', file afterwards ''. test_INIT_AGENTS_AC03_unwritable_falls_back only covers chmod 0444, which fails at open before truncation.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T08:16:51Z",
+            "seen_commit": "ebde5e2a33de72728cecf6bac9d9788b32f17158",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "aa90694d69ad44a75b04698e2ccd89727aec505057d32fd3ff7a79fc47c74ab4"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "INIT-AGENTS",
+        "last_review": {
+          "commit": "ebde5e2a33de72728cecf6bac9d9788b32f17158",
+          "spec_sha256": "4c0465ff01898906b5f735812317490b939547708e8ada207990d5b56fb5f678",
+          "ac_sha256": "3d8a88ce6a23655026c7f80f2c8efa57d1953520d3177653db95962b27075038",
+          "at": "2026-12-24T08:16:52Z",
+          "lenses": {
+            "spec-compliance": "ebde5e2a33de72728cecf6bac9d9788b32f17158",
+            "security": "ebde5e2a33de72728cecf6bac9d9788b32f17158"
+          },
+          "base_from": "first_red_run",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
