@@ -66,19 +66,16 @@
       "properties": {
         "spec_id": "WAIVER-HUMAN",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "6f5014141bed0feb43169e20580953c576e5bdc2",
           "spec_sha256": "ab8c44e8a12fe6f63fe1ae2ca3ed29e041e05b2365ded3f08f326aef6e5a0c52",
           "ac_sha256": "39bf62af2ce4faae81740676e4bcaed000a4443b5e52df24ac8c2059e7f334aa",
-          "at": "2026-12-24T01:39:25Z",
+          "at": "2026-12-24T02:06:32Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "6f5014141bed0feb43169e20580953c576e5bdc2",
+            "security": "6f5014141bed0feb43169e20580953c576e5bdc2"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "b91d9b151519bfc2877c4250ab3d439cb26977a1",
             "2.2": "b91d9b151519bfc2877c4250ab3d439cb26977a1",
