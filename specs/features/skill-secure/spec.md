@@ -1,13 +1,13 @@
 ---
 id: SKILL-SECURE
 title: /specone:security: full-project security audit and fix
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/skills/security/]
 tests: [evals/secure/]
 depends_on: [SKILL-REVIEW, CLI-AUDIT]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-24
 ---
 
 # /specone:security: full-project security audit and fix
@@ -104,3 +104,4 @@ last_reviewed: 2026-11-30
 - 2026-12-23: SKILL-SECURE-AC05 amended by WAIVER-STORE (built): advisory waivers are stored in `.specone/audit-waivers.toml` for 30 days; an advisory with an unexpired stored waiver is not offered or asked about.
 - 2026-12-23: To be amended by WAIVER-HUMAN (draft): SKILL-SECURE-AC05's new advisory waiver is stored only when the owner types the shown command. AC text unchanged until `specone amend` and the owner's approval.
 - 2026-12-23: SKILL-SECURE-AC05 amended: WAIVER-HUMAN: a new advisory waiver is stored only through the owner's command (AC05)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-secure.md.
