@@ -342,5 +342,13 @@
     "JSON-CONTRACT-AC03": "c35bcf22f47bd42d0703c2bddf362f957ffc3f71a5e62a7525ceafcb778053f0",
     "JSON-CONTRACT-AC04": "7ddd390f767a45ffa27c7f81fa2a2590622eab45c9cea21c73696d5e60ee6159",
     "JSON-CONTRACT-AC05": "17710d9de3ec87d7194a8e9f8062721e8e9ddcecc11b8904d9b46e0c8dc0c908"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:16:14Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 16
   }
 }
