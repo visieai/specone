@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "DONE-SHARED-FILES",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T01:54:57Z",
+    "hash": "b90095e7a981abd73abfdddf2fddb183942f66c3a8d23c997ed882e16a406aca",
+    "ac_hashes": {
+      "DONE-SHARED-FILES-AC01": "e07999207caa7a858527399b0d62a8d8758862e376076a80f50bd1744f22ca1f",
+      "DONE-SHARED-FILES-AC02": "e7972884a38c0e3221d261feb32b9588821e479adc0ec51c32c47167b182f882",
+      "DONE-SHARED-FILES-AC03": "4ce23906bf8eda5c68a4bcaa2048b2756966b5fb8e6dbd229b693045f3de26af"
+    },
+    "hash_version": 2,
+    "test_hash": "ca2472428e8a468b58196e27379cfe6f9c8c5eff539d054abf608df7db1cf78e",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -508,6 +527,15 @@
       "by": "specone",
       "note": "v0.32 batch close (2026-12-24): another spec review.sarif is a shared batch file (owner decision)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T01:54:57Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
