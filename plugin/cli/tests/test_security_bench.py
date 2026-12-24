@@ -55,6 +55,22 @@ CLASS_NAMES = [
 HINTS = ["vuln", "decoy", "planted", "bench", "insecure", "safe", "ground truth"]
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 NOT_MEASURED = "Not measured yet: the owner runs make security-bench."
+
+
+def unmeasured(text: str) -> str:
+    """The doc as it was before any paid run: the measured block becomes the not-measured line."""
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines) if line.startswith("Measured on ")), None)
+    if start is None:
+        return text
+    end = next(
+        i
+        for i in range(start, len(lines))
+        if lines[i] == "Targets met." or lines[i].startswith("Below target")
+    )
+    return "\n".join([*lines[:start], NOT_MEASURED, *lines[end + 1 :]]) + "\n"
+
+
 COST_LINE = "Estimated cost: about US$3 per run (Claude Opus 5.5 list price)."
 Json = dict[str, Any]
 RUNNER_ARGV = [
@@ -681,7 +697,7 @@ class DocsTest(Repo):
         self.run_bench(self.module(all_found()[2:]), "--model", "model-b")
         second = self.doc().splitlines()
         self.assertNotIn("model-a", self.doc())
-        original = DOC.read_text(encoding="utf-8").splitlines()
+        original = unmeasured(DOC.read_text(encoding="utf-8")).splitlines()
         written = re.compile(
             r"^\||model-b|9\.8\.7|Decoys flagged|not planted|Targets met|Below target"
         )
@@ -698,7 +714,7 @@ class DocsTest(Repo):
 
     def test_ac06_doc_before_the_first_paid_run(self) -> None:
         """SECURITY-BENCH-AC06: the section has targets, limits and the not-measured line."""
-        section = self.section(DOC.read_text(encoding="utf-8"))
+        section = self.section(unmeasured(DOC.read_text(encoding="utf-8")))
         self.assertIn(NOT_MEASURED, section.splitlines())
         self.assertIn("80%", section)
         self.assertRegex(section, r"(?i)decoy")
