@@ -162,3 +162,4 @@ The skills ask up to 4 numbered questions in one message, each ending with `Sugg
 - 2026-12-23: CLEAR-QUESTIONS-AC05 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-clear-questions.md.
 - 2026-12-24: CLEAR-QUESTIONS-AC06 amended: fix: open questions had no recommended answer (release eval init/01-confirm-stack questions check); owner rule: always a recommended answer (new AC06)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-clear-questions-2.md.

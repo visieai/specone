@@ -487,6 +487,23 @@
       "move_index": 38,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "59cefe4f6763b2e64053cded2eeed20471d453e1",
+      "dirty": false,
+      "duration_s": 846.757,
+      "started_at": "2026-12-24T12:30:00Z",
+      "output_tail": "e_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/cli-windows/spec.md:128: warning amend_line_no_ac: History line amended by CI-FAST names no AC of CLI-WINDOWS\n  hint: Name the ACs it changes, such as `CLI-WINDOWS-AC01`, or write `no AC changed`.\nspecs/features/docs-site/spec.md:78: warning untested_ac: DOCS-SITE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC01.\nspecs/features/docs-site/spec.md:94: warning untested_ac: DOCS-SITE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC02.\nspecs/features/docs-site/spec.md:114: warning untested_ac: DOCS-SITE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC03.\nspecs/features/docs-site/spec.md:128: warning untested_ac: DOCS-SITE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC04.\nspecs/features/docs-site/spec.md:150: warning untested_ac: DOCS-SITE-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC05.\nspecs/features/docs-site/spec.md:164: warning untested_ac: DOCS-SITE-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC06.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-windows/spec.md:38: warning untested_ac: GUARD-WINDOWS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-WINDOWS-AC01.\nspecs/features/guard-windows/spec.md:47: warning untested_ac: GUARD-WINDOWS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-WINDOWS-AC02.\nspecs/features/guard-windows/spec.md:54: warning untested_ac: GUARD-WINDOWS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-WINDOWS-AC03.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/tool-live-more/spec.md:40: warning untested_ac: TOOL-LIVE-MORE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains TOOL-LIVE-MORE-AC01.\nspecs/features/tool-live-more/spec.md:51: warning untested_ac: TOOL-LIVE-MORE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains TOOL-LIVE-MORE-AC02.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 17 warning(s) in 213 spec(s)\n",
+      "move_index": 40,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -867,11 +884,16 @@
   },
   "previous_hash_version": 2,
   "knowledge": {
-    "at": "2026-12-24T01:15:19Z",
+    "at": "2026-12-24T13:02:47Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
-    "move_index": 30
+    "reason": "skill wording only (open questions end with Recommended:); the question rule lives in questions.md, no app knowledge changes",
+    "move_index": 40
+  },
+  "last_sync": {
+    "commit": "59cefe4f6763b2e64053cded2eeed20471d453e1",
+    "ac_sha256": "4ed02b288ed832530d6f3459d49cb81606efc8858955468a078dc4cb1fffc35f",
+    "at": "2026-12-24T13:01:38Z"
   }
 }

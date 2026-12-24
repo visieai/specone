@@ -1,8 +1,8 @@
-feat(INIT-AGENTS): Init sets up every agent it finds in the project
+fix(INIT-AGENTS): Init sets up every agent it finds in the project
 
 ## What changed
 
-A plain `specone init` now finds the agents a project already uses from their project folders (`.codex/`, `.cursor/`, `.gemini/`, `.github/copilot-instructions.md`, `.windsurf/`, `.clinerules` or `.cline/`, `opencode.json` or `.opencode/`), sets up their skills as if `--tools` named them, records them, and prints `detected: ...`. `--tools` or a recorded tool list turns detection off. An existing `AGENTS.md` without the specone section gets it appended between `<!-- specone -->` comment lines; the team's bytes stay unchanged, line endings follow the file, and a failed write is cut back to the old length.
+INIT-AGENTS-AC03 (unchanged AC, fixed behavior): when appending the specone block to an existing `AGENTS.md` fails at the write or at the flush, init now cuts the file back to its old length by path (`os.truncate`) after the handle is closed. Before, a failed flush left part of the block in the file. The file keeps every old byte and init shows the section to add.
 
 ## Acceptance criteria
 
@@ -14,16 +14,17 @@ A plain `specone init` now finds the agents a project already uses from their pr
 
 ## Red and green
 
-| Phase | Command | Exit | Note |
+| Phase | Command | Exit | Time |
 |---|---|---|---|
-| red | make -C ../.. test-spec SPEC=INIT-AGENTS | 2 | new tests failed on assertions |
-| green | make -C ../.. test-spec SPEC=INIT-AGENTS | 0 | |
-| red | make -C ../.. test-spec SPEC=INIT-AGENTS | 2 | review F1 test |
-| green | make -C ../.. test-spec SPEC=INIT-AGENTS | 0 | after the F1 fix |
+| red | make -C ../.. test-spec SPEC=INIT-AGENTS | 2 | 2026-12-24T12:08:35Z |
+| green | make -C ../.. test-spec SPEC=INIT-AGENTS | 0 | 2026-12-24T12:10:04Z |
+| verify | make -C ../.. check | 0 | 2026-12-24T12:13:32Z |
 
 ## Review
 
-1 finding: major 1 (spec-compliance); fixed 1, open 0, waived 0.
+Review: 1 finding; by severity: blocker 0, major 1, minor 0, nit 0; by lens: spec-compliance 1; open 0, fixed 1, waived 0.
+
+The fix review (both lenses) found nothing new.
 
 ## Waivers
 
@@ -31,4 +32,4 @@ Waivers: none.
 
 ## Change note
 
-[changes/2026-12-24-init-agents.md](changes/2026-12-24-init-agents.md)
+[changes/2026-12-24-init-agents-2.md](changes/2026-12-24-init-agents-2.md)
