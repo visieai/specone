@@ -1,14 +1,14 @@
 ---
 id: AC-HASH-FULL
 title: Hash every line of an AC clause
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/approve.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/workflow.py, docs/cli-json.md, docs/schemas/state-1.schema.json, docs/schemas/approve-1.schema.json]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=AC-HASH-FULL
 depends_on: [CLI-APPROVE, SPEC-AMEND, LEGACY-BASELINE, CLI-WORKFLOW]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Hash every line of an AC clause
@@ -103,3 +103,4 @@ When the owner approves a spec, specone stores a hash (a fingerprint) of each ac
 - 2026-12-23: Created (owner decision 2026-12-23: new hash, old kept; bug: wrapped AC lines not hashed).
 - 2026-12-23: Spec review applied: AC02 equal-hash case excludes text before the first keyword; AC02 names the first continuation line; AC03 needs no upgrade step; Requirement for an unknown hash version; `previous_hash_version` kept paired with `previous_ac_hashes`.
 - 2026-12-23: AC-HASH-FULL-AC02 amended: Owner decision 2026-12-23 (audit): AC02 - hash version 2 (not shipped) also covers fenced code blocks inside a clause and visible text after --> on a comment line.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-ac-hash-full.md.

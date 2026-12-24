@@ -480,5 +480,13 @@
     "AC-HASH-FULL-AC02": "82fe027c573915f05de913665e76b3ab7b324d65bfda1e342b862f9086518f02",
     "AC-HASH-FULL-AC03": "b817ec72c47614c27d1a31e3a59da2ee50254b17db3bb20260339a603bc45e31",
     "AC-HASH-FULL-AC04": "db7f57c8592d02686c54ab91fcfb8f5ae173372e9d711cb20cc9916e2401bb20"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:48Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 19
   }
 }
