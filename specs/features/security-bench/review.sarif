@@ -14,16 +14,19 @@
       "properties": {
         "spec_id": "SECURITY-BENCH",
         "last_review": {
-          "commit": "51751b178abd83be9d861aa44f16f57ef4913720",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "a754a8d6e6dab9b2f60bfbe206ee2a836529807806e2b78aac7da65e41932347",
           "ac_sha256": "f25dafe1fb9a74bfb37788f3c8954e323e47d28dab5ba0637123d10f02fbef7f",
-          "at": "2026-12-23T09:45:20Z",
+          "at": "2026-12-24T01:42:14Z",
           "lenses": {
-            "spec-compliance": "51751b178abd83be9d861aa44f16f57ef4913720",
-            "security": "51751b178abd83be9d861aa44f16f57ef4913720"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [],
+          "base_from": "last_review",
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "1.2": "f27d4236002c46a27bd660197a408f6e2d0c0f78",
             "1.3": "0cc6f9cdccdf2e15a9da4fe250efa51109b26186"
