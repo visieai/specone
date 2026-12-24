@@ -66,13 +66,13 @@
       "properties": {
         "spec_id": "LEGACY-BASELINE",
         "last_review": {
-          "commit": "58579ec7caa79005d015f44b114cef35e8ae7c32",
+          "commit": "beaa22d802a2bb0cd24e5927686d10423a413072",
           "spec_sha256": "5dfd6d7395a8014253cc2b52f755ebf8a9bbfed2406e9c397ede55f4e9f5d033",
           "ac_sha256": "a2629a6ced74c2fd2d13bb174a2d5efc6f796e8da4e01af9dd7947ca7f8514d0",
-          "at": "2026-12-24T02:06:26Z",
+          "at": "2026-12-24T06:14:14Z",
           "lenses": {
-            "spec-compliance": "58579ec7caa79005d015f44b114cef35e8ae7c32",
-            "security": "58579ec7caa79005d015f44b114cef35e8ae7c32"
+            "spec-compliance": "beaa22d802a2bb0cd24e5927686d10423a413072",
+            "security": "beaa22d802a2bb0cd24e5927686d10423a413072"
           },
           "base_from": "last_review",
           "dirty_lenses": []
