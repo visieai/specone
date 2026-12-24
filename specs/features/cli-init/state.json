@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-INIT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -245,6 +245,23 @@
       "move_index": 26,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLI-INIT",
+      "command_sha256": "72192ab7620b4d901144dd52fecbed1315b4059551e463789d220cbc05facf9e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ea6b94b2945c1d75c165f5d0cc3b0ef98bec802f",
+      "dirty": false,
+      "duration_s": 27.221,
+      "started_at": "2026-12-24T08:14:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLI-INIT\"\nOK: 10 modules, 353 tests, 7 workers (load 3.6 on 10 CPUs)\n",
+      "move_index": 26,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -480,6 +497,15 @@
       "at": "2026-12-24T08:06:14Z",
       "by": "specone",
       "note": "amend: INIT-AGENTS-AC03",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T08:14:44Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
