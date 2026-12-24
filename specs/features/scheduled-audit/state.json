@@ -582,11 +582,11 @@
     "at": "2026-12-23T10:14:57Z"
   },
   "knowledge": {
-    "at": "2026-12-22T11:03:39Z",
+    "at": "2026-12-24T01:16:16Z",
     "by": "specone",
-    "summary": "- `specone init` writes GitHub workflows into the user's repo only on request (`--audit-schedule`, `--pr-check`), from `templates/<name>.yml.tmpl` wit\n## How we test a workflow file that init writes",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 21
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 35
   }
 }
