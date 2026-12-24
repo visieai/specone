@@ -55,3 +55,13 @@ None.
 - [x] 1.6 Update the tests that pinned `Suggested:`; run `make skills` (covers: CLEAR-QUESTIONS-AC02; reuse: write_skills (scripts/dist.py:590))
 - [x] 2.1 Change the AC03 tests: `recommended` is an accept word; tests read the shorter rule by meaning (covers: CLEAR-QUESTIONS-AC03, CLEAR-QUESTIONS-AC01, CLEAR-QUESTIONS-AC02, CLEAR-QUESTIONS-AC04, CLEAR-QUESTIONS-AC05; reuse: rule() (plugin/cli/tests/test_clear_questions.py:40))
 - [x] 2.2 Add `recommended` to the accept words and shorten the nine identical `questions.md` copies to about 30 lines, same rules (covers: CLEAR-QUESTIONS-AC03, CLEAR-QUESTIONS-AC01, CLEAR-QUESTIONS-AC02, CLEAR-QUESTIONS-AC04, CLEAR-QUESTIONS-AC05; reuse: questions.md (plugin/skills/spec/questions.md)); `make skills`
+
+### Fix (2026-12-24): open questions end with `Recommended:` (new AC06)
+
+The release eval init/01-confirm-stack failed its questions check: open
+questions had no recommended answer. The rule in the nine identical
+`questions.md` copies gets an **Open questions** bullet; the Picker bullet
+keeps "open questions stay text".
+
+- [x] 3.1 Write failing tests for CLEAR-QUESTIONS-AC06 (covers: CLEAR-QUESTIONS-AC06; reuse: rule() (plugin/cli/tests/test_clear_questions.py:40))
+- [x] 3.2 Add the open-question bullet to the nine `questions.md` copies; `make skills` (covers: CLEAR-QUESTIONS-AC06; reuse: questions.md (plugin/skills/spec/questions.md), write_skills (scripts/dist.py:590))

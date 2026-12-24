@@ -224,6 +224,60 @@ class AgentsWriteFailureAC03(unittest.TestCase):
             self.assertEqual(unwritten, ["AGENTS.md"])
             self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "# Ours\nKeep me.\n")
 
+    def test_INIT_AGENTS_AC03_failed_flush_keeps_old_bytes(self) -> None:
+        # INIT-AGENTS-AC03 (fix 2026-12-24): a flush that fails after part of the
+        # block reached the disk; like a buffered file, truncate flushes first.
+        init = init_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = project(tmp, {"AGENTS.md": "# Ours\n"})
+            plan = init.InitPlan(
+                (init.PlannedFile("AGENTS.md", "update", "# Ours\n\nNEW\n", None),),
+                (),
+                "## specone\n",
+                None,
+                "common",
+                (),
+            )
+            real_open = open
+
+            class FullDisk:
+                def __init__(self, handle: object) -> None:
+                    self.handle = handle
+                    self.pending = b""
+
+                def __enter__(self) -> FullDisk:
+                    return self
+
+                def __exit__(self, *exc: object) -> None:
+                    self.handle.close()  # type: ignore[attr-defined]
+
+                def write(self, data: bytes) -> int:
+                    self.pending += data
+                    return len(data)
+
+                def flush(self) -> None:
+                    self.handle.write(self.pending[:2])  # type: ignore[attr-defined]
+                    self.handle.flush()  # type: ignore[attr-defined]
+                    self.pending = self.pending[2:]
+                    raise OSError(28, "No space left on device")
+
+                def truncate(self, size: int) -> int:
+                    self.flush()
+                    return 0  # pragma: no cover - flush always raises
+
+            def fake_open(path: object, mode: str = "r", *args: object, **kwargs: object) -> object:
+                handle = real_open(path, mode, *args, **kwargs)  # type: ignore[call-overload]
+                return (
+                    FullDisk(handle)
+                    if str(path).endswith("AGENTS.md") and "r" not in mode
+                    else handle
+                )
+
+            with unittest.mock.patch("builtins.open", fake_open):
+                unwritten = init.apply_plan(root, plan)
+            self.assertEqual(unwritten, ["AGENTS.md"])
+            self.assertEqual((root / "AGENTS.md").read_bytes(), b"# Ours\n")
+
 
 if __name__ == "__main__":
     unittest.main()

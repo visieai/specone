@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": []
         }
       },
@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "SKILL-SECURE",
         "last_review": {
-          "commit": "53bf1226f9284f3e2134e4f20d42e38f51a5b32d",
-          "spec_sha256": "8b38a71b9e84e641894436bc4a495f6fbfdea94fe6774457c39f57f30a4cdfa1",
-          "ac_sha256": "5e7173f338199c354cac610c5427355181aa87b3f491010723ebf0d79fcfddd4",
-          "at": "2026-12-24T03:59:27Z",
+          "commit": "5cbd1600abe7dd57c39cef04db89afe4e5a5ca43",
+          "spec_sha256": "29f99ca372bada155285894299a289a39176f1ac974bb3389c972d08795d7474",
+          "ac_sha256": "c8b83eba6618cefe225b78371bab0df2ebff45c5d26a0678c42e1db24c0ab0f8",
+          "at": "2026-12-24T13:25:38Z",
           "lenses": {
-            "spec-compliance": "53bf1226f9284f3e2134e4f20d42e38f51a5b32d",
-            "security": "53bf1226f9284f3e2134e4f20d42e38f51a5b32d"
+            "spec-compliance": "5cbd1600abe7dd57c39cef04db89afe4e5a5ca43",
+            "security": "5cbd1600abe7dd57c39cef04db89afe4e5a5ca43"
           },
           "base_from": "last_review",
           "dirty_lenses": []

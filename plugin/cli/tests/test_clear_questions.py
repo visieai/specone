@@ -388,5 +388,46 @@ class FreeTextAC05(RuleTest):
         )
 
 
+class OpenQuestionAC06(RuleTest):
+    def test_CLEAR_QUESTIONS_AC06_open_question_ends_with_recommended(self) -> None:
+        # CLEAR-QUESTIONS-AC06: an open question ends with the skill's own pick, in
+        # every asking skill and its portable copy.
+        for skill in ASKING:
+            for text in (rule(skill), norm(portable_rule(skill))):
+                with self.subTest(skill=skill):
+                    self.has(
+                        text,
+                        r"open question \(a typed answer.{0,80}\) ends with "
+                        r"`Recommended: <answer>`, the answer you would pick from what you read",
+                        r"\"No recommended answer\" only when you have nothing to base one on",
+                    )
+
+    def test_CLEAR_QUESTIONS_AC06_reply_to_an_open_question(self) -> None:
+        # CLEAR-QUESTIONS-AC06: a bare accept word takes the recommendation; any other
+        # reply is the user's own answer; a waiver reason keeps no recommendation.
+        self.has(
+            rule(),
+            r"open question.{0,300}bare `yes`, `y`, `ok` or `recommended` takes "
+            r"that recommendation; any other reply is the user's own answer, used word for word",
+            r"open question.{0,500}a waiver reason \(below\) has no recommendation",
+        )
+
+    def test_CLEAR_QUESTIONS_AC06_init_curator_questions_recommend(self) -> None:
+        # CLEAR-QUESTIONS-AC06 (review F7): init's knowledge questions are open
+        # questions, each with the recommended answer from the draft.
+        text = norm((SKILLS / "init" / "SKILL.md").read_text(encoding="utf-8"))
+        self.has(
+            text,
+            r"its `questions` \(product goals among them\) in one batch of at most 4, "
+            r"each ending with `Recommended:` and the answer the draft points to",
+        )
+
+
+def portable_rule(skill: str) -> str:
+    """The question rule in the portable copy of one skill ("" when missing)."""
+    path = PORTABLE / f"specone-{skill}" / "questions.md"
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
 if __name__ == "__main__":
     unittest.main()

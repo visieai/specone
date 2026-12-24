@@ -10,6 +10,7 @@ itself.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import json
 import os
@@ -1656,7 +1657,9 @@ def _append_agents(path: Path, content: str) -> bool:
     """Appends the specone block to an existing AGENTS.md (INIT-AGENTS-AC03).
 
     Only the new bytes are written, in append mode, so the team's bytes are never
-    rewritten; a write that fails half way is cut back to the old length.
+    rewritten; a write or flush that fails half way is cut back to the old length
+    by path, after the handle is closed (a buffered `truncate` flushes first, so
+    it fails too after a failed flush).
 
     Args:
         path: The AGENTS.md path.
@@ -1675,13 +1678,11 @@ def _append_agents(path: Path, content: str) -> bool:
         return False
     try:
         with open(path, "ab") as handle:
-            try:
-                handle.write(new[len(old) :])
-                handle.flush()
-            except OSError:
-                handle.truncate(len(old))
-                raise
+            handle.write(new[len(old) :])
+            handle.flush()
     except OSError:
+        with contextlib.suppress(OSError):
+            os.truncate(path, len(old))
         return False
     return True
 

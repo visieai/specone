@@ -1,8 +1,8 @@
-feat(SKILL-SECURE): /specone:security: full-project security audit and fix
+fix(SKILL-SECURE): /specone:security: full-project security audit and fix
 
 ## What changed
 
-Amended in v0.32 only. AC03 (SECURITY-CLARITY): findings show the standard severity word. AC05: "Which should I fix?" uses the picker or lettered form (CLEAR-QUESTIONS); a picked advisory with no fixed version may be waived with the user's reason (AUDIT-NO-FIX); a dependency upgrade runs without install scripts (AUDIT-SAFE-INSTALL); an advisory with an unexpired stored waiver is not offered (WAIVER-STORE); a new advisory waiver is stored only when the owner types the shown command (WAIVER-HUMAN). Two eval scenarios were added (one bare yes takes all; the upgrade plan).
+SKILL-SECURE-AC01 (amended): the audit's last message, sent after the user's last answer (the push question included), now starts with step 9's counts line `Found <n>, fixed <n>, waived <n>.` and ends with exactly one `Next:` line; after fixes that line is `Next: Look over each spec branch, then commit the branch fix/secure-<YYYYMMDD>`.
 
 ## Acceptance criteria
 
@@ -16,10 +16,10 @@ Amended in v0.32 only. AC03 (SECURITY-CLARITY): findings show the standard sever
 
 ## Red and green
 
-| Phase | Command | Exit code | Time |
+| Phase | Command | Exit | Time |
 |---|---|---|---|
-| red | none recorded (AC text amend; behavior proven by the amending specs' red runs) | | |
-| green | `make -C ../.. test-spec SPEC=SKILL-SECURE` | 0 | 2026-12-23T12:10:45Z |
+| red | make -C ../.. test-spec SPEC=SKILL-SECURE | 2 | 2026-12-24T12:08:28Z |
+| green | make -C ../.. test-spec SPEC=SKILL-SECURE | 0 | 2026-12-24T12:09:57Z |
 
 ## Review
 
@@ -27,8 +27,8 @@ Review: no findings.
 
 ## Waivers
 
-Waivers: none
+Waivers: none.
 
 ## Change note
 
-[changes/2026-12-24-skill-secure.md](changes/2026-12-24-skill-secure.md)
+[changes/2026-12-24-skill-secure-2.md](changes/2026-12-24-skill-secure-2.md)

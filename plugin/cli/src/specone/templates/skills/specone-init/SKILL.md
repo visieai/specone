@@ -163,7 +163,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `.specone/knowledge/apps/<app>/modules/`. The drafting rules (sources,
    reading order, token budget, nothing invented) are in that agent's file
    only. Each returns its draft and writes nothing. Ask the user its
-   `questions` (product goals among them) in one batch of at most 4.
+   `questions` (product goals among them) in one batch of at most 4, each
+   ending with `Recommended:` and the answer the draft points to
+   (questions.md, Open questions).
 5. **Approve each file.** Show each draft and ask "Approve, edit or reject
    each knowledge file? Recommended: approve all". The user approves, edits
    or rejects each file before anything is written. A file is still identical

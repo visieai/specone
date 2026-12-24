@@ -107,3 +107,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: SKILL-SECURE-AC05 amended: WAIVER-HUMAN: a new advisory waiver is stored only through the owner's command (AC05)
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-secure.md.
 - 2026-12-24: SKILL-SECURE-AC01 amended: fix: final message misses counts and Next line (release eval secure/01-no-spec-needed)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-secure-2.md.
