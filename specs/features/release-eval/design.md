@@ -79,4 +79,4 @@ None.
 - [x] 1.3 `scripts/release_eval.py` run and check modes, `make release-eval` (covers: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC04, RELEASE-EVAL-AC05; reuse: `run_part` pattern (scripts/release_check.py:73))
 - [x] 1.4 Sixth release-check part and the release rules in CONTRIBUTING.md (covers: RELEASE-EVAL-AC05, RELEASE-EVAL-AC06; reuse: `parts` (scripts/release_check.py:33))
 - [x] 2.1 Failing test: a change only under `plugin/cli/tests/` keeps the table fresh (covers: RELEASE-EVAL-AC05; reuse: `test_RELEASE_EVAL_AC05_plugin_change_after_eval_commit_is_stale` (plugin/cli/tests/test_release_eval.py:534))
-- [ ] 2.2 `stale_reason` leaves out `plugin/cli/tests/` with a git pathspec exclude (covers: RELEASE-EVAL-AC05; reuse: `stale_reason` (scripts/release_eval.py:366))
+- [x] 2.2 `stale_reason` leaves out `plugin/cli/tests/` with a git pathspec exclude (covers: RELEASE-EVAL-AC05; reuse: `stale_reason` (scripts/release_eval.py:366))
