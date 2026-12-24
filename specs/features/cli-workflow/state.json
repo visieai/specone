@@ -531,12 +531,12 @@
     "at": "2026-12-23T12:12:10Z"
   },
   "knowledge": {
-    "at": "2026-12-06T17:27:35Z",
+    "at": "2026-12-24T01:14:53Z",
     "by": "specone",
-    "summary": "apps/cli/architecture.md: the done guard needs a test command and a clean tree; dirty runs and review lenses do not count (workflow.py:869)\napps/cli/architecture.md: a command that could not start matches no phase (workflow.py:1496)\napps/cli/patterns.md: check uncommitted feature files only through dirty_feature_files (workflow.py:1282)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 15
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 25
   },
   "previous_ac_hashes": {
     "CLI-WORKFLOW-AC01": "fcdf47b1504e704b2c731d2685992ca075da2c3a50d5cd95a6cae43e874b0d34",
