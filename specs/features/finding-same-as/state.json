@@ -396,12 +396,12 @@
     "at": "2026-12-23T12:11:35Z"
   },
   "knowledge": {
-    "at": "2026-12-09T17:38:48Z",
+    "at": "2026-12-24T01:16:45Z",
     "by": "specone",
-    "summary": "patterns/finding-same-as.md: How we carry an input-only field through findings add without storing it\npatterns/finding-same-as.md: How we carry an error code in specone.error/1\npatterns/finding-same-as.md: How we test a text rule in every skill copy",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 9
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 17
   },
   "previous_ac_hashes": {
     "FINDING-SAME-AS-AC01": "7c43e76e21dee454417d9867bfd554b8c82ae3e87ae25d03d9e3235abb38b9c5",
