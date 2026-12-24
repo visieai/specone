@@ -827,19 +827,16 @@
       "properties": {
         "spec_id": "SECRET-LIST",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "b7fd1c15b3cc5c07637e087e36c7ea4027c6d3e9",
           "spec_sha256": "5793ad4695731409c90af116a8ea75b7982e1dafc7cb85f9cfc16b4e77c3ce52",
           "ac_sha256": "dc4acaf20e178003f4c0c2d7431a37aa7169728cf77421ae314128c1b1fd93ec",
-          "at": "2026-12-24T01:39:32Z",
+          "at": "2026-12-24T02:59:33Z",
           "lenses": {
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "security": "b7fd1c15b3cc5c07637e087e36c7ea4027c6d3e9",
+            "spec-compliance": "b7fd1c15b3cc5c07637e087e36c7ea4027c6d3e9"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.3": "3d714af7bb86f0ab21c888937cbd5a837e120c5d",
             "2.4": "81b406131ca81eb6e67c061500af22e2716d14d9",
