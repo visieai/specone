@@ -121,7 +121,7 @@ class SlashFormTest(unittest.TestCase):
             lexical = lambda path: os.path.normpath(os.path.abspath(path))  # noqa: E731
             with (
                 mock.patch.object(guard, "WINDOWS", True),
-                mock.patch.object(guard.os.path, "realpath", lexical),
+                mock.patch.object(os.path, "realpath", lexical),
             ):
                 for tool, data in (
                     ("Bash", {"command": "echo F > dl/../login/state.json"}),
@@ -139,7 +139,7 @@ class SlashFormTest(unittest.TestCase):
             (root / "specs/features/login").mkdir(parents=True)
             (root / "specs/features/login/state.json").write_text("{}\n", encoding="utf-8")
             (root / "dj").symlink_to(root / "specs/features/login")
-            junction = str(root / "dj")
+            junction = str(root / "dj").replace("\\", "/")  # the guard checks `/` form
             real_lstat = os.lstat
 
             def lstat(path: object) -> object:
@@ -150,9 +150,9 @@ class SlashFormTest(unittest.TestCase):
             lexical = lambda path: os.path.normpath(os.path.abspath(path))  # noqa: E731
             with (
                 mock.patch.object(guard, "WINDOWS", True),
-                mock.patch.object(guard.os.path, "realpath", lexical),
-                mock.patch.object(guard.os.path, "islink", lambda _p: False),
-                mock.patch.object(guard.os, "lstat", lstat),
+                mock.patch.object(os.path, "realpath", lexical),
+                mock.patch.object(os.path, "islink", lambda _p: False),
+                mock.patch.object(os, "lstat", lstat),
             ):
                 found = guard.proof_file_write(
                     "Write", {"file_path": "dj/../login/state.json", "content": "{}"}, str(root)
@@ -169,7 +169,7 @@ class SlashFormTest(unittest.TestCase):
         # `C:/jd/../../proj/x` as `D:/proj/x`.
         with (
             mock.patch.object(guard, "_is_link", lambda p: p == "C:/jd"),
-            mock.patch.object(guard.os, "readlink", lambda _p: "\\\\?\\D:\\a"),
+            mock.patch.object(os, "readlink", lambda _p: "\\\\?\\D:\\a"),
         ):
             self.assertEqual(guard._links_first("C:/jd/../../proj/x"), "D:/proj/x")
 
@@ -179,7 +179,7 @@ class SlashFormTest(unittest.TestCase):
         targets = {"C:/jd": "D:\\a", "D:/a/l": "\\x"}
         with (
             mock.patch.object(guard, "_is_link", lambda p: p in targets),
-            mock.patch.object(guard.os, "readlink", lambda p: targets[p]),
+            mock.patch.object(os, "readlink", lambda p: targets[p]),
         ):
             self.assertEqual(guard._links_first("C:/jd/l/y"), "D:/x/y")
 
