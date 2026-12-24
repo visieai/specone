@@ -74,3 +74,8 @@ None.
 ### 3. Records
 
 - [x] 3.1 Amend CI-HYGIENE, CI-DEDUP, CI-QUEUE-MACOS, CI-DOCS-FAST, CI-WINDOWS-FAST, CI-FETCH-TAGS, CLI-HARDENING and CLI-WINDOWS ACs (covers: CI-SPEED-AC01, CI-SPEED-AC02, CI-SPEED-AC03; reuse: specone amend (plugin/cli/src/specone/amend.py))
+
+### 4. Amended AC01 (GUARD-WINDOWS-AC03, v0.32)
+
+- [ ] 4.1 Change the AC01 trigger test: `on:` is `pull_request` to `main`, `merge_group` and `workflow_dispatch`; every step after checkout still runs on `workflow_dispatch` (covers: CI-SPEED-AC01; reuse: on_events (plugin/cli/tests/test_ci_fast.py:52))
+- [ ] 4.2 `ci.yml` already has the `workflow_dispatch` trigger (GUARD-WINDOWS-AC03); no workflow change here (covers: CI-SPEED-AC01; reuse: the trigger block (.github/workflows/ci.yml:3))
