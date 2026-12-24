@@ -1,14 +1,14 @@
 ---
 id: FINISH-TOUCHES
 title: Small v0.32 finishing touches
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/bin/specone, scripts/tool_check.py, CONTRIBUTING.md, plugin/cli/ARCHITECTURE.md, docs/PROJECT_BRIEF.md, docs/schemas/testrun-1.schema.json, plugin/templates/, plugin/cli/src/specone/cli.py, plugin/cli/src/specone/workflow.py, plugin/cli/src/specone/shared_proof.py, scripts/dist_smoke.py, specs/features/dist-smoke/spec.md, README.md, plugin/skills/help/SKILL.md, plugin/cli/src/specone/templates/skills/, docs/cli-json.md, docs/decisions/]
 test: make -C ../.. test-spec SPEC=FINISH-TOUCHES
 tests: [plugin/cli/tests/]
 depends_on: [SECRET-GUARD, CLI-CORE, CLI-METRICS, SKILL-INIT, HUMAN-ONLY, COMMAND-CONSISTENCY, VERIFY-ONCE, GREEN-ONCE, CLI-INIT, INIT-NUDGE, CLI-WORKFLOW, DIST-SMOKE]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Small v0.32 finishing touches
@@ -143,3 +143,4 @@ verify note); the other rows by the AC tests and
 - 2026-12-23: FINISH-TOUCHES-AC01 amended: v0.32 final audit: a relative `HOME` or `LOCALAPPDATA`, or a cache folder inside the current folder or the plugin folder, gives no cache, so no `.pyc` file lands in the project.
 - 2026-12-23: FINISH-TOUCHES-AC01 amended: v0.32 speed audit: owner decision 2026-12-23 ("Cache for all commands"): every specone command uses the user cache, not only `guard`.
 - 2026-12-23: FINISH-TOUCHES-AC01 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-finish-touches.md.
