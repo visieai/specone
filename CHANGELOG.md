@@ -80,7 +80,6 @@ The detailed log of how 0.1.0 was built is in
   <finding>... <false-positive|accepted-risk|wont-fix> <reason>` (several
   findings, one reason type); `/specone:help` lists commands only
   (WAIVE-ONE).
-
 - **Behavior change:** the secret list grows from 12 to 34 patterns, among
   them `pip.conf`, `*.tfvars`, `*.tfstate`, `.yarnrc`, `.pgpass`,
   `.kube/config` and the `.ssh/`, `.aws/` and `secrets/` folders. Agents
@@ -143,8 +142,18 @@ The detailed log of how 0.1.0 was built is in
   slowest tests (SLOW-TESTS).
 - Docs: specone pushes only after your yes and never merges or deploys
   (D0058); the owner commands are recorded in D0059.
-- The guard hook keeps its compiled Python code in the user cache folder,
-  so each call no longer compiles specone again (FINISH-TOUCHES).
+- Every specone command, the guard hook included, keeps its compiled
+  Python code in the user cache folder (an absolute path outside the
+  project and the plugin), so a call no longer compiles specone again;
+  startup is about 2x faster (`--version` 235 to 133 ms) (FINISH-TOUCHES).
+- The launchers look for Python 3.11+ as `python3.x`, `python3`, `python`
+  and `py -3`; with none they run a `specone` on PATH (a uv or pipx
+  install), else exit 2 with an install message on stderr, so the guard
+  hook blocks (PLUGIN-BASE).
+- `specone next` reads every spec's runs once per process until a state
+  file changes: `next` on this repo takes 4.4 s, was 10.4 s (VERIFY-ONCE).
+- `SPECONE_TEST_JOBS` default: a busy machine still starts at least half
+  the CPUs as test workers (TEST-WORKERS).
 - The plugin ships only the two templates a skill reads; the CLI's copies
   of `AGENTS.md`, the common knowledge files and the spec template are the
   one source, and the decision template moved to `docs/decisions/TEMPLATE.md`
@@ -177,6 +186,25 @@ The detailed log of how 0.1.0 was built is in
   (FLOW-SHIP).
 - The release smoke's Windows launcher form is stated once, with
   `sys.executable` (DIST-SMOKE review F3, FINISH-TOUCHES).
+- Review Action: AC hashes use the CLI's version 2 rule (whole clause,
+  wrapped lines included) and fork approvals are compared by
+  `hash_version`. A drift finding you waived before may be posted once
+  more; waive it again (FINDINGS-STORE).
+- Review Action: a renamed file's old path is checked against head-only
+  `[secrets] files` entries, and a binary file is decided by git's rule on
+  the whole file, so a mid-file change sends no hunk (SECRET-LIST).
+- `specone audit`: `-i` with an attached URL counts as a private index;
+  `--sarif .` is a folder and exits 2; a `pylock.toml` entry with a local
+  sdist or wheel path is not a registry entry; the Go stdlib fix text names
+  the Go version to install (AUDIT-PRIVATE, AUDIT-INPUTS, MORE-LOCKFILES,
+  AUDIT-GO-STDLIB, GO-VERSION-OVERRIDE).
+- A clean run with a linked `.venv` or `node_modules` records the work
+  tree's dirty state, as an editable install can load uncommitted code
+  (CLEAN-RUN); the bytecode cache stays on when it is on another Windows
+  drive than the project (FINISH-TOUCHES); `--skip-proven` green with a narrowed `--cmd`
+  records scope `spec` (RUN-SCOPE); a marker line with no newline does not
+  end a drift hunk (DRIFT-CHECK); `help` names `specone`, never the
+  `specone next` command (HUMAN-NEXT-STEP).
 
 ### Internal
 
