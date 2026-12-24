@@ -412,9 +412,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
    Never write or edit a `.sarif` file yourself.
 9. **Summary.** Counts of found (code findings and advisories), fixed and
-   waived, as one line `Found <n>, fixed <n>, waived <n>.`; the report path, or why there is none; when a report was
-   written, on the line after the report path, step 5's mapping prefixed
-   `Levels: ` (never when there is no report); each spec branch and the
+   waived, as one line `Found <n>, fixed <n>, waived <n>.`; the report
+   path, or why there is none; when a report was written, on the line
+   after the report path, step 5's mapping prefixed `Levels: ` (never when there is no report); each spec branch and the
    `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item
    (found, not fixed or waived in this run), most severe first by shown
    severity (critical, high, unknown, medium, low, as in step 5), with its
