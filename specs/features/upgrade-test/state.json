@@ -511,5 +511,13 @@
     "UPGRADE-TEST-AC03": "ae7c0225837d49566a157ef264349e256a127002aefaa5ad01b41b8fd8d0dd4b",
     "UPGRADE-TEST-AC04": "8d055e7e4ce8d151d544e8d11112e294cc3c7eff5e4a70c8e7c9064678d2add1"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:15:55Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 32
+  }
 }
