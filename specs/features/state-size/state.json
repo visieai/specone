@@ -417,5 +417,13 @@
     "STATE-SIZE-AC06": "088c673644d1a005835b95debf4e356d55874bdd0118288bdce13715e412f340",
     "STATE-SIZE-AC07": "42eff43765ac7c42002bb73190ec88776d82c13fb0ee44c1b655498bc3465775"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:16:18Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 23
+  }
 }
