@@ -66,19 +66,16 @@
       "properties": {
         "spec_id": "GUARD-GAPS-TWO",
         "last_review": {
-          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+          "commit": "92ad3a7c8406a14702821c4ee9ae9ba26bb76ae1",
           "spec_sha256": "8610d29061837c3ea39a1e6342470e4d5850b4127d6e5c28b4ea47f760eacc3a",
           "ac_sha256": "d5eae44fa6bb59e15233daa76549ecd0d027677e40774037f53ec12f8c6e9cca",
-          "at": "2026-12-24T01:43:15Z",
+          "at": "2026-12-24T02:06:14Z",
           "lenses": {
-            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
-            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
+            "spec-compliance": "92ad3a7c8406a14702821c4ee9ae9ba26bb76ae1",
+            "security": "92ad3a7c8406a14702821c4ee9ae9ba26bb76ae1"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
