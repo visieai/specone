@@ -379,12 +379,12 @@
     "at": "2026-12-23T17:16:02Z"
   },
   "knowledge": {
-    "at": "2026-12-22T11:03:40Z",
+    "at": "2026-12-24T01:15:21Z",
     "by": "specone",
-    "summary": "- `testrun --phase verify --skip-proven` looks for a proven run (`test_proven`) of the spec's `test`, else the app's `test`, with or without `check`, \n- `specone owner <action> --exit-zero` is applied last in this CLI (after any launcher hand-over, never passed on): any `SpeconeError`, including the \n- Each end-review lens records `last_review.base_from` (where its diff started; a lens of the same round keeps the earlier value); verify skips its sp",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 10
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 18
   },
   "previous_ac_hashes": {
     "FLOW-TRIM-AC01": "afddd71caa48b6f515f9177fc4287cd8a290a94c1db124f98e16f1f8bfb59086",

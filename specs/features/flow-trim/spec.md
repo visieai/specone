@@ -7,7 +7,7 @@ app: cli
 code: []
 tests: []
 depends_on: [OWNER-COMMANDS, CLI-INIT, SKILL-SPEC, SKILL-FIX]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Fewer steps from setup to a shipped PR
@@ -97,3 +97,4 @@ A user goes from setup to a merged PR with as few actions as possible, and every
 - 2026-12-22: Amended by EARLY-SYNC-AC04: AC05's skip rule is replaced by `sync_reuse`, the only skip rule. AC text unchanged.
 - 2026-12-23: FLOW-TRIM-AC01 amended: WAIVE-ONE: the accept skill is removed
 - 2026-12-23: FLOW-TRIM-AC01 amended: WAIVE-ONE (2026-12-23): accept removed; waive takes --type and several findings; help lists commands only
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-flow-trim.md.
