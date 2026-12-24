@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "FINDINGS-CLOSE",
         "last_review": {
-          "commit": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "5322c12c554a76ef9e5f758383d19290e18f72eb9c3adcfe20bd5e6257f41b23",
           "ac_sha256": "266e9e3b63e86366102171d07fd4824638c8b66a8747e25c0b41f613d32b955f",
-          "at": "2026-12-23T17:16:01Z",
+          "at": "2026-12-24T01:41:34Z",
           "lenses": {
-            "spec-compliance": "4deea9eeb4709d8e47229bab5c63969bc48679bd",
-            "security": "4deea9eeb4709d8e47229bab5c63969bc48679bd"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
