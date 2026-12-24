@@ -689,5 +689,13 @@
     "CLEAR-QUESTIONS-AC04": "1c7aa0e110d24d672f6be97ceba5c95113842e5b7dc2176675348c8b45e63ebf",
     "CLEAR-QUESTIONS-AC05": "73fd0ea6201642152842f0cd1d65ed170d9629d74e3084b8eb69e0a579a6c37a"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:15:19Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 30
+  }
 }
