@@ -491,5 +491,13 @@
     "TRACE-TIMING-AC01": "846f2bda4dd99fa6c97373e8bd584d5a136cb90e56a6a076823e26ddff023e29",
     "TRACE-TIMING-AC02": "1a645c8fe263268f8767dfda1db3b9e9f09c8fe9bb1c8726a15ed86b52774d23",
     "TRACE-TIMING-AC03": "891cf481c6a64975dd84a19becf0989d747696c24eca932bb28b75102baa797f"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:52Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 18
   }
 }

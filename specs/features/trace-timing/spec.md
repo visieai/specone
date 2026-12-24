@@ -1,13 +1,13 @@
 ---
 id: TRACE-TIMING
 title: The linear-time trace test does not fail under load
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: []
 tests: []
 depends_on: [CLI-TRACE, TEST-HYGIENE]
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # The linear-time trace test does not fail under load
@@ -92,3 +92,4 @@ last_reviewed: 2026-12-22
 - 2026-12-22: Revised after spec review: per-shape ratio, alternating runs, gc off, one retry, 15 s budget, helper parameters and slow-timer and cap checks in AC03.
 - 2026-12-23: Amended (owner decision 2026-12-23): AC03's quadratic case uses a counting timer, not a 10-second wall-clock limit, so a busy machine cannot fail it.
 - 2026-12-23: TRACE-TIMING-AC03 amended: owner decision 2026-12-23: timing and upgrade checks must not fail on a busy machine or on the new .specone/.gitignore line
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-trace-timing.md.
