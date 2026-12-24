@@ -116,13 +116,13 @@
       "properties": {
         "spec_id": "AUDIT-PRIVATE",
         "last_review": {
-          "commit": "b620d236ce9849990871a37af01a08497542ae1f",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "e202d57d2ad74be21c6d81e418130772fd58b4ea50d7d11dac348ad80f947773",
           "ac_sha256": "bb4a52b3ba5ffc6c783cf7869f300387d4fb68a991fceb8a7fbb2b95549bb586",
-          "at": "2026-12-23T18:16:18Z",
+          "at": "2026-12-24T01:41:58Z",
           "lenses": {
-            "spec-compliance": "b620d236ce9849990871a37af01a08497542ae1f",
-            "security": "b620d236ce9849990871a37af01a08497542ae1f"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
