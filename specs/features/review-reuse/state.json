@@ -381,5 +381,13 @@
     "REVIEW-REUSE-AC01": "06a1df3fc4a75afcfb3bdc243a893fdcec8625be644ac47d036c14ef4d1c62f1",
     "REVIEW-REUSE-AC02": "7aca0e8ed5a3bd9e2cc3cc7a06f14a8707ab043fad5f0ce89fb16f36caefdaeb",
     "REVIEW-REUSE-AC03": "706bf3f99519dc3b9e780832c1952849d94c2228c5d4bae18052e4387f67d273"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:45Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 18
   }
 }
