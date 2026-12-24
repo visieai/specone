@@ -399,6 +399,18 @@ class SkillTextAC01Test(unittest.TestCase):
             with self.subTest(needle=needle):
                 self.assertIn(needle, summary)
 
+    def test_SKILL_SECURE_AC01_last_message_has_counts_and_next(self) -> None:
+        # SKILL-SECURE-AC01 (amended 2026-12-24): the message after the user's last
+        # answer repeats the counts line and ends with one `Next:` line.
+        self.assertIn("one line `Found <n>, fixed <n>, waived <n>.`", step(9))
+        finish = part("Finish")
+        self.assertIn(
+            "The last message, sent after the user's last answer (the push question "
+            "included), starts with step 9's counts line and ends with exactly one "
+            "`Next:` line",
+            finish,
+        )
+
     def test_SKILL_SECURE_AC01_ends_with_one_next_step(self) -> None:
         # SKILL-SECURE-AC01 (D0023): the finish block, after the summary.
         finish = part("Finish")
@@ -1130,7 +1142,8 @@ class AcceptedSecureTextTest(unittest.TestCase):
         finish = part("Finish")
         # SECURE-VIA-SPEC-AC03: the step also names each spec branch.
         self.assertIn(
-            '"Look over each spec branch, then commit the branch `fix/secure-<YYYYMMDD>`"', finish
+            "`Next: Look over each spec branch, then commit the branch fix/secure-<YYYYMMDD>`",
+            finish,
         )
         self.assertIn("do not run `specone next`", finish)
         self.assertIn("Run `specone next --json`", finish)

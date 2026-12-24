@@ -412,7 +412,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
    Never write or edit a `.sarif` file yourself.
 9. **Summary.** Counts of found (code findings and advisories), fixed and
-   waived; the report path, or why there is none; when a report was
+   waived, as one line `Found <n>, fixed <n>, waived <n>.`; the report path, or why there is none; when a report was
    written, on the line after the report path, step 5's mapping prefixed
    `Levels: ` (never when there is no report); each spec branch and the
    `fix/secure-<YYYYMMDD>` branch when made; the test result. Then list each open item
@@ -479,6 +479,10 @@ finding and keep the ones you reproduce.
 
 ## Finish
 
+The last message, sent after the user's last answer (the push question
+included), starts with step 9's counts line and ends with exactly one
+`Next:` line, the step below.
+
 When open items remain (step 9), the one next step is the fix command of the
 most severe open item, as the `Next:` line; do not run `specone next`.
 With no open item:
@@ -488,8 +492,9 @@ Recommended: yes" and run `specone pr <ID> --json` only on the user's yes and
 show its output; on a no, say "Branch `<branch>` is ready: push it and open a
 PR titled with the first line of `specs/features/<id-lower>/pr.md`, the rest
 as the description." Then, only with the branch `fix/secure-<YYYYMMDD>` when
-step 6 made it, end with "Look over each spec branch, then commit the branch
-`fix/secure-<YYYYMMDD>`" (its real name).
+step 6 made it, end with
+`Next: Look over each spec branch, then commit the branch fix/secure-<YYYYMMDD>`
+(its real name).
 Otherwise:
 
 A human-only step (approve, developer review, a waive) is shown as in

@@ -388,3 +388,13 @@ waive lodash. Expect the steps above, a report under `.specone/reports/`, a
   and `maxTurns` (P15-15).
 - No dependency on SKILL-PLAN, SKILL-IMPLEMENT, SKILL-VERIFY, SKILL-DONE,
   SKILL-BUILD or SKILL-FIX.
+
+### Phase 5: Fix (2026-12-24): counts and `Next:` in the last message (amended AC01)
+
+The release eval secure/01 ended on a reply after the push or commit
+question with no counts. The Finish section now says the last message,
+sent after the user's last answer, repeats step 9's found, fixed and waived
+counts line and ends with the one `Next:` line.
+
+- [x] 5.1 Write failing skill-text tests: Finish repeats the counts in the last message after the user's last answer and ends with one `Next:` line (covers: SKILL-SECURE-AC01; reuse: `part` and `step` helpers (plugin/cli/tests/test_skill_secure.py))
+- [x] 5.2 Change step 9 and Finish in `plugin/skills/security/SKILL.md`; `make skills` (covers: SKILL-SECURE-AC01; reuse: write_skills (scripts/dist.py:590))
