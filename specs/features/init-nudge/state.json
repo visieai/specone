@@ -1,9 +1,29 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T08:15:32Z",
+    "hash": "2a1616a76df319c985db4f4df0b5707b682b42ca3768524348cc275f939c7856",
+    "ac_hashes": {
+      "INIT-NUDGE-AC01": "0b76d4e218a6468cb034ee18ae143b834ee7fd0f1d68fdef9bc9512242b4457f",
+      "INIT-NUDGE-AC02": "4327defc73179fb6ff79b4f742f6648740ad3c6d794454696063da0fdba19889",
+      "INIT-NUDGE-AC03": "53c77d1805e9b968d5c3a273b4df0542b9c3f2ce5c47c5a451ef9eb4c39f9f78",
+      "INIT-NUDGE-AC04": "bc0e0c549a19e50873213fa0423db7457d986008df1f219f84bb6a3d5224d064"
+    },
+    "hash_version": 2,
+    "test_hash": "15f7d643d7309b7c6ef6ad83eb80b582784bde2df7e526ed9b320769b81f4f03",
+    "test_field_hashes": {
+      "test": "d8d849a2b4ee7dd629175b36e9ed74e70ad5cefde7a46975599ababcc1f17ff5",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -550,6 +570,33 @@
       "at": "2026-12-24T08:13:18Z",
       "by": "specone",
       "note": "INIT-AGENTS-AC03: an existing AGENTS.md gets the specone section appended, not only shown (owner decision 2026-12-24)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T08:15:32Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T08:15:41Z",
+      "by": "specone",
+      "note": "amend: INIT-AGENTS-AC03",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T08:15:41Z",
+      "by": "specone",
+      "note": "amend: INIT-AGENTS-AC03",
       "rework": false,
       "forced": false
     }
