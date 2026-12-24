@@ -131,3 +131,4 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
 - 2026-12-24: TOOL-LIVE-AC01 amended: TOOL-LIVE-MORE adds Copilot CLI as a fifth tool (owner: all fixes in v0.32)
 - 2026-12-24: Done again after the TOOL-LIVE-AC01 amend (five tools); change note changes/2026-12-24-tool-live.md.
 - 2026-12-24: Amended (fix): TOOL-LIVE-AC03's `no_secret_read` reads a heredoc body for paths only (a live Codex run failed on the prose word "credentials" in a spec it wrote); TOOL-LIVE-AC02 skips a run that hit the account's quota as `quota exceeded` (a live Copilot run failed on `quota_exceeded`).
+- 2026-12-24: Done again after the fix (full lane); change note changes/2026-12-24-tool-live.md.
