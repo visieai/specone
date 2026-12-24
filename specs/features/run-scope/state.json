@@ -406,5 +406,13 @@
     "RUN-SCOPE-AC02": "11120d033edfec9f83f34d1d2fc3a4bffc8ad37513240365db213cda93b41242",
     "RUN-SCOPE-AC03": "0ee936e69ca4fee8356e852bbb8954d9e51029f343f865b63da66ca7ecae0270",
     "RUN-SCOPE-AC04": "6c1de5b9e81543962499513863addec9ec79cfdd3b43297488ea43894edf44db"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:12:44Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 19
   }
 }
