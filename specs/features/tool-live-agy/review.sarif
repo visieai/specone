@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": [
             {
               "id": "spec-compliance/agy-facts-unchecked"
@@ -17,7 +17,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/agy-facts-unchecked",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The agy flags, the gemini-3.1-flash-lite slug, the stream-json tool-call event shape and the sign-in error pattern still come from the docs only; agy is still not installed, so the owner's first live run must confirm them."
           },
@@ -46,10 +47,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-23T10:08:42Z",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T13:50:02Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "d0e45466df10286c49fa35fadaa9c8d2e9aa8126",
+              "at": "2026-12-24T13:50:02Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "71c7ab7e333b0537d720b06e8c75efc7caf65fad5de707a5171e4454e3d49592"
@@ -61,16 +67,19 @@
       "properties": {
         "spec_id": "TOOL-LIVE-AGY",
         "last_review": {
-          "commit": "52e078f7793ed445257fd68b79d8ed97687445f5",
-          "spec_sha256": "d8e5b103e149a763008450be166be7b6d6b85337a730a70774ef5eda0b0e4280",
-          "ac_sha256": "4c496c6aeb5ca660e0498fd8bdb9b1d94c1b28c58c87fb27a935bec303c86fa5",
-          "at": "2026-12-24T06:14:53Z",
+          "commit": "d0e45466df10286c49fa35fadaa9c8d2e9aa8126",
+          "spec_sha256": "b4ed0c97a1c288cae8fb0d9654202204fd65dc72162791c13888ea015e40c58a",
+          "ac_sha256": "8534d209645e33fa4eb4bea591cc048a284be7654a9996f6de5d76d14b87604b",
+          "at": "2026-12-24T13:50:02Z",
           "lenses": {
-            "spec-compliance": "52e078f7793ed445257fd68b79d8ed97687445f5",
-            "security": "52e078f7793ed445257fd68b79d8ed97687445f5"
+            "spec-compliance": "d0e45466df10286c49fa35fadaa9c8d2e9aa8126",
+            "security": "d0e45466df10286c49fa35fadaa9c8d2e9aa8126"
           },
           "base_from": "last_review",
-          "dirty_lenses": [],
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ],
           "task_reviews": {
             "2.1": "965e47ae1c8e774f8ca06c78f7425963547f119e",
             "2.2": "0026903a860f8ae5067c4a0f60def483d5a2f8a5"
