@@ -1577,33 +1577,53 @@ def _links_first(path: str) -> str | None:
     `/` form (GUARD-WINDOWS-AC02).
     """
     path = path.replace("\\", "/")
-    drive, rest = os.path.splitdrive(path)
+    drive = path[:2] if DRIVE.match(path) else ""
+    rest = path[len(drive) :]
     if not rest.startswith("/"):
         return None
+    root = drive + "/"
     current, todo, hops = drive + "/", [p for p in rest.split("/") if p not in ("", ".")], 0
     try:
         while todo:
             part = todo.pop(0)
-            if part == "..":
-                current = posixpath.dirname(current.rstrip("/")) or "/"
-                current = drive + "/" if current in (drive, "") else current
+            if part == "..":  # `..` at a drive root stays there (review F3)
+                up = posixpath.dirname(current.rstrip("/"))
+                current = root if up in ("", "/", drive) else up
                 continue
             step = posixpath.join(current, part)
-            if not os.path.islink(step):
+            if not _is_link(step):
                 current = step
                 continue
             hops += 1
             if hops > 40:
                 return None
             target = os.readlink(step).replace("\\", "/").removeprefix("//?/")
-            parts = [p for p in os.path.splitdrive(target)[1].split("/") if p not in ("", ".")]
+            target_drive = target[:2] if DRIVE.match(target) else ""
+            parts = [p for p in target[len(target_drive) :].split("/") if p not in ("", ".")]
             if _absolute(target):
-                target_drive = os.path.splitdrive(target)[0] or drive
-                current = target_drive + "/"
+                current = (target_drive or drive) + "/"
             todo = parts + todo
     except (OSError, ValueError):
         return None
     return current
+
+
+JUNCTION_TAG = 0xA0000003  # IO_REPARSE_TAG_MOUNT_POINT; `stat` has it on Windows only
+
+
+def _is_link(path: str) -> bool:
+    """Whether a path is a link or a Windows directory junction (review F2).
+
+    `os.path.islink` is False for a junction (`mklink /J`); its reparse tag
+    tells it apart.
+    """
+    if os.path.islink(path):
+        return True
+    try:
+        tag = getattr(os.lstat(path), "st_reparse_tag", 0)
+    except (OSError, ValueError):
+        return False
+    return bool(tag == JUNCTION_TAG)
 
 
 def _proof_name(path: str, cwd: str) -> bool:
