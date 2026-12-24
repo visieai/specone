@@ -80,7 +80,10 @@ The full index of docs is [docs/README.md](docs/README.md).
    Action use the standard library only at run time; setuptools is used
    only to build the package (D0039). Before adding any dependency
    (runtime, dev tool or CI action), list it with a one-line reason and
-   wait for approval.
+   wait for approval. A new package version must be at least 14 days old
+   (D0013). Pin it with hashes in `requirements-dev.txt` (dev tools) or
+   `docs/requirements.txt` (docs site only), and write the approval date
+   in that file's comment. Pin CI actions to a commit SHA.
 5. **Deterministic logic goes in the CLI; prompts only reason** (brief,
    [section 4](docs/PROJECT_BRIEF.md#4-how-it-runs-inside-claude-code)).
 6. **Plugin files** (skills, agents, hooks, `plugin.json`,
@@ -177,7 +180,7 @@ The full index of docs is [docs/README.md](docs/README.md).
   headless spec scenario in Gemini CLI, OpenCode, Codex, Antigravity
   (TOOL-LIVE-AGY) and Copilot CLI (TOOL-LIVE-MORE), scored from the files;
   each run's output is kept in `build/tool-live/<tool>.log`. It costs money
-  (under $1.50 for the four API-priced tools; Copilot uses your plan's
+  (under US$1.50 for the four API-priced tools; Copilot uses your plan's
   premium requests), so only the owner starts
   it, after signing in to the tools; then commit the updated
   `docs/install.md`. It is not a release gate: a FAIL is information.
@@ -195,8 +198,11 @@ The full index of docs is [docs/README.md](docs/README.md).
   request, run `make release-check` (RELEASE-CHECK): `make check`, `make
   mass`, `make tool-check`, the two stale checks of `scripts/dist.py`, the
   `changelog` part (every spec added since the previous tag and past
-  implementing is named in `CHANGELOG.md`) and the `release-eval` part, which fails without a fresh eval table or with an
-  unaccepted regression, with every part's result. Commit every fix, then re-run `make
+  implementing is named in `CHANGELOG.md`) and the `release-eval` part.
+  The `release-eval` part fails when the eval table is missing, has an
+  unaccepted regression, or is stale (a file under `plugin/`, other than
+  `plugin/cli/tests/`, changed after the commit the table names). It prints
+  each part's result. Commit every fix, then re-run `make
   release-check` on a clean tree before the push, and record the result of
   that last clean run (pass, or what failed and was fixed) in
   `docs/PROGRESS.md`.
@@ -230,10 +236,11 @@ The full index of docs is [docs/README.md](docs/README.md).
   tests the exact commit that lands and also runs macOS, Windows (2 shards),
   the fixture matrix, the tool check and the benchmark; a failure there
   drops the pull request from the queue. A new push to a pull request
-  cancels its older run; a merge-queue run is never cancelled. The owner
-  replaces the required check `os-tests (windows-latest)` with
-  `os-tests (windows-latest, 1)` and `os-tests (windows-latest, 2)` in the
-  branch protection of `main` before this change enters the merge queue.
+  cancels its older run; a merge-queue run is never cancelled. The required
+  checks in the branch protection of `main` are `check (3.11)`,
+  `check (3.15)`, `os-tests (macos-latest)`, `os-tests (windows-latest, 1)`,
+  `os-tests (windows-latest, 2)` and `mass`; the two Windows shards
+  replaced `os-tests (windows-latest)` in v0.32.
 - A `v*` tag runs `.github/workflows/release.yml`: checks, the `dist`
   branch and a GitHub Release with that version's CHANGELOG section. It
   also tags the `dist` commit `dist-vX.Y.Z` (`scripts/slim_tag.sh`) and
@@ -243,16 +250,16 @@ The full index of docs is [docs/README.md](docs/README.md).
   build fails the release.
 - `main` merges only through the merge queue: enqueue a green pull
   request; a direct merge is refused. After the release pull request
-  merges, the owner tags its merge commit: `git fetch origin && git tag
+  merges, the owner tags its merge commit on `main`: `git fetch origin && git tag
   vX.Y.Z <merge-sha> && git push origin vX.Y.Z` (D0058). Published tags are
   never deleted or moved.
-- Release only from `main`. Merge the release pull request first, then tag
-  the merge commit on `main`. The release workflow refuses a tag that is
-  not on `main` (`scripts/dist.py check-main`). It runs `make check` and
-  `make mass` before it publishes anything. In the repository settings,
-  the owner set a tag rule and branch protection as rulesets: `release-tags` (no deleting, moving or
-  force-pushing a `v*` or `dist-v*` tag) and `dist-branch` (no deleting or
-  force-pushing `dist`); only repository admins can bypass them.
+- The release workflow refuses a tag that is not on `main`
+  (`scripts/dist.py check-main`) and runs `make check` and `make mass`
+  before it publishes anything. In the repository settings, the owner set
+  two rulesets: a tag rule, `release-tags` (no deleting, moving or
+  force-pushing a `v*` or `dist-v*` tag), and a branch protection,
+  `dist-branch` (no deleting or force-pushing `dist`); only repository
+  admins can bypass them.
 
 ### Paid evals (owner only)
 
@@ -261,10 +268,10 @@ skill starts one. Start with the dry run where there is one.
 
 | Target | When | Cost | Result goes to |
 |---|---|---|---|
-| `make release-eval` | each release, after the release commit | about one agent run per scenario, six scenarios (`evals/agent/runner.py --dry-run` prints the calls) | `CHANGELOG.md`, the version's `### Evals` table |
+| `make release-eval` | each release, after the release commit | about one agent run per scenario, six scenarios (`python3 evals/agent/runner.py <scenario> --dry-run` prints the calls) | `CHANGELOG.md`, the version's `### Evals` table |
 | `make security-bench` (`DRY=1` first) | once per release | about US$3 a run (Claude Opus 5.5, list price) | `docs/security.md`, "What the security check finds" |
 | `make security-bench-audit` | any time | free (OSV only, needs the network) | printed only |
-| `make tool-live` (`scripts/tool_live.py --dry-run` first) | once per release, optional | under US$1.50 for the four API-priced tools; Copilot uses your plan's premium requests | `docs/install.md`, "Live checks" |
+| `make tool-live` (`python3 scripts/tool_live.py --dry-run` first) | once per release, optional | under US$1.50 for the four API-priced tools; Copilot uses your plan's premium requests | `docs/install.md`, "Live checks" |
 
 The Go scenario (`evals/build/13-go-quick-lane.toml`, GO-FIXTURE) is the
 sixth `make release-eval` scenario; it needs `go` on the owner's machine,
