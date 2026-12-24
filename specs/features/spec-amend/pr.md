@@ -2,34 +2,25 @@ feat(SPEC-AMEND): Change an approved AC with one command
 
 ## What changed
 
-New internal command `specone amend <ID> --note -` (reason on stdin). After
-an approved AC is edited or added, it writes one History line with the
-changed AC IDs and the masked reason, sends the spec back to `spec_review`
-(through `draft` from `done`) and prints the approve command. It checks
-every move and validation before any write, exits 1 when no AC changed and
-2 on an empty reason, and never approves. The spec and fix skills run it in
-place of the hand steps and never show it to the user. After re-approval
-the build resumes at `/specone:spec <ID>` with a new red, then green run.
+AC text amended in v0.32 only; the behavior was built and proven by the amending specs. AC01: a `draft` spec whose only record is a baseline approval can be amended (LEGACY-BASELINE), the ACs are compared with the hash version the approval was made with (AC-HASH-FULL-AC03), and `--source` adds its own History line form (AMEND-PROOF). AC02: with `--source`, the build resumes at `verifying` with the source spec's proof, without a new red and green run (AMEND-PROOF). The earlier change note `changes/2026-12-22-spec-amend.md` covers v0.31.
 
 ## Acceptance criteria
 
 | AC | Title | Tests |
 |---|---|---|
-| SPEC-AMEND-AC01 | amend records the change and asks for approval | `plugin/cli/tests/test_spec_amend.py` |
-| SPEC-AMEND-AC02 | After approval the build resumes | `plugin/cli/tests/test_spec_amend.py`, `plugin/cli/tests/test_skill_fix.py`, `plugin/cli/tests/test_skill_spec_review.py` |
+| SPEC-AMEND-AC01 | amend records the change and asks for approval | plugin/cli/tests/test_spec_amend.py |
+| SPEC-AMEND-AC02 | After approval the build resumes | plugin/cli/tests/test_skill_fix.py, plugin/cli/tests/test_skill_spec_review.py, plugin/cli/tests/test_spec_amend.py |
 
 ## Red and green
 
-| Phase | Command | Exit code | Time |
+| Phase | Command | Exit | Time (UTC) |
 |---|---|---|---|
-| red | `make -C ../.. test` | 2 | 2026-12-22T07:09:23Z |
-| green | `make -C ../.. test` | 0 | 2026-12-22T07:33:22Z |
+| green | `make -C ../.. test-spec SPEC=SPEC-AMEND` (in `plugin/cli`) | 0 | 2026-12-23T11:39:23Z |
+| verify | `make -C ../.. check` (in `plugin/cli`) | 0 | 2026-12-24T00:45:07Z |
 
 ## Review
 
-- By severity: minor 3
-- By lens: spec-compliance 2, security 1
-- Open 0, fixed 3, waived 0, accepted 0.
+Review: no findings.
 
 ## Waivers
 
@@ -37,4 +28,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-22-spec-amend.md](changes/2026-12-22-spec-amend.md)
+[changes/2026-12-24-spec-amend.md](changes/2026-12-24-spec-amend.md)

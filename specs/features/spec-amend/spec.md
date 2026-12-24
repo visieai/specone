@@ -6,7 +6,7 @@ owner: akmamun
 app: cli
 code: []
 tests: []
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 ---
 
 # Change an approved AC with one command
@@ -58,3 +58,4 @@ Changing an approved AC takes six hand steps today: edit, History line, a move b
 - 2026-12-23: To be amended by AMEND-PROOF (AMEND-PROOF-AC01, AC02): SPEC-AMEND-AC01 gains the `--source` History line form; SPEC-AMEND-AC02 resumes the build at `verifying` with the source's proof, without a new red and green run. Applies only through `specone amend` after the owner approves AMEND-PROOF; AC text unchanged now.
 - 2026-12-23: Amended by AMEND-PROOF: SPEC-AMEND-AC01 gains the `--source` History line form; SPEC-AMEND-AC02 resumes the build at `verifying` with the source's proof, without a new red and green run (AMEND-PROOF-AC01, AC02).
 - 2026-12-23: SPEC-AMEND-AC01, SPEC-AMEND-AC02 amended: AMEND-PROOF adds the --source History line form and the amend path that resumes at verifying with the source's proof
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-spec-amend.md.

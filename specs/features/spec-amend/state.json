@@ -367,12 +367,12 @@
     "at": "2026-12-23T12:13:21Z"
   },
   "knowledge": {
-    "at": "2026-12-22T11:03:37Z",
+    "at": "2026-12-24T01:15:54Z",
     "by": "specone",
-    "summary": "- `specone amend` (internal, skills only) takes the changed and added AC IDs from `approve.changed_acs`, needs a state in `AMENDABLE` (approved or lat\n## How we make a multi-step state move all or nothing",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 7
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 19
   },
   "previous_ac_hashes": {
     "SPEC-AMEND-AC01": "dbfa5a74307449e4e83d9cf68f2d9d56ba8fdbbd3d58c8cc6c49a38a1c11ea0d",
