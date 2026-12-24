@@ -67,16 +67,19 @@
       "properties": {
         "spec_id": "INIT-AGENTS",
         "last_review": {
-          "commit": "fd1b6f86b4b7bf9f6577a0ef74b8ff35ce1865e8",
-          "spec_sha256": "4c0465ff01898906b5f735812317490b939547708e8ada207990d5b56fb5f678",
+          "commit": "47e4f14caaeee98daa9590bfbcb3875c8c86a26e",
+          "spec_sha256": "95061c52e48e10c888189cd79179f41f3d32c7e7257aec7e72a978a1a47166b6",
           "ac_sha256": "3d8a88ce6a23655026c7f80f2c8efa57d1953520d3177653db95962b27075038",
-          "at": "2026-12-24T08:32:29Z",
+          "at": "2026-12-24T12:12:06Z",
           "lenses": {
-            "spec-compliance": "fd1b6f86b4b7bf9f6577a0ef74b8ff35ce1865e8",
-            "security": "fd1b6f86b4b7bf9f6577a0ef74b8ff35ce1865e8"
+            "spec-compliance": "47e4f14caaeee98daa9590bfbcb3875c8c86a26e",
+            "security": "47e4f14caaeee98daa9590bfbcb3875c8c86a26e"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
