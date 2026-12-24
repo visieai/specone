@@ -411,12 +411,12 @@
     "at": "2026-12-23T12:12:07Z"
   },
   "knowledge": {
-    "at": "2026-12-22T11:03:38Z",
+    "at": "2026-12-24T01:15:49Z",
     "by": "specone",
-    "summary": "- App detection (`find_apps`): the root app is always named after the project folder; a sub-folder app takes its `package.json` `name` as a slug, else",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 10
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 20
   },
   "previous_hash_version": 2
 }

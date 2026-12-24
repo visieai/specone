@@ -1,48 +1,37 @@
-fix(CLI-INIT): Initialize specone in a project
+feat(CLI-INIT): Initialize specone in a project
 
 ## What changed
 
-- `specone init` no longer treats a package folder inside a Python app
-  (such as a Django app folder next to the root `requirements.txt`) as an
-  app of its own (CLI-INIT-AC08, new).
-- The root app always takes the project folder's name, not a root
-  `package.json` `name` such as `my-app`; sub-folder apps keep their
-  `package.json` name (CLI-INIT-AC01, changed).
-- Existing configs keep their `[[apps]]` names (CLI-INIT-AC03).
+AC text amended in v0.32 only; the behavior was built and proven by the amending specs. `specone init --app NAME=PATH` with a name already in `[[apps]]` at another path warns `app_name_taken` (INPUT-ROBUST, AC03). Init writes the `.gitattributes` merge-driver line for `state.json` (appended to an existing file) and sets the driver in the local git config (STATE-MERGE-AC04, AC02 and AC03). The earlier change note `changes/2026-12-22-cli-init.md` covers v0.31.
 
 ## Acceptance criteria
 
 | AC | Title | Tests |
 |---|---|---|
-| CLI-INIT-AC01 | Detect apps | `plugin/cli/tests/test_frontend_ready.py`, `plugin/cli/tests/test_init.py`, `plugin/cli/tests/test_init_django_apps.py`, `plugin/cli/tests/test_init_root_name.py` |
-| CLI-INIT-AC02 | Write config, knowledge files and AGENTS.md | `plugin/cli/tests/test_init.py` |
-| CLI-INIT-AC03 | Never overwrite | `plugin/cli/tests/test_init.py` |
-| CLI-INIT-AC04 | Common knowledge starter files | `plugin/cli/tests/test_init.py` |
-| CLI-INIT-AC05 | Launcher | `evals/install-any-tool/04-dist-submodule-clone.toml`, `plugin/cli/tests/test_ci_dedup.py`, `plugin/cli/tests/test_dist.py`, `plugin/cli/tests/test_init.py`, `plugin/cli/tests/test_init_nudge.py` |
-| CLI-INIT-AC06 | Knowledge mode common or app-based | `plugin/cli/tests/test_context.py`, `plugin/cli/tests/test_init.py` |
-| CLI-INIT-AC07 | Old names are updated after an upgrade | `plugin/cli/tests/test_upgrade.py` |
-| CLI-INIT-AC08 | A package folder inside a Python app is part of that app | `plugin/cli/tests/test_init_django_apps.py`, `plugin/cli/tests/test_stack_drift.py` |
+| CLI-INIT-AC01 | Detect apps | plugin/cli/tests/test_frontend_ready.py, plugin/cli/tests/test_init.py, plugin/cli/tests/test_init_django_apps.py, plugin/cli/tests/test_init_root_name.py |
+| CLI-INIT-AC02 | Write config, knowledge files and AGENTS.md | plugin/cli/tests/test_init.py |
+| CLI-INIT-AC03 | Never overwrite | plugin/cli/tests/test_init.py |
+| CLI-INIT-AC04 | Common knowledge starter files | plugin/cli/tests/test_init.py |
+| CLI-INIT-AC05 | Launcher | evals/install-any-tool/04-dist-submodule-clone.toml, plugin/cli/tests/test_ci_dedup.py, plugin/cli/tests/test_dist.py, plugin/cli/tests/test_init.py, plugin/cli/tests/test_init_nudge.py |
+| CLI-INIT-AC06 | Knowledge mode common or app-based | plugin/cli/tests/test_context.py, plugin/cli/tests/test_init.py |
+| CLI-INIT-AC07 | Old names are updated after an upgrade | plugin/cli/tests/test_upgrade.py |
+| CLI-INIT-AC08 | A package folder inside a Python app is part of that app | plugin/cli/tests/test_init_django_apps.py, plugin/cli/tests/test_stack_drift.py |
 
 ## Red and green
 
-| Run | Command (in `plugin/cli`) | Exit code | Time (UTC) |
+| Phase | Command | Exit | Time (UTC) |
 |---|---|---|---|
-| red (amended AC01) | `make -C ../.. test` | 2 | 2026-12-22T06:39:12Z |
-| green | `make -C ../.. test` | 0 | 2026-12-22T07:48:14Z |
-
-An earlier red run for AC08 (2026-12-22T05:51:04Z, exit code 2) came
-before the AC01 amendment.
+| green | `make -C ../.. test-spec SPEC=CLI-INIT` (in `plugin/cli`) | 0 | 2026-12-23T11:23:07Z |
+| verify | `make -C ../.. check` (in `plugin/cli`) | 0 | 2026-12-24T00:45:07Z |
 
 ## Review
 
-- By severity: minor 2
-- By lens: spec-compliance 2
-- Open 0, fixed 2, waived 0, accepted 0.
+Review: no findings.
 
 ## Waivers
 
-Waivers: none.
+Waivers: none
 
 ## Change note
 
-[changes/2026-12-22-cli-init.md](changes/2026-12-22-cli-init.md)
+[changes/2026-12-24-cli-init.md](changes/2026-12-24-cli-init.md)
