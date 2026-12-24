@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "HARDENING",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -466,11 +466,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:09Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "0d26fb9d4af145799dd6b59035e856b76b93c8de",
-    "at": "2026-12-24T02:06:25Z"
+    "commit": "d923fffea1d338b4c709a5bda7684282db93eade",
+    "at": "2026-12-24T06:14:08Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:21Z",
