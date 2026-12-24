@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLI-WINDOWS",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -356,11 +356,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:13:35Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "8d3b454faa4c17575f0c747132b3d0a04f83ede3",
-    "at": "2026-12-24T02:59:27Z"
+    "commit": "8731f97eba8065f32aabe50c782a209d38f68935",
+    "at": "2026-12-24T06:13:34Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:16:24Z",
