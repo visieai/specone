@@ -341,5 +341,13 @@
     "MORE-LOCKFILES-AC03": "28de236eb48ec8a79dcf359aabf224b78119e8b78dfcd19310cb14b40454d76a",
     "MORE-LOCKFILES-AC04": "89696b47976e54cf257ced144c1acee3a1448c89598c3ff3fe86c2a36de6e317",
     "MORE-LOCKFILES-AC05": "794205cf38521d67d881c6088b20ebb9dcd397d09e90da403d9cd87d06340c7b"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:52Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
   }
 }

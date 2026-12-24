@@ -1,14 +1,14 @@
 ---
 id: MORE-LOCKFILES
 title: Read npm-shrinkwrap.json, bun.lock and pylock.toml in audit
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/stack/locks.py, plugin/cli/src/specone/stack/node.py, plugin/cli/src/specone/stack/python.py, plugin/cli/src/specone/audit.py, plugin/skills/security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, docs/cli-json.md, docs/security.md]
 tests: [plugin/cli/tests/]
 test: make -C ../.. test-spec SPEC=MORE-LOCKFILES
 depends_on: [CLI-STACK, AUDIT-SAFE-INSTALL, AUDIT-TRANSITIVE, PRIVATE-REGISTRY, AUDIT-PRIVATE, AUDIT-INPUTS, FIX-DEPS-INIT]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Read npm-shrinkwrap.json, bun.lock and pylock.toml in audit
@@ -126,3 +126,4 @@ last_reviewed: 2026-12-23
 - 2026-12-23: Spec review applied: bun walk lists named as the npm walk; pylock name with only non-registry entries; unknown `bun.lock` version; empty file case; vague OSV clause removed.
 - 2026-12-23: MORE-LOCKFILES-AC03 amended: v0.32 final audit: an entry with no `index` whose `sdist` or `wheels` file is a local `path` was sent to OSV as a PyPI package; it is now not a registry entry.
 - 2026-12-23: MORE-LOCKFILES-AC03 amended: v0.32 final audit (2026-12-23): AC text follows the audit fixes and owner decisions; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-more-lockfiles.md.
