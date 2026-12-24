@@ -66,13 +66,13 @@
       "properties": {
         "spec_id": "GREEN-ONCE",
         "last_review": {
-          "commit": "ef7c88d4b28cb3fd9760d3ee9e47dd5820e472ea",
+          "commit": "f2a4e28bedadc0fbf30cc5566ed66dfb0744cdf3",
           "spec_sha256": "c5d246c56cc18a1e277654891e39e974925cad73686eff89c3a1ae85a9942066",
           "ac_sha256": "84662de2c7f238ab5fc9263842fe8c8e6f46c7322bdc7c6ee9a75ef588271dab",
-          "at": "2026-12-24T05:35:55Z",
+          "at": "2026-12-24T06:14:20Z",
           "lenses": {
-            "spec-compliance": "ef7c88d4b28cb3fd9760d3ee9e47dd5820e472ea",
-            "security": "ef7c88d4b28cb3fd9760d3ee9e47dd5820e472ea"
+            "spec-compliance": "f2a4e28bedadc0fbf30cc5566ed66dfb0744cdf3",
+            "security": "f2a4e28bedadc0fbf30cc5566ed66dfb0744cdf3"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

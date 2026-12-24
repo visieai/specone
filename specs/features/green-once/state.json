@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GREEN-ONCE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -309,11 +309,20 @@
       "note": "end review: no blocker or major",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:22Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "ef7c88d4b28cb3fd9760d3ee9e47dd5820e472ea",
-    "at": "2026-12-24T05:35:55Z"
+    "commit": "f2a4e28bedadc0fbf30cc5566ed66dfb0744cdf3",
+    "at": "2026-12-24T06:14:20Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:51Z",
