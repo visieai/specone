@@ -14,15 +14,15 @@
       "properties": {
         "spec_id": "CLI-METRICS",
         "last_review": {
-          "commit": "da1de850d3d3880e00dda428591b59ac85736c24",
+          "commit": "59ec211b1cb50bc6c981e7586516236dcfedec66",
           "spec_sha256": "786360d8c7af811f06123947c68ce5ba38b8f39f49fc699ba43917ac6b3e29a1",
           "ac_sha256": "8a11054eb883f10e3846f6a35c8fe4cffee17b9dd1f902c117fd72eadbcd46ef",
-          "at": "2026-12-23T17:15:44Z",
+          "at": "2026-12-24T01:43:13Z",
           "lenses": {
-            "spec-compliance": "da1de850d3d3880e00dda428591b59ac85736c24",
-            "security": "da1de850d3d3880e00dda428591b59ac85736c24"
+            "spec-compliance": "59ec211b1cb50bc6c981e7586516236dcfedec66",
+            "security": "59ec211b1cb50bc6c981e7586516236dcfedec66"
           },
-          "base_from": null,
+          "base_from": "last_review",
           "dirty_lenses": [
             "security",
             "spec-compliance"
