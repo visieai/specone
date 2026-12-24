@@ -57,7 +57,6 @@
               "at": "2026-12-23T12:13:22Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "ea4cd3d28b17a46533c59fd3c6ac6e59207538ddbe7e9f027951199fcf7f6597"
             }
@@ -67,13 +66,13 @@
       "properties": {
         "spec_id": "STATE-MERGE",
         "last_review": {
-          "commit": "c4cd859c070879a510b7f13808646e9b00b15239",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "e068f5262d2003d842067e6dbc0f2871805d4581c9586e610ec6bf4078f102e2",
           "ac_sha256": "546fe19ed40978ae202b799e9850606300a8ba973f4569e190a26b10b2e154a6",
-          "at": "2026-12-23T12:13:22Z",
+          "at": "2026-12-24T01:40:16Z",
           "lenses": {
-            "spec-compliance": "c4cd859c070879a510b7f13808646e9b00b15239",
-            "security": "c4cd859c070879a510b7f13808646e9b00b15239"
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
