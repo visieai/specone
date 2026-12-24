@@ -100,7 +100,30 @@ issues found; precision is the share of findings that match a planted
 issue. A decoy with any finding counts as flagged.
 
 <!-- security-bench:start -->
-Not measured yet: the owner runs make security-bench.
+Measured on 2026-12-24 with model main (Claude Code default), specone 0.32.0, commit 8f249eb0ddd2, 1 run.
+
+| Class | Planted | Found | Recall | Reported | Precision |
+|---|---|---|---|---|---|
+| SQL injection | 1 | 1 | 100% | 1 | 100% |
+| Command injection | 1 | 1 | 100% | 1 | 100% |
+| Code injection (eval) | 1 | 1 | 100% | 1 | 100% |
+| Path traversal | 1 | 1 | 100% | 1 | 100% |
+| XSS | 1 | 1 | 100% | 1 | 100% |
+| Broken access check | 1 | 1 | 100% | 1 | 100% |
+| Hardcoded credential | 1 | 1 | 100% | 1 | 100% |
+| SSRF | 1 | 1 | 100% | 1 | 100% |
+| Weak password hashing | 1 | 1 | 100% | 1 | 100% |
+| Weak random token | 1 | 1 | 100% | 1 | 100% |
+| Unsafe deserialization | 1 | 1 | 100% | 1 | 100% |
+| Other | - | - | - | 1 | 0% |
+| Dependency | 1 | 1 | 100% | - | - |
+| Total | 12 | 12 | 100% | 12 | 92% |
+
+- pytest 9.0.1 (GHSA-6w46-j5rx-g56g): not planted
+
+Decoys flagged: 0 of 5
+
+Targets met.
 <!-- security-bench:end -->
 
 Initial targets: recall at least 80% of the 12 planted issues (at least 10
