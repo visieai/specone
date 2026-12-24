@@ -335,12 +335,12 @@
     "at": "2026-12-23T17:16:03Z"
   },
   "knowledge": {
-    "at": "2026-12-21T10:16:22Z",
+    "at": "2026-12-24T01:12:41Z",
     "by": "specone",
-    "summary": "architecture.md: guard entry updated for any-prefix --force, global flags, command names, $ words",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 9
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 17
   },
   "previous_ac_hashes": {
     "GUARD-GAPS-AC01": "aa2684612d6bcd544814b18c2392d0ad602cf018b04ec5092c4bb083c07358f8",
