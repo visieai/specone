@@ -285,5 +285,13 @@
     "WAIVER-STORE-AC03": "324059b571205ae718ca836cbe658958cac15c862c6b1ef2a990774061f39022",
     "WAIVER-STORE-AC04": "b5dcb1f12800d29d6266eb2aec6265b9cc7f654ad39376f290ed4a0d6d3d0f6d",
     "WAIVER-STORE-AC05": "f5768ba8796c853e9853f7c50a7b58c35bcc09a6c828f4ed2af3099e69f2882f"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:19:54Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 16
   }
 }
