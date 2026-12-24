@@ -38,7 +38,7 @@ Expected outcome: the owner knows whether the skills work in the tool that repla
 
 - **Given** the programs `gemini`, `opencode`, `codex` and `agy` on `PATH` (fakes in tests)
 - **When** `python3 scripts/tool_live.py` runs with no `--tools`
-- **Then** it runs the four tools in the order `gemini`, `opencode`, `codex`, `antigravity`, and sets up the `antigravity` scratch project as TOOL-LIVE-AC01 says, with `specone init --tools antigravity --json` and no `.gemini/settings.json`
+- **Then** it runs the tools in TOOL-LIVE-AC01's order, with `antigravity` after `codex`, and sets up the `antigravity` scratch project as TOOL-LIVE-AC01 says, with `specone init --tools antigravity --json` and no `.gemini/settings.json`
 - **And** it starts `agy -p "<prompt>" --model <model> --dangerously-skip-permissions --output-format stream-json` in that folder, with TOOL-LIVE's fixed prompt (`<start>` is `specone-spec`), its 20-minute limit and the default model under Constraints and non-goals
 - **And** `--tools antigravity`, `--model antigravity=<model>` and `--dry-run` work for it as TOOL-LIVE-AC01 says; `--tools agy` is an unknown tool name and exits 2
 
@@ -101,3 +101,4 @@ Expected outcome: the owner knows whether the skills work in the tool that repla
 - 2026-12-23: Spec review applied: status-check time limit, run-time sign-in error skip, environment rule from TOOL-LIVE, default-model constant, wider TOOL-LIVE amend list.
 - 2026-12-23: Open question closed with the owner's answer (gemini-3.1-flash-lite).
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-tool-live-agy.md.
+- 2026-12-24: TOOL-LIVE-AGY-AC01 amended: TOOL-LIVE-MORE adds Copilot CLI as a fifth tool (owner: all fixes in v0.32)

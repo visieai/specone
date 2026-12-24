@@ -1,28 +1,9 @@
 {
   "schema_version": 1,
   "id": "TOOL-LIVE-AGY",
-  "state": "done",
+  "state": "spec_review",
   "lane": "full",
-  "approval": {
-    "by": "akmamun",
-    "at": "2026-12-23T10:01:40Z",
-    "hash": "51e935dafa8042770ac7307ccdc2a75613cc6b8a5e934dd19f3c3e1d0da632fd",
-    "ac_hashes": {
-      "TOOL-LIVE-AGY-AC01": "b52b15a38e6bc38d78080fa716252cadb71d6d898c583864fd0060e5a8db2fa2",
-      "TOOL-LIVE-AGY-AC02": "08385fd19c87a184b61c29474432970fa6fe0ea9013754d63a83e2cbfbcc11bb",
-      "TOOL-LIVE-AGY-AC03": "63eebc74f3ade8822af1f92cf7f22a9940724db5c304fba645aab32e88b5d810"
-    },
-    "hash_version": 2,
-    "test_hash": "c1d3d03d3102133aed94c59b794820345a0fdd8bb3a37665bab0948f115cc621",
-    "test_field_hashes": {
-      "test": "02e11eac9d3fd667282e3e07427fb5020a3bafb0e69a8154694861968bc1e7cb",
-      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
-    },
-    "git": {
-      "name": "akmamun",
-      "email": "10064901+akmamun@users.noreply.github.com"
-    }
-  },
+  "approval": null,
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -199,6 +180,24 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2026-12-24T13:39:29Z",
+      "by": "specone",
+      "note": "TOOL-LIVE-MORE adds Copilot CLI as a fifth tool (owner: all fixes in v0.32)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2026-12-24T13:39:30Z",
+      "by": "specone",
+      "note": "TOOL-LIVE-MORE adds Copilot CLI as a fifth tool (owner: all fixes in v0.32)",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -212,5 +211,11 @@
     "nothing_new": true,
     "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
     "move_index": 7
-  }
+  },
+  "previous_ac_hashes": {
+    "TOOL-LIVE-AGY-AC01": "b52b15a38e6bc38d78080fa716252cadb71d6d898c583864fd0060e5a8db2fa2",
+    "TOOL-LIVE-AGY-AC02": "08385fd19c87a184b61c29474432970fa6fe0ea9013754d63a83e2cbfbcc11bb",
+    "TOOL-LIVE-AGY-AC03": "63eebc74f3ade8822af1f92cf7f22a9940724db5c304fba645aab32e88b5d810"
+  },
+  "previous_hash_version": 2
 }

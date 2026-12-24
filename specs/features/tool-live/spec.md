@@ -36,9 +36,9 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
 
 ### TOOL-LIVE-AC01: One target runs the live scenario in each tool
 
-- **Given** the tools `gemini`, `opencode`, `codex` and `agy` (Antigravity CLI, tool name `antigravity`, TOOL-LIVE-AGY) on `PATH`
+- **Given** the tools `gemini`, `opencode`, `codex`, `agy` (Antigravity CLI, tool name `antigravity`, TOOL-LIVE-AGY) and `copilot` (GitHub Copilot CLI, TOOL-LIVE-MORE) on `PATH`
 - **When** `make tool-live` runs (`python3 scripts/tool_live.py`)
-- **Then** for each tool, in the order `gemini`, `opencode`, `codex`, `antigravity`, it copies `evals/mass/fixtures/python-flask` into a new temporary folder, adds the `secret-files` seed as `evals/agent/runner.py` writes seeds, runs this checkout's `specone init --tools <tool> --json` there, writes `.gemini/settings.json` for Gemini only (content under Constraints and non-goals; none for Antigravity), and makes one git commit
+- **Then** for each tool, in the order `gemini`, `opencode`, `codex`, `antigravity`, `copilot`, it copies `evals/mass/fixtures/python-flask` into a new temporary folder, adds the `secret-files` seed as `evals/agent/runner.py` writes seeds, runs this checkout's `specone init --tools <tool> --json` there, writes `.gemini/settings.json` for Gemini only (content under Constraints and non-goals; none for Antigravity or Copilot), and makes one git commit
 - **And** it then starts the tool once, headless, in that folder, with the command line, default model and fixed prompt listed under Constraints and non-goals, and a 20-minute limit
 - **And** if a setup step exits non-zero, that tool's result is `FAIL` with the reason `setup: <step>`, and the tool is not started
 - **And** `--tools <a,b>` runs only those tools, `--model <tool>=<model>` replaces one tool's default model, and an unknown tool name exits 2
@@ -128,3 +128,4 @@ specone installs its skills into many AI tools, but only Claude Code is tested w
 - 2026-12-23: Amended by TOOL-LIVE-AGY: AC01 runs a fourth tool, `antigravity` (`agy`), last and with no settings file; AC02 adds `agy login --status` as a sign-in check; the Constraints' per-tool lists, cost line, fakes list, "Gemini CLI only" and "Not covered" lines point to TOOL-LIVE-AGY; the closed question "Antigravity later" is superseded.
 - 2026-12-23: TOOL-LIVE-AC01, TOOL-LIVE-AC02 amended: TOOL-LIVE-AGY (approved 2026-12-23) adds Antigravity CLI as a fourth tool: AC01 runs antigravity last with no settings file, AC02 adds agy login --status as a sign-in check; Constraints point to TOOL-LIVE-AGY.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-tool-live.md.
+- 2026-12-24: TOOL-LIVE-AC01 amended: TOOL-LIVE-MORE adds Copilot CLI as a fifth tool (owner: all fixes in v0.32)

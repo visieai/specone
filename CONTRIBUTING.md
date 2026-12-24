@@ -160,9 +160,11 @@ The full index of docs is [docs/README.md](docs/README.md).
   writes that change, and `scripts/release_eval.py` has no option that
   writes it.
 - The owner may also run `make tool-live` (TOOL-LIVE) once per release: one
-  headless spec scenario in Gemini CLI, OpenCode, Codex and Antigravity
-  (TOOL-LIVE-AGY), scored from the files. It costs money (under $1.50 for
-  all four), so only the owner starts
+  headless spec scenario in Gemini CLI, OpenCode, Codex, Antigravity
+  (TOOL-LIVE-AGY) and Copilot CLI (TOOL-LIVE-MORE), scored from the files;
+  each run's output is kept in `build/tool-live/<tool>.log`. It costs money
+  (under $1.50 for the four API-priced tools; Copilot uses your plan's
+  premium requests), so only the owner starts
   it, after signing in to the tools; then commit the updated
   `docs/install.md`. It is not a release gate: a FAIL is information.
 - Once per release, after the release commit, the owner runs `make
@@ -248,7 +250,7 @@ skill starts one. Start with the dry run where there is one.
 | `make release-eval` | each release, after the release commit | about one agent run per scenario, six scenarios (`evals/agent/runner.py --dry-run` prints the calls) | `CHANGELOG.md`, the version's `### Evals` table |
 | `make security-bench` (`DRY=1` first) | once per release | about US$3 a run (Claude Opus 5.5, list price) | `docs/security.md`, "What the security check finds" |
 | `make security-bench-audit` | any time | free (OSV only, needs the network) | printed only |
-| `make tool-live` (`scripts/tool_live.py --dry-run` first) | once per release, optional | under US$1.50 for all four tools | `docs/install.md`, "Live checks" |
+| `make tool-live` (`scripts/tool_live.py --dry-run` first) | once per release, optional | under US$1.50 for the four API-priced tools; Copilot uses your plan's premium requests | `docs/install.md`, "Live checks" |
 
 The Go scenario (`evals/build/13-go-quick-lane.toml`, GO-FIXTURE) is the
 sixth `make release-eval` scenario; it needs `go` on the owner's machine,

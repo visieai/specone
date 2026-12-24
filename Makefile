@@ -134,7 +134,7 @@ release-eval:     ## Six eval scenarios once on the built dist; table into CHANG
 
 # TOOL-LIVE: owner only, once per release (a live run costs money; no CI job, other
 # target, release check or skill runs it). Result rows go into docs/install.md.
-tool-live:        ## Live scenario in Gemini CLI, OpenCode, Codex and Antigravity; table into docs/install.md (owner)
+tool-live:        ## Live scenario in Gemini CLI, OpenCode, Codex, Antigravity and Copilot CLI; table into docs/install.md (owner)
 	PYTHONDONTWRITEBYTECODE=1 $(PY) scripts/tool_live.py
 
 # SECURITY-BENCH: owner only (a live run costs money; no CI job, other target or skill
