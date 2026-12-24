@@ -18,6 +18,9 @@
               "id": "task/links-first-other-drive-root"
             },
             {
+              "id": "task/links-first-rooted-target-drive"
+            },
+            {
               "id": "task/links-first-skips-junctions"
             }
           ]
@@ -172,7 +175,8 @@
         },
         {
           "ruleId": "task/links-first-other-drive-root",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "After a link or junction to another drive, `..` at that drive's root jumps to the start path's drive: with `C:/jd` -> `D:\\a`, `_links_first('C:/jd/../../proj/x')` returns `C:/proj/x` while bash resolves `D:/proj/x`. `root` is fixed to the first drive, and `up in (..., drive)` misses the new drive (current becomes a bare `D:`). Only matters for proof files found by a sibling spec.md, since the `specs` name check is drive-blind."
           },
@@ -201,15 +205,63 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T15:22:07Z",
             "seen_commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T15:24:15Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.4",
+              "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+              "at": "2026-12-24T15:24:15Z"
+            },
             "waiver": null,
             "task": "5.4",
             "baseline": {
               "file_sha256": "f486906766945ad43a43fabe45d63db30b25f0b5572dae02358203702ad6b43a"
+            }
+          }
+        },
+        {
+          "ruleId": "task/links-first-rooted-target-drive",
+          "level": "warning",
+          "message": {
+            "text": "A link with a rooted target that has no drive (`\\x`) found after a link to another drive is resolved on the start path's drive: `current = (target_drive or drive) + \"/\"` uses the first drive, not the drive of `current`, so with `C:/jd` -> `D:\\a` and `D:/a/l` -> `\\x`, `_links_first('C:/jd/l/y')` returns `C:/x/y` where Windows resolves `D:/x/y`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1605
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "links-first-rooted-target-drive",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1605,
+            "ac": "GUARD-WINDOWS-AC01",
+            "summary": "A link with a rooted target that has no drive (`\\x`) found after a link to another drive is resolved on the start path's drive: `current = (target_drive or drive) + \"/\"` uses the first drive, not the drive of `current`, so with `C:/jd` -> `D:\\a` and `D:/a/l` -> `\\x`, `_links_first('C:/jd/l/y')` returns `C:/x/y` where Windows resolves `D:/x/y`.",
+            "evidence": "guard.py:1605 `current = (target_drive or drive) + \"/\"`; probed with mocked _is_link/readlink: returns C:/x/y. The `..` branch was fixed to use the drive of `current` (F4); this branch still uses `drive`. Rare (rooted drive-less symlink targets; junctions always carry a drive) and only reached via the sibling spec.md check.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T15:24:15Z",
+            "seen_commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "5.6",
+            "baseline": {
+              "file_sha256": "9b77de1b7585180715074b88fd0eb21ed235a6c337f9c33c9c35324ee5697574"
             }
           }
         }
@@ -217,13 +269,13 @@
       "properties": {
         "spec_id": "GUARD-WINDOWS",
         "last_review": {
-          "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+          "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
           "spec_sha256": "4e1e08618b57b4bdd3e54a551c176ead5054e878fad38fd2f122914d88642add",
           "ac_sha256": "504e26cb1313a51fd780cc0bc98ad6bd6263a0125f9bf9c6754b2cdba450aa67",
-          "at": "2026-12-24T15:22:36Z",
+          "at": "2026-12-24T15:24:31Z",
           "lenses": {
-            "spec-compliance": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
-            "security": "5021da37f8eee524fa4807dc4361fb4790bbc57d"
+            "spec-compliance": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+            "security": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
@@ -231,7 +283,9 @@
             "5.1": "11a98eaa3d0f4fb4170a15f069678d8155347841",
             "5.2": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
             "5.3": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
-            "5.4": "5021da37f8eee524fa4807dc4361fb4790bbc57d"
+            "5.4": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+            "5.5": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+            "5.6": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2"
           },
           "task_rounds": {
             "5.1": [
@@ -260,6 +314,22 @@
               {
                 "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
                 "at": "2026-12-24T15:22:07Z"
+              },
+              {
+                "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+                "at": "2026-12-24T15:24:14Z"
+              }
+            ],
+            "5.5": [
+              {
+                "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+                "at": "2026-12-24T15:24:15Z"
+              }
+            ],
+            "5.6": [
+              {
+                "commit": "8d4582bd4144f2477e3cd00c14bfee4b743b89c2",
+                "at": "2026-12-24T15:24:15Z"
               }
             ]
           }
