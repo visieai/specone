@@ -203,6 +203,9 @@ class AgentsWriteFailureAC03(unittest.TestCase):
                 def __exit__(self, *exc: object) -> None:
                     self.handle.close()  # type: ignore[attr-defined]
 
+                def __getattr__(self, name: str) -> object:
+                    return getattr(self.handle, name)
+
                 def write(self, data: object) -> int:
                     self.handle.write(data[:2])  # type: ignore[attr-defined,index]
                     self.handle.flush()  # type: ignore[attr-defined]

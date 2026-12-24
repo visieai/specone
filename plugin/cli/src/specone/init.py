@@ -1634,6 +1634,10 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
         if item.action == "skip":
             continue
         path = root / item.path
+        if item.path == AGENTS_PATH and item.action == "update" and item.content is not None:
+            if not _append_agents(path, item.content):
+                unwritten.append(item.path)
+            continue
         try:
             if item.content is None:
                 path.mkdir(parents=True, exist_ok=True)
@@ -1644,11 +1648,42 @@ def apply_plan(root: Path, plan: InitPlan) -> list[str]:
             if item.mode is not None:
                 os.chmod(path, item.mode)
         except OSError as exc:
-            if item.path == AGENTS_PATH and item.action == "update":
-                unwritten.append(item.path)
-                continue
             raise SpeconeError(f"cannot write {item.path}: {exc}") from exc
     return unwritten
+
+
+def _append_agents(path: Path, content: str) -> bool:
+    """Appends the specone block to an existing AGENTS.md (INIT-AGENTS-AC03).
+
+    Only the new bytes are written, in append mode, so the team's bytes are never
+    rewritten; a write that fails half way is cut back to the old length.
+
+    Args:
+        path: The AGENTS.md path.
+        content: The whole planned text (the old text plus the block).
+
+    Returns:
+        False when the file changed since the plan or cannot be written (it is
+        then left as it was).
+    """
+    try:
+        old = path.read_bytes()
+    except OSError:
+        return False
+    new = content.encode("utf-8")
+    if not new.startswith(old):
+        return False
+    try:
+        with open(path, "ab") as handle:
+            try:
+                handle.write(new[len(old) :])
+                handle.flush()
+            except OSError:
+                handle.truncate(len(old))
+                raise
+    except OSError:
+        return False
+    return True
 
 
 WARNING_HINTS = {
