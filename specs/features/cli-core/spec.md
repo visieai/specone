@@ -1,13 +1,13 @@
 ---
 id: CLI-CORE
 title: CLI core: version, launcher, JSON and exit codes
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/cli.py, plugin/cli/bin/specone, docs/cli-json.md, docs/schemas/]
 tests: [plugin/cli/tests/test_cli_core.py]
 depends_on: []
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-24
 ---
 
 # CLI core: version, launcher, JSON and exit codes
@@ -107,3 +107,4 @@ Every specone command shares the same basic behavior. It has a version flag. It 
 - 2026-12-23: CLI-CORE-AC04 amended: FINISH-TOUCHES: the stdin option list names `amend --note` and `audit waive --reason`, which already read stdin (text matches the code).
 - 2026-12-23: CLI-CORE-AC05 amended: FINISH-TOUCHES-AC03: three groups as the code has them since COMMAND-CONSISTENCY-AC04 ("you decide" with `approve`), and `next` moves from "you use" to "used by the skills" (people type `status`).
 - 2026-12-23: CLI-CORE-AC04, CLI-CORE-AC05 amended: FINISH-TOUCHES (2026-12-23): ACs updated to today's behavior; owner re-approval
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-cli-core.md.
