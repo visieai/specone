@@ -22,7 +22,7 @@
           "ruleId": "spec-compliance/five-tools-docs-drift",
           "level": "warning",
           "message": {
-            "text": "The tool-live help text names four tools and CONTRIBUTING.md:248 says 'under US$1.50 for all four tools'; with Copilot there are five (Copilot costs premium requests, not dollars). Both files are outside the spec's code list."
+            "text": "The tool-live help text names four tools and CONTRIBUTING.md:248 says 'under US$1.50 for all four tools'; with Copilot there are five. Both files are outside the spec's code list."
           },
           "locations": [
             {
@@ -44,14 +44,14 @@
             "file": "Makefile",
             "line": 137,
             "ac": "TOOL-LIVE-MORE-AC01",
-            "summary": "The tool-live help text names four tools and CONTRIBUTING.md:248 says 'under US$1.50 for all four tools'; with Copilot there are five (Copilot costs premium requests, not dollars). Both files are outside the spec's code list.",
-            "evidence": "Makefile:137 '## Live scenario in Gemini CLI, OpenCode, Codex and Antigravity'; CONTRIBUTING.md:248 'under US$1.50 for all four tools'",
+            "summary": "The tool-live help text names four tools and CONTRIBUTING.md:248 says 'under US$1.50 for all four tools'; with Copilot there are five. Both files are outside the spec's code list.",
+            "evidence": "Makefile:137 '## Live scenario in Gemini CLI, OpenCode, Codex and Antigravity'",
             "verified": false,
             "cwe": null,
-            "fix": "Name Copilot in the Makefile help and say the four API tools stay under US$1.50 and Copilot uses plan premium requests, in a follow-up that lists those files.",
+            "fix": "Name Copilot in both, in a follow-up that lists those files.",
             "status": "open",
             "first_seen": "2026-12-24T12:12:35Z",
-            "seen_commit": "56e035c91bffbc82187e12598fb466ac2378d5c7",
+            "seen_commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -64,7 +64,7 @@
           "ruleId": "spec-compliance/tool-live-amend-pending",
           "level": "warning",
           "message": {
-            "text": "The spec says it amends TOOL-LIVE AC01/AC02/AC04 and TOOL-LIVE-AGY-AC01 with History lines there; their AC text still says four tools and has no log lines, and amending needs specone amend plus the owner's approval."
+            "text": "TOOL-LIVE AC01/AC02/AC04 and TOOL-LIVE-AGY-AC01 still say four tools and no logs; amending needs specone amend plus the owner's approval."
           },
           "locations": [
             {
@@ -86,14 +86,14 @@
             "file": "specs/features/tool-live/spec.md",
             "line": 1,
             "ac": "TOOL-LIVE-MORE-AC01",
-            "summary": "The spec says it amends TOOL-LIVE AC01/AC02/AC04 and TOOL-LIVE-AGY-AC01 with History lines there; their AC text still says four tools and has no log lines, and amending needs specone amend plus the owner's approval.",
-            "evidence": "specs/features/tool-live/spec.md History ends at the TOOL-LIVE-AGY amendment; test_tool_live_agy.py now expects five rows.",
+            "summary": "TOOL-LIVE AC01/AC02/AC04 and TOOL-LIVE-AGY-AC01 still say four tools and no logs; amending needs specone amend plus the owner's approval.",
+            "evidence": "specs/features/tool-live/spec.md History ends at the TOOL-LIVE-AGY amendment.",
             "verified": false,
             "cwe": null,
-            "fix": "Owner runs specone amend on TOOL-LIVE and TOOL-LIVE-AGY with the TOOL-LIVE-MORE wording and approves.",
+            "fix": "Owner runs specone amend on TOOL-LIVE and TOOL-LIVE-AGY and approves.",
             "status": "open",
             "first_seen": "2026-12-24T12:12:35Z",
-            "seen_commit": "56e035c91bffbc82187e12598fb466ac2378d5c7",
+            "seen_commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
             "fixed_at": null,
             "fixed_by": null,
             "waiver": null,
@@ -106,19 +106,16 @@
       "properties": {
         "spec_id": "TOOL-LIVE-MORE",
         "last_review": {
-          "commit": "56e035c91bffbc82187e12598fb466ac2378d5c7",
-          "spec_sha256": "a31328210aaab0f492e260e7ee9fae7cb0893daddc9e660e758229b2879ba679",
+          "commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+          "spec_sha256": "eaf40054847f5be931f343b1bcb2e77a24d762f6dcdb0a92f2161c8fda689824",
           "ac_sha256": "815cae4316e11f38caea10b8015f74a4a1b02d0bedbf28d98cfdc5aa131d7b5b",
-          "at": "2026-12-24T12:12:36Z",
+          "at": "2026-12-24T12:47:58Z",
           "lenses": {
-            "spec-compliance": "56e035c91bffbc82187e12598fb466ac2378d5c7",
-            "security": "56e035c91bffbc82187e12598fb466ac2378d5c7"
+            "spec-compliance": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+            "security": "a2f2c8260633eb745b7da013e77e294ef37f6ee7"
           },
-          "base_from": "first_red_run",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "base_from": "last_review",
+          "dirty_lenses": []
         }
       }
     }

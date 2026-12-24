@@ -107,6 +107,40 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+      "dirty": true,
+      "duration_s": 900.016,
+      "started_at": "2026-12-24T12:48:07Z",
+      "output_tail": "",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+      "dirty": true,
+      "duration_s": 1058.25,
+      "started_at": "2026-12-24T13:07:27Z",
+      "output_tail": "3, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             119      5     32      4    94%   75->78, 106, 194-195, 197, 202\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5420    248   1496    126    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/clear-questions/spec.md:106: warning untested_ac: CLEAR-QUESTIONS-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains CLEAR-QUESTIONS-AC06.\nspecs/features/cli-windows/spec.md:128: warning amend_line_no_ac: History line amended by CI-FAST names no AC of CLI-WINDOWS\n  hint: Name the ACs it changes, such as `CLI-WINDOWS-AC01`, or write `no AC changed`.\nspecs/features/docs-site/spec.md:78: warning untested_ac: DOCS-SITE-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC01.\nspecs/features/docs-site/spec.md:94: warning untested_ac: DOCS-SITE-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC02.\nspecs/features/docs-site/spec.md:114: warning untested_ac: DOCS-SITE-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC03.\nspecs/features/docs-site/spec.md:128: warning untested_ac: DOCS-SITE-AC04 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC04.\nspecs/features/docs-site/spec.md:150: warning untested_ac: DOCS-SITE-AC05 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC05.\nspecs/features/docs-site/spec.md:164: warning untested_ac: DOCS-SITE-AC06 has no test that mentions it\n  hint: Add a test whose name or comment contains DOCS-SITE-AC06.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-windows/spec.md:38: warning untested_ac: GUARD-WINDOWS-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-WINDOWS-AC01.\nspecs/features/guard-windows/spec.md:47: warning untested_ac: GUARD-WINDOWS-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-WINDOWS-AC02.\nspecs/features/guard-windows/spec.md:54: warning untested_ac: GUARD-WINDOWS-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains GUARD-WINDOWS-AC03.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 16 warning(s) in 213 spec(s)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -175,8 +209,8 @@
     }
   ],
   "last_review": {
-    "commit": "56e035c91bffbc82187e12598fb466ac2378d5c7",
-    "at": "2026-12-24T12:12:36Z"
+    "commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+    "at": "2026-12-24T12:47:58Z"
   },
   "last_sync": {
     "commit": "d743993760ec80e7210d84d05322eb8f31120ba5",
