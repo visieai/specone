@@ -66,19 +66,16 @@
       "properties": {
         "spec_id": "GO-FIXTURE",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "1cdf139b2047e1599c586339b82fec42b98ccd23",
           "spec_sha256": "c1efbb72461ad7fa9312f5e06059c621a35dbf31ae6e33947ecd9a4c3bb33e2a",
           "ac_sha256": "bb9b58c3e0caaa6335bd5851706ed53bb09161061c258bba0c0b6e24d80cae84",
-          "at": "2026-12-24T01:42:10Z",
+          "at": "2026-12-24T02:06:57Z",
           "lenses": {
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "security": "1cdf139b2047e1599c586339b82fec42b98ccd23",
+            "spec-compliance": "1cdf139b2047e1599c586339b82fec42b98ccd23"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "64f385818e19605a4f5a563fe619c159142d3b0c",
             "2.2": "3e57397902111198438dcee2684ad6974846a062",
