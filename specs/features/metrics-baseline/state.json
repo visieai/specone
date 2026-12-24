@@ -538,12 +538,12 @@
     "at": "2026-12-23T17:15:52Z"
   },
   "knowledge": {
-    "at": "2026-12-12T12:41:52Z",
+    "at": "2026-12-24T01:15:41Z",
     "by": "specone",
-    "summary": "patterns/metrics-baseline.md: how we read a JSON record file safely (read_text_bounded)\npatterns/metrics-baseline.md: how a command over many specs isolates one bad spec (unreadable)\npatterns/metrics-baseline.md: how we count failed verify rounds (is_verify_failure)\narchitecture.md: bounded reads (upgrade.py gap); metrics summary value checks; summary rewritten once after upgrade",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 14
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 28
   },
   "previous_ac_hashes": {
     "METRICS-BASELINE-AC01": "9cb826a320fa8c4c05dd7f4a7df17f94aed8fac6c81b2bc0f38fcd15b99cdf2a",
