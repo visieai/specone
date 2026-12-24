@@ -2,15 +2,16 @@ feat(SKILL-WORDING): Skill wording: portable references, stdin rule, verify and 
 
 ## What changed
 
-The portable `fix` skill ships `references/test-writer.md`. All nine skills share one free-text rule (literal notes may stay inline; user, file, agent or `<placeholder>` text goes on stdin), and four placeholder notes moved to stdin. Verify names both test commands. Done step 0 stops early on open majors. The spec reviewer checks every Requirement has an AC. Stacked on IMPLEMENTER-WORDING: merge that one first.
+- Only amended in v0.32 (AC text); the earlier change is in `changes/2026-12-12-skill-wording.md`.
+- AC04 (WAIVE-ONE): done still stops early on open majors; `findings accept` is gone, so the AC names only the waive path.
 
 ## Acceptance criteria
 
 | AC | Title | Tests |
 |---|---|---|
 | SKILL-WORDING-AC01 | Portable references exist | plugin/cli/tests/test_skill_wording.py |
-| SKILL-WORDING-AC02 | One stdin rule | plugin/cli/tests/test_skill_wording.py and three updated test files |
-| SKILL-WORDING-AC03 | Verify names both test commands | plugin/cli/tests/test_skill_wording.py |
+| SKILL-WORDING-AC02 | One stdin rule | plugin/cli/tests/test_skill_review.py, plugin/cli/tests/test_skill_review16.py, plugin/cli/tests/test_skill_verify.py, plugin/cli/tests/test_skill_wording.py |
+| SKILL-WORDING-AC03 | Verify names both test commands | plugin/cli/tests/test_skill_verify.py, plugin/cli/tests/test_skill_wording.py |
 | SKILL-WORDING-AC04 | Done stops early on open majors | plugin/cli/tests/test_skill_wording.py |
 | SKILL-WORDING-AC05 | Requirements covered | plugin/cli/tests/test_skill_wording.py |
 
@@ -19,15 +20,13 @@ The portable `fix` skill ships `references/test-writer.md`. All nine skills shar
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
 | red (first) | `make -C ../.. test` | 2 | 2026-12-12T13:13:26Z |
-| green (last) | `make -C ../.. test` | 0 | 2026-12-12T13:24:43Z |
+| green (last) | `make -C ../.. test-spec SPEC=SKILL-WORDING` | 0 | 2026-12-23T16:56:30Z |
 
 Verify: `make -C ../.. check` passed (exit 0).
 
 ## Review
 
-- By severity: 0 blocker, 1 major, 0 minor, 0 nit.
-- By lens: spec-compliance 1; security: no findings.
-- 1 fixed, 0 open, 0 waived.
+Review: no findings.
 
 ## Waivers
 
@@ -35,4 +34,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-12-skill-wording.md](changes/2026-12-12-skill-wording.md)
+[changes/2026-12-24-skill-wording.md](changes/2026-12-24-skill-wording.md)

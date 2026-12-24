@@ -286,12 +286,12 @@
     "at": "2026-12-23T17:14:50Z"
   },
   "knowledge": {
-    "at": "2026-12-12T13:31:14Z",
+    "at": "2026-12-24T01:15:50Z",
     "by": "specone",
-    "summary": "patterns/skill-wording.md: how a skill names an agent file so the portable copy ships it\narchitecture.md: portable references rule; free-text stdin rule; done open-majors stop; spec reviewer check 7",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 9
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 17
   },
   "previous_ac_hashes": {
     "SKILL-WORDING-AC01": "164ed70c6f0ab099dd98349e230f928212f88120edd2bada7466a6d1fbc12a0d",
