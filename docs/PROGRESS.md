@@ -9,7 +9,7 @@ paid evals are in [CONTRIBUTING.md](../CONTRIBUTING.md#maintainer-workflow-batch
 Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 [history up to 2026-12-11](archive/PROGRESS-history-2026-12.md).
 
-## Current state (2026-12-23)
+## Current state (2026-12-24)
 
 - **Release:** v0.31.0 (2026-12-22, #149, tag on `b8ca660a`; `dist` and
   `dist-v0.31.0` pushed by the release workflow). Earlier releases: the
@@ -19,10 +19,11 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   no PyPI (D0049); installs only from the self-hosted marketplace.
 - **Installs:** user and project plugin scopes and the `specone` on PATH
   run v0.31.0. A re-tag keeps the version: uninstall and install again.
-- **Batch:** v0.32.0, in progress on the integration branch `v032`
-  (worktree `.claude/worktrees/v032`).
+- **Batch:** v0.32.0, built on the integration branch `v032` (worktree
+  `.claude/worktrees/v032`); final audit and re-audit fixed; every batch
+  spec reviewed and in `verifying`. Next: the done steps, then release.
 
-## v0.32.0 batch (in progress)
+## v0.32.0 batch (built, release next)
 
 - Plan: [2026-12-22-v032-plan.md](proposals/2026-12-22-v032-plan.md)
   (owner accepted A1, A2, B1-B4, C1-C4, E1-E6, F1-F3), plus the four
@@ -44,25 +45,23 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ### Spec states
 
-Snapshot of `v032` at `c999e105` (2026-12-23, after the `track/install-short`
-merge). The source of truth is `specone state list --json` on `v032`.
+Snapshot of `v032` at `891ec138` (2026-12-24, after the PLUGIN-BASE
+launcher fix). The source of truth is `specone state list --json` on `v032`.
 
-- `verifying` (92): every v0.32 spec, all rebuilt and end-reviewed
-  (`chore(<ID>): end review after rebuild`).
-- `done` (79), `draft` (34, legacy specs), `cancelled` (2: DONE-LESSON,
-  REDACT-PATHS). None in `spec_review`, `approved`, `implementing` or
-  `reviewing`; `specone validate` reports no `approval_stale`.
+- 209 specs: `verifying` (109, every v0.32 spec, all reviewed after the
+  last fix), `done` (68), `draft` (30, legacy specs with a baseline),
+  `cancelled` (2: DONE-LESSON, REDACT-PATHS). None in `spec_review`,
+  `approved`, `implementing` or `reviewing`.
 - Final audit (Fable): 43 findings, all fixed on the `track/fa-*`
-  branches. The owner re-approved the amended specs (`393758fe`):
-  AUDIT-INPUTS, INPUT-ROBUST, SECRET-LIST-MORE and STATE-SIZE (front
-  matter `test` now `make -C ../.. test-spec SPEC=<ID>`), HUMAN-ONLY
-  (AC01: the guard also refuses `specone state merge`), VERIFY-ONCE
-  (AC04) and README-SECURITY (AC01, AC02); all 7 rebuilt and
-  end-reviewed. CLEAN-RUN AC01 was amended (a link to a dependency folder,
-  such as a linked `.venv`, is linked too) after AC-HASH-FULL's failed
-  clean verify run; rebuilt and end-reviewed.
-- Re-audit of the fixes: findings being fixed on the `track/ra-*`
-  branches.
+  branches; the owner re-approved the amended specs (`393758fe`), all
+  rebuilt and end-reviewed.
+- Re-audit of the fixes: done; its findings fixed on `track/fb-r`,
+  `track/fb-c1`, `track/fb-c2`, `track/fb-d` and `track/fb-re`, merged into
+  `v032`, plus the PLUGIN-BASE launcher fix (`a3130f6e`: the project
+  launcher uses a `specone` on PATH when no Python 3.11+ is found).
+- Speed vs v0.31 (bytecode in the user cache for every command, the
+  `next` memo): `--version` 235 to 133 ms, `status` 496 to 478 ms, `next`
+  on this repo 10.4 to 4.4 s, guard 91 to 80 ms.
 - Install: `docs/install.md` shortened; reference parts moved
   (`3bde4aec`). The `dist` layout was compared with the standard plugin
   layout: no change. FINISH-TOUCHES later removed the `plugin/templates`
@@ -87,20 +86,21 @@ final audit fixes and are merged into `v032`.
    are not merged.
 2. Done: the owner re-approved the amended specs (Spec states).
 3. Done: rebuild and end review of every re-approved spec.
-4. Done: final batch audit (Fable) and its fixes. In progress: the
-   re-audit fixes (`track/ra-*`), merge them into `v032`.
-5. Done steps (closing several specs: commit all done files once, then
-   re-review and verify one by one, then move each to done).
-6. `make release VERSION=0.32.0`, commit; owner runs `make release-eval`
-   (and, once per release, `make security-bench` and `make tool-live`);
-   then `make release-check` on a clean tree; record the result here.
-   `python3 scripts/release_check.py --changelog` already exits 0.
-7. Owner: in the branch protection of `main`, replace the required check
+4. Done: final batch audit (Fable), the re-audit and all their fixes,
+   merged into `v032`; every batch spec reviewed and in `verifying`.
+5. Next: done steps (closing several specs: commit all done files once,
+   then re-review and verify one by one, then move each to done).
+6. `make release-check` on a clean tree; record the result here.
+7. Owner OK for the paid runs: `make release-eval` (RELEASE-EVAL: Go, JS
+   and Python scenarios), `make security-bench` (SECURITY-BENCH) and
+   `make tool-live` (TOOL-LIVE).
+8. `make release VERSION=0.32.0`, commit.
+9. Owner: in the branch protection of `main`, replace the required check
    `os-tests (windows-latest)` with `os-tests (windows-latest, 1)` and
    `os-tests (windows-latest, 2)` (CI-SPEED; CONTRIBUTING.md), then push
    and open one PR, enqueue it; after the merge, tag the merge commit
    (`git tag v0.32.0 <merge-sha> && git push origin v0.32.0`).
-8. Refresh the installs and the pilot projects' skill copies.
+10. Refresh the installs and the pilot projects' skill copies.
 
 ## Open follow-ups (owner)
 

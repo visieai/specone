@@ -538,10 +538,13 @@ contract) and each spec's design. The shared rules:
   no `CLAUDE_PLUGIN_ROOT`). `bin/specone` and the generated
   `.specone/bin/specone` are sh / Python files: the shell part finds the
   first Python 3.11+ on PATH (`python3.14` down to `python3`, then `python`
-  and `py -3`) and re-runs the file with it, else exits 2; Python reads that
-  part as a string. `bin/specone` writes compiled code only to the user cache
-  folder (`sys.pycache_prefix`, FINISH-TOUCHES-AC01), never next to the
-  source, so a dist submodule stays clean. `scripts/dist.py` (`make dist`, dev
+  and `py -3`) and re-runs the file with it, else uses a `specone` on PATH
+  (a uv or pipx install), else exits 2 with the install message on stderr;
+  Python reads that part as a string. The root `specone` uses the same
+  search. `bin/specone` writes compiled code for every command only to the
+  user cache folder (`sys.pycache_prefix`, FINISH-TOUCHES-AC01), never next
+  to the source, so a dist submodule stays clean; a relative or `~` home, or
+  a cache folder inside the current folder or the plugin, gives no cache. `scripts/dist.py` (`make dist`, dev
   tooling outside the package and outside `dist`) is type-checked and
   covered with the CLI (`pyproject.toml` lists `../../scripts`).
 - `evals/mass/runner.py` (QA-MASS-AC01): runs every CLI command on a copy of
