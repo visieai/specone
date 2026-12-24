@@ -40,9 +40,9 @@
             "slug": "agy-facts-unchecked",
             "file": "scripts/tool_live.py",
             "line": 131,
-            "ac": "TOOL-LIVE-AGY-AC03",
+            "ac": null,
             "summary": "The agy flags, the gemini-3.1-flash-lite slug, the stream-json tool-call event shape and the sign-in error pattern still come from the docs only; agy is still not installed, so the owner's first live run must confirm them.",
-            "evidence": "scripts/tool_live.py unchanged since the last review (antigravity sign-in pattern at lines 131-135); command -v agy finds nothing",
+            "evidence": "scripts/tool_live.py is unchanged since 965e47ae; the antigravity SIGNIN pattern at line 131 and SIGNIN_CHECK are still docs-derived.",
             "verified": false,
             "cwe": null,
             "fix": null,
@@ -54,20 +54,20 @@
             "baseline": {
               "file_sha256": "71c7ab7e333b0537d720b06e8c75efc7caf65fad5de707a5171e4454e3d49592"
             },
-            "seen_commit": "73563c747ba122f144bc738aecdf57de70a41f03"
+            "seen_commit": "52e078f7793ed445257fd68b79d8ed97687445f5"
           }
         }
       ],
       "properties": {
         "spec_id": "TOOL-LIVE-AGY",
         "last_review": {
-          "commit": "73563c747ba122f144bc738aecdf57de70a41f03",
+          "commit": "52e078f7793ed445257fd68b79d8ed97687445f5",
           "spec_sha256": "d8e5b103e149a763008450be166be7b6d6b85337a730a70774ef5eda0b0e4280",
           "ac_sha256": "4c496c6aeb5ca660e0498fd8bdb9b1d94c1b28c58c87fb27a935bec303c86fa5",
-          "at": "2026-12-24T03:59:28Z",
+          "at": "2026-12-24T06:14:53Z",
           "lenses": {
-            "spec-compliance": "73563c747ba122f144bc738aecdf57de70a41f03",
-            "security": "73563c747ba122f144bc738aecdf57de70a41f03"
+            "spec-compliance": "52e078f7793ed445257fd68b79d8ed97687445f5",
+            "security": "52e078f7793ed445257fd68b79d8ed97687445f5"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
