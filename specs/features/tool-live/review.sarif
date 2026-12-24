@@ -42,7 +42,7 @@
             "line": 104,
             "ac": null,
             "summary": "Gemini CLI, OpenCode and agy are still not installed on the build machine, so their flags, JSON tool-call event shapes and sign-in error patterns come from their docs, not from --help or a real error as the spec's Constraints ask; only Codex flags were checked.",
-            "evidence": "`which gemini opencode agy` finds none on 2026-12-24; scripts/tool_live.py is unchanged since the last review (command() and SIGNIN still doc-based values).",
+            "evidence": "`which gemini opencode agy` finds none on 2026-12-24; scripts/tool_live.py is unchanged since the last review (no commit touched it after 1bd5087), so command() and SIGNIN keep doc-based values.",
             "verified": false,
             "cwe": null,
             "fix": null,
@@ -54,26 +54,23 @@
             "baseline": {
               "file_sha256": "71c7ab7e333b0537d720b06e8c75efc7caf65fad5de707a5171e4454e3d49592"
             },
-            "seen_commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "seen_commit": "a788bec7bedf4a872ecb2ac68960d71b4dfd962f"
           }
         }
       ],
       "properties": {
         "spec_id": "TOOL-LIVE",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "a788bec7bedf4a872ecb2ac68960d71b4dfd962f",
           "spec_sha256": "cfd2a93484a1afeeb9d5d1ea4f83574bd8df3f74778a26580659ca7530d7a47e",
           "ac_sha256": "5b56214ebf85c3c6eb4217d4fc088b9a4d21be9b6e8031683511c065c33eb6d6",
-          "at": "2026-12-24T01:39:34Z",
+          "at": "2026-12-24T03:01:31Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "a788bec7bedf4a872ecb2ac68960d71b4dfd962f",
+            "security": "a788bec7bedf4a872ecb2ac68960d71b4dfd962f"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "1773d9fc3670bfa964c2e37c491c75327eb85991",
             "2.2": "ea87fd6bb6c8f1a1163751b2675e690dd7c2d1a4"
