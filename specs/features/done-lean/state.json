@@ -560,11 +560,11 @@
     "DONE-LEAN-AC02": "010c9d81a034f4f603689bf5f4c1b08fae928e95582feddf557bb6525afdc405"
   },
   "knowledge": {
-    "at": "2026-12-13T18:27:48Z",
+    "at": "2026-12-24T01:15:50Z",
     "by": "specone",
-    "summary": "architecture.md: test_proven and --skip-proven proof rules; check-branch line points to them\narchitecture.md: done guard ignores the spec's pr.md and changes/*.md\npatterns/done-lean.md: documenting a JSON output with two shapes without oneOf",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 17
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 25
   }
 }
