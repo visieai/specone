@@ -356,5 +356,13 @@
     "FIX-FIRST-AC02": "6975381e89d70594ba23142d84e872010354ceebc31f3260712f487565fba8c6",
     "FIX-FIRST-AC03": "924fd42d9ffcd92cd4e206e610c31196f1fdbe1158a550dea177cab75595ca23"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:12:41Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
+  }
 }
