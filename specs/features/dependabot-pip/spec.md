@@ -65,3 +65,4 @@ GitHub Actions (D0013).
 
 - 2026-12-08: Created (owner: "yes add gap 4 to the batch").
 - 2026-12-08: Done (quick lane); change note changes/2026-12-08-dependabot-pip.md.
+- 2026-12-24: DOCS-SITE-AC05 adds a second `pip` entry for `/docs`; the AC01 test now groups `pip` entries and still requires the root one (AC text unchanged).

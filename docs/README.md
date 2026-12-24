@@ -2,6 +2,8 @@
 
 ## For users
 
+- [Docs site](https://visieai.github.io/specone/): the user pages below,
+  built from this folder, with search
 - [README](../README.md): what specone is, quick start, commands
 - [Guide](guide.md): spec-driven development with AI agents, one page
 - [Install](install.md): quick install, then Claude Code plugin, uv,

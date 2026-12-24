@@ -515,6 +515,7 @@ when one is needed, is in the [changelog](CHANGELOG.md).
 
 ## Learn more
 
+- [Docs site](https://visieai.github.io/specone/): these docs with search and a menu
 - [Guide](docs/guide.md): spec-driven development with AI agents, one page
 - [Install details](docs/install.md): team submodule, Windows, each AI
   tool, CI, Spec Kit and Superpowers

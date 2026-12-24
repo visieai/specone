@@ -1,0 +1,69 @@
+# DOCS-SITE: the docs site at https://visieai.github.io/specone/, built from
+# docs/ by .github/workflows/docs.yml with MkDocs Material (owner approval
+# 2026-12-24, docs workflow only). Pages are changed in docs/, never on the
+# site. `mkdocs build --strict` fails on a broken link or anchor.
+site_name: specone
+site_url: https://visieai.github.io/specone/
+site_description: Feature-spec driven development for AI coding agents
+repo_url: https://github.com/visieai/specone
+repo_name: visieai/specone
+docs_dir: docs
+
+theme:
+  name: material
+  font: false   # no Google Fonts: the site makes no third-party request
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - content.code.copy
+    - navigation.sections
+
+plugins:
+  - search
+
+markdown_extensions:
+  - toc:
+      permalink: true
+  - tables
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+validation:
+  anchors: warn
+
+# Internal docs stay on GitHub only. Each pattern starts with / so only the
+# top-level entry of docs/ matches.
+exclude_docs: |
+  /README.md
+  /PROGRESS.md
+  /PROJECT_BRIEF.md
+  /ROADMAP.md
+  /pilot-notes.md
+  /requirements.txt
+  /archive/
+  /decisions/
+  /history/
+  /proposals/
+  /research/
+  /review/
+
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Guide:
+      - guide.md
+      - USE_CASES.md
+      - spec-format.md
+  - Reference:
+      - cli-json.md
+      - contract.md
+  - Security: security.md
+  - Troubleshooting: troubleshooting.md
+  - Changelog: https://github.com/visieai/specone/blob/main/CHANGELOG.md

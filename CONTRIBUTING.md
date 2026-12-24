@@ -124,6 +124,20 @@ The full index of docs is [docs/README.md](docs/README.md).
   `docs/proposals/<date>-<slug>.md`; proposals are raised in one batch at
   a checkpoint (D0034).
 
+### Docs site
+
+- The docs site, https://visieai.github.io/specone/, is built from `docs/`
+  by `.github/workflows/docs.yml` with MkDocs Material (`mkdocs.yml`,
+  pinned in `docs/requirements.txt`). Pages are changed in `docs/`, never
+  on the site. A pull request that changes the docs builds the site in
+  strict mode; a merge to `main` deploys it.
+- Once, before the first deploy, the owner sets Settings → Pages → Source
+  to "GitHub Actions", then runs the docs workflow by hand (Actions → docs
+  → Run workflow) for the first deploy.
+- A link from a menu page to a file outside `docs/`, or to a page left out
+  of the site, is an absolute `https://github.com/visieai/specone/blob/main/`
+  URL (DOCS-SITE-AC03).
+
 ## Code style (D0013)
 
 - [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html),

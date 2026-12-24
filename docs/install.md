@@ -191,7 +191,7 @@ GitHub Actions, with specone as a submodule in `tools/specone`:
 Without a submodule, install it in the job with the pipx line above. Keep
 third-party actions pinned to a full commit SHA. When init warned
 `launcher_absolute`, use `tools/specone/specone`, not `.specone/bin/specone`.
-Spec-aware PR review: the free [review Action](../review/README.md). What
+Spec-aware PR review: the free [review Action](https://github.com/visieai/specone/blob/main/review/README.md). What
 `specone approve` stores: [troubleshooting](troubleshooting.md#is-my-email-stored).
 
 ### Weekly dependency check
@@ -218,7 +218,7 @@ specone checks these tools' output without changing their files.
   source changed since the last `specone adopt`.
 - **Spec Kit:** `specify extension add --dev tools/specone/plugin/integrations/speckit`
   lists untested acceptance scenarios after each `/speckit.implement`
-  ([its README](../plugin/integrations/speckit/README.md)).
+  ([its README](https://github.com/visieai/specone/blob/main/plugin/integrations/speckit/README.md)).
 - **Superpowers (with the Claude Code plugin):** the plugin's hook adopts
   each plan as soon as Superpowers writes it and tells the agent the IDs.
   Untested plan tasks show in `specone validate --require-tests`, in CI and
@@ -253,4 +253,4 @@ from `go env`) ([details](security.md#what-the-audit-checks)).
 with your login. `specone next` asks GitHub's releases API at most once a
 day and sends no project data. `specone pr`, only after your yes, pushes the
 spec branch and opens a pull request through `gh`. More:
-[SECURITY.md](../SECURITY.md).
+[SECURITY.md](https://github.com/visieai/specone/blob/main/SECURITY.md).

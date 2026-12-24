@@ -106,7 +106,7 @@ Eval tools (not CLI commands) print these with `--json`:
 | `specone.corpus-run/1` | read-only corpus run `python3 evals/corpus/runner.py` | [corpus-run-1.schema.json](schemas/corpus-run-1.schema.json) |
 | `specone.fuzz-run/1` | spec parser fuzz `python3 evals/mass/fuzz.py` | [fuzz-run-1.schema.json](schemas/fuzz-run-1.schema.json) |
 | `specone.bench-run/1` | speed benchmark `python3 evals/mass/bench.py` | [bench-run-1.schema.json](schemas/bench-run-1.schema.json) |
-| `specone.ab-run/2` | A/B benchmark and mass feature test `python3 evals/ab/runner.py` (replaces `specone.ab-run/1`) | [ab-run-2.schema.json](../evals/ab/ab-run-2.schema.json) |
+| `specone.ab-run/2` | A/B benchmark and mass feature test `python3 evals/ab/runner.py` (replaces `specone.ab-run/1`) | [ab-run-2.schema.json](https://github.com/visieai/specone/blob/main/evals/ab/ab-run-2.schema.json) |
 | `specone.tool-check/1` | per-tool check `python3 scripts/tool_check.py` (ROADMAP 1.7) | [tool-check-1.schema.json](schemas/tool-check-1.schema.json) |
 
 Schemas use only `type` (a name or a list of names), `const`, `enum`,

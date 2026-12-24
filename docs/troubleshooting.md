@@ -62,7 +62,7 @@ One specone, three ways to call it. In Claude Code chat it is `/specone:fix`
 (Claude Code names plugin commands `/<plugin>:<name>`). In other AI tools
 you ask for the skill `specone-fix`. In a terminal, `specone <command>` is
 the CLI the agent runs for you; there is no `specone fix` there, because a
-fix needs the agent. See [where you type what](../README.md#where-you-type-what).
+fix needs the agent. See [where you type what](https://github.com/visieai/specone/blob/main/README.md#where-you-type-what).
 
 ## Done is refused: `done_uncommitted`
 

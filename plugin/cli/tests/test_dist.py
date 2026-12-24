@@ -1026,15 +1026,17 @@ class ReleaseWorkflowTest(unittest.TestCase):
         yaml_shape(text)
         self.assertTrue((REPO / "requirements-dev.txt").is_file())
         entries = re.split(r"(?m)^  - ", text)[1:]
-        by_ecosystem = {
-            re.match(r"package-ecosystem:\s*(\S+)", entry).group(1): entry  # type: ignore[union-attr]
-            for entry in entries
-        }
+        by_ecosystem: dict[str, list[str]] = {}
+        for entry in entries:
+            name = re.match(r"package-ecosystem:\s*(\S+)", entry).group(1)  # type: ignore[union-attr]
+            by_ecosystem.setdefault(name, []).append(entry)
         self.assertEqual(sorted(by_ecosystem), ["github-actions", "pip"])
-        self.assertIn('directories: ["/", "/review"]', by_ecosystem["github-actions"])
-        pip = by_ecosystem["pip"]
-        self.assertRegex(pip, r'(?m)^    directory: "/"\s*$')
-        for entry in by_ecosystem.values():
+        self.assertEqual(len(by_ecosystem["github-actions"]), 1)
+        self.assertIn('directories: ["/", "/review"]', by_ecosystem["github-actions"][0])
+        # DOCS-SITE-AC05 adds a second pip entry for /docs; the root entry stays.
+        roots = [e for e in by_ecosystem["pip"] if re.search(r'(?m)^    directory: "/"\s*$', e)]
+        self.assertEqual(len(roots), 1)
+        for entry in entries:
             self.assertRegex(entry, r"(?m)^      interval: weekly\s*$")
             self.assertRegex(entry, r"(?m)^      default-days: 14\b")
 
