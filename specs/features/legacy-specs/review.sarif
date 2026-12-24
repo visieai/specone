@@ -66,13 +66,13 @@
       "properties": {
         "spec_id": "LEGACY-SPECS",
         "last_review": {
-          "commit": "3b1adea5c224974f6ae116676c471a6bfaf5b111",
+          "commit": "5c20c6111e70ce5c4266d2801d11dcfee0cfc580",
           "spec_sha256": "75b647c9a19f668033a46459d9600547387fc14171efa2a3826814eb5d948697",
           "ac_sha256": "16bbd8ecfc843c86397dc28826dc23601b70de2f205a7d162891936225cb6c47",
-          "at": "2026-12-24T02:59:31Z",
+          "at": "2026-12-24T06:14:17Z",
           "lenses": {
-            "spec-compliance": "3b1adea5c224974f6ae116676c471a6bfaf5b111",
-            "security": "3b1adea5c224974f6ae116676c471a6bfaf5b111"
+            "spec-compliance": "5c20c6111e70ce5c4266d2801d11dcfee0cfc580",
+            "security": "5c20c6111e70ce5c4266d2801d11dcfee0cfc580"
           },
           "base_from": "last_review",
           "dirty_lenses": []
