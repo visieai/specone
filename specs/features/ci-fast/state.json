@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-FAST",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -312,11 +312,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T13:36:24Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "b7da641496b4cace73628e43b945df695d32e486",
-    "at": "2026-12-24T12:31:44Z"
+    "commit": "2d0bc67dc02b7cf22ef8e87546b48026a1194fb2",
+    "at": "2026-12-24T13:36:23Z"
   },
   "knowledge": {
     "at": "2026-12-24T12:33:43Z",
