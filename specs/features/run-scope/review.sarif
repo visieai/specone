@@ -118,13 +118,13 @@
       "properties": {
         "spec_id": "RUN-SCOPE",
         "last_review": {
-          "commit": "7dc3a2d593e262cca2750e115c2b263d28373c94",
+          "commit": "aa2364b223d50cefee5edf230fe5b5317e1d5547",
           "spec_sha256": "d25c0c9f0117543fc373d6bc3e08d97b01811af8dd2143ef1e9fde11a709b5a1",
           "ac_sha256": "484a1a0da9f0ebddff78b392a6439d8248d571ac8b196954d3c06c847c08d119",
-          "at": "2026-12-24T02:59:33Z",
+          "at": "2026-12-24T06:14:24Z",
           "lenses": {
-            "spec-compliance": "7dc3a2d593e262cca2750e115c2b263d28373c94",
-            "security": "7dc3a2d593e262cca2750e115c2b263d28373c94"
+            "spec-compliance": "aa2364b223d50cefee5edf230fe5b5317e1d5547",
+            "security": "aa2364b223d50cefee5edf230fe5b5317e1d5547"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

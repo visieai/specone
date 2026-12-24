@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "RUN-SCOPE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -429,11 +429,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:25Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "7dc3a2d593e262cca2750e115c2b263d28373c94",
-    "at": "2026-12-24T02:59:33Z"
+    "commit": "aa2364b223d50cefee5edf230fe5b5317e1d5547",
+    "at": "2026-12-24T06:14:24Z"
   },
   "previous_ac_hashes": {
     "RUN-SCOPE-AC01": "679fec0c7859372226bbaf3eaead86b7239996fbff236f9d88478c50c487514a",
