@@ -240,5 +240,13 @@
     "STATE-MERGE-AC03": "829206c0cdadeba356f54a7d82e8ffb3df325fcc54949f32fdbbcdb6abf4091d",
     "STATE-MERGE-AC04": "efeefeed1e76554b8db3665ed02e0aec37c873ca30924e7b676eadd9945311f5"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:12:45Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
+  }
 }
