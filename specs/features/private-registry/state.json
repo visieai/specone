@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "PRIVATE-REGISTRY",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -353,6 +353,22 @@
       "dirty": false,
       "move_index": 23,
       "proven_by": "AMENDED-BY"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "3b4401d3410e480b6f374c8f7dfa76c83257ce12",
+      "dirty": false,
+      "duration_s": 213.703,
+      "started_at": "2026-12-24T05:37:09Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 213 modules, 5304 tests, 5 workers (load 10.8 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false
     }
   ],
   "history": [
@@ -572,6 +588,16 @@
       "note": "review F25: add the missing test for private pylock file URLs (test only)",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T05:40:43Z",
+      "by": "specone",
+      "note": "review F25 fix, test only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "last_review": {
