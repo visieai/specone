@@ -1,14 +1,14 @@
 ---
 id: TOOL-LIVE-AGY
 title: Live test of specone in Antigravity CLI
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/tool_live.py, docs/install.md]
 test: make -C ../.. test-spec SPEC=TOOL-LIVE-AGY
 tests: [plugin/cli/tests/]
 depends_on: [TOOL-LIVE, TOOL-CHECK-ALL, INSTALL-ANY-TOOL]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # Live test of specone in Antigravity CLI
@@ -100,3 +100,4 @@ Expected outcome: the owner knows whether the skills work in the tool that repla
 - 2026-12-23: Created (owner: nothing left for v0.33).
 - 2026-12-23: Spec review applied: status-check time limit, run-time sign-in error skip, environment rule from TOOL-LIVE, default-model constant, wider TOOL-LIVE amend list.
 - 2026-12-23: Open question closed with the owner's answer (gemini-3.1-flash-lite).
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-tool-live-agy.md.
