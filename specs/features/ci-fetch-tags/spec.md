@@ -1,13 +1,13 @@
 ---
 id: CI-FETCH-TAGS
 title: CI fetches only the previous release tag for the upgrade tests
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/fetch_release_tag.py, .github/workflows/ci.yml]
 tests: []
 depends_on: [UPGRADE-TEST, CI-HYGIENE, CI-DOCS-FAST, CI-FAST]
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-24
 ---
 
 # CI fetches only the previous release tag for the upgrade tests
@@ -115,3 +115,4 @@ The time gain is small because the repository is small; the main gain is that fe
 - 2026-12-23: Amended by CI-SPEED-AC01: CI-FETCH-TAGS-AC01: the `os-tests` fetch step's condition is `github.event_name != 'pull_request'`. Applies only through `specone amend` after the owner approves CI-SPEED. AC text unchanged.
 - 2026-12-23: CI-FETCH-TAGS-AC01 amended by CI-SPEED-AC01: the `os-tests` fetch step's condition is `github.event_name != 'pull_request'`.
 - 2026-12-23: CI-FETCH-TAGS-AC01 amended: CI-SPEED-AC01: the os-tests fetch step's condition is github.event_name != 'pull_request'
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-ci-fetch-tags.md.

@@ -416,5 +416,13 @@
     "CI-FETCH-TAGS-AC02": "cd866f4e364855e6a79054fbe82114f78660b8f80b4685edfcd0fbcd03bb23ea",
     "CI-FETCH-TAGS-AC03": "554591db48db0b2b2a89cecd3fdce3943a5bb64580a7bada7598f3289a5cdae2",
     "CI-FETCH-TAGS-AC04": "94638507e54a2cbd3a97507035288f13fc754e3593ea63ff8a3bc348b5d9765e"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:14:48Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 16
   }
 }
