@@ -1,14 +1,8 @@
-fix(FIX-DEPS-INIT): dependency audit, init and validate fixes
+feat(FIX-DEPS-INIT): Dependency audit, init and validate fixes from the v0.30.0 audit
 
 ## What changed
 
-- Hash-pinned requirements are read (AC01).
-- A private (non-registry) locked dependency never reaches OSV or stack.md, in all seven lockfile kinds (AC02).
-- `init` handles emoji folder names and deep settings JSON; the launcher keeps any path (AC03).
-- A cut-off OSV reply says the service cannot be reached (AC04).
-- Bad app names and paths are refused everywhere (AC05).
-- `validate` warns when only the first of several apps' tests run (AC06).
-- `.specone/.gitignore` ignores `reports/` (AC07).
+AC text amended in v0.32 only; the behavior was built and proven by AUDIT-INPUTS (22478195). FIX-DEPS-INIT-AC01: `-r` includes in a requirements file are read, or named in a warning when they cannot be read. The earlier change note `changes/2026-12-21-fix-deps-init.md` covers v0.30.
 
 ## Acceptance criteria
 
@@ -24,25 +18,24 @@ fix(FIX-DEPS-INIT): dependency audit, init and validate fixes
 
 ## Red and green
 
-| Phase | Command | Exit | Time |
+| Phase | Command | Exit | Time (UTC) |
 |---|---|---|---|
-| red | `make -C ../.. test` | 2 | 2026-12-20T16:52:11Z |
-| green | `make -C ../.. test` | 2 | 2026-12-20T17:03:24Z |
-| green | `make -C ../.. test` | 0 | 2026-12-20T17:07:02Z |
-| red | `make -C ../.. test` | 2 | 2026-12-21T00:43:06Z |
-| green | `make -C ../.. test` | 2 | 2026-12-21T01:00:33Z |
-| green | `make -C ../.. test` | 0 | 2026-12-21T01:11:10Z |
-| green | `make -C ../.. test` | 0 | 2026-12-21T01:25:16Z |
-| green | `make -C ../.. test` | 0 | 2026-12-21T09:26:49Z |
+| green | `make -C ../.. test` (in `plugin/cli`) | 0 | 2026-12-23T10:08:18Z |
+| verify | `make -C ../.. check` (in `plugin/cli`) | 0 | 2026-12-24T00:45:07Z |
+| verify | `make -C ../.. test` (in `plugin/cli`) | 0 | 2026-12-24T00:51:22Z |
 
 ## Review
 
-12 findings: 5 major, 5 minor, 2 nit (security 1, spec-compliance 11). Fixed 11; open 1 (F10, minor, closed by the audit-transitive History line); waived 0.
+Review: 12 findings; by severity: blocker 0, major 5, minor 5, nit 2; by lens: security 1, spec-compliance 11; open 0, fixed 11, waived 1. Waived: false-positive 0, accepted-risk 1, wont-fix 0.
 
 ## Waivers
 
-Waivers: none
+| ID | Slug | Type | Reason | By |
+|---|---|---|---|---|
+| F10 | uv-no-source-walk-change-undocumented | accepted-risk | accepted in review | akmamun (2026-12-21T13:40:25Z) |
+
+F10 was waived in v0.30; nothing new was waived in v0.32.
 
 ## Change note
 
-[changes/2026-12-21-fix-deps-init.md](changes/2026-12-21-fix-deps-init.md)
+[changes/2026-12-24-fix-deps-init.md](changes/2026-12-24-fix-deps-init.md)

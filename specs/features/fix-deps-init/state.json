@@ -533,12 +533,12 @@
     "at": "2026-12-23T10:14:56Z"
   },
   "knowledge": {
-    "at": "2026-12-21T09:43:02Z",
+    "at": "2026-12-24T01:15:50Z",
     "by": "specone",
-    "summary": "architecture.md: validate loads no command module; app_for and spec_test live in project.py",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 14
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 22
   },
   "previous_ac_hashes": {
     "FIX-DEPS-INIT-AC01": "fee6cd923c66a595b759d50089c6e5dc211e3b1bf7889c499dcb7a87e2b4b3f7",
