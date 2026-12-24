@@ -173,6 +173,16 @@ class SlashFormTest(unittest.TestCase):
         ):
             self.assertEqual(guard._links_first("C:/jd/../../proj/x"), "D:/proj/x")
 
+    def test_GUARD_WINDOWS_AC01_rooted_target_keeps_the_links_drive(self) -> None:
+        # GUARD-WINDOWS-AC01 (review F5): `D:/a/l` links to `\\x` (a root, no drive): it
+        # names `D:/x`, the drive the link is on.
+        targets = {"C:/jd": "D:\\a", "D:/a/l": "\\x"}
+        with (
+            mock.patch.object(guard, "_is_link", lambda p: p in targets),
+            mock.patch.object(guard.os, "readlink", lambda p: targets[p]),
+        ):
+            self.assertEqual(guard._links_first("C:/jd/l/y"), "D:/x/y")
+
     @unittest.skipIf(os.name == "nt", "a folder named `C:` exists only outside Windows")
     def test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links(self) -> None:
         # GUARD-WINDOWS-AC01 (review F1): outside Windows a real `C:` folder is still a

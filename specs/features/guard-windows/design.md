@@ -67,3 +67,5 @@ None.
 - [x] 5.4 Code: `_links_first` follows junctions and keeps the drive at its root (covers: GUARD-WINDOWS-AC01, GUARD-WINDOWS-AC02; reuse: `_links_first` (plugin/cli/src/specone/guard.py))
 - [x] 5.5 Test: `..` after a link to another drive stays on that drive (covers: GUARD-WINDOWS-AC01; review F4; reuse: `test_GUARD_WINDOWS_AC01_dotdot_at_a_drive_root_keeps_the_drive` (plugin/cli/tests/test_guard_windows.py))
 - [x] 5.6 Code: `_links_first` takes the root from the current drive (covers: GUARD-WINDOWS-AC01; reuse: `_links_first` (plugin/cli/src/specone/guard.py))
+- [x] 5.7 Test: a rooted link target with no drive keeps the link's drive (covers: GUARD-WINDOWS-AC01; review F5; reuse: `test_GUARD_WINDOWS_AC01_dotdot_after_a_link_to_another_drive_stays_there` (plugin/cli/tests/test_guard_windows.py))
+- [ ] 5.8 Code: a rooted target takes the drive of the current path (covers: GUARD-WINDOWS-AC01; reuse: `_links_first` (plugin/cli/src/specone/guard.py))
