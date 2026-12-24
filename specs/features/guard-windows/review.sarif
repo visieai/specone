@@ -15,6 +15,9 @@
               "id": "task/links-first-drops-drive-at-root"
             },
             {
+              "id": "task/links-first-other-drive-root"
+            },
+            {
               "id": "task/links-first-skips-junctions"
             }
           ]
@@ -71,7 +74,8 @@
         },
         {
           "ruleId": "task/links-first-skips-junctions",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "_links_first follows a step only when os.path.islink is true, which is False for Windows directory junctions, so a write to `dj/../login/state.json` with `dj` a junction (mklink /J, no admin needed) to a spec folder still gets through on Windows."
           },
@@ -100,11 +104,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T15:19:30Z",
             "seen_commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T15:22:11Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+              "at": "2026-12-24T15:22:11Z"
+            },
             "waiver": null,
             "task": "5.2",
             "baseline": {
@@ -114,7 +123,8 @@
         },
         {
           "ruleId": "task/links-first-drops-drive-at-root",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A `..` at a drive root drops the drive: `_links_first('C:/../proj/x')` returns `/proj/x` (and `C:\\a\\..\\..\\b` gives `/b`), because posixpath.dirname('C:') is '' and `or \"/\"` runs before the drive check."
           },
@@ -143,15 +153,63 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T15:19:30Z",
             "seen_commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2026-12-24T15:22:11Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "5.2",
+              "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+              "at": "2026-12-24T15:22:11Z"
+            },
             "waiver": null,
             "task": "5.2",
             "baseline": {
               "file_sha256": "c04c8588e0b973103cbe970d578299f7e5ad51132160259b52448eb897f1bf20"
+            }
+          }
+        },
+        {
+          "ruleId": "task/links-first-other-drive-root",
+          "level": "warning",
+          "message": {
+            "text": "After a link or junction to another drive, `..` at that drive's root jumps to the start path's drive: with `C:/jd` -> `D:\\a`, `_links_first('C:/jd/../../proj/x')` returns `C:/proj/x` while bash resolves `D:/proj/x`. `root` is fixed to the first drive, and `up in (..., drive)` misses the new drive (current becomes a bare `D:`). Only matters for proof files found by a sibling spec.md, since the `specs` name check is drive-blind."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard.py"
+                },
+                "region": {
+                  "startLine": 1591
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "links-first-other-drive-root",
+            "file": "plugin/cli/src/specone/guard.py",
+            "line": 1591,
+            "ac": "GUARD-WINDOWS-AC02",
+            "summary": "After a link or junction to another drive, `..` at that drive's root jumps to the start path's drive: with `C:/jd` -> `D:\\a`, `_links_first('C:/jd/../../proj/x')` returns `C:/proj/x` while bash resolves `D:/proj/x`. `root` is fixed to the first drive, and `up in (..., drive)` misses the new drive (current becomes a bare `D:`). Only matters for proof files found by a sibling spec.md, since the `specs` name check is drive-blind.",
+            "evidence": "Simulated with _is_link/readlink mocked: C:/jd/../../proj/x -> C:/proj/x; C:/jd/../proj/x -> D:/proj/x",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "status": "open",
+            "first_seen": "2026-12-24T15:22:07Z",
+            "seen_commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "5.4",
+            "baseline": {
+              "file_sha256": "f486906766945ad43a43fabe45d63db30b25f0b5572dae02358203702ad6b43a"
             }
           }
         }
@@ -159,19 +217,21 @@
       "properties": {
         "spec_id": "GUARD-WINDOWS",
         "last_review": {
-          "commit": "c063a2bf539ce071bd51e07d16808a67beca969d",
-          "spec_sha256": "dc6efeb0ab109c746ef21de8fdd8e3fc906ec7c1bd2395325b7a0d910a0c2f6a",
+          "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+          "spec_sha256": "4e1e08618b57b4bdd3e54a551c176ead5054e878fad38fd2f122914d88642add",
           "ac_sha256": "504e26cb1313a51fd780cc0bc98ad6bd6263a0125f9bf9c6754b2cdba450aa67",
-          "at": "2026-12-24T13:21:47Z",
+          "at": "2026-12-24T15:22:36Z",
           "lenses": {
-            "spec-compliance": "c063a2bf539ce071bd51e07d16808a67beca969d",
-            "security": "c063a2bf539ce071bd51e07d16808a67beca969d"
+            "spec-compliance": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+            "security": "5021da37f8eee524fa4807dc4361fb4790bbc57d"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "5.1": "11a98eaa3d0f4fb4170a15f069678d8155347841",
-            "5.2": "11a98eaa3d0f4fb4170a15f069678d8155347841"
+            "5.2": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+            "5.3": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+            "5.4": "5021da37f8eee524fa4807dc4361fb4790bbc57d"
           },
           "task_rounds": {
             "5.1": [
@@ -184,6 +244,22 @@
               {
                 "commit": "11a98eaa3d0f4fb4170a15f069678d8155347841",
                 "at": "2026-12-24T15:19:30Z"
+              },
+              {
+                "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+                "at": "2026-12-24T15:22:11Z"
+              }
+            ],
+            "5.3": [
+              {
+                "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+                "at": "2026-12-24T15:22:07Z"
+              }
+            ],
+            "5.4": [
+              {
+                "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+                "at": "2026-12-24T15:22:07Z"
               }
             ]
           }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-WINDOWS",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -419,11 +419,29 @@
       "note": "fix: link before ..",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T15:22:16Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T15:22:36Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c063a2bf539ce071bd51e07d16808a67beca969d",
-    "at": "2026-12-24T13:21:47Z"
+    "commit": "5021da37f8eee524fa4807dc4361fb4790bbc57d",
+    "at": "2026-12-24T15:22:36Z"
   },
   "knowledge": {
     "at": "2026-12-24T13:35:55Z",
