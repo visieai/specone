@@ -525,11 +525,11 @@
     "at": "2026-12-23T17:15:52Z"
   },
   "knowledge": {
-    "at": "2026-12-15T06:41:23Z",
+    "at": "2026-12-24T01:15:52Z",
     "by": "specone",
-    "summary": "patterns/init-nudge.md: init writes a user-owned file safely (plan check, write-time re-check, strerror-only warnings)",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 22
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 30
   }
 }
