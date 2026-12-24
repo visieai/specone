@@ -467,12 +467,12 @@
     "at": "2026-12-23T17:16:01Z"
   },
   "knowledge": {
-    "at": "2026-12-07T08:43:51Z",
+    "at": "2026-12-24T01:14:55Z",
     "by": "specone",
-    "summary": "apps/cli/patterns.md: the finding closure rule (baselines, baseline unknown, fixed_by).",
-    "nothing_new": false,
-    "reason": null,
-    "move_index": 7
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 21
   },
   "previous_ac_hashes": {
     "FINDINGS-CLOSE-AC01": "bb2fad3ecdf39247fc69fc75757b511bf1faf5f4d8e3a3a77032aa488c1e680e",
