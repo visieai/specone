@@ -124,18 +124,26 @@ def _full(path: str, cwd: str) -> str:
     return posixpath.join(cwd.replace("\\", "/"), path)
 
 
-def _realpath(path: str) -> str | None:
+def _realpath(path: str, cwd: str = "") -> str | None:
     """A path with links followed, or None when it cannot be resolved.
 
     A lone surrogate or a NUL makes `os.path.realpath` raise; such a path is
     left to the name checks, so it never skips the others (final audit).
-    The result is in `/` form on Windows; on another OS a drive path has no
-    real path and stays absolute, in `/` form (GUARD-WINDOWS-AC01, AC02).
+    A relative path is taken from `cwd` ("" for the current folder). The
+    result is in `/` form on Windows. On another OS a drive path stays
+    absolute, in `/` form, unless a real entry named like its drive (`C:`)
+    is there: then it is a folder, and its links are followed
+    (GUARD-WINDOWS-AC01, AC02; review F1).
     """
-    if not WINDOWS and DRIVE.match(path):
-        return posixpath.normpath(path.replace("\\", "/"))
     try:
-        real = os.path.realpath(path)
+        if not WINDOWS:
+            if DRIVE.match(cwd) and not _absolute(path):  # a drive folder: join in `/` form
+                path, cwd = posixpath.join(cwd.replace("\\", "/"), path), ""
+            if DRIVE.match(path):
+                path = path.replace("\\", "/")
+                if not os.path.lexists(os.path.join(cwd, path[:2])):
+                    return posixpath.normpath(path)
+        real = os.path.realpath(os.path.join(cwd, path))
     except (OSError, ValueError):
         return None
     return real.replace("\\", "/") if WINDOWS else real
@@ -506,7 +514,7 @@ def named_secret(
                 continue
             paths += [(word, allow, is_folder) for word in expanded if word != value]
         real = [
-            (_realpath(p if DRIVE.match(p) else os.path.join(cwd, p)), allow, is_folder)
+            (_realpath(p, cwd), allow, is_folder)
             for p, allow, is_folder in paths
             if isinstance(p, str) and p and not any(c in p for c in GLOB_CHARS)
         ]

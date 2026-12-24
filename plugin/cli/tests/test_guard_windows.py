@@ -105,6 +105,25 @@ class SlashFormTest(unittest.TestCase):
         found = guard.proof_file_write("Bash", {"command": command}, "C:\\proj")
         self.assertTrue(found)
 
+    @unittest.skipIf(os.name == "nt", "a folder named `C:` exists only outside Windows")
+    def test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links(self) -> None:
+        # GUARD-WINDOWS-AC01 (review F1): outside Windows a real `C:` folder is still a
+        # folder: a link in it to a secret file is followed, as before.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            (root / "C:").mkdir()
+            (root / ".specone").mkdir()
+            (root / ".specone/config.toml").write_text(
+                '[secrets]\nfiles = ["vault.txt"]\n', encoding="utf-8"
+            )
+            (root / "vault.txt").write_text("x\n", encoding="utf-8")
+            (root / "C:/notes.txt").symlink_to("../vault.txt")
+            project = secrets.load_rules(root)
+            for value in ("C:/notes.txt", "C:\\notes.txt"):
+                with self.subTest(value=value):
+                    found = guard.named_secret("Read", {"file_path": value}, str(root), project)
+                    self.assertEqual(found, "vault.txt")
+
     @unittest.skipUnless(os.name == "nt", "needs a real Windows path")
     def test_GUARD_WINDOWS_AC02_real_windows_project_allows_its_entry(self) -> None:
         # GUARD-WINDOWS-AC01, GUARD-WINDOWS-AC02: the hook on a real project on Windows.

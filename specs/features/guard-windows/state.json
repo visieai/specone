@@ -57,6 +57,38 @@
       "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\nOK: 2 modules, 19 tests, 5 workers (load 19.1 on 10 CPUs)\n",
       "move_index": 5,
       "collection_error": false
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5e0ae0c974c869f4c018ea95db8e665771642556",
+      "dirty": true,
+      "duration_s": 1.433,
+      "started_at": "2026-12-24T12:15:46Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\n==== FAILED cli: tests.test_guard_windows (exit 1) ====\n.....FF..s.\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links (tests.test_guard_windows.SlashFormTest.test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links) (value='C:/notes.txt')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 125, in test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links\n    self.assertEqual(found, \"vault.txt\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'vault.txt'\n\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links (tests.test_guard_windows.SlashFormTest.test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links) (value='C:\\\\notes.txt')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 125, in test_GUARD_WINDOWS_AC01_real_folder_named_like_a_drive_follows_links\n    self.assertEqual(found, \"vault.txt\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: None != 'vault.txt'\n\n----------------------------------------------------------------------\nRan 10 tests in 0.175s\n\nFAILED (failures=2, skipped=1)\nFAILED: 1 of 2 modules failed (2 modules, 20 tests, 5 workers (load 201.2 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "5e0ae0c974c869f4c018ea95db8e665771642556",
+      "dirty": true,
+      "duration_s": 1.649,
+      "started_at": "2026-12-24T12:18:00Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\nOK: 2 modules, 20 tests, 5 workers (load 208.2 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false
     }
   ],
   "history": [
@@ -104,6 +136,28 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T12:13:41Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2026-12-24T12:15:30Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
     }
-  ]
+  ],
+  "last_review": {
+    "commit": "5e0ae0c974c869f4c018ea95db8e665771642556",
+    "at": "2026-12-24T12:15:23Z"
+  }
 }
