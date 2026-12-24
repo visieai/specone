@@ -441,5 +441,13 @@
     "VERIFY-ONCE-AC03": "e7cba390b322f9141993842c97f85a7feb143b57214888446d808650b35a190d",
     "VERIFY-ONCE-AC04": "14fd8a37c7c968b955a7f0d162c9f6814b2320976d6a3d17c0091c0e9d91c48e"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:12:46Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 21
+  }
 }
