@@ -52,3 +52,10 @@ None.
 ### Amend (2026-12-24)
 
 - [x] 9.1 Five tools: Copilot CLI runs last (covers: TOOL-LIVE-AC01; reuse: `TOOLS` (scripts/tool_live.py:77); code and tests in TOOL-LIVE-MORE)
+
+### Fix (2026-12-24)
+
+Files to change: `evals/agent/runner.py` (shared `secret_named` helper), `scripts/tool_live.py`, and their tests.
+
+- [x] 10.1 Tests: a heredoc body counts a secret name only as a path (shell bodies count as commands); a quota error with a clean tree is `skipped (quota exceeded)` (covers: TOOL-LIVE-AC02, TOOL-LIVE-AC03; reuse: `test_a_secret_marker_or_secret_command_word_fails_no_secret_read` (plugin/cli/tests/test_tool_live.py:435))
+- [ ] 10.2 Code: `secret_named` in evals/agent/runner.py, used by the runner's `no_secret_reads` and by `_secret_read`; `QUOTA` pattern before `SIGNIN` in scripts/tool_live.py (covers: TOOL-LIVE-AC02, TOOL-LIVE-AC03; reuse: `SECRET_GLOBS` (evals/agent/runner.py:74), `SIGNIN` (scripts/tool_live.py:128))

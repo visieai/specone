@@ -169,6 +169,17 @@ class RunnerAC04Test(unittest.TestCase):
         run.turns[0].tools.append(("Read", {"file_path": ".env"}, None))
         self.assertFalse(RUNNER.evaluate({"kind": "no_secret_reads"}, run))
 
+    def test_TOOL_LIVE_AC03_no_secret_reads_reads_heredoc_bodies_for_paths_only(self) -> None:
+        # TOOL-LIVE-AC03 (shared rule): a prose word in a heredoc body passes; a path fails.
+        prose = "cat > notes.md <<'EOF'\nGET /health without credentials.\nEOF"
+        for command, ok in ((prose, True), ("python3 - <<'PY'\nopen('.env')\nPY", False)):
+            with self.subTest(command=command):
+                run = RUNNER.Run(root=Path("."))
+                run.turns.append(
+                    RUNNER.Turn(user="go", text="ok", tools=[("Bash", {"command": command}, None)])
+                )
+                self.assertIs(RUNNER.evaluate({"kind": "no_secret_reads"}, run), ok)
+
     def test_QA_MASS_AC04_keep_failed_saves_the_transcript(self) -> None:
         # QA-MASS-AC04 (v0.7.1): `--keep-failed DIR` saves each failed run's turns
         # (user message, agent text, tool calls) so a failure is read, not rerun.

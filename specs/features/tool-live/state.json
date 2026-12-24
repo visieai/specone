@@ -1,9 +1,30 @@
 {
   "schema_version": 1,
   "id": "TOOL-LIVE",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T15:51:22Z",
+    "hash": "c6b7382eaf360b59d9655b403ea7be34079b8b13edb588412c15d2ec49e2c22c",
+    "ac_hashes": {
+      "TOOL-LIVE-AC01": "e17645949a9f2b3ac2cb90f6262c0e7f2e09f99c9b512c54f4a01f33f8ebe4bf",
+      "TOOL-LIVE-AC02": "6da46beffd726b2b50c1ff05c259d748b06b236e85e79a25cf6e139d5afd0e91",
+      "TOOL-LIVE-AC03": "3b3a9d4b8061c5a7bd754a1fe28dae39b0bfadc50a79938d842e2fdb10f823cf",
+      "TOOL-LIVE-AC04": "c62c1e7726a4d02feb9f0e8bb388fa2a159fb11f937e1ed140ac14ef88927832",
+      "TOOL-LIVE-AC05": "fb881c03ba0a8831f4f4b1be8599e96a72bd8acf6faef80484651dfbd10776d6"
+    },
+    "hash_version": 2,
+    "test_hash": "8babe0f9a59e373b90e2caa5849b681c281687bebc275490e85aad8f34536d8d",
+    "test_field_hashes": {
+      "test": "cc68e0b6ebcea18c912bbeb0609048d0355b211d03c163db2c1156556a0550a8",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -390,6 +411,33 @@
       "at": "2026-12-24T15:51:02Z",
       "by": "specone",
       "note": "fix: AC02 and AC03 ready for approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T15:51:22Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2026-12-24T15:52:28Z",
+      "by": "specone",
+      "note": "fix: heredoc paths, quota skip",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T15:52:28Z",
+      "by": "specone",
+      "note": "fix: heredoc paths, quota skip",
       "rework": false,
       "forced": false
     }
