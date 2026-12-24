@@ -502,6 +502,26 @@ class PylockAC03(LockCase):
         self.assertEqual(reasons.get("corp"), "private registry")
         self.assertEqual(len(warnings_of(data, "registry_unrecorded")), 1)
 
+    def test_PRIVATE_REGISTRY_AC02_pylock_private_file_urls_not_sent(self) -> None:
+        # PRIVATE-REGISTRY-AC02 (review F25): an entry with no index whose sdist or
+        # wheels URLs are on a private host is not sent either.
+        lock = (
+            'lock-version = "1.0"\n\n[[packages]]\nname = "requests"\nversion = "2.19.0"\n'
+            'index = "https://pypi.org/simple"\n\n[[packages]]\nname = "corpsd"\n'
+            'version = "1.0.0"\n'
+            'sdist = { url = "https://pypi.acme.example/p/corpsd-1.0.0.tar.gz" }\n'
+            '\n[[packages]]\nname = "corpwh"\nversion = "1.1.0"\n'
+            'wheels = [{ url = "https://pypi.acme.example/p/corpwh-1.1.0-py3-none-any.whl" }]\n'
+        )
+        pyproject = PYPROJECT.replace('"mylib", "localpkg", "corp"', '"corpsd", "corpwh"')
+        root = self.project({"api/pyproject.toml": pyproject + UV_INDEX, "api/pylock.toml": lock})
+        fake = FakeOsv(hits={}, records={})
+        _code, data = self.audit_json(root, fake)
+        self.assertEqual(sent(fake), {("PyPI", "requests", "2.19.0")})
+        reasons = {r["name"]: r["reason"] for r in data["not_checkable"]}
+        self.assertEqual(reasons.get("corpsd"), "private registry")
+        self.assertEqual(reasons.get("corpwh"), "private registry")
+
     def test_MORE_LOCKFILES_AC03_tool_lock_wins_and_named_variants_unread(self) -> None:
         uv = (
             'version = 1\n\n[[package]]\nname = "requests"\nversion = "2.20.0"\n'
