@@ -67,13 +67,13 @@
       "properties": {
         "spec_id": "FLOW-TRIM",
         "last_review": {
-          "commit": "159b95946ddeed308a17fb5d95e50b5ca974623a",
+          "commit": "e05c5f809fb4304c2d930222cd77437e6e499245",
           "spec_sha256": "f254cdcc75815dab167ec75de1cc49ff9e5fd462264f3b0cf5af7c3429ac1e2f",
           "ac_sha256": "4f9ce91863a72dbe8b179350c116b2f4abab0d0b7dcb33d71880263c50a512d2",
-          "at": "2026-12-24T02:06:24Z",
+          "at": "2026-12-24T06:14:17Z",
           "lenses": {
-            "spec-compliance": "159b95946ddeed308a17fb5d95e50b5ca974623a",
-            "security": "159b95946ddeed308a17fb5d95e50b5ca974623a"
+            "spec-compliance": "e05c5f809fb4304c2d930222cd77437e6e499245",
+            "security": "e05c5f809fb4304c2d930222cd77437e6e499245"
           },
           "base_from": "last_review",
           "dirty_lenses": []
