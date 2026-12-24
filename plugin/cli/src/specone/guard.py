@@ -1581,14 +1581,14 @@ def _links_first(path: str) -> str | None:
     rest = path[len(drive) :]
     if not rest.startswith("/"):
         return None
-    root = drive + "/"
     current, todo, hops = drive + "/", [p for p in rest.split("/") if p not in ("", ".")], 0
     try:
         while todo:
             part = todo.pop(0)
             if part == "..":  # `..` at a drive root stays there (review F3)
+                here = current[:2] if DRIVE.match(current) else ""  # the drive a link reached (F4)
                 up = posixpath.dirname(current.rstrip("/"))
-                current = root if up in ("", "/", drive) else up
+                current = here + "/" if up in ("", "/", here) else up
                 continue
             step = posixpath.join(current, part)
             if not _is_link(step):
