@@ -13,6 +13,15 @@ The detailed log of how 0.1.0 was built is in
 
 ### Added
 
+- A plain `specone init` finds the agents a project already uses (`.codex/`,
+  `.cursor/`, `.gemini/`, `.github/copilot-instructions.md`, `.windsurf/`,
+  `.clinerules` or `.cline/`, `opencode.json` or `.opencode/`), sets up
+  their skills and prints `detected: ...`; `--tools` or a recorded tool list
+  turns detection off. An existing `AGENTS.md` gets the specone section
+  appended between `<!-- specone -->` lines; your own lines stay as they
+  are (INIT-AGENTS).
+- README: a quick start per agent, one end-to-end example from idea to pull
+  request, and an agent compatibility table.
 - `specone init --replace-skills`: a skill copy you edited is moved to
   `.specone/backup/` and the release's skill is placed; init names the
   backup. `backup/` is in `.specone/.gitignore` (INIT-CONFLICT-HELP).
