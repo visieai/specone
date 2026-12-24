@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "UPDATE-NOTICE",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "f29d643d5e520b0bac51782fa80df764267edb3a",
           "spec_sha256": "3e8b7f1f9e19cc7f2b10ae43ec3080ddf2416772780415ebb239ba5829819ace",
           "ac_sha256": "49353d432d876bd5216eb9ae2e0ff6f02af3393da04ebeef5d31bf8c81f30aad",
-          "at": "2026-12-24T01:42:08Z",
+          "at": "2026-12-24T02:06:37Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "f29d643d5e520b0bac51782fa80df764267edb3a",
+            "security": "f29d643d5e520b0bac51782fa80df764267edb3a"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
