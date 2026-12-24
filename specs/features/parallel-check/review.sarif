@@ -60,7 +60,6 @@
               "at": "2026-12-22T14:57:13Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "b9d36209343b695e7e5a54b014d76da9f47035857e83a6d229cf2fe1dad42d61"
             }
@@ -108,7 +107,6 @@
               "at": "2026-12-22T14:57:13Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "b9d36209343b695e7e5a54b014d76da9f47035857e83a6d229cf2fe1dad42d61"
             }
@@ -118,13 +116,13 @@
       "properties": {
         "spec_id": "PARALLEL-CHECK",
         "last_review": {
-          "commit": "b96a216f9c79785b04582f341bd25dfc93cc2100",
+          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
           "spec_sha256": "1f63371081a972fffca6eeca3017524534e8a1251eb41062d360e4ef7405b3dc",
           "ac_sha256": "b1216d534c7c6a35de7b1a010df5bd4df978a69d2fc15458351a68784ecd19da",
-          "at": "2026-12-23T08:17:56Z",
+          "at": "2026-12-24T01:41:38Z",
           "lenses": {
-            "security": "b96a216f9c79785b04582f341bd25dfc93cc2100",
-            "spec-compliance": "b96a216f9c79785b04582f341bd25dfc93cc2100"
+            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
           },
           "base_from": "last_review",
           "dirty_lenses": [
