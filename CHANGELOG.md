@@ -13,6 +13,14 @@ The detailed log of how 0.1.0 was built is in
 
 ### Added
 
+- Docs site at https://visieai.github.io/specone/, built from `docs/` with
+  MkDocs Material and deployed from `main`; pull requests run a strict
+  build (DOCS-SITE).
+- `make tool-live` also runs GitHub Copilot CLI, and keeps each tool's
+  output in `build/tool-live/<tool>.log` (TOOL-LIVE-MORE).
+- The `ci` workflow can be started by hand to run the macOS and Windows
+  tests on a branch before the merge queue (GUARD-WINDOWS, CI-SPEED,
+  CI-FAST).
 - A plain `specone init` finds the agents a project already uses (`.codex/`,
   `.cursor/`, `.gemini/`, `.github/copilot-instructions.md`, `.windsurf/`,
   `.clinerules` or `.cline/`, `opencode.json` or `.opencode/`), sets up
@@ -187,6 +195,16 @@ The detailed log of how 0.1.0 was built is in
 
 ### Fixed
 
+- On Windows, the secret guard reads drive paths (`C:\...`) and backslash
+  paths like POSIX ones: `!` allow entries work, glob deletes of
+  `.specone` and writes through links to proof files are refused
+  (GUARD-WINDOWS).
+- Free-text questions also end with a recommended answer
+  (CLEAR-QUESTIONS); the security audit's last message always has the
+  found/fixed/waived counts and one `Next:` line (SKILL-SECURE).
+- A failed write or flush leaves an existing `AGENTS.md` unchanged
+  (INIT-AGENTS); a change only to `plugin/cli/tests/` no longer makes the
+  release eval table stale (RELEASE-EVAL).
 - `--json` outputs match their schemas with every field set; `superpowers
   hook` exits 0 with an invalid config and `findings add` writes nothing
   when it fails (JSON-CONTRACT).

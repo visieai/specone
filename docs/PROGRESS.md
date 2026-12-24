@@ -19,22 +19,25 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   no PyPI (D0049); installs only from the self-hosted marketplace.
 - **Installs:** user and project plugin scopes and the `specone` on PATH
   run v0.31.0. A re-tag keeps the version: uninstall and install again.
-- **Batch:** v0.32.0 on the integration branch `v032` (worktree
-  `.claude/worktrees/v032`): all 112 batch specs done (the 109, plus
-  INIT-AGENTS, the CLI-INIT and INIT-NUDGE amends); release commit
-  `271cef05`; paid runs recorded (eval table at `5bf806b9`: 3 of 5 pass;
-  init FAIL on open questions, secure FAIL once with an unchanged plugin
-  that passed the run before; security bench 12/12, targets met; live
-  tools: Codex FAIL `no_secret_read`, cause unknown, the others not
-  installed). `make release-check` green 2026-12-24.
-  Next: owner approves push of `v032`, PR to `main`, tag v0.32.0 after
-  merge; then update the pilot projects.
-- **After v0.32 (owner agreed 2026-12-24):** docs site at
-  `https://visieai.github.io/specone/` from `docs/` (MkDocs Material needs
-  dependency approval; no custom domain); `tool_live` saves each tool's
-  output, adds Copilot CLI, Codex re-run; INIT-AGENTS edge case: a
-  disk-full `flush()` failure may skip the cut-back.
-
+- **Batch:** v0.32.0. PR #151 (`v032` into `main`) left the merge queue
+  on 2026-12-24: the queue's Windows run (pull requests skip it,
+  CI-SPEED) found 4 guard bugs and 5 test bugs. Owner decision: hold the
+  tag; every gap goes into v0.32 on branch `v032-fixes` (worktree
+  `.claude/worktrees/v033`): GUARD-WINDOWS (with CI-SPEED and CI-FAST: a
+  manual `ci` run tests macOS and Windows), RELEASE-EVAL (test-only
+  changes keep the eval table), CLEAR-QUESTIONS (open questions get a
+  recommended answer), SKILL-SECURE (counts and `Next:` in the last
+  message), INIT-AGENTS (failed flush), TOOL-LIVE-MORE (Copilot CLI row,
+  logs; TOOL-LIVE and TOOL-LIVE-AGY amended), DOCS-SITE
+  (https://visieai.github.io/specone/, MkDocs Material). All done;
+  `make check` green on the merged branch.
+  Required checks on `main` updated to the two Windows shards
+  (2026-12-24, done).
+  Next: push `v032-fixes`, manual `ci` run (macOS, Windows), owner runs
+  `make tool-live` and `make release-eval`, PR into `main` through the
+  merge queue, tag v0.32.0 on the merge commit, owner turns on Pages
+  (Settings, Pages, Source "GitHub Actions"), then update the pilot
+  projects.
 ## v0.32.0 batch (built, release next)
 
 - Plan: [2026-12-22-v032-plan.md](proposals/2026-12-22-v032-plan.md)
@@ -100,19 +103,17 @@ final audit fixes and are merged into `v032`.
 3. Done: rebuild and end review of every re-approved spec.
 4. Done: final batch audit (Fable), the re-audit and all their fixes,
    merged into `v032`; every batch spec reviewed and in `verifying`.
-5. Next: done steps (closing several specs: commit all done files once,
-   then re-review and verify one by one, then move each to done).
-6. `make release-check` on a clean tree; record the result here.
-7. Owner OK for the paid runs: `make release-eval` (RELEASE-EVAL: Go, JS
-   and Python scenarios), `make security-bench` (SECURITY-BENCH) and
-   `make tool-live` (TOOL-LIVE).
-8. `make release VERSION=0.32.0`, commit.
-9. Owner: in the branch protection of `main`, replace the required check
-   `os-tests (windows-latest)` with `os-tests (windows-latest, 1)` and
-   `os-tests (windows-latest, 2)` (CI-SPEED; CONTRIBUTING.md), then push
-   and open one PR, enqueue it; after the merge, tag the merge commit
-   (`git tag v0.32.0 <merge-sha> && git push origin v0.32.0`).
-10. Refresh the installs and the pilot projects' skill copies.
+5. Done: all batch specs done; release commit `271cef05`; paid runs;
+   `make release-check` green; required checks on `main` updated.
+6. Done: PR #151 queued; the merge queue's Windows run failed; the
+   v0.32-fixes round (Batch line above) built every gap to done.
+7. Next: push `v032-fixes`, `gh workflow run ci --ref v032-fixes`
+   (macOS and Windows), owner runs `make tool-live` and
+   `make release-eval`, `make release-check`.
+8. Open one PR into `main` (closes #151), enqueue it; after the merge,
+   tag the merge commit (`git tag v0.32.0 <merge-sha> && git push origin
+   v0.32.0`); owner turns on Pages (Source "GitHub Actions").
+9. Refresh the installs and the pilot projects' skill copies.
 
 ## Open follow-ups (owner)
 
