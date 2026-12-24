@@ -75,7 +75,7 @@ specone keeps a verify run valid only while no real file changes after it. Today
 
 ## Glossary
 
-- **Shared batch files**: every spec's `<specs_dir>/<folder>/pr.md`, `<specs_dir>/<folder>/changes/<name>.md`, `state.json` and `metrics.json`; another spec's `<specs_dir>/<folder>/spec.md` with unchanged AC and test-field hashes.
+- **Shared batch files**: every spec's `<specs_dir>/<folder>/pr.md`, `<specs_dir>/<folder>/changes/<name>.md`, `state.json` and `metrics.json`; another spec's `<specs_dir>/<folder>/review.sarif`; another spec's `<specs_dir>/<folder>/spec.md` with unchanged AC and test-field hashes.
 - **Verify run**: a passing `verify` run recorded by `specone testrun` that proves the code at its commit.
 - **End review**: the review recorded at the end of the build, before verify.
 - **At HEAD**: a run counts at HEAD when only allowed files changed between its commit and the current commit.
