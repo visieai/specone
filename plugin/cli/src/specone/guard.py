@@ -1561,7 +1561,49 @@ def _proof_file(value: str, cwd: str) -> str | None:
     if not _absolute(full) or any(char in path for char in "*?[{"):
         return None
     real = _realpath(raw)  # `link/../x`: bash follows the link before `..` (final audit re-check)
-    return path if real and real != full and _proof_name(real.replace("\\", "/"), "") else None
+    reals = [real]
+    if WINDOWS:  # Windows applies `..` before links; bash does not (GUARD-WINDOWS-AC02)
+        reals.append(_links_first(raw))
+    for one in reals:
+        if one and one != full and _proof_name(one.replace("\\", "/"), ""):
+            return path
+    return None
+
+
+def _links_first(path: str) -> str | None:
+    """A path resolved as bash does: each link is followed before a later `..`.
+
+    Returns None for a loop (more than 40 links) or an error. The result is in
+    `/` form (GUARD-WINDOWS-AC02).
+    """
+    path = path.replace("\\", "/")
+    drive, rest = os.path.splitdrive(path)
+    if not rest.startswith("/"):
+        return None
+    current, todo, hops = drive + "/", [p for p in rest.split("/") if p not in ("", ".")], 0
+    try:
+        while todo:
+            part = todo.pop(0)
+            if part == "..":
+                current = posixpath.dirname(current.rstrip("/")) or "/"
+                current = drive + "/" if current in (drive, "") else current
+                continue
+            step = posixpath.join(current, part)
+            if not os.path.islink(step):
+                current = step
+                continue
+            hops += 1
+            if hops > 40:
+                return None
+            target = os.readlink(step).replace("\\", "/").removeprefix("//?/")
+            parts = [p for p in os.path.splitdrive(target)[1].split("/") if p not in ("", ".")]
+            if _absolute(target):
+                target_drive = os.path.splitdrive(target)[0] or drive
+                current = target_drive + "/"
+            todo = parts + todo
+    except (OSError, ValueError):
+        return None
+    return current
 
 
 def _proof_name(path: str, cwd: str) -> bool:

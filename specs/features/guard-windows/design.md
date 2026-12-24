@@ -62,4 +62,4 @@ None.
 ### Fix (2026-12-24)
 
 - [x] 5.1 Test: a write to `dl/../login/state.json` is refused with Windows path resolution simulated (covers: GUARD-WINDOWS-AC02; reuse: `test_GUARD_WINDOWS_AC02_write_through_a_link_from_a_drive_folder_is_refused` (plugin/cli/tests/test_guard_windows.py:102))
-- [ ] 5.2 Code: on Windows `_proof_file` also resolves links before `..`, as bash does (covers: GUARD-WINDOWS-AC02; reuse: `_realpath` (plugin/cli/src/specone/guard.py:127))
+- [x] 5.2 Code: on Windows `_proof_file` also resolves links before `..`, as bash does (covers: GUARD-WINDOWS-AC02; reuse: `_realpath` (plugin/cli/src/specone/guard.py:127))
