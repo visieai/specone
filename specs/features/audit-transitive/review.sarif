@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "AUDIT-TRANSITIVE",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "d0b02a6813b9f13d6cc607210ad85b603f5b5281",
           "spec_sha256": "d9bea66271a96fe53cbf16bf7cf8bea1d0dcf89c28922b225cdead28f15c976b",
           "ac_sha256": "841971980acc916b43299055a235cffb9f95ebcc937bd67239ec06dd33bcc29a",
-          "at": "2026-12-24T01:40:07Z",
+          "at": "2026-12-24T02:59:27Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "d0b02a6813b9f13d6cc607210ad85b603f5b5281",
+            "security": "d0b02a6813b9f13d6cc607210ad85b603f5b5281"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

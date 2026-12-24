@@ -125,19 +125,16 @@
       "properties": {
         "spec_id": "CLI-KNOWLEDGE",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "bd7093696c108eb18a6807abe1322a464ca3d62d",
           "spec_sha256": "8f71376618e8ed7e34f34e26e9bed24ba5d56ebe0217b256f33dbb517afb2eb4",
           "ac_sha256": "0daeef2d7322261a6324695bee3a331091df509386ed852fb6cf5011bd7b014b",
-          "at": "2026-12-24T01:40:09Z",
+          "at": "2026-12-24T02:59:29Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "bd7093696c108eb18a6807abe1322a464ca3d62d",
+            "security": "bd7093696c108eb18a6807abe1322a464ca3d62d"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

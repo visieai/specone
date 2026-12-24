@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "CI-WINDOWS-FAST",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "95d1853a94507ed7135aa1109ec6d57838c60060",
           "spec_sha256": "6de4495bd4816a67f92d65205c335d1352e6408d163fcb99887dacedc114d0ee",
           "ac_sha256": "aaebdae91c0c4e5e92e849e15d3452016204a9c4e278f38c3f09d6ac45f2f4ed",
-          "at": "2026-12-24T01:40:08Z",
+          "at": "2026-12-24T02:59:28Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "95d1853a94507ed7135aa1109ec6d57838c60060",
+            "security": "95d1853a94507ed7135aa1109ec6d57838c60060"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

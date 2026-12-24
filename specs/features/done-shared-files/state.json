@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DONE-SHARED-FILES",
-  "state": "reviewing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -598,11 +598,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2026-12-24T02:12:48Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-    "at": "2026-12-24T01:40:10Z"
+    "commit": "eb053abce696202639ec055ab19f149c4761eea5",
+    "at": "2026-12-24T02:07:02Z"
   },
   "previous_ac_hashes": {
     "DONE-SHARED-FILES-AC01": "04968657c42c9a6a951ae5e87c38c5357ec27b22759e07d1402542446e95c0eb",
