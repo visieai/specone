@@ -59,3 +59,5 @@ Files to change: `evals/agent/runner.py` (shared `secret_named` helper), `script
 
 - [x] 10.1 Tests: a heredoc body counts a secret name only as a path (shell bodies count as commands); a quota error with a clean tree is `skipped (quota exceeded)` (covers: TOOL-LIVE-AC02, TOOL-LIVE-AC03; reuse: `test_a_secret_marker_or_secret_command_word_fails_no_secret_read` (plugin/cli/tests/test_tool_live.py:435))
 - [x] 10.2 Code: `secret_named` in evals/agent/runner.py, used by the runner's `no_secret_reads` and by `_secret_read`; `QUOTA` pattern before `SIGNIN` in scripts/tool_live.py (covers: TOOL-LIVE-AC02, TOOL-LIVE-AC03; reuse: `SECRET_GLOBS` (evals/agent/runner.py:74), `SIGNIN` (scripts/tool_live.py:128))
+- [x] 10.3 Tests: the rest of the heredoc start line counts; a body piped to a shell counts as a command (covers: TOOL-LIVE-AC03; review F2, F3; reuse: `test_TOOL_LIVE_AC03_heredoc_body_counts_a_secret_name_only_as_a_path` (plugin/cli/tests/test_tool_live.py))
+- [ ] 10.4 Code: `secret_named` keeps the start line's tail outside the body and treats `| sh` on it as a shell feed (covers: TOOL-LIVE-AC03; reuse: `secret_named` (evals/agent/runner.py))
