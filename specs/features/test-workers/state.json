@@ -436,5 +436,13 @@
     "TEST-WORKERS-AC01": "2669e1c25b25c5ccff19f01c1fdcf33ce62c5a54afa7518c834e7f8a12f43e2c",
     "TEST-WORKERS-AC02": "d33cbcd46dcbe96491e4202e1cca545a45d3e8845ee9b6b27483b2631f11172d",
     "TEST-WORKERS-AC03": "b507076c48e8620344e02d517b541315a6240cc785050a218a51342335ea85a9"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:25Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 18
   }
 }
