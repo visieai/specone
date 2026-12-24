@@ -66,19 +66,16 @@
       "properties": {
         "spec_id": "UPGRADE-TEST",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "6ee2ca6f5697749f513931d7250ad18d3ebe985a",
           "spec_sha256": "9e8f11f16d2b3e76bc5eadf59785e7f23543ad6588c3d5e8b4f92004b5a590ce",
           "ac_sha256": "c3c634b3642be2f0ce02ded06516cf14343ae6fef1e9ce31c906217b67dbfeec",
-          "at": "2026-12-24T01:39:31Z",
+          "at": "2026-12-24T05:36:01Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "6ee2ca6f5697749f513931d7250ad18d3ebe985a",
+            "security": "6ee2ca6f5697749f513931d7250ad18d3ebe985a"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
