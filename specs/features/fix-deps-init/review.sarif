@@ -90,7 +90,6 @@
               "at": "2026-12-21T01:23:20Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "ecc860c66fc90acb2a8fe2e881c6022e0ec647ec78a561895b5f0c1169aff71a"
             }
@@ -138,7 +137,6 @@
               "at": "2026-12-21T01:24:09Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "c32e846817ec53dafa189326d1bac1170d829e048c06350aafcb11a178e2adac"
             }
@@ -186,7 +184,6 @@
               "at": "2026-12-21T01:24:09Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "f3ee70d8299483dedad492ef9a10a51c68bab4862ccff0e30af441b4ccae37b9"
             }
@@ -234,7 +231,6 @@
               "at": "2026-12-21T01:24:09Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "482bce5c3e614a96174d3f00151ea5e77f312a06b4c8adf92321ab5d8427f83a"
             }
@@ -282,7 +278,6 @@
               "at": "2026-12-21T01:24:09Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "f3ee70d8299483dedad492ef9a10a51c68bab4862ccff0e30af441b4ccae37b9"
             }
@@ -330,7 +325,6 @@
               "at": "2026-12-21T01:24:09Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "c32d67566375f35de9a40e4d4a0c149408634bfbc8402f7e05230217ddf90288"
             }
@@ -378,7 +372,6 @@
               "at": "2026-12-21T01:24:09Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "c32e846817ec53dafa189326d1bac1170d829e048c06350aafcb11a178e2adac"
             }
@@ -426,7 +419,6 @@
               "at": "2026-12-21T01:24:09Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "3dc4dcc4c3673dc24ebfbd5dd95c1bc2cc81d39bd4d6f28b177743c3a6fca849"
             }
@@ -474,7 +466,6 @@
               "at": "2026-12-21T01:31:41Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "89e605360db60717a5c5d7a3957c2940e325759bace0d008a0c01d30c71d9782"
             }
@@ -502,7 +493,10 @@
             {
               "kind": "external",
               "status": "accepted",
-              "justification": "accepted in review by akmamun"
+              "justification": "accepted in review",
+              "properties": {
+                "type": "accepted-risk"
+              }
             }
           ],
           "properties": {
@@ -518,14 +512,15 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "accepted",
+            "status": "waived",
             "first_seen": "2026-12-21T01:24:09Z",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
-            "acceptance": {
+            "waiver": {
               "by": "akmamun",
-              "at": "2026-12-21T13:40:25Z"
+              "at": "2026-12-21T13:40:25Z",
+              "type": "accepted-risk",
+              "reason": "accepted in review"
             },
             "baseline": {
               "file_sha256": "9617c42fd2a8cae6c52aa7a3e45f4dd24231136f5a0ca4c6860ceee528b6fc95"
@@ -574,7 +569,6 @@
               "at": "2026-12-21T01:31:41Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "14c18f6065f173da6ffb7024387633d783f78a773ef22f3046fd9705da4de65e"
             }
@@ -622,7 +616,6 @@
               "at": "2026-12-21T01:31:41Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "5425eb405ca2409adee233b49d2bc50223e60c55af9b802bdd64f41b97725dd7"
             }
@@ -632,16 +625,19 @@
       "properties": {
         "spec_id": "FIX-DEPS-INIT",
         "last_review": {
-          "commit": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "f971eacb380ad1178d266b8a6dc626e14e7a1a48c1f3e3706af14c57dbf084c1",
           "ac_sha256": "8ce98e1458a3bf0fcc4433a42e3daefab2621c7b72cb8f34c6354f974bb7cd7d",
-          "at": "2026-12-23T10:14:56Z",
+          "at": "2026-12-24T01:39:22Z",
           "lenses": {
-            "security": "2a575bcda04d13ccee30c34ab5144d7aec050cb9",
-            "spec-compliance": "2a575bcda04d13ccee30c34ab5144d7aec050cb9"
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }
