@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "FRICTION-FIXES",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "d532e29ea9c89e9cf5218f040abf3bdbf7b98c4a",
           "spec_sha256": "785a003c2bc11203480c12b0f5abbe04d30a652176290969607e2b4ff295050d",
           "ac_sha256": "e378fb07265c92e405484a032e31950477746db139f47e93552b3641edfe0080",
-          "at": "2026-12-24T01:39:27Z",
+          "at": "2026-12-24T02:59:29Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "d532e29ea9c89e9cf5218f040abf3bdbf7b98c4a",
+            "security": "d532e29ea9c89e9cf5218f040abf3bdbf7b98c4a"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
