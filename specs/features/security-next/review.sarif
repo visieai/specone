@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "SECURITY-NEXT",
         "last_review": {
-          "commit": "f66010d90753ab5108f682d466ff4c5a49b8730c",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "e1309bb6842f38580807e846f66e534728f300b8e5aa2b05b42626cfa87acf79",
           "ac_sha256": "6a3808b76bfde1e9a8fe0e04d603a091be2999eedc87de64b21c84875dfc120d",
-          "at": "2026-12-23T10:01:28Z",
+          "at": "2026-12-24T01:39:29Z",
           "lenses": {
-            "spec-compliance": "f66010d90753ab5108f682d466ff4c5a49b8730c",
-            "security": "f66010d90753ab5108f682d466ff4c5a49b8730c"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
           "base_from": "last_review",
           "dirty_lenses": [
