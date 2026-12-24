@@ -375,5 +375,13 @@
     "AMEND-PROOF-AC03": "bd0da3ebca4163b76fc6303080a9b821173d97f7438f4ab1462bfcab191ef332",
     "AMEND-PROOF-AC04": "0109a7893065ff2f4d64fb68cd6194cfe989b8bfc7f79cabfd2a05cce738203d"
   },
-  "previous_hash_version": 2
+  "previous_hash_version": 2,
+  "knowledge": {
+    "at": "2026-12-24T01:12:38Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 13
+  }
 }
