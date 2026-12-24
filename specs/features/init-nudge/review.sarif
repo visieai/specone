@@ -67,19 +67,16 @@
       "properties": {
         "spec_id": "INIT-NUDGE",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "194439edb2fb208da36805a9e99fa25e54b5f679",
           "spec_sha256": "7e16a662375692898388b19900643446f100fcdf878f87292036499e2100c8ac",
           "ac_sha256": "06a183914f26b51a858d0396b28203033aedfab3b0ab0eb58cdcec871f4f2204",
-          "at": "2026-12-24T01:39:24Z",
+          "at": "2026-12-24T05:35:56Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "194439edb2fb208da36805a9e99fa25e54b5f679",
+            "security": "194439edb2fb208da36805a9e99fa25e54b5f679"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

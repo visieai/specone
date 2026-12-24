@@ -166,19 +166,16 @@
       "properties": {
         "spec_id": "AUDIT-SAFE-INSTALL",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "38985c8268b3113d08787d74e4b279a5f4b0b012",
           "spec_sha256": "0658ec8588faf3984eb758a6bb586f7fe6cbbef9309b30bf805775e7d1f889c0",
           "ac_sha256": "4db81d9b66fcf1c8eead18e5cbebb64ba5db2a62a44e5021c40b106d84f63050",
-          "at": "2026-12-24T01:39:19Z",
+          "at": "2026-12-24T05:35:51Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "38985c8268b3113d08787d74e4b279a5f4b0b012",
+            "security": "38985c8268b3113d08787d74e4b279a5f4b0b012"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "CLI-INIT",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "be891d5bd5912085057a417c6278cf5ab01f0e13",
           "spec_sha256": "2191462a64ad9acc88cbd33b8038619b224b54e8438162a15d8c8fb3b92e8528",
           "ac_sha256": "3241c9b4209709a1eee3ca85894c235e38186bcbb199c76c61e56bc21a940064",
-          "at": "2026-12-24T01:39:21Z",
+          "at": "2026-12-24T05:35:53Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "be891d5bd5912085057a417c6278cf5ab01f0e13",
+            "security": "be891d5bd5912085057a417c6278cf5ab01f0e13"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

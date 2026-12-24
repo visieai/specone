@@ -1236,7 +1236,7 @@
           "ruleId": "spec-compliance/amended-clauses-cite-other-spec",
           "level": "warning",
           "message": {
-            "text": "The amended AC01/AC02 clauses (npm-shrinkwrap.json, bun.lock registry item, pylock.toml index and file URLs) have no test citing PRIVATE-REGISTRY-AC01 or AC02; they are proven only by MORE_LOCKFILES-named tests."
+            "text": "The amended AC02 clause for a pylock.toml entry with no index whose sdist or wheels file URLs are on a private host has no test; only private index, local path and public file URLs are tested."
           },
           "locations": [
             {
@@ -1257,9 +1257,9 @@
             "slug": "amended-clauses-cite-other-spec",
             "file": "plugin/cli/tests/test_private_registry.py",
             "line": 254,
-            "ac": "PRIVATE-REGISTRY-AC01",
-            "summary": "The amended AC01/AC02 clauses (npm-shrinkwrap.json, bun.lock registry item, pylock.toml index and file URLs) have no test citing PRIVATE-REGISTRY-AC01 or AC02; they are proven only by MORE_LOCKFILES-named tests.",
-            "evidence": "test_private_registry.py has no shrinkwrap/bun/pylock case; test_more_lockfiles.py:134,336,468 check 'private registry' rows and OSV queries under MORE_LOCKFILES-AC01/AC02/AC03 IDs. Behavior in locks.py:457-507 matches the AC text.",
+            "ac": "PRIVATE-REGISTRY-AC02",
+            "summary": "The amended AC02 clause for a pylock.toml entry with no index whose sdist or wheels file URLs are on a private host has no test; only private index, local path and public file URLs are tested.",
+            "evidence": "test_more_lockfiles.py PYLOCK fixture uses files.pythonhosted.org sdist/wheels URLs only; test_MORE_LOCKFILES_AC03_recorded_source_and_private_index covers a private index; no test uses a private-host sdist/wheels URL. AC02: 'pylock.toml entry has an index (else sdist and wheels file URLs) ... not a public host'.",
             "verified": false,
             "cwe": null,
             "fix": null,
@@ -1270,26 +1270,24 @@
             "waiver": null,
             "baseline": {
               "file_sha256": "002005725feaa98c300d347d2a4915def00551ac8c4b695bb1836d00c7b044a8"
-            }
+            },
+            "seen_commit": "90377d022314950d8c0b3e796f4151b799fd18d4"
           }
         }
       ],
       "properties": {
         "spec_id": "PRIVATE-REGISTRY",
         "last_review": {
-          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+          "commit": "90377d022314950d8c0b3e796f4151b799fd18d4",
           "spec_sha256": "6770db72ae0d8b119c28972989d6f6551eadb1fc3dc1ab39d72bf8372fd991c8",
           "ac_sha256": "aa6122c520c1f670b566678ec5d96a04598fd696df76a0b0919a7e6aae067903",
-          "at": "2026-12-24T01:39:39Z",
+          "at": "2026-12-24T05:35:58Z",
           "lenses": {
-            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
-            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
+            "spec-compliance": "90377d022314950d8c0b3e796f4151b799fd18d4",
+            "security": "90377d022314950d8c0b3e796f4151b799fd18d4"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "41f43a3c966bb1ea15d45a44c25f95edc7f5ee72",
             "2.2": "85dbe8a5c0fadced5e8eb7c7f9b22e1c7c4fd2c2"
