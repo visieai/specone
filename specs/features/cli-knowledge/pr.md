@@ -1,12 +1,12 @@
-fix(CLI-KNOWLEDGE): validate citations under dot directories
+feat(CLI-KNOWLEDGE): Knowledge: real sources, the knowledge step and patterns
 
 ## What changed
 
-Knowledge validation now checks backticked citations under dot directories. It reports missing files and lines beyond the end of a file, including when the path begins with `./`. This fixes CLI-KNOWLEDGE-AC01 without changing approved criteria.
+v0.32 changed only CLI-KNOWLEDGE-AC02's text, amended by STATE-SIZE (which built and proved it): text and title limits, run trimming and a size refusal for the knowledge record. No code changed for this spec.
 
 ## Acceptance criteria
 
-| AC | Criterion | Tests |
+| AC | Title | Tests |
 |---|---|---|
 | CLI-KNOWLEDGE-AC01 | Knowledge sources exist | plugin/cli/tests/test_knowledge.py |
 | CLI-KNOWLEDGE-AC02 | Record the knowledge step | plugin/cli/tests/test_knowledge.py |
@@ -16,18 +16,21 @@ Knowledge validation now checks backticked citations under dot directories. It r
 
 ## Red and green
 
-- red `make -C ../.. test` exited 2 at 2026-12-18T11:10:28Z.
-- green `make -C ../.. test` exited 0 at 2026-12-18T11:15:55Z.
-- verify `make -C ../.. check` exited 0 at 2026-12-18T11:20:54Z.
+| Phase | Command | Exit code | Time |
+|---|---|---|---|
+| red (last, earlier build) | `make -C ../.. test` | 2 | 2026-12-18T11:10:28Z |
+| green (last) | `make -C ../.. test` | 0 | 2026-12-23T09:53:25Z |
+
+No new red run in v0.32: only AC text was amended; STATE-SIZE built and proved the behavior.
 
 ## Review
 
-Spec compliance found one major issue (F1, fixed). Security found one minor issue (F2, open) in terminal output masking.
+Review: 2 findings; by severity: blocker 0, major 1, minor 1, nit 0; by lens: security 1, spec-compliance 1; open 0, fixed 1, waived 1. Waived: false-positive 0, accepted-risk 1, wont-fix 0.
 
 ## Waivers
 
-None.
+- F2 `record-text-output-unmasked`: accepted-risk, "accepted in review", waived by the owner (2026-12-20T11:12:36Z).
 
 ## Change note
 
-[Knowledge citation validation](changes/2026-12-18-cli-knowledge.md)
+[changes/2026-12-24-cli-knowledge.md](changes/2026-12-24-cli-knowledge.md)

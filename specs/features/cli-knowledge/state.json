@@ -419,12 +419,12 @@
     "at": "2026-12-23T10:01:27Z"
   },
   "knowledge": {
-    "at": "2026-12-18T11:23:36Z",
+    "at": "2026-12-24T01:12:40Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "Existing citation checks and path confinement apply unchanged after recognizing dot directories.",
-    "move_index": 9
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 17
   },
   "previous_ac_hashes": {
     "CLI-KNOWLEDGE-AC01": "30a20478a371d9457b0ccc5fc3e8a6fd8651c04aa1daac925f02003c83d2cdb6",
