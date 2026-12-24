@@ -57,7 +57,6 @@
               "at": "2026-12-22T17:15:52Z"
             },
             "waiver": null,
-            "acceptance": null,
             "baseline": {
               "file_sha256": "f7869b740ee35660b75002b1e46f153bedcacd9996d166e9f57aa1c7fb0a5de6"
             }
@@ -67,13 +66,13 @@
       "properties": {
         "spec_id": "EARLY-SYNC",
         "last_review": {
-          "commit": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "53aa05cac25e116091055640373a871c826b491166a970b50b16c1609a948d5f",
           "ac_sha256": "3581d736074dd8e9f17d7ae403479da9fdbfaa8480ff6fe0216442a44fea0987",
-          "at": "2026-12-23T12:12:11Z",
+          "at": "2026-12-24T01:39:16Z",
           "lenses": {
-            "spec-compliance": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c",
-            "security": "88f45e36ff68cda03ce5cc67dd70bed7fe63936c"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
           "base_from": "last_review",
           "dirty_lenses": [
