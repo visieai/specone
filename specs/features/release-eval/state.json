@@ -310,6 +310,23 @@
       "move_index": 24,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+      "dirty": true,
+      "duration_s": 900.015,
+      "started_at": "2026-12-24T13:03:12Z",
+      "output_tail": "",
+      "move_index": 24,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -532,8 +549,8 @@
     }
   ],
   "last_review": {
-    "commit": "b8e6d2c393cc208d0d1cdf394d2051e20ff08544",
-    "at": "2026-12-24T12:07:08Z"
+    "commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+    "at": "2026-12-24T12:48:00Z"
   },
   "last_sync": {
     "commit": "d743993760ec80e7210d84d05322eb8f31120ba5",
