@@ -117,13 +117,13 @@
       "properties": {
         "spec_id": "AC-HASH-FULL",
         "last_review": {
-          "commit": "b915b7d38977947593329f23afe49fd0d3e380a5",
+          "commit": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
           "spec_sha256": "efb0632b4d3e5662ab456983aad52c7938957181df2b405a955bea44fe8c543c",
           "ac_sha256": "cecb260ef0de531885b5178c498895b8599138438d5423b5457cdd6153e5f29e",
-          "at": "2026-12-23T18:17:06Z",
+          "at": "2026-12-24T01:39:18Z",
           "lenses": {
-            "spec-compliance": "b915b7d38977947593329f23afe49fd0d3e380a5",
-            "security": "b915b7d38977947593329f23afe49fd0d3e380a5"
+            "spec-compliance": "1bd5087630c30cccaf958d5c866b227d6d80cfb2",
+            "security": "1bd5087630c30cccaf958d5c866b227d6d80cfb2"
           },
           "base_from": "last_review",
           "dirty_lenses": [
