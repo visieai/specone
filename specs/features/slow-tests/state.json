@@ -428,5 +428,13 @@
     "SLOW-TESTS-AC02": "dae2402c29239f17265ec6edb0857c7e510f28c1ace5cbd11baffc99550ae365",
     "SLOW-TESTS-AC03": "9208186e6dc798b4f39819d1ecf36fc183e9cdef599d29b07acfd23f855a51bb",
     "SLOW-TESTS-AC04": "e2163b6cc219c646b39936ec2458ba0f3ee83f767daad372031ec10335586cd9"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:13:30Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 18
   }
 }
