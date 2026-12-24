@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-GAPS-TWO",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -366,11 +366,20 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:14:06Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "92ad3a7c8406a14702821c4ee9ae9ba26bb76ae1",
-    "at": "2026-12-24T02:06:14Z"
+    "commit": "931e5fe642c9c745b0b448a78b3af328302ac553",
+    "at": "2026-12-24T06:14:05Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:16:14Z",
