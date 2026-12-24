@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "FINISH-TOUCHES",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -428,6 +428,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2026-12-24T06:13:39Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "previous_ac_hashes": {
@@ -439,8 +448,8 @@
   },
   "previous_hash_version": 2,
   "last_review": {
-    "commit": "bd648df4b1d9d27281c9ed7ecf78ff66b11fceda",
-    "at": "2026-12-24T02:06:56Z"
+    "commit": "d0c702470cc9948de3da7935e866a0cc384c677a",
+    "at": "2026-12-24T06:13:38Z"
   },
   "knowledge": {
     "at": "2026-12-24T01:15:34Z",
