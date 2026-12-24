@@ -554,11 +554,11 @@
   },
   "previous_hash_version": 2,
   "knowledge": {
-    "at": "2026-12-24T14:01:08Z",
+    "at": "2026-12-24T16:10:50Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "no new knowledge: AC text lists five tools; Copilot details are in TOOL-LIVE-MORE",
-    "move_index": 21
+    "reason": "no new knowledge: the heredoc rule is documented in secret_named (evals/agent/runner.py)",
+    "move_index": 29
   }
 }
