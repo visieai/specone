@@ -419,5 +419,13 @@
     "AUDIT-SAFE-INSTALL-AC02": "dbc3f1cc655d0119aea30ec0893964d43d0481bb6f3b9891212f9940c45959c4",
     "AUDIT-SAFE-INSTALL-AC03": "1076339993edd7120e3c8274ae30fd2979407b6bd8b5e775370270cf59bab8ef",
     "AUDIT-SAFE-INSTALL-AC04": "be3027cb2ec3846cee473e6e024347bb3b13155380c97217467492764a45dcfd"
+  },
+  "knowledge": {
+    "at": "2026-12-24T01:15:48Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 15
   }
 }
