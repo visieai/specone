@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "TOOL-LIVE-AGY",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2026-12-24T13:48:33Z",
+    "hash": "2bc2b104d728e934137da2a861f14d0146b534ba3f98547c4e81765b840af1bb",
+    "ac_hashes": {
+      "TOOL-LIVE-AGY-AC01": "bfdfde3c52d6eeca4b08ca9eb450dcdaf5852a96d10ebfacb4f2ebfa59360f03",
+      "TOOL-LIVE-AGY-AC02": "08385fd19c87a184b61c29474432970fa6fe0ea9013754d63a83e2cbfbcc11bb",
+      "TOOL-LIVE-AGY-AC03": "63eebc74f3ade8822af1f92cf7f22a9940724db5c304fba645aab32e88b5d810"
+    },
+    "hash_version": 2,
+    "test_hash": "c1d3d03d3102133aed94c59b794820345a0fdd8bb3a37665bab0948f115cc621",
+    "test_field_hashes": {
+      "test": "02e11eac9d3fd667282e3e07427fb5020a3bafb0e69a8154694861968bc1e7cb",
+      "tests": "217413e3bdb5fad4f4bca513bf0c3cc5277c503b8224687d1da13037b571c477"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -196,6 +215,15 @@
       "at": "2026-12-24T13:39:30Z",
       "by": "specone",
       "note": "TOOL-LIVE-MORE adds Copilot CLI as a fifth tool (owner: all fixes in v0.32)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2026-12-24T13:48:33Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
