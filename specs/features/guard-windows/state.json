@@ -302,6 +302,22 @@
       "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\n==== FAILED cli: tests.test_guard_windows (exit 1) ====\n........F....s.\n======================================================================\nFAIL: test_GUARD_WINDOWS_AC01_rooted_target_keeps_the_links_drive (tests.test_guard_windows.SlashFormTest.test_GUARD_WINDOWS_AC01_rooted_target_keeps_the_links_drive)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_windows.py\", line 184, in test_GUARD_WINDOWS_AC01_rooted_target_keeps_the_links_drive\n    self.assertEqual(guard._links_first(\"C:/jd/l/y\"), \"D:/x/y\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'C:/x/y' != 'D:/x/y'\n- C:/x/y\n? ^\n+ D:/x/y\n? ^\n\n\n----------------------------------------------------------------------\nRan 15 tests in 0.042s\n\nFAILED (failures=1, skipped=1)\nFAILED: 1 of 4 modules failed (4 modules, 50 tests, 5 workers (load 7.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
       "move_index": 24,
       "collection_error": false
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-WINDOWS",
+      "command_sha256": "b58f00a9cd9c912859a3f27894b3b2c37f8d4974b9391a3d47a9d1d81ce1f691",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "68ececb997cc0a503dde0f46660b50700ca90fe3",
+      "dirty": false,
+      "duration_s": 0.511,
+      "started_at": "2026-12-24T15:25:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-WINDOWS\"\nOK: 4 modules, 50 tests, 5 workers (load 6.5 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false
     }
   ],
   "history": [
