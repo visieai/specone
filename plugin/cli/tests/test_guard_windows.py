@@ -11,7 +11,6 @@ from __future__ import annotations
 import io
 import json
 import os
-import stat
 import tempfile
 import types
 import unittest
@@ -145,9 +144,7 @@ class SlashFormTest(unittest.TestCase):
 
             def lstat(path: object) -> object:
                 if str(path).replace("\\", "/") == junction:
-                    return types.SimpleNamespace(
-                        st_reparse_tag=stat.IO_REPARSE_TAG_MOUNT_POINT, st_mode=0
-                    )
+                    return types.SimpleNamespace(st_reparse_tag=guard.JUNCTION_TAG, st_mode=0)
                 return real_lstat(path)  # type: ignore[arg-type]
 
             lexical = lambda path: os.path.normpath(os.path.abspath(path))  # noqa: E731
