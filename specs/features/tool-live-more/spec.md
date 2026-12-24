@@ -1,7 +1,7 @@
 ---
 id: TOOL-LIVE-MORE
 title: Live check runs in Copilot CLI and keeps each run's output
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [scripts/tool_live.py, docs/install.md]
@@ -107,3 +107,5 @@ Expected outcome: the owner knows whether the skills work in Copilot CLI, and ca
 ## History
 
 - 2026-12-24: Created (owner: Copilot CLI row and kept output, both in v0.32).
+- 2026-12-24: Copilot flags checked against `copilot --help` (GitHub Copilot CLI 1.0.127): `-p`, `--allow-all-tools`, `--output-format json`, `--model` and `copilot version` are as written; no change.
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-tool-live-more.md.

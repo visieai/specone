@@ -16,10 +16,10 @@ build, a runner exit 2, Ctrl-C) leaves `CHANGELOG.md` unchanged and exits 2
 `release_eval.py --check` is the last part of `make release-check`: it starts
 no agent and reads only the version, `CHANGELOG.md` and git. It fails when the
 current section has no table, a row is `FAIL (regression)` or an acceptance
-has no reason, or the table is stale (files under `plugin/` changed after the
-commit it names). Only the owner accepts a regression, by changing its result
-to `FAIL (accepted: <reason>)` in `CHANGELOG.md`; this script never writes
-that. Standard library only.
+has no reason, or the table is stale (files under `plugin/`, other than
+`plugin/cli/tests/`, changed after the commit it names). Only the owner
+accepts a regression, by changing its result to `FAIL (accepted: <reason>)`
+in `CHANGELOG.md`; this script never writes that. Standard library only.
 """
 
 from __future__ import annotations
@@ -363,6 +363,10 @@ def run_eval(root: Path, py: str) -> int:
 # --- check mode ------------------------------------------------------------------
 
 
+# The dist is built from plugin/; the CLI tests are not shipped (amended AC05).
+STALE_PATHS = ("plugin/", ":(exclude)plugin/cli/tests/")
+
+
 def stale_reason(root: Path, commit: str | None) -> str | None:
     """Why the table is stale, or None when it is fresh."""
     if commit is None:
@@ -371,7 +375,7 @@ def stale_reason(root: Path, commit: str | None) -> str | None:
         known = git(root, "merge-base", "--is-ancestor", commit, "HEAD")
         if known.returncode != 0:
             return f"commit {commit} is not in the history of HEAD"
-        changed = git(root, "diff", "--name-only", commit, "HEAD", "--", "plugin/")
+        changed = git(root, "diff", "--name-only", commit, "HEAD", "--", *STALE_PATHS)
     except OSError as exc:
         return f"git cannot run ({exc.strerror or exc})"
     if changed.returncode != 0:
@@ -379,7 +383,7 @@ def stale_reason(root: Path, commit: str | None) -> str | None:
     files = [line for line in changed.stdout.splitlines() if line.strip()]
     if files:
         shown = ", ".join(files[:5]) + (f" and {len(files) - 5} more" if len(files) > 5 else "")
-        return f"files under plugin/ changed since {commit}: {shown}"
+        return f"files under plugin/ (not plugin/cli/tests/) changed since {commit}: {shown}"
     return None
 
 

@@ -156,6 +156,7 @@ One headless run of a fixed spec scenario per tool (`make tool-live`, owner only
 | opencode | deepseek/deepseek-flash | not yet run | - | - | not yet run |
 | codex | gpt-6.2-sol | codex-cli 0.180.0 | 0.32.0 | 2026-12-24 | FAIL |
 | antigravity | gemini-3.1-flash-lite | not yet run | - | - | not yet run |
+| copilot | default | not yet run | - | - | not yet run |
 
 ### Good to know
 

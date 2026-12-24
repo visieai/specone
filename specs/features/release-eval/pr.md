@@ -2,11 +2,8 @@ feat(RELEASE-EVAL): One paid eval run per release on the built dist, compared wi
 
 ## What changed
 
-- `make release-eval` builds the dist and runs the six release scenarios once each with the main model, `evals/build/13-go-quick-lane.toml` last.
-- It writes the result table, with the previous release's results beside it, into the current version's `CHANGELOG.md` section; a scenario that passed before and fails now is a regression (exit 1); a skipped scenario is neither.
-- A run that cannot start or is stopped leaves `CHANGELOG.md` unchanged.
-- `make release-check` fails while the current version has no fresh eval table or an unaccepted regression; the release rules name the eval run.
-- The eval runner takes `--plugin-dir` and counts agent calls per scenario, also on `runner_error`.
+- RELEASE-EVAL-AC05 (amended): files under `plugin/cli/tests/` alone no longer make the Evals table stale; any other change under `plugin/` still does.
+- Earlier: `make release-eval` runs the six release scenarios on the built dist, writes the table into the version's `CHANGELOG.md` section, and `make release-check` reads it.
 
 ## Acceptance criteria
 
@@ -23,10 +20,10 @@ feat(RELEASE-EVAL): One paid eval run per release on the built dist, compared wi
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red (first) | `make -C ../.. test-spec SPEC=RELEASE-EVAL` | 2 | 2026-12-23T06:42:54Z |
-| green (last) | `make -C ../.. test-spec SPEC=RELEASE-EVAL` | 0 | 2026-12-23T11:38:16Z |
+| red | `make -C ../.. test-spec SPEC=RELEASE-EVAL` | 2 | 2026-12-24T12:06:20Z |
+| green | `make -C ../.. test-spec SPEC=RELEASE-EVAL` | 0 | 2026-12-24T12:06:37Z |
 
-Verify: `make -C ../.. check` passed (exit 0) at 2026-12-24T00:45:07Z.
+Verify: `make -C ../.. check` passed (exit 0) at 2026-12-24T12:28:20Z.
 
 ## Review
 
@@ -38,4 +35,4 @@ Waivers: none
 
 ## Change note
 
-[changes/2026-12-24-release-eval.md](changes/2026-12-24-release-eval.md)
+[changes/2026-12-24-release-eval-2.md](changes/2026-12-24-release-eval-2.md)

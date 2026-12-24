@@ -67,7 +67,8 @@ class FourthRowTest(AgyBase):
         """TOOL-LIVE-AGY-AC01: gemini, opencode, codex, antigravity; init, no .gemini file."""
         self.tools(gemini={}, opencode={}, codex={}, agy={})
         _code, rows = self.json_rows()
-        self.assertEqual(list(rows), ["gemini", "opencode", "codex", "antigravity"])
+        # TOOL-LIVE-MORE-AC01: copilot runs fifth (not on PATH here, so skipped).
+        self.assertEqual(list(rows), ["gemini", "opencode", "codex", "antigravity", "copilot"])
         runs = self.entries("run")
         self.assertEqual([r["tool"] for r in runs], ["gemini", "opencode", "codex", "agy"])
         seen = runs[3]["seen"]

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.32.0",
+          "rules": [
+            {
+              "id": "spec-compliance/five-tools-docs-drift"
+            },
+            {
+              "id": "spec-compliance/tool-live-amend-pending"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/five-tools-docs-drift",
+          "level": "warning",
+          "message": {
+            "text": "The tool-live help text names four tools and CONTRIBUTING.md:248 says 'under US$1.50 for all four tools'; with Copilot there are five. Both files are outside the spec's code list."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Makefile"
+                },
+                "region": {
+                  "startLine": 137
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "five-tools-docs-drift",
+            "file": "Makefile",
+            "line": 137,
+            "ac": "TOOL-LIVE-MORE-AC01",
+            "summary": "The tool-live help text names four tools and CONTRIBUTING.md:248 says 'under US$1.50 for all four tools'; with Copilot there are five. Both files are outside the spec's code list.",
+            "evidence": "Makefile:137 '## Live scenario in Gemini CLI, OpenCode, Codex and Antigravity'",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name Copilot in both, in a follow-up that lists those files.",
+            "status": "open",
+            "first_seen": "2026-12-24T12:12:35Z",
+            "seen_commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c46fe4bc9829a8b71d795a271f4d92a8c3d2b65a540303a66ab838bb0b36c019"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/tool-live-amend-pending",
+          "level": "warning",
+          "message": {
+            "text": "TOOL-LIVE AC01/AC02/AC04 and TOOL-LIVE-AGY-AC01 still say four tools and no logs; amending needs specone amend plus the owner's approval."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "specs/features/tool-live/spec.md"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "tool-live-amend-pending",
+            "file": "specs/features/tool-live/spec.md",
+            "line": 1,
+            "ac": "TOOL-LIVE-MORE-AC01",
+            "summary": "TOOL-LIVE AC01/AC02/AC04 and TOOL-LIVE-AGY-AC01 still say four tools and no logs; amending needs specone amend plus the owner's approval.",
+            "evidence": "specs/features/tool-live/spec.md History ends at the TOOL-LIVE-AGY amendment.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Owner runs specone amend on TOOL-LIVE and TOOL-LIVE-AGY and approves.",
+            "status": "open",
+            "first_seen": "2026-12-24T12:12:35Z",
+            "seen_commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "658cce1a5bd5a9ef2dda933fe618779d430b0c1deaa69208be1c818040a51af2"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "TOOL-LIVE-MORE",
+        "last_review": {
+          "commit": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+          "spec_sha256": "eaf40054847f5be931f343b1bcb2e77a24d762f6dcdb0a92f2161c8fda689824",
+          "ac_sha256": "815cae4316e11f38caea10b8015f74a4a1b02d0bedbf28d98cfdc5aa131d7b5b",
+          "at": "2026-12-24T12:47:58Z",
+          "lenses": {
+            "spec-compliance": "a2f2c8260633eb745b7da013e77e294ef37f6ee7",
+            "security": "a2f2c8260633eb745b7da013e77e294ef37f6ee7"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

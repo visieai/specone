@@ -35,9 +35,9 @@
     }
   ],
   "summary": {
-    "recorded_at": "2026-12-24T01:13:25Z",
+    "recorded_at": "2026-12-24T12:37:35Z",
     "questions": 0,
-    "spec_findings": 4,
+    "spec_findings": 5,
     "tokens": null,
     "findings": {
       "by_severity": {
@@ -59,16 +59,17 @@
         "untyped": 0
       }
     },
-    "rework_loops": 2,
+    "rework_loops": 3,
     "forced_moves": 0,
     "seconds_per_state": {
       "draft": 79.0,
-      "spec_review": 5208.0,
-      "approved": 1746.0,
-      "planned": 0.0,
-      "implementing": 512.0,
-      "reviewing": 2148.0,
-      "verifying": 11177.0
+      "spec_review": 5973.0,
+      "approved": 1816.0,
+      "planned": 7.0,
+      "implementing": 539.0,
+      "reviewing": 2175.0,
+      "verifying": 76036.0,
+      "done": 20261.0
     },
     "acs": 6,
     "tested_acs": 6,
@@ -76,7 +77,7 @@
     "lane": "full",
     "tokens_by_step": null,
     "agent_runs": null,
-    "build_seconds": 3152.0,
+    "build_seconds": 131.0,
     "verify_rounds_total": 0
   }
 }

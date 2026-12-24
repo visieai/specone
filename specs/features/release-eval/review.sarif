@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.31.0",
+          "version": "0.32.0",
           "rules": []
         }
       },
@@ -14,13 +14,13 @@
       "properties": {
         "spec_id": "RELEASE-EVAL",
         "last_review": {
-          "commit": "d113abf4992a8436173386d00e711e1dbda434b4",
-          "spec_sha256": "2395ff8c90ec1bf54d36a3216ac5d29fe4ab41d96de2fb0bc95a43b82d3d9464",
-          "ac_sha256": "d37ae85832e66f7f59dee5d5ee518d4d073ce3ecfcc93028e56457514e03b1fc",
-          "at": "2026-12-24T06:14:35Z",
+          "commit": "d9f8ff2ecd84d44adfee166427a6dfa90238fdd4",
+          "spec_sha256": "5976b1e42d93e294d5f36c3b777f63d8b4de8df8004578b91277fd164b087bf3",
+          "ac_sha256": "7d0490b338ce8062a177a64cece30e7e1bb6b6919d6f338d06fe2f750e689f8a",
+          "at": "2026-12-24T13:38:31Z",
           "lenses": {
-            "spec-compliance": "d113abf4992a8436173386d00e711e1dbda434b4",
-            "security": "d113abf4992a8436173386d00e711e1dbda434b4"
+            "spec-compliance": "d9f8ff2ecd84d44adfee166427a6dfa90238fdd4",
+            "security": "d9f8ff2ecd84d44adfee166427a6dfa90238fdd4"
           },
           "base_from": "last_review",
           "dirty_lenses": []

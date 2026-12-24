@@ -130,3 +130,4 @@ A skill can break while every unit test passes, because only a live agent run sh
 - 2026-12-23: RELEASE-EVAL-AC01, RELEASE-EVAL-AC02, RELEASE-EVAL-AC03, RELEASE-EVAL-AC05 amended: GO-FIXTURE (v0.32): RELEASE-EVAL-AC01 runs six scenarios with evals/build/13-go-quick-lane.toml last; AC02, AC03 and AC05 add the result skipped (0 runs), neither a pass nor a regression.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-release-eval.md.
 - 2026-12-24: RELEASE-EVAL-AC05 amended: fix: test-only CI fixes made the eval table stale; files under plugin/cli/tests/ are not shipped, so they no longer make it stale (owner decision 2026-12-24)
+- 2026-12-24: Done (full lane); change note changes/2026-12-24-release-eval-2.md.
