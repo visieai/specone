@@ -706,12 +706,12 @@
     "at": "2026-12-23T08:18:32Z"
   },
   "knowledge": {
-    "at": "2026-12-19T13:13:30Z",
+    "at": "2026-12-24T01:14:46Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "docs wording only",
-    "move_index": 26
+    "reason": "v0.32 batch: the design notes for this change are in plugin/cli/ARCHITECTURE.md, review/ARCHITECTURE.md and docs/",
+    "move_index": 33
   },
   "previous_ac_hashes": {
     "AUDIT-MAJOR-AC01": "7df3e20c66eb16106c0ecc7f34548e8b4ac26a6071d395d6ba853fa9c573a421",
