@@ -268,19 +268,16 @@
       "properties": {
         "spec_id": "CI-QUEUE-MACOS",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "fd0479852c4fd446ab4672ba358fc07d2b15024c",
           "spec_sha256": "985f5893deaebfce707d4b97b3ccb73c345a2e9ddfd7ee4f829a751c0bcec1c2",
           "ac_sha256": "ad991f049d9b3c8fe3aefda905a647fb1f765b741785dd025d405cb358ca65a4",
-          "at": "2026-12-24T01:41:59Z",
+          "at": "2026-12-24T02:06:27Z",
           "lenses": {
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "security": "fd0479852c4fd446ab4672ba358fc07d2b15024c",
+            "spec-compliance": "fd0479852c4fd446ab4672ba358fc07d2b15024c"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ],
+          "dirty_lenses": [],
           "task_reviews": {
             "2.1": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679",
             "1.1": "8f1e7e9daa83882c6d9a0b6db6c9b44db7377679"
