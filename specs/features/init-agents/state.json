@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-AGENTS",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,40 @@
       "started_at": "2026-12-24T08:13:42Z",
       "output_tail": "python3 scripts/test_spec.py \"INIT-AGENTS\"\nOK: 4 modules, 258 tests, 7 workers (load 3.8 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=INIT-AGENTS",
+      "command_sha256": "55463d452a314d054d1e28194e285f748c83fafc4d501b8466e4fb524115476a",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "d2e4cd9ff0244313c0c7b033cc92006f208d585e",
+      "dirty": false,
+      "duration_s": 18.825,
+      "started_at": "2026-12-24T08:18:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"INIT-AGENTS\"\n==== FAILED cli: tests.test_init_agents (exit 1) ====\n.....F.....\n======================================================================\nFAIL: test_INIT_AGENTS_AC03_failed_write_keeps_old_bytes (tests.test_init_agents.AgentsWriteFailureAC03.test_INIT_AGENTS_AC03_failed_write_keeps_old_bytes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_init_agents.py\", line 222, in test_INIT_AGENTS_AC03_failed_write_keeps_old_bytes\n    self.assertEqual((root / \"AGENTS.md\").read_text(encoding=\"utf-8\"), \"# Ours\\nKeep me.\\n\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '# ' != '# Ours\\nKeep me.\\n'\n- # \n+ # Ours\n+ Keep me.\n+ \n\n\n----------------------------------------------------------------------\nRan 11 tests in 1.175s\n\nFAILED (failures=1)\nFAILED: 1 of 4 modules failed (4 modules, 259 tests, 5 workers (load 6.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=INIT-AGENTS",
+      "command_sha256": "55463d452a314d054d1e28194e285f748c83fafc4d501b8466e4fb524115476a",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b96112b8fd1eb3bb8e58bcdff12a3146534881ce",
+      "dirty": false,
+      "duration_s": 24.18,
+      "started_at": "2026-12-24T08:19:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"INIT-AGENTS\"\nOK: 4 modules, 259 tests, 7 workers (load 3.9 on 10 CPUs)\n",
+      "move_index": 7,
       "collection_error": false,
       "scope": "spec"
     }
@@ -123,6 +157,15 @@
       "by": "specone",
       "note": "review fixes F1",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T08:20:20Z",
+      "by": "specone",
+      "note": "green after F1",
+      "rework": false,
       "forced": false
     }
   ],

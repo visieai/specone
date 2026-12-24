@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "INIT-NUDGE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -270,6 +270,22 @@
       "dirty": false,
       "move_index": 30,
       "proven_by": "AMENDED-BY"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test",
+      "command_sha256": "a1d13f78d4c90171b2c463f1501208a7e6b41d93e759cad2ec496b3731acc6c3",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ebde5e2a33de72728cecf6bac9d9788b32f17158",
+      "dirty": false,
+      "duration_s": 148.264,
+      "started_at": "2026-12-24T08:15:41Z",
+      "output_tail": "python3 scripts/par_tests.py plugin/cli review\nOK: 214 modules, 5314 tests, 8 workers (load 3.0 on 10 CPUs)\n",
+      "move_index": 36,
+      "collection_error": false
     }
   ],
   "history": [
@@ -599,6 +615,16 @@
       "note": "amend: INIT-AGENTS-AC03",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2026-12-24T08:20:20Z",
+      "by": "specone",
+      "note": "amend: tests follow INIT-AGENTS-AC03, code in INIT-AGENTS",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "previous_ac_hashes": {
