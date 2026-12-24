@@ -67,19 +67,16 @@
       "properties": {
         "spec_id": "COMMAND-CONSISTENCY",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "175ac6a937e9ec32fb1b077d193f781466b2157c",
           "spec_sha256": "e915df1b627aa94c182a4f197ef5ede5f4768b3ba7b940b3dc5b6160176a6c03",
           "ac_sha256": "31b4c362f70a2baad6340346cb0bde20999c5d9cf81177557c9b9ece4ca13227",
-          "at": "2026-12-24T01:42:08Z",
+          "at": "2026-12-24T02:06:55Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "175ac6a937e9ec32fb1b077d193f781466b2157c",
+            "security": "175ac6a937e9ec32fb1b077d193f781466b2157c"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

@@ -14,19 +14,16 @@
       "properties": {
         "spec_id": "HUMAN-ONLY",
         "last_review": {
-          "commit": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
+          "commit": "c975aabbd6e6eefeaaf3f4941ec243e9b416a1fa",
           "spec_sha256": "beba75f36621fb0672f941385789630b16a2c812c065985081f16d4d9f34eb55",
           "ac_sha256": "436d1a40cea3c479d67088f1061d4d4c4ae9e75388d7c5ad3ce4febac2052e71",
-          "at": "2026-12-24T01:42:11Z",
+          "at": "2026-12-24T02:06:57Z",
           "lenses": {
-            "spec-compliance": "72ea9e72053db73a5ce163c44543dc1f3cb31d49",
-            "security": "72ea9e72053db73a5ce163c44543dc1f3cb31d49"
+            "spec-compliance": "c975aabbd6e6eefeaaf3f4941ec243e9b416a1fa",
+            "security": "c975aabbd6e6eefeaaf3f4941ec243e9b416a1fa"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
