@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CI-SPEED",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -229,6 +229,22 @@
       "move_index": 7,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CI-SPEED",
+      "command_sha256": "311ede653d87f3519f8d8f6a88e99634348a84ed76b5c79e1069d5ac42bc4a46",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "938c700a78edf6ea7b8ea715dc5b1005e20c36b8",
+      "dirty": true,
+      "duration_s": 75.602,
+      "started_at": "2026-12-24T12:19:17Z",
+      "output_tail": "python3 scripts/test_spec.py \"CI-SPEED\"\nOK: 11 modules, 132 tests, 5 workers (load 174.5 on 10 CPUs)\n",
+      "move_index": 13,
+      "collection_error": false
     }
   ],
   "history": [
@@ -337,6 +353,15 @@
       "at": "2026-12-24T12:18:56Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2026-12-24T12:19:03Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

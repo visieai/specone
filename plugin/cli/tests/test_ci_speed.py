@@ -98,7 +98,11 @@ class FastPullRequestTest(unittest.TestCase):
         self.text = ci_text()
 
     def test_CI_SPEED_AC01_triggers_kept_and_check_has_no_event_condition(self) -> None:
-        self.assertEqual(sorted(on_events(self.text)), ["merge_group", "pull_request"])
+        # CI-SPEED-AC01 (amended): pull_request to main, merge_group and a manual
+        # workflow_dispatch (GUARD-WINDOWS-AC03).
+        self.assertEqual(
+            sorted(on_events(self.text)), ["merge_group", "pull_request", "workflow_dispatch"]
+        )
         self.assertRegex(
             "\n".join(on_block(self.text)), r"pull_request:\s*\n\s+branches:\s*\[main\]"
         )
