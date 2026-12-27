@@ -1,6 +1,7 @@
 # Done: change note
 
-Read by the done skill in step 2. Follow it as if it were written there.
+Read by the done skill in steps 2 and 6. Follow it as if it were written
+there.
 
 Ask every question as [questions.md](questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
@@ -42,3 +43,27 @@ yourself.
   earlier `done` (before the spec's last `done` move) is never
   overwritten: name the new one `<YYYY-MM-DD>-<slug>-2.md`, then `-3`,
   ... (the first free name), and use that name in the History line.
+
+## PR text
+
+Write these sections of `pr.md` (step 6), always all of them:
+
+- `## What changed`: from the change note.
+- `## Acceptance criteria`: a table of AC ID, title and test files (the
+  `trace` of step 0).
+- `## Red and green`: the red run and the green run: phase, command,
+  exit code, time.
+- `## Review`: its first non-empty line is `review_text` exactly; never
+  count findings yourself.
+- `## Waivers`: every waived finding from `review.sarif` with its ID,
+  slug, reason type (`waiver.type`), reason and who waived it (its
+  `suppressions` and `waiver`);
+  "Waivers: none" when there are none.
+- `## Change note`: a link to the change note.
+
+## While agents are still running
+
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.

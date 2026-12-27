@@ -28,7 +28,9 @@ from specone.stack.model import STACK_FILE, AppStack, Change, Detection, StackWa
 from specone.stack.stackmd import (
     StackValues,
     confirmed_date,
+    dependency_count,
     diff_stack,
+    framework_version,
     parse_stack_md,
     render_stack_deps_md,
     render_stack_md,
@@ -124,9 +126,9 @@ def report(detection: Detection, changes: list[list[Change] | None], written: li
         if app.package_manager:
             out.append(f"  package manager: {app.package_manager.name}")
         if app.frameworks:
-            names = ", ".join(f"{f.name} {f.resolved or '-'}" for f in app.frameworks)
+            names = ", ".join(f"{f.name} {framework_version(app, f.name)}" for f in app.frameworks)
             out.append(f"  frameworks: {names}")
-        out.append(f"  {len(app.dependencies)} dependencies")
+        out.append(f"  {dependency_count(len(app.dependencies))}")
         for key, value in app.commands.to_dict().items():
             if value:
                 out.append(f"  {key}: {value}")

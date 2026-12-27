@@ -144,11 +144,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
 
     rows, warnings = status_rows(project)
     claims = Claims(project)
-    table = [("ID", "SPEC STATUS", "STATE", "LANE", "TESTED", "WAITING FOR")]
+    # E2E-FIXES-AC08: no SPEC STATUS column; `--json` keeps `status`.
+    table = [("ID", "STATE", "LANE", "TESTED", "WAITING FOR")]
     table += [
         (
             r["id"],
-            r["status"] or "-",
             f"adopted ({TOOL_NAMES[r['host_tool']]})" if r["adopted"] else r["state"],
             "-" if r["adopted"] else r["lane"],
             f"{r['tested_acs']}/{r['acs']}",

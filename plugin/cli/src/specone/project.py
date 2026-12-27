@@ -158,8 +158,9 @@ def skill_ref(project: Project, name: str) -> str:
     """Names a specone command the way this project's AI tools see it.
 
     Placed Claude Code skills (`.claude/skills/specone-<name>`) run as
-    `/specone-<name>`; when only another tool's skill folder exists
-    (`.agents/skills/`), hints name that skill; else the plugin command.
+    `/specone-<name>`; when only another tool's skill folder exists (any
+    `tools.TOOLS` folder, such as `.agents/skills/`), hints name that skill;
+    else the plugin command.
 
     Args:
         project: The project.
@@ -168,10 +169,13 @@ def skill_ref(project: Project, name: str) -> str:
     Returns:
         `/specone-<name>`, `the skill specone-<name>` or `/specone:<name>`.
     """
+    from specone.tools import SKILL_FOLDERS  # lazy: tools imports this module
+
     skill = f"specone-{name}"
     if (project.root / ".claude" / "skills" / skill).is_dir():
         return f"/{skill}"
-    if (project.root / ".agents" / "skills" / skill).is_dir():
+    folders = SKILL_FOLDERS - {".claude/skills"}
+    if any((project.root / folder / skill).is_dir() for folder in sorted(folders)):
         return f"the skill {skill}"
     return f"/specone:{name}"
 
@@ -214,3 +218,24 @@ def spec_test(spec: Spec) -> str | None:
     """
     value = spec.frontmatter.values.get("test") if spec.frontmatter else None
     return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def spec_test_in_check(project: Project, spec: Spec) -> bool:
+    """Tells whether the app's `check` already runs the spec's `test` (AGENT-LOOP-AC05).
+
+    Args:
+        project: The project.
+        spec: The spec.
+
+    Returns:
+        True when the app sets a non-blank `check` and the spec's front matter
+        `test` equals the app's `test` after trimming spaces; else False.
+    """
+    app = app_for(project, spec)
+    if app is None:
+        return False
+    check, test = app.get("check"), app.get("test")
+    if not (isinstance(check, str) and check.strip() and isinstance(test, str)):
+        return False
+    own = spec_test(spec)
+    return own is not None and own == test.strip()

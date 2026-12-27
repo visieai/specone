@@ -65,6 +65,18 @@ DENYLIST: tuple[str, ...] = (
     "postgresql/pgpass.conf",
     ".yarnrc",
     ".s3cfg",
+    # SECURITY-HARDEN-AC03: more key and token files.
+    "id_ecdsa*",
+    "id_dsa*",
+    "*.ppk",
+    "*.p8",
+    "_netrc",
+    ".envrc",
+    ".vault-token",
+    "gh/hosts.yml",
+    "github cli/hosts.yml",
+    ".gnupg/",
+    ".azure/",
 )
 """The built-in secret list (SECRET-LIST-AC01): name patterns (no `/`) match the
 file name, path patterns (an inner `/`) the path's last parts, folder patterns
@@ -82,8 +94,16 @@ KEY_PATTERNS: tuple[str, ...] = (
     "*.keystore",
     "id_rsa*",
     "id_ed25519*",
+    "id_ecdsa*",
+    "id_dsa*",
+    "*.ppk",
+    "*.p8",
 )
 """Key-type files a `!` entry can never allow (SECRET-LIST-AC04, owner 2026-12-23)."""
+KEY_FOLDERS: tuple[str, ...] = (".ssh", ".gnupg")
+"""Folders whose files a `!` entry can never allow (SECRET-LIST-AC04, SECURITY-HARDEN-AC03)."""
+GUARD_ONLY: tuple[str, ...] = ("github cli/hosts.yml",)
+"""Built-in patterns init writes no deny rule for; the guard covers them (SECURITY-HARDEN-AC03)."""
 
 CONFIG_FILE = ".specone/config.toml"
 MAX_CONFIG_BYTES = 1_000_000
@@ -102,7 +122,8 @@ PATH_RULE = (
 )
 KEY_RULE = (
     "`!` never opens a key file (`*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, "
-    "`*.keystore`, `id_rsa*`, `id_ed25519*` or a file under `.ssh/`)"
+    "`*.keystore`, `id_rsa*`, `id_ed25519*`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8` "
+    "or a file under `.ssh/` or `.gnupg/`)"
 )
 TABLE_ERROR = '[secrets] must be a table, such as `[secrets] files = ["certs/"]`'
 LIST_ERROR = (
@@ -134,24 +155,22 @@ READER_GRACE_SECONDS = 1.0
 MAX_TEXT_BYTES = 1_000_000
 
 
-SECRET_VALUE_RE = re.compile(
-    "|".join(
-        (
-            r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----.*?-----END [A-Z0-9 ]*-----",
-            r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[0-9A-Z]{16}\b",  # AWS access key IDs
-            r"\bgh[pousr]_[A-Za-z0-9]{30,}\b",  # GitHub tokens
-            r"\bgithub_pat_[A-Za-z0-9_]{20,}\b",
-            r"\bglpat-[A-Za-z0-9_-]{20,}\b",  # GitLab
-            r"\bxox[abposr]-[A-Za-z0-9-]{10,}\b",  # Slack
-            r"\bAIza[0-9A-Za-z_-]{35}\b",  # Google API keys
-            r"\b[sr]k_(?:live|test)_[0-9A-Za-z]{16,}\b",  # Stripe
-            r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b",  # Anthropic / OpenAI
-            r"\bnpm_[A-Za-z0-9]{36}\b",
-            r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}",  # JWT
-        )
-    ),
-    re.DOTALL,
+# The known secret-value formats, each with its kind (SECURITY-CHECKS Glossary):
+# masking joins them into one pattern, `specone audit` reports a match by kind.
+SECRET_VALUE_KINDS: tuple[tuple[str, str], ...] = (
+    ("private-key", r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----.*?-----END [A-Z0-9 ]*-----"),
+    ("aws-access-key", r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[0-9A-Z]{16}\b"),
+    ("github-token", r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
+    ("github-token", r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+    ("gitlab-token", r"\bglpat-[A-Za-z0-9_-]{20,}\b"),
+    ("slack-token", r"\bxox[abposr]-[A-Za-z0-9-]{10,}\b"),
+    ("google-api-key", r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    ("stripe-key", r"\b[sr]k_(?:live|test)_[0-9A-Za-z]{16,}\b"),
+    ("ai-api-key", r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b"),  # Anthropic / OpenAI
+    ("npm-token", r"\bnpm_[A-Za-z0-9]{36}\b"),
+    ("jwt", r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
 )
+SECRET_VALUE_RE = re.compile("|".join(pattern for _kind, pattern in SECRET_VALUE_KINDS), re.DOTALL)
 
 
 # A quoted value of 8+ characters assigned to a name (CLI-FINDINGS-AC04). The
@@ -546,7 +565,10 @@ def _glob_match(steps: tuple[tuple[str, str], ...], text: str) -> bool:
 
 def _key_file(parts: list[str]) -> bool:
     """Whether a lower-case path names a key-type file (SECRET-LIST-AC04)."""
-    return ".ssh" in parts[:-1] or any(fnmatch.fnmatchcase(parts[-1], p) for p in KEY_PATTERNS)
+    folders, name = parts[:-1], parts[-1]
+    return any(folder in folders for folder in KEY_FOLDERS) or any(
+        fnmatch.fnmatchcase(name, p) for p in KEY_PATTERNS
+    )
 
 
 def _entry_problem(item: str) -> str | None:
@@ -868,7 +890,7 @@ def deny_forms(rules: SecretRules | None = None) -> list[str]:
     project). Entries that would hide specone's own files are left out.
     """
     rules = rules if rules is not None else current_rules()
-    forms = [_deny_form(pattern, built_in=True) for pattern in DENYLIST]
+    forms = [_deny_form(p, built_in=True) for p in DENYLIST if p not in GUARD_ONLY]
     forms += [_deny_form(text) for text in rules.adding if text not in rules.ignored]
     return list(dict.fromkeys(forms))
 

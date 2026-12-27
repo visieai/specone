@@ -1701,8 +1701,8 @@ def adopt(
     }
 
 
-def _text_report(data: dict[str, Any]) -> str:
-    """Formats the report for people."""
+def _text_report(data: dict[str, Any], launcher: str) -> str:
+    """Formats the report for people; `launcher` names the CLI in the next line."""
     lines = ["Dry run: nothing written."] if data["dry_run"] else []
     if data.get("check"):
         stale = any(row["action"] != "unchanged" for row in data["files"])
@@ -1732,8 +1732,8 @@ def _text_report(data: dict[str, Any]) -> str:
     ]
     ids = [row["id"] for row in data["specs"] if row["status"] != "deprecated"]
     if ids and not (data["dry_run"] or data.get("check")):
-        # COMMAND-CONSISTENCY-AC03: the command the user types, no launcher path.
-        lines.append(f"next: specone validate --require-tests {' '.join(ids)}")
+        # E2E-FIXES-AC06: the command the user types, through the launcher when there is one.
+        lines.append(f"next: {launcher} validate --require-tests {' '.join(ids)}")
     return "\n".join(lines)
 
 
@@ -1792,4 +1792,5 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         app=args.app,
     )
     stale = args.check and any(row["action"] != "unchanged" for row in data["files"])
-    return Result(SCHEMA, data, 1 if stale else 0, _text_report(data))
+    text = _text_report(data, state.cli_launcher(project))
+    return Result(SCHEMA, data, 1 if stale else 0, text)

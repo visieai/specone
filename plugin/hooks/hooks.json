@@ -1,9 +1,12 @@
 {
-  "description": "specone: refuse secret files (SECRET-GUARD), human-only commands, gh pr review --approve and writes to state.json or review.sarif (HUMAN-ONLY); adopt Superpowers plans when they are written (HOST-SUPERPOWERS)",
+  "description": "specone: refuse secret files (SECRET-GUARD), human-only commands, gh pr review --approve and writes to state.json or review.sarif (HUMAN-ONLY); adopt Superpowers plans when they are written (HOST-SUPERPOWERS); offer the reply's Next command as the prompt suggestion (NEXT-SUGGEST)",
+  "modules": [
+    "./next-suggest.js"
+  ],
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit|Bash",
+        "matcher": "Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit|Bash|Monitor|PowerShell",
         "hooks": [
           {
             "type": "command",

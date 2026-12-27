@@ -34,8 +34,8 @@ from specone.secrets import (
 from specone.spec import Spec, load_specs, relative
 from specone.state import (
     StateData,
+    failed_verify_stays,
     find_spec,
-    is_verify_failure,
     load_state,
     loads_finite,
     local_file,
@@ -320,7 +320,7 @@ def summarize(
         "tokens_by_step": tokens_by_step(entries),
         "agent_runs": agent_runs(entries),
         "build_seconds": build_seconds(history),
-        "verify_rounds_total": sum(1 for h in history if is_verify_failure(h)),
+        "verify_rounds_total": len(failed_verify_stays(state)),
     }
 
 
@@ -597,6 +597,65 @@ def _since_line(since: dict[str, Any]) -> str:
     )
 
 
+FLAKY_PHASES = ("green", "verify")
+
+
+def _flaky_runs(spec_runs: Sequence[tuple[str, Sequence[dict[str, Any]]]]) -> list[dict[str, Any]]:
+    """Lists the commands that failed and then passed at one commit (AGENT-LOOP-AC03).
+
+    Only `green` and `verify` runs count that are not `dirty: true` and not
+    `proven_by` copies; a failed one must not have timed out. The counted
+    runs of all summarized specs are ordered by `started_at` (each spec's own
+    order breaks ties and places runs without one); a failed run followed by
+    a passing run of the same command, commit and `cwd`, in any summarized
+    spec, makes that command and commit flaky.
+
+    Args:
+        spec_runs: Per summarized spec: its ID and its runs, oldest first.
+
+    Returns:
+        One `{command, commit, specs, failed, passed}` per flaky command and
+        commit, sorted by commit then command; `specs` holds the sorted IDs
+        of the specs whose runs form such a pair, `failed` and `passed` count
+        the failed and the passing counted runs of that command and commit in
+        every summarized spec.
+    """
+    counted: list[tuple[str, dict[str, Any]]] = [
+        (spec_id, run)
+        for spec_id, runs in spec_runs
+        for run in runs
+        if run.get("phase") in FLAKY_PHASES
+        and run.get("dirty") is not True
+        and "proven_by" not in run
+        and isinstance(run.get("command"), str)
+        and isinstance(run.get("commit"), str)
+    ]
+    counted.sort(key=lambda row: s if isinstance(s := row[1].get("started_at"), str) else "")
+    counts: dict[tuple[str, str], list[int]] = {}
+    flaky: dict[tuple[str, str], set[str]] = {}
+    failed_at: dict[tuple[str, str, object], set[str]] = {}
+    for spec_id, run in counted:
+        key = (run["command"], run["commit"])
+        where = (*key, run.get("cwd"))
+        if run.get("matched") is True:
+            counts.setdefault(key, [0, 0])[1] += 1
+            if where in failed_at:
+                flaky.setdefault(key, set()).update(failed_at[where], {spec_id})
+        elif run.get("matched") is False and run.get("timed_out") is False:
+            counts.setdefault(key, [0, 0])[0] += 1
+            failed_at.setdefault(where, set()).add(spec_id)
+    return [
+        {
+            "command": command,
+            "commit": commit,
+            "specs": sorted(flaky[(command, commit)]),
+            "failed": counts[(command, commit)][0],
+            "passed": counts[(command, commit)][1],
+        }
+        for commit, command in sorted((commit, command) for command, commit in flaky)
+    ]
+
+
 def project_summary(project: Project, since: str | None = None) -> Result:
     """Summarizes the `done` specs per lane; writes nothing (METRICS-BASELINE-AC03).
 
@@ -614,6 +673,7 @@ def project_summary(project: Project, since: str | None = None) -> Result:
     """
     commit, prefix = resolve_since(project, since) if since is not None else ("", "")
     picked: list[tuple[str, dict[str, Any], int, bool]] = []
+    spec_runs: list[tuple[str, list[dict[str, Any]]]] = []
     specs, _failures = load_specs(project)
     lanes: dict[str, list[dict[str, Any]]] = {"quick": [], "full": []}
     missing: list[str] = []
@@ -658,6 +718,7 @@ def project_summary(project: Project, since: str | None = None) -> Result:
         except SpeconeError as err:
             unreadable.append({"id": spec.id, "message": str(err)})
             continue
+        spec_runs.append((spec.id, state["runs"]))
         if isinstance(summary, dict):
             lanes[state["lane"]].append(summary)
         else:
@@ -669,6 +730,7 @@ def project_summary(project: Project, since: str | None = None) -> Result:
         "missing_summary": sorted(missing),
         "unreadable": sorted(unreadable, key=lambda item: item["id"]),
         "since": since_data,
+        "flaky_runs": _flaky_runs(spec_runs),
     }
     lines = []
     for name, lane in stats.items():
@@ -680,6 +742,8 @@ def project_summary(project: Project, since: str | None = None) -> Result:
         )
     if since_data is not None:
         lines.append(_since_line(since_data))
+    if data["flaky_runs"]:
+        lines.append(f"flaky: {len(data['flaky_runs'])} commands")
     return Result(SUMMARY_SCHEMA, data, 1 if unreadable else 0, "\n".join(lines))
 
 

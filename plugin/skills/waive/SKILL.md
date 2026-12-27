@@ -14,8 +14,8 @@ metadata:
 The owner sets aside one or more review findings of a spec with one reason
 type and their own words: `false-positive` (the finding is wrong),
 `accepted-risk` (it is real, and we accept the risk) or `wont-fix` (it is
-real, and we will not fix it). An advisory takes only a reason and is kept
-for 30 days.
+real, and we will not fix it). An advisory, or a check ID from `specone audit`
+(such as `secret-file:<file>`), takes only a reason and is kept for 30 days.
 
 The owner's own step. Claude Code ran this command when the skill loaded,
 with the owner's words as text on stdin (no shell reads them); it uses the

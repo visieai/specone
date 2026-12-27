@@ -43,7 +43,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -74,8 +74,6 @@ text has a line `EOF`, pick another end word.
 Record each question you ask the user about a spec just before the message
 that asks it: `specone metrics add <ID> --question - --json`, with the
 question on stdin as above (CLI-METRICS-AC01).
-
-For example, the CLI plan guard checks that every AC ID is under Tasks.
 
 ## Evidence and outcomes
 
@@ -201,6 +199,11 @@ filled in. Everything else is the same.
 When `specone-spec` runs this step, return to it only:
 `{"step": "plan", "status": "ok" | "blocked" | "stopped", "summary": "...", "next": "implement"}`.
 
-When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it. A human-only step is only shown, as in the spec
-skill's **Tell the human the next step**.
+When run alone, show the next step from `specone next --json` per the
+spec skill's **Tell the human the next step**: any offer above the
+`Next:` line, the last line; never offer a human-only step.
+
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.

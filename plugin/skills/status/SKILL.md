@@ -32,7 +32,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -89,14 +89,16 @@ using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
-and nothing else on the line. Put prerequisites above that line.
+full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+and nothing else on the line. Put prerequisites, the offer to run the step
+and any question above that line.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 A human-only step (approve, developer review, a waive) is shown this way;
 never offer to run it.
 When `specone next` has `update`, show its `text` as the line directly
-before the `Next:` line.
+before the `Next:` line. When it has `skills_outdated`, show its `text`
+directly before the `Next:` line, below the `update` line if any.
 
 ## Without subagents or hooks
 
@@ -104,5 +106,6 @@ This skill uses neither. It works the same in every tool.
 
 ## Finish
 
-Run `specone next --json`. End with exactly one next step: its reason and its
-command. Offer to run it. Never make up a different step.
+Run `specone next --json`. Give exactly one next step: its reason, the offer
+to run it above the `Next:` line, and its command as the last line. Never make
+up a different step.

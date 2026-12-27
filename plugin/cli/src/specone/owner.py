@@ -111,8 +111,9 @@ def waive_argv(words: str, is_spec: Callable[[str], bool] = lambda _word: True) 
 
     The findings are the words between the spec ID and the first word that
     is a reason type, exactly as written (WAIVE-ONE-AC01). When the first
-    word is not a spec ID but an advisory ID, builds
-    `specone audit waive <ID> --reason <reason>` (WAIVER-HUMAN-AC03).
+    word is not a spec ID but an advisory ID or a check ID, builds
+    `specone audit waive <ID> --reason <reason>` (WAIVER-HUMAN-AC03,
+    SECURITY-CHECKS-AC05).
     The reason is the rest of the words exactly as typed; its line breaks
     (with the spaces around them) become one space.
 
@@ -121,13 +122,19 @@ def waive_argv(words: str, is_spec: Callable[[str], bool] = lambda _word: True) 
         is_spec: Tells whether a word names a spec of the project.
     """
     from specone.audit import ADVISORY_ID_RE
+    from specone.audit_checks import CHECK_ID_RE
 
     first = _ADVISORY_WAIVE_RE.fullmatch(words)
     if first is None:
         raise _bad("waive", "the spec ID, the findings, a reason type and a reason are needed")
     if not is_spec(_plain("waive", first.group(1), "spec ID")):
-        if not ADVISORY_ID_RE.fullmatch(first.group(1)):
-            raise _bad("waive", f"{first.group(1)!r} is neither a spec ID nor an advisory ID")
+        # SECURITY-CHECKS-AC05: a check ID is waived as an advisory is.
+        if not ADVISORY_ID_RE.fullmatch(first.group(1)) and not CHECK_ID_RE.fullmatch(
+            first.group(1)
+        ):
+            raise _bad(
+                "waive", f"{first.group(1)!r} is neither a spec ID, an advisory ID nor a check ID"
+            )
         return ["audit", "waive", first.group(1), f"--reason={_reason(first.group(2))}"]
     found = list(_WORD_RE.finditer(words))
     kind = next((m for m in found[1:] if m.group(0) in WAIVER_TYPES), None)

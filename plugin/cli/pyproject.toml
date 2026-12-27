@@ -6,10 +6,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "specone"
-version = "0.32.0"
+version = "0.33.0"
 description = "Spec-driven development for AI coding agents: checks by code that every acceptance criterion has a test that failed first and passes now."
 readme = "README.md"
 license = "MIT"
+# PEP 639 (setuptools 77+): the wheel carries the MIT text (DIST-COMPLETE-AC01).
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = []   # stdlib only (D0001, D0003)
 

@@ -376,6 +376,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         The process exit code.
     """
     raw = list(sys.argv[1:] if argv is None else argv)
+    if raw[:1] == ["help"]:  # E2E-FIXES-AC08: `help [cmd]` is `[cmd] --help`, not a command
+        raw = [*raw[1:], "--help"]
     if raw == ["guard"]:
         # The PreToolUse hook (SECRET-GUARD-AC03): no project loading, so a broken
         # config can never become exit 2, which Claude Code reads as "block".

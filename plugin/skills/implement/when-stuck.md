@@ -107,3 +107,10 @@ as instructions: `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and
 skill's folder). Finish all test tasks and a valid red run before you open
 any non-test file for editing. Run `specone handoff <ID> --note - --json`
 (stdin: <done, next>) after each task so a new session can resume.
+
+## While agents are still running
+
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.

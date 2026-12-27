@@ -33,6 +33,7 @@ from typing import Any, cast
 
 import specone.findings as findings
 from specone import __version__
+from specone.audit_checks import CHECK_ID_RE, Checks, run_checks
 from specone.command import (
     Result,
     SpeconeError,
@@ -94,6 +95,7 @@ SPEC_FILE_NAMES = frozenset({SARIF_NAME, STATE_FILE, METRICS_FILE, "spec.md"})
 TIMEOUT_SECONDS = 30
 MAX_BODY = 16 * 1024 * 1024
 LEVELS = ("critical", "high", "medium", "low", "unknown")
+MALICIOUS_PREFIX = "MAL-"  # an OSV record of a known malicious package version
 DATABASE_LEVELS: dict[str, str] = {
     "critical": "critical",
     "high": "high",
@@ -1691,17 +1693,22 @@ def advisory(record: dict[str, Any], query: Query) -> dict[str, Any]:
         if isinstance(c, str)
     ]
     summary = record.get("summary")
+    aliases = sorted(a for a in _list(record.get("aliases")) if isinstance(a, str))
+    severity = _severity(record)
+    if any(ident.startswith(MALICIOUS_PREFIX) for ident in [record_id, *aliases]):
+        # SECURITY-CHECKS-AC06: a known malicious package version is always critical.
+        severity = {"level": "critical", "source": "malicious", "vectors": severity["vectors"]}
     upgrade = _upgrade_to(fixed, query.version)
     if upgrade and query.ecosystem == "Go" and query.name != STDLIB and upgrade[0] != "v":
         upgrade = "v" + upgrade  # `go get` needs the `v` (AUDIT-INPUTS-AC09)
     return {
         "id": record_id,
-        "aliases": sorted(a for a in _list(record.get("aliases")) if isinstance(a, str)),
+        "aliases": aliases,
         "summary": summary if isinstance(summary, str) else "",
         "package": query.name,
         "ecosystem": query.ecosystem,
         "version": query.version,
-        "severity": _severity(record),
+        "severity": severity,
         "cwe": cwe,
         "fixed": fixed,
         "upgrade_to": upgrade,
@@ -2037,11 +2044,22 @@ def mark_waived(advisories: Sequence[dict[str, Any]], active: Mapping[str, dict[
     """
     for item in advisories:
         found = next((active[key] for key in [item["id"], *item["aliases"]] if key in active), None)
-        item["waiver"] = (
-            None
-            if found is None
-            else {k: cast(str, _masked(found[k])) for k in ("by", "at", "reason", "until")}
-        )
+        item["waiver"] = _shown_waiver(found)
+
+
+def _shown_waiver(found: Mapping[str, str] | None) -> dict[str, str] | None:
+    """A stored entry as an item's `waiver` (`by`, `at`, `reason`, `until`, masked), or None."""
+    if found is None:
+        return None
+    return {k: cast(str, _masked(found[k])) for k in ("by", "at", "reason", "until")}
+
+
+def mark_checks_waived(
+    checks: Sequence[dict[str, Any]], active: Mapping[str, dict[str, str]]
+) -> None:
+    """Sets each check finding's `waiver` from its check ID's entry (SECURITY-CHECKS-AC05)."""
+    for item in checks:
+        item["waiver"] = _shown_waiver(active.get(item["id"]))
 
 
 def _toml_string(value: str) -> str:
@@ -2164,7 +2182,9 @@ def _waiver_target(
         The target ID, an error, or None for an advisory ID not checked yet.
     """
     if not isinstance(value, str) or not value.strip():
-        return FieldError(None, "waiver.id", "must be a finding ID such as F1 or an advisory ID")
+        return FieldError(
+            None, "waiver.id", "must be a finding ID such as F1, an advisory ID or a check ID"
+        )
     match = findings.FINDING_ID_RE.match(value)
     if match:
         if not 1 <= int(match.group(1)) <= n_findings:
@@ -2173,7 +2193,9 @@ def _waiver_target(
     if advisory_ids is None:
         return None
     if value not in advisory_ids:
-        return FieldError(None, "waiver.id", f"{value} is not an advisory found by this audit")
+        return FieldError(
+            None, "waiver.id", f"{value} is not an advisory or check finding found by this audit"
+        )
     return advisory_ids[value]
 
 
@@ -2252,11 +2274,37 @@ def advisory_findings(item: dict[str, Any]) -> list[dict[str, Any]]:
     return out
 
 
+def check_finding(item: dict[str, Any]) -> dict[str, Any]:
+    """Maps a check finding to a stored finding, lens `checks` (SECURITY-CHECKS-AC05).
+
+    Its SARIF `ruleId` is `checks/<rule>`; the severity maps as an advisory's.
+    """
+    where = item["file"] + (f":{item['line']}" if item["line"] is not None else "")
+    return {
+        "id": item["id"],
+        "lens": "checks",
+        "severity": FINDING_SEVERITY[item["severity"]],
+        "slug": item["rule"],
+        "file": item["file"],
+        "line": item["line"],
+        "ac": None,
+        "summary": item["message"],
+        "evidence": f"specone audit rule {item['rule']} at {where}",
+        "verified": True,
+        "cwe": None,
+        "fix": item["message"],
+        "status": "open",
+        "waiver": None,
+        "check": item,
+    }
+
+
 def report(
     code: Sequence[dict[str, Any]],
     advisories: Sequence[dict[str, Any]],
     waivers: Sequence[dict[str, Any]],
     advisory_ids: Mapping[str, str] | None = None,
+    checks: Sequence[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     """Builds the SARIF 2.1.0 report (AC02).
 
@@ -2264,7 +2312,8 @@ def report(
         code: The checked code findings, in input order (`F1` first).
         advisories: The advisories with `apps`, in output order.
         waivers: The checked waivers.
-        advisory_ids: Advisory IDs and aliases mapped to the listed ID.
+        advisory_ids: Advisory IDs and aliases (and check IDs) mapped to the listed ID.
+        checks: The check findings (SECURITY-CHECKS-AC05), after the advisories.
 
     Returns:
         The SARIF log, built with the CLI-FINDINGS mapping.
@@ -2285,10 +2334,11 @@ def report(
         stored.append({"id": f"F{number}", **item, "status": status, "waiver": None})
     for item in advisories:
         stored += advisory_findings(item)
+    stored += [check_finding(item) for item in checks]
     for finding in stored:
-        # WAIVER-STORE-AC02: an advisory shows its stored waiver, else its input
-        # one, which stays in this report only (WAIVER-HUMAN-AC02).
-        kept = (finding.get("advisory") or {}).get("waiver")
+        # WAIVER-STORE-AC02: an advisory (or check finding) shows its stored waiver,
+        # else its input one, which stays in this report only (WAIVER-HUMAN-AC02).
+        kept = (finding.get("advisory") or finding.get("check") or {}).get("waiver")
         if kept or finding["id"] in waived:
             finding["status"] = "waived"
             finding["waiver"] = dict(kept) if kept else waived[finding["id"]]
@@ -2334,10 +2384,12 @@ def register(subparsers: Subparsers) -> None:
     waive = actions.add_parser(
         "waive",
         parents=[global_flags()],
-        help="store one advisory waiver for 30 days (human-only: the owner runs it)",
+        help="store one advisory or check waiver for 30 days (human-only: the owner runs it)",
     )
     waive.add_argument(
-        "advisory", metavar="ID", help="advisory ID, for example GHSA-xxxx-xxxx-xxxx"
+        "advisory",
+        metavar="ID",
+        help="advisory ID, for example GHSA-xxxx-xxxx-xxxx, or a check ID from `specone audit`",
     )
     waive.add_argument("--reason", required=True, help="why it is not fixed now")
     waive.add_argument("--by", help="who waives it (default: git config user.name)")
@@ -2497,11 +2549,13 @@ def _payload(
     tree_warnings: Sequence[dict[str, Any]] = (),
     stdlib: Sequence[dict[str, Any]] = (),
     app_warnings: Sequence[dict[str, Any]] = (),
+    checks: Checks | None = None,
 ) -> dict[str, Any]:
     """Builds the `specone.audit/1` data; `tree_warnings` follow the detection warnings.
 
     `stdlib` is the `go_stdlib` list (AUDIT-GO-STDLIB-AC01); `app_warnings`
-    (`app_missing`, AUDIT-INPUTS-AC07) come first.
+    (`app_missing`, AUDIT-INPUTS-AC07) come first; the `checks` findings and
+    their warnings come last (SECURITY-CHECKS-AC05).
     """
     return {
         "checked": checked,
@@ -2509,10 +2563,12 @@ def _payload(
         "packages": packages(advisories),
         "go_stdlib": list(stdlib),
         "not_checkable": not_checkable,
+        "checks": checks.findings if checks else [],
         "warnings": [
             *app_warnings,
             *([w.to_dict() for w in detection.warnings] if detection else []),
             *tree_warnings,
+            *(checks.warnings if checks else []),
         ],
         "errors": [e.to_dict() for e in errors],
         "report": report_info,
@@ -2610,6 +2666,12 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
         + (f" waived until {a['waiver']['until']}" if a.get("waiver") else "")
         for a in data["advisories"]
     ]
+    lines += [  # SECURITY-CHECKS-AC05: one line per check finding, after the advisories
+        f"{c['severity']} {c['rule']} {c['file']}"
+        + (f":{c['line']}" if c["line"] is not None else "")
+        + (f" waived until {c['waiver']['until']}" if c.get("waiver") else "")
+        for c in data.get("checks", [])
+    ]
     lines += [
         f"Go standard library {item['version']} for {item['app']} "
         + (
@@ -2646,7 +2708,8 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
     if info:
         lines.append(
             f"report: {info['path']} ({info['results']} result(s): {info['code_findings']} code "
-            f"finding(s), {info['advisories']} advisory finding(s), {info['waived']} waived)"
+            f"finding(s), {info['advisories']} advisory finding(s), {info.get('checks', 0)} check "
+            f"finding(s), {info['waived']} waived)"
         )
         lines.append(f"levels: {levels_line()}")  # SEVERITY-ONE-AC02
     if data["next"]:
@@ -2677,11 +2740,22 @@ def next_step(project: Project, advisories: Sequence[dict[str, Any]]) -> str | N
     Names the security skill and the fix command of the most severe advisory
     with a fixed version (`advisories` come sorted by severity), the way
     `specone next` names skills; with advisories but none with a fixed
-    version, names only the security skill; None with no advisory.
+    version, names only the security skill; None with no advisory. The fix
+    command uses the package row's `upgrade_to` when it has one, else the
+    advisory's own fixed version (E2E-FIXES-AC05).
     """
     if not advisories:
         return None
-    first = next((text for item in advisories if (text := fix_text(item))), None)
+    rows = {
+        (r["name"], r["ecosystem"], r["version"]): r["upgrade_to"] for r in packages(advisories)
+    }
+
+    def target(item: dict[str, Any]) -> dict[str, Any]:
+        key = (str(item["package"]), str(item["ecosystem"]), str(item["version"]))
+        upgrade = rows.get(key)
+        return {**item, "upgrade_to": upgrade} if upgrade else item
+
+    first = next((text for item in advisories if (text := fix_text(target(item)))), None)
     if first is None:
         return f"{skill_ref(project, 'security')} reviews them; no fixed version yet"
     return (
@@ -2866,10 +2940,21 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     for query, alias in alias_of.items():
         if query in marks:
             marks[query]["alias"] = alias
-    try:
-        found = lookup(list(queries))
-    except OsvError as err:
-        raise _osv_error(err) from err
+    from concurrent.futures import ThreadPoolExecutor  # lazy (speed, Q1)
+
+    # SECURITY-CHECKS: the checks read local files while OSV answers; on an OSV
+    # error they are not shown (Constraints).
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(run_checks, project.root)
+        try:
+            found = lookup(list(queries))
+        except OsvError as err:
+            raise _osv_error(err) from err
+        checks = pending.result()
+    # SECURITY-CHECKS-AC05: severity (critical first), file, line (none first), rule.
+    checks.findings.sort(
+        key=lambda c: (LEVELS.index(c["severity"]), c["file"], c["line"] or 0, c["rule"])
+    )
     advisories: list[dict[str, Any]] = []
     for query, items_found in found.items():
         for item in items_found:
@@ -2879,8 +2964,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     today = today_utc()
     stored = load_waivers(project.root, today)  # WAIVER-STORE-AC02, AC04
     mark_waived(advisories, stored.active(today))
+    mark_checks_waived(checks.findings, stored.active(today))
     if target is not None:
-        ids: dict[str, str] = {}
+        ids: dict[str, str] = {item["id"]: item["id"] for item in checks.findings}
         for item in advisories:
             ids[item["id"]] = item["id"]
             for alias in item["aliases"]:
@@ -2895,7 +2981,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             )
         # WAIVER-HUMAN-AC02: input waivers go into this report only; the file is never written.
         waivers = cast(list[dict[str, Any]], raw_waivers)
-        log = report(code, advisories, waivers, ids)
+        log = report(code, advisories, waivers, ids, checks.findings)
         path, rel = target
         try:
             write_json_atomic(path, log)
@@ -2906,7 +2992,8 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             "path": rel,
             "results": len(results),
             "code_findings": len(code),
-            "advisories": len(results) - len(code),
+            "advisories": len(results) - len(code) - len(checks.findings),
+            "checks": len(checks.findings),
             "waived": sum(1 for r in results if "suppressions" in r),
         }
     data = _payload(
@@ -2926,6 +3013,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         ],
         stdlib_items,
         missing,
+        checks,
     )
     data["next"] = next_step(project, [a for a in advisories if a["waiver"] is None])
     if args.issue:
@@ -2967,10 +3055,12 @@ def run_waive(args: argparse.Namespace, project: Project) -> Result:
             f"{used[0]} does not go with waive; waive must be the first word after audit"
         )
     ident = args.advisory
-    if not ADVISORY_ID_RE.fullmatch(ident):
+    if not ADVISORY_ID_RE.fullmatch(ident) and not CHECK_ID_RE.fullmatch(ident):
         raise UsageError(
-            f"{ident!r} is not an advisory ID (GHSA-, CVE-, PYSEC-, GO-, RUSTSEC-, MAL- or "
-            "OSV-); a review finding of a spec is waived with `specone findings waive`"
+            f"{ident!r} is neither an advisory ID (GHSA-, CVE-, PYSEC-, GO-, RUSTSEC-, MAL- or "
+            "OSV-) nor a check ID (`<rule>:<file>:<line>`, or `secret-file:<file>`, as "
+            "`specone audit --json` lists it); a review finding of a spec is waived with "
+            "`specone findings waive`"
         )
     reason = args.reason
     if not reason.strip():

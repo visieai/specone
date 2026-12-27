@@ -43,7 +43,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -87,7 +87,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `implementing`: write nothing, print the state and the step from
      `specone next --json`, and return.
    - Quick lane in `implementing` and `state.last_run` is a matched `green`
-     run (an earlier run stopped after green): run no agent and no test;
+     run: run no agent and no test;
      only make the move of step 9.
 2. **Branch.** Run `specone branch <ID> --json`. The CLI picks the spec's
    branch (`feat/<id-lower>`, or `fix/<id-lower>` for a fix; an existing
@@ -104,7 +104,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `git branch --show-current` again. Never `git push`, here or in any
      agent.
 3. **Enter the state.** When `app.test` is null and the spec's front
-   matter sets no `test` (check it only now, after the branch step), read **Test command** in [when-stuck.md](when-stuck.md) and follow it.
+   matter sets no `test` (check it only now, after the branch step), follow **Test command** in [when-stuck.md](when-stuck.md).
 
    If the spec is not yet `implementing`, run
    `specone state set <ID> implementing --by specone --note "start" --json`.
@@ -115,24 +115,24 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 4. **Route** by lane and host plan:
    - Full lane, no host plan (`design.md` Host plan is "None."): steps 5
      to 9, one fresh agent per task.
-   - Full lane with a host plan (Host plan names a path): read **Host plan** in
-     [full-lane.md](full-lane.md) and follow it.
+   - Full lane with a host plan (Host plan names a path): follow **Host plan** in
+     [full-lane.md](full-lane.md).
    - Quick lane: see **Quick lane**.
-5. **Tests** (full lane). Read **Tests** in [full-lane.md](full-lane.md) and follow it.
+5. **Tests** (full lane). Follow **Tests** in [full-lane.md](full-lane.md).
 6. **Red run.** Before the first code change, unless a valid red run is
    already recorded since the spec last entered `implementing` (see
    `specone state get <ID> --json`, `runs` and `history`), run
    `specone testrun <ID> --phase red --json`. It runs the spec's own tests
    (the CLI narrows the app's `test` to them when it can); the full suite
    runs once, in verify. Never add `--cmd` to it when the app has a `test`
-   command: a red run of another command does not count (CLI-WORKFLOW-AC05).
+   command: a red run of another command does not count.
    - Tests for code that does not exist yet, a run that does not count
      (`run.collection_error`, a `SyntaxError`, a `timed_out` run) or a new
      test that passes on red: read **Red run problems** in
      [when-stuck.md](when-stuck.md).
    - After a valid red run, check off the test tasks (`- [ ]` to `- [x]`)
      in `design.md`.
-7. **Code** (full lane). Read **Code tasks** in [full-lane.md](full-lane.md) and follow it.
+7. **Code** (full lane). Follow **Code tasks** in [full-lane.md](full-lane.md).
    - `{"status": "blocked" ...}` or `handoff` from any agent (also in the quick lane):
      read **Agent results** in [when-stuck.md](when-stuck.md).
    - Never run a green testrun per task: the one green run is step 8.
@@ -156,8 +156,7 @@ the scope, and a plan task's commit has the trailer line `Task: <n>`:
   `specone-fix`; `refactor(<ID>): <summary>` for a change with no new
   behavior).
 
-Every commit also stages `<spec folder>/state.json` (the recorded runs and
-reviews; D.3), so a `git reset` or `git stash` never loses them.
+Every commit also stages `<spec folder>/state.json`, so a `git reset` or `git stash` never loses them.
 
 ## Quick lane
 
@@ -166,8 +165,7 @@ AC: `specone trace <ID> --json` must show each AC tested before the red
 run (step 6 rules, 3 attempts); then the code, then green (step 8 rules)
 and the move to `verifying`. In a tool with subagents, a fresh
 `specone:test-writer` writes the tests and, after the red run, a fresh
-`specone:implementer` writes the code; give each no task number (the
-quick lane has none). Without subagents, this session does both. Branch and
+`specone:implementer` writes the code; give each no task number. Without subagents, this session does both. Branch and
 commits as in step 2 and
 **Commits** (`Task: quick`). After each commit, run
 `specone lane <ID> quick --check --json`: it counts the changed files of the
@@ -178,11 +176,11 @@ count files yourself. The build moves the spec to the full lane.
 
 ## Fix mode (sent back by review or verify)
 
-Read **Fix mode** in [when-stuck.md](when-stuck.md) and follow it.
+Follow **Fix mode** in [when-stuck.md](when-stuck.md).
 
 ## Without subagents or hooks
 
-Read **Without subagents or hooks** in [when-stuck.md](when-stuck.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md`; in other tools `references/test-writer.md` and `references/implementer.md`).
+Follow **Without subagents or hooks** in [when-stuck.md](when-stuck.md) (it uses `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md` and `${CLAUDE_PLUGIN_ROOT}/agents/implementer.md`; in other tools `references/test-writer.md` and `references/implementer.md`).
 
 ## Finish
 
@@ -190,6 +188,9 @@ When `specone-spec` runs this step, return to it only:
 `{"step": "implement", "status": "ok" | "blocked" | "stopped" | "outgrown" | "replan", "summary": "<= 300 words", "next": "review"}`
 (plus `reason` with `replan`).
 
-When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it. A human-only step is only shown, as in the spec
-skill's **Tell the human the next step**.
+Agents still running: see **While agents are still running** in
+[when-stuck.md](when-stuck.md).
+
+When run alone, show the next step from `specone next --json` per the
+spec skill's **Tell the human the next step**: any offer above the
+`Next:` line, the last line; never offer a human-only step.

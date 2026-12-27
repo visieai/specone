@@ -38,7 +38,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -84,7 +84,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `specone testrun <ID> --phase verify --cmd "<check>" --skip-proven --json`, plus
      the spec's front matter `test` with `--phase verify --skip-proven` when
      it is set (both calls in one message), then the `validate` call of step
-     2. Run no other test, lint or typecheck command; unset lint and
+     2. When the app field `spec_test_in_check` is true, `check` already
+     runs that `test`: run only the `check` testrun and `validate`. Run no
+     other test, lint or typecheck command; unset lint and
      typecheck are not reported as `skipped`. A `check` must include the
      tests. A result with `"skipped": "proven"` counts as a pass:
      `--skip-proven` found a clean passing run of it at HEAD with no later
@@ -110,8 +112,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      warnings, not a failed check.
    - Run every check, even after one fails, so one round shows every
      failure. Any failed check: go to "When a check fails".
-3. **Spec sync.** Only when every check passed (a failing build makes every
-   AC look unbuilt).
+3. **Spec sync.** Only when every check passed.
    - Run `specone findings scope <ID> --full --json`: it writes the whole
      final diff of the branch since main, without secret files, to
      `diff_file`. Never build it yourself with git. With `sync_reuse` true, start no sync agent, say
@@ -129,8 +130,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      Without subagents, do the comparison yourself as its sync mode says.
    - A clean sync (an empty `mismatches` list): run
      `specone findings synced <ID> --json`.
-     A mismatch is the owner's choice: read **Mismatches** in
-     [failures.md](failures.md) and follow it.
+     A mismatch is the owner's choice: follow **Mismatches** in
+     [failures.md](failures.md).
 4. **Pass.** Every check passed or was skipped (lint and typecheck only,
    never with `app.check`) and there is no mismatch: the spec stays in `verifying`, ready for the
    done step. Report one line per check: `pass` or `skipped` (with the
@@ -138,19 +139,18 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## When a check fails
 
-Read **When a check fails** in [failures.md](failures.md) and follow it. It ends
+Follow **When a check fails** in [failures.md](failures.md). It ends
 with this step run again from step 1.
 
 ## Blocked and handoff
 
-Read **Blocked and handoff** in [failures.md](failures.md) and follow it.
+Follow **Blocked and handoff** in [failures.md](failures.md).
 
 ## Without subagents or hooks
 
-Run the three checks one after the other, and do the spec sync yourself
-by the sync mode of `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`
-(in other tools, `references/reviewer-spec-compliance.md` in this skill's
-folder). Everything else is the same.
+Follow this section in [failures.md](failures.md)
+(`${CLAUDE_PLUGIN_ROOT}/agents/reviewer-spec-compliance.md`, or
+`references/reviewer-spec-compliance.md`).
 
 ## Finish
 
@@ -162,6 +162,9 @@ failed round or a "change the code" answer; `stopped` with `spec` after
 `/specone:spec` reopens it); `stopped` when no test command is configured or
 the user cancelled.
 
-When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it. A human-only step is only shown, as in the spec
-skill's **Tell the human the next step**.
+Agents still running: see **While agents are still running** in
+[failures.md](failures.md).
+
+When run alone, show the next step from `specone next --json` per the
+spec skill's **Tell the human the next step**: any offer above the
+`Next:` line, the last line; never offer a human-only step.

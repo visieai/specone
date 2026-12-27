@@ -24,7 +24,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, cast
 
 from specone import __version__, secrets
-from specone.branch import branch_start, spec_branches
+from specone.branch import branch_start, commit_files, scope_re, spec_branches
 from specone.command import (
     Result,
     SpeconeError,
@@ -953,17 +953,19 @@ def ac_section_text(text: str) -> str:
     return " ".join(" ".join(kept if found else text.splitlines()).split())
 
 
-def spec_ac_sha256(spec: Spec) -> str:
+def spec_ac_sha256(spec: Spec, fields: dict[str, Any] | None = None) -> str:
     """Hashes the Acceptance criteria section and the test fields (HARDENING-AC03).
 
     Every line of the section counts (wrapped lines and code blocks too); only
     white space is collapsed. The done step's own edits (status, History)
-    leave it unchanged.
+    leave it unchanged. `fields` replaces the spec's own `test_fields`
+    (REVIEW-SKIP-AC04 hashes the `tests` list of an older commit).
     """
-    from specone.approve import test_hash  # approve imports state peers
+    from specone.approve import _json_hash, test_hash  # approve imports state peers
 
     section = ac_section_text(spec.path.read_text(encoding="utf-8", errors="replace"))
-    return hashlib.sha256(f"{section}\0{test_hash(spec)}".encode()).hexdigest()
+    tests = test_hash(spec) if fields is None else _json_hash(fields)
+    return hashlib.sha256(f"{section}\0{tests}".encode()).hexdigest()
 
 
 def same_review_spec(last: dict[str, Any], spec: Spec) -> bool:
@@ -975,6 +977,38 @@ def same_review_spec(last: dict[str, Any], spec: Spec) -> bool:
     if isinstance(last.get("ac_sha256"), str):
         return bool(last["ac_sha256"] == spec_ac_sha256(spec))
     return bool(last.get("spec_sha256") == spec_sha256(spec))
+
+
+def same_reuse_spec(project: Project, spec: Spec, stored: object, commit: object) -> bool:
+    """Tells whether the ACs and test fields still match a stored AC hash, for reuse.
+
+    Besides an equal hash, a `tests` list that only grew since `commit`
+    counts as the same (REVIEW-SKIP-AC04): the hash is taken again with the
+    `tests` list `spec.md` had at `commit`, and it must equal `stored`. A
+    changed AC or `test` field, or a removed `tests` entry, still differs.
+
+    Args:
+        project: The project.
+        spec: The spec.
+        stored: The recorded `ac_sha256`.
+        commit: The commit that hash was recorded at.
+
+    Returns:
+        True when the spec still matches the stored hash.
+    """
+    from specone.approve import test_fields  # approve imports state peers
+
+    if not isinstance(stored, str):
+        return False
+    if stored == spec_ac_sha256(spec):
+        return True
+    old = _spec_at(project, spec, commit)
+    if old is None:
+        return False
+    before, now = test_fields(old), test_fields(spec)
+    if before["test"] != now["test"] or not set(before["tests"] or []) <= set(now["tests"] or []):
+        return False
+    return spec_ac_sha256(spec, {"test": now["test"], "tests": before["tests"]}) == stored
 
 
 def spec_sha256(spec: Spec) -> str:
@@ -1657,21 +1691,45 @@ def _other_ac_hashes(project: Project, spec: Spec) -> dict[str, str]:
     }
 
 
+def _amended_acs(project: Project, spec: Spec) -> set[str]:
+    """The other specs' ACs named on an `Amended by <this spec>` line (AGENT-LOOP-AC07)."""
+    from specone.spec import amend_lines, load_specs
+
+    own = str(spec.id).upper()
+    others = [o for o in load_specs(project)[0] if o.id and str(o.id).upper() != own]
+    ids = [str(o.id) for o in others] + [str(spec.id)]
+    return {
+        ac
+        for other in others
+        for line in amend_lines(other, ids)
+        if own in (s.upper() for s in line.source_specs)
+        for ac in line.acs
+    }
+
+
 def _keep_open(project: Project, spec: Spec, baseline_of: Baseline) -> KeepOpen:
     """Returns the close rule of one run (FINDINGS-CLOSE-AC01 to AC03, AC06).
 
     A `drift_ac` finding also closes when that AC's text changed since the
-    report that stored `drift_ac_sha256` (DRIFT-CHECK-AC03).
+    report that stored `drift_ac_sha256` (DRIFT-CHECK-AC03), or when the spec
+    owning that AC has an `Amended by <this spec>` line naming it
+    (AGENT-LOOP-AC07).
     """
     hashes: dict[str, str] | None = None
+    amended: set[str] | None = None
 
     def keep_open(finding: dict[str, Any]) -> str | None:
-        nonlocal hashes
+        nonlocal hashes, amended
         drift, stored = finding.get("drift_ac"), finding.get("drift_ac_sha256")
         if isinstance(drift, str) and isinstance(stored, str):
             if hashes is None:
                 hashes = _other_ac_hashes(project, spec)
             if hashes.get(drift) != stored:
+                return None
+        if isinstance(drift, str):
+            if amended is None:
+                amended = _amended_acs(project, spec)
+            if drift in amended:
                 return None
         has_file = isinstance(finding.get("file"), str) and bool(finding.get("file"))
         unchanged = "file unchanged" if has_file else "no feature file changed"
@@ -2344,7 +2402,7 @@ def task_range(project: Project, spec: Spec, task: str) -> tuple[str, str]:
         SpeconeError: When no commit of the task is found.
     """
     out = secrets.git(project.root, "log", "-n", "2000", "--format=%H%x00%P%x00%B%x1e", "HEAD")
-    subject_re = re.compile(rf"^[a-z]+\({re.escape(str(spec.id))}\)!?: ", re.IGNORECASE)
+    subject_re = scope_re(str(spec.id))
     trailer = f"Task: {task}"
     found: list[tuple[str, str]] = []
     for record in os.fsdecode(out or b"").split("\x1e"):
@@ -2418,16 +2476,49 @@ def _entry_matcher(project: Project, entry: str) -> Callable[[str], bool]:
     return lambda name: name == plain or name.startswith(f"{plain}/") or glob.fullmatch(name)
 
 
-def _entries_at(project: Project, spec: Spec, commit: str) -> list[list[str]] | None:
-    """The spec's `code` and `tests` lists in its `spec.md` at a commit, or None."""
+def _spec_at(project: Project, spec: Spec, commit: object) -> Spec | None:
+    """The spec's `spec.md` parsed as it was at a commit, or None.
+
+    `commit` comes from `review.sarif` or `state.json`, so only a full commit
+    ID reaches git: a value starting with `-` never becomes a git option
+    (REVIEW-SKIP-AC04, CWE-88).
+    """
     from specone.spec import parse_spec
 
+    if not isinstance(commit, str) or not secrets.COMMIT_RE.fullmatch(commit):
+        return None
     raw = secrets.git(project.root, "show", f"{commit}:./{spec.rel_path}")
     if raw is None:
         return None
-    text = raw.decode("utf-8", errors="replace")
-    parsed = parse_spec(text, spec.path, project.root)
+    return parse_spec(raw.decode("utf-8", errors="replace"), spec.path, project.root)
+
+
+def _entries_at(project: Project, spec: Spec, commit: str) -> list[list[str]] | None:
+    """The spec's `code` and `tests` lists in its `spec.md` at a commit, or None."""
+    parsed = _spec_at(project, spec, commit)
+    if parsed is None:
+        return None
     return [parsed.list_field("code"), parsed.list_field("tests")]
+
+
+def bad_entry(entry: str) -> bool:
+    """Tells whether a `code` or `tests` entry is empty, absolute or has `..` (REVIEW-SKIP-AC04).
+
+    Review reuse and the done-step `spec.md` rule (DONE-LEAN-AC03) share it.
+    """
+    posix = PurePosixPath(entry)
+    return not entry.strip() or posix.is_absolute() or ".." in posix.parts
+
+
+def _entries_kept(before: list[list[str]] | None, code: list[str], tests: list[str]) -> bool:
+    """Tells whether each list at HEAD keeps every entry it had at the review (REVIEW-SKIP-AC04).
+
+    Order does not count; a removed or rewritten entry, or an unreadable
+    `spec.md` at the review commit, does.
+    """
+    if before is None:
+        return False
+    return set(before[0]) <= set(code) and set(before[1]) <= set(tests)
 
 
 def review_untouched(
@@ -2448,9 +2539,12 @@ def review_untouched(
         paths: Every path changed since `commit` (`review_paths`).
 
     Returns:
-        True when no path counts: none changed (besides runtime files,
-        `review.sarif` and the spec's `spec.md`, `pr.md` and `changes/*.md`),
-        or, with good entries equal to those at `commit`, none is a secret
+        True when every entry is good and kept (a bad one, or one lost or
+        rewritten since `commit`, is always False, REVIEW-SKIP-AC04) and no
+        path counts: none changed (besides runtime
+        files, `review.sarif` and the spec's `spec.md`, `pr.md` and
+        `changes/*.md`), or, with entries that keep every entry they had at
+        `commit` (added entries alone count nothing), none is a secret
         file, `.specone/config.toml` or a kept file by REVIEW-SCOPE-AC02 from
         `commit` (REVIEW-SKIP-AC01). Uncommitted files count only when kept
         by another mark, or as any feature file for a spec with no entries
@@ -2468,15 +2562,20 @@ def review_untouched(
             len(rest) == 2 and rest[0] == "changes" and rest[1].endswith(".md")
         )
 
+    # A bad entry blocks reuse even when only `spec.md` changed (REVIEW-SKIP-AC04).
+    code, tests = spec.list_field("code"), spec.list_field("tests")
+    if any(bad_entry(entry) for entry in (*code, *tests)):
+        return False
     names = [p for p in paths if p != sarif and not not_proof_file(p, specs) and not done_file(p)]
+    # A lost or rewritten entry blocks reuse even when only `spec.md` changed
+    # (REVIEW-SKIP-AC04, REVIEW-REUSE-AC02); unchanged entries need no git call.
+    if (names or folder + "spec.md" in paths) and not _entries_kept(
+        _entries_at(project, spec, commit), code, tests
+    ):
+        return False
     if not names:
         return True
-    code, tests = spec.list_field("code"), spec.list_field("tests")
-    for entry in (*code, *tests):
-        posix = PurePosixPath(entry)
-        if not entry.strip() or posix.is_absolute() or ".." in posix.parts:
-            return False
-    if CONFIG_FILE in names or _entries_at(project, spec, commit) != [code, tests]:
+    if CONFIG_FILE in names:
         return False
     if any(secrets.is_secret(p) for p in paths):
         return False
@@ -2501,31 +2600,6 @@ MAX_AC_SCAN_BYTES = 8 * 1024 * 1024
 """A larger changed file is not read for AC IDs (REVIEW-SCOPE-AC02)."""
 
 _SCOPE_RE = re.compile(r"^[a-z]+\(([^)]*)\)!?: ", re.IGNORECASE)
-
-
-def _commit_files(root: Path, *args: str) -> list[tuple[bool, str, list[str]]] | None:
-    """Lists commits with their subjects and changed files (`git log`).
-
-    Args:
-        root: The project root.
-        *args: The range and options after `git log`.
-
-    Returns:
-        (is a merge, subject, root-relative files) per commit, or None when
-        git fails. With `--cc`, a merge lists only its own conflict fixes.
-    """
-    fmt = "--format=%x1e%P%x00%s"
-    out = secrets.git(root, "log", "--no-renames", "--name-only", "-z", "--relative", fmt, *args)
-    if out is None:
-        return None
-    found: list[tuple[bool, str, list[str]]] = []
-    for record in os.fsdecode(out).split("\x1e")[1:]:
-        parents, subject, *files = record.split("\0")
-        if files:  # git puts a newline between the format and the first path
-            files[0] = files[0].removeprefix("\n")
-        names = [p for p in files if p]
-        found.append((len(parents.split()) > 1, subject, names))
-    return found
 
 
 def _scope_names(subject: str) -> set[str]:
@@ -2709,7 +2783,7 @@ def _kept_files(
             return everything
     own = str(spec.id).upper()
     since = secrets.memo(
-        ("commits", str(root), base), lambda: _commit_files(root, "--cc", f"{base}..HEAD")
+        ("commits", str(root), base), lambda: commit_files(root, "--cc", f"{base}..HEAD")
     )
     if since is None:
         return everything
@@ -2728,7 +2802,7 @@ def _kept_files(
 
     if first and (hit := next((p for p in changed if direct(p)), None)) is not None:
         return [hit], len(changed) - 1  # one kept file answers `review_untouched`
-    recent = secrets.memo(("commits", str(root)), lambda: _commit_files(root, "-n", "2000", "HEAD"))
+    recent = secrets.memo(("commits", str(root)), lambda: commit_files(root, "-n", "2000", "HEAD"))
     prefix = secrets.git(root, "rev-parse", "--show-prefix")
     status = _status_paths(project, os.fsdecode(prefix or b"").strip())
     if recent is None or prefix is None or status is None:
@@ -2758,9 +2832,13 @@ def _sync_reuse(project: Project, spec: Spec, ac_sha: str) -> bool:
         change in the spec's own files since that commit.
     """
     last = load_state(project, cast(str, spec.id)).get("last_sync")
-    if not isinstance(last, dict) or last.get("ac_sha256") != ac_sha:
+    if not isinstance(last, dict):
         return False
     commit = last.get("commit")
+    if last.get("ac_sha256") != ac_sha and not same_reuse_spec(
+        project, spec, last.get("ac_sha256"), commit
+    ):
+        return False
     paths = review_paths(project, commit)  # None for a bad or missing commit
     return paths is not None and review_untouched(project, spec, cast(str, commit), None, paths)
 
@@ -2873,7 +2951,14 @@ def _scope(
         changed, left_out = _kept_files(project, spec, base, changed)
     shown = [p for p in changed if p not in secret]
     reuse = False
-    if reuse_ok and last is not None and not spec_changed:
+    if (
+        reuse_ok
+        and last is not None
+        and (  # REVIEW-SKIP-AC04: a `tests` list that only grew keeps the review
+            not spec_changed
+            or same_reuse_spec(project, spec, last.get("ac_sha256"), last.get("commit"))
+        )
+    ):
         # REVIEW-REUSE-AC01, AC02: every path since the review commit, renames
         # with both paths; a failed `git diff` (commit gone) never reuses.
         since = review_paths(project, last.get("commit"))

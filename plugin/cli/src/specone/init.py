@@ -660,13 +660,18 @@ def _agents_appended(root: Path, section: str) -> str | None:
         The whole new text: the old bytes unchanged, a newline when the file did
         not end with one, a blank line (none for an empty file), then the block
         in the file's own line ending (CRLF when its first line ends in CRLF).
-        None for a link or a file that cannot be read as UTF-8.
+        None for a link, a file the bounded reader refuses (over
+        `MAX_TEXT_BYTES`, not a regular file; CLI-HARDENING) or one that
+        cannot be read as UTF-8.
     """
     path = root / AGENTS_PATH
     if path.is_symlink() or not path.is_file():
         return None
     try:
-        text = path.read_bytes().decode("utf-8")
+        data = read_bounded(path, MAX_TEXT_BYTES)
+        if len(data) > MAX_TEXT_BYTES:
+            return None
+        text = data.decode("utf-8")
     except (OSError, UnicodeDecodeError):
         return None
     first = text.split("\n", 1)[0] + "\n" if "\n" in text else ""
@@ -1659,30 +1664,48 @@ def _append_agents(path: Path, content: str) -> bool:
     Only the new bytes are written, in append mode, so the team's bytes are never
     rewritten; a write or flush that fails half way is cut back to the old length
     by path, after the handle is closed (a buffered `truncate` flushes first, so
-    it fails too after a failed flush).
+    it fails too after a failed flush). The old bytes are read with the bounded
+    reader, and the file is opened without following a final link and checked
+    to be the same regular file, so a file swapped for a link after the plan is
+    left alone (CLI-HARDENING review F4).
 
     Args:
         path: The AGENTS.md path.
         content: The whole planned text (the old text plus the block).
 
     Returns:
-        False when the file changed since the plan or cannot be written (it is
-        then left as it was).
+        False when the file changed since the plan, is now a link or not a
+        regular file, or cannot be written (it is then left as it was).
     """
     try:
-        old = path.read_bytes()
+        old = read_bounded(path, MAX_TEXT_BYTES)
     except OSError:
         return False
     new = content.encode("utf-8")
-    if not new.startswith(old):
+    if len(old) > MAX_TEXT_BYTES or not new.startswith(old):
         return False
+
+    def no_follow(name: str, flags: int) -> int:
+        extra = getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        fd = os.open(name, flags | extra)
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size != len(old):
+            os.close(fd)
+            raise OSError(f"{name} changed since the plan")
+        return fd
+
+    if path.is_symlink():
+        return False
+    started = False
     try:
-        with open(path, "ab") as handle:
+        with open(path, "ab", opener=no_follow) as handle:
+            started = True
             handle.write(new[len(old) :])
             handle.flush()
     except OSError:
-        with contextlib.suppress(OSError):
-            os.truncate(path, len(old))
+        if started:  # never cut a file this call did not write to
+            with contextlib.suppress(OSError):
+                os.truncate(path, len(old))
         return False
     return True
 
@@ -1708,35 +1731,35 @@ def _app_lines(apps: Sequence[AppStack], plan: InitPlan) -> list[str]:
     return lines
 
 
-def _commit_command(plan: InitPlan, root: Path) -> str:
+def _commit_command(plan: InitPlan, root: Path) -> str | None:
     """The `git add ...` command for the files init wrote (FLOW-TRIM-AC02).
 
-    It names only paths that exist.
+    It names only paths that exist. None outside a git work tree, or when
+    `git status --porcelain` lists none of the named paths (E2E-FIXES-AC02).
     """
     # Only the specone skills: the tool folders may hold the user's own skills.
     folders = sorted(
         {f"{i.path.rsplit('/', 1)[0]}/specone-*" for i in plan.tools if i.method != "conflict"}
     )
     add = [".specone"]
+    excludes: list[str] = []
     if plan.launcher.mode == "absolute":
         # launcher_absolute says to keep the launcher out of git (it works only here).
-        add.append(f"':(exclude){LAUNCHER_PATH}'")
-        add.append(f"':(exclude){WINDOWS_LAUNCHER_PATH}'")
+        excludes = [f":(exclude){LAUNCHER_PATH}", f":(exclude){WINDOWS_LAUNCHER_PATH}"]
     add += [AGENTS_PATH]
-    # INIT-NUDGE-AC01: name the rule file when init created or updated it.
-    add += [
-        f.path
-        for f in plan.files
-        if f.path in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH) and f.action != "skip"
-    ]
+    written = {f.path for f in plan.files if f.action != "skip"}
+    # INIT-NUDGE-AC01, E2E-FIXES-AC02: name the rule and settings files init wrote.
+    add += [p for p in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH, CLAUDE_SETTINGS_PATH) if p in written]
     add += folders
     # SCHEDULED-AUDIT-AC01, FLOW-SHIP-AC03: only a workflow init wrote; a kept one is skipped.
-    written = {f.path for f in plan.files if f.action != "skip"}
     add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
     add += [GITATTRIBUTES_PATH] if GITATTRIBUTES_PATH in written else []  # STATE-MERGE-AC04
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
-    return f"git add {' '.join(add)}"
+    if not git(root, "status", "--porcelain", "--", *add, *excludes):
+        return None
+    shown = [add[0], *(f"'{e}'" for e in excludes), *add[1:]]
+    return f"git add {' '.join(shown)}"
 
 
 def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[str]:
@@ -1775,8 +1798,10 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
         f"{cli} stack detect --write --confirmed",
         "fill the TODO notes in .specone/knowledge/ "
         f"({hint.format(skill='specone-init', plugin='init')})",
-        f"commit: {_commit_command(plan, root)}",
     ]
+    commit = _commit_command(plan, root)
+    if commit is not None:
+        steps.append(f"commit: {commit}")
     if any(w.get("code") == "speckit_found" for w in plan.warnings):
         steps.insert(
             0,
@@ -1806,6 +1831,22 @@ def _prompt_guidance(names: Sequence[str]) -> list[dict[str, str]]:
     ]
 
 
+def _kept_lines(plan: InitPlan) -> list[str]:
+    """Counts the kept files and skill paths in one line (E2E-FIXES-AC03).
+
+    Args:
+        plan: The init plan, with its placed (or planned) tool items.
+
+    Returns:
+        `kept <n> files and <m> skills unchanged`, a part with 0 left out;
+        empty when nothing was kept.
+    """
+    files = sum(1 for f in plan.files if f.action == "skip")
+    skills = len({i.path for i in plan.tools if i.method == "unchanged"})
+    parts = [f"{n} {word}" for n, word in ((files, "files"), (skills, "skills")) if n]
+    return [f"kept {' and '.join(parts)} unchanged"] if parts else []
+
+
 def _report(
     plan: InitPlan,
     dry_run: bool,
@@ -1832,11 +1873,16 @@ def _report(
     if dry_run:
         words = {"create": "would create", "skip": "skipped", "update": "would update"}
         lines.append("dry run: nothing is written")
-    lines += [f"{words[f.action]} {f.path}" for f in plan.files]
-    if driver_action is not None:
+    lines += [f"{words[f.action]} {f.path}" for f in plan.files if f.action != "skip"]
+    lines += _kept_lines(plan)
+    if driver_action in ("set", "kept"):  # E2E-FIXES-AC03: not when unchanged or skipped
         word = "would set" if dry_run and driver_action == "set" else driver_action
         lines.append(f"{word} git config merge.{MERGE_DRIVER}.driver")
     lines += tools.report_lines(plan.tools, dry_run, replace_command, replace_skills)
+    # E2E-FIXES-AC03: guidance only on the run that links or copies that tool's skills.
+    placed = {i.tool for i in plan.tools if i.method in ("link", "copy")}
+    prompts = [p for p in prompts if p["tool"] in placed]
+    completions = [c for c in completions if c["tool"] in placed]
     for prompt in prompts:
         lines.append(f"{prompt['tool']}: {prompt['guidance']} {prompt['docs_url']}")
     if completions:
@@ -2142,12 +2188,9 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         },
         "tools": [item.to_dict() for item in plan.tools],
         "knowledge_templates": knowledge_templates(root, detection.apps, plan),
-        # FLOW-TRIM-AC02: the printed `git add` command; null on a dry run or outside git.
-        "commit": (
-            None
-            if dry_run or git(root, "rev-parse", "--is-inside-work-tree") is None
-            else _commit_command(plan, root)
-        ),
+        # FLOW-TRIM-AC02, E2E-FIXES-AC02: the printed `git add` command; null on a dry run,
+        # outside git or with nothing to commit.
+        "commit": None if dry_run else _commit_command(plan, root),
     }
     report = _report(
         plan,

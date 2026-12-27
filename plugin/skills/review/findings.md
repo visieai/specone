@@ -28,12 +28,15 @@ A finding with `drift_ac` (another spec's AC that the change makes untrue,
 DRIFT-CHECK) is never fixed without asking. Ask "<id>: <drift_ac> no
 longer matches. Amend <drift_ac>, or revert the change? Recommended: <one,
 with a reason>".
-- "amend": edit that AC's text in the other spec's `spec.md` to match the
-  code, then run `specone amend <other ID> --note - --json` (stdin: the
-  reason); it sends that spec to its owner for approval again.
+- "amend": add one line to the History of the other spec A:
+  `- <today>: Amended by <ID>: <drift_ac>: <what changed>. AC text unchanged.`
+  Leave A's AC text, state and approval as they are; do not run any
+  `specone` command on A. `specone context A` then lists this spec under
+  that AC.
 - "revert": the finding goes to fix mode as any fix (step 5).
 A later spec-compliance run that does not report it closes it when its
-file or that AC's text changed; otherwise it stays open.
+file or that AC's text changed, or A has that `Amended by` line; otherwise
+it stays open.
 
 Ask the owner only about a finding that needs their choice: its fix
 would change an approved AC, or it needs a product decision. Ask "<id>:
@@ -131,3 +134,10 @@ Never force past `review_round_limit`.
 
 Run both lenses yourself, inline, spec-compliance first, then security, as
 in step 2, as a stranger to the code. Do the second pass the same way.
+
+## While agents are still running
+
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.

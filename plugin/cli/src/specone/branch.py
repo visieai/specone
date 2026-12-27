@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import argparse
 import os
-from pathlib import PurePosixPath
+import re
+from pathlib import Path, PurePosixPath
 from typing import Any
 
+from specone import secrets
 from specone.claims import Claims
 from specone.command import Result, SpeconeError, Subparsers, add_command
 from specone.project import Project
@@ -47,6 +49,43 @@ def spec_branches(spec_id: str) -> list[str]:
         `feat/<id-lower>`, `fix/<id-lower>` and `specone/<id-lower>`.
     """
     return [f"{prefix}/{spec_id.lower()}" for prefix in PREFIXES]
+
+
+def scope_re(spec_id: str) -> re.Pattern[str]:
+    """A Conventional Commits subject with the spec ID as its scope (docs/spec-format.md).
+
+    `<type>(<ID>): ` or `<type>(<ID>)!: `, case ignored; task commits
+    (CLI-FINDINGS-AC05) and `map --fill`'s own commits (CLI-MAP-AC06) use it.
+    """
+    return re.compile(rf"^[a-z]+\({re.escape(spec_id)}\)!?: ", re.IGNORECASE)
+
+
+def commit_files(root: Path, *args: str) -> list[tuple[bool, str, list[str]]] | None:
+    """Lists commits with their subjects and changed files (`git log`).
+
+    Shared by `findings scope` (CLI-FINDINGS-AC05) and `map --fill`'s own
+    commits (CLI-MAP-AC06).
+
+    Args:
+        root: The project root.
+        *args: The range and options after `git log`.
+
+    Returns:
+        (is a merge, subject, root-relative files) per commit, or None when
+        git fails. With `--cc`, a merge lists only its own conflict fixes.
+    """
+    fmt = "--format=%x1e%P%x00%s"
+    out = secrets.git(root, "log", "--no-renames", "--name-only", "-z", "--relative", fmt, *args)
+    if out is None:
+        return None
+    found: list[tuple[bool, str, list[str]]] = []
+    for record in os.fsdecode(out).split("\x1e")[1:]:
+        parents, subject, *files = record.split("\0")
+        if files:  # git puts a newline between the format and the first path
+            files[0] = files[0].removeprefix("\n")
+        names = [p for p in files if p]
+        found.append((len(parents.split()) > 1, subject, names))
+    return found
 
 
 def _first_red_commit(runs: Any) -> str | None:

@@ -41,7 +41,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -132,7 +132,7 @@ work it out yourself. With `step` null, act by state:
 | `planned` | implement |
 | `implementing` | implement, at the first task with `done: false` in `design.tasks` (quick lane: when `state.last_run` is a matched `green` run, implement only makes its move) |
 | `reviewing` | review |
-| `verifying` | verify (quick lane: the review first; it reuses the last review when nothing changed since) |
+| `verifying` | verify (quick lane: the review first, reused when nothing changed since) |
 | `blocked` | ask `state.question` (see Blocked and outgrown) |
 | `draft`, `spec_review` | not approved yet: see **Reopen** |
 | `done`, `cancelled` | change nothing; report the state |
@@ -213,14 +213,14 @@ same command.
 
 ### Blocked and outgrown
 
-- State `blocked`, or a step returns `blocked`: read **Blocked** in
-  [build-exceptions.md](build-exceptions.md) and follow it.
+- State `blocked`, or a step returns `blocked`: follow **Blocked** in
+  [build-exceptions.md](build-exceptions.md).
 - Implement returns `outgrown`: read **Quick lane outgrown** in the same file.
 
 ### Handoff and summaries only
 
-- A step returns `handoff`: read **Handoff** in
-  [build-exceptions.md](build-exceptions.md) and follow it.
+- A step returns `handoff`: follow **Handoff** in
+  [build-exceptions.md](build-exceptions.md).
 - Never paste a subagent's transcript or a step's tool output into this
   session; keep only the four-field results.
 - A new session resumes from `specone context` and
@@ -247,25 +247,33 @@ using exactly what the user types: show its `command` (the skill
 `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
-and nothing else on the line. Put prerequisites above that line.
+full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+and nothing else on the line. Put prerequisites, the offer to run the step
+and any question above that line.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.
+
 ## Without subagents or hooks
 
-Read **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) and follow it (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, in other tools `references/spec-reviewer.md`).
+Follow **Without subagents or hooks** in [build-exceptions.md](build-exceptions.md) (it uses `${CLAUDE_PLUGIN_ROOT}/agents/spec-reviewer.md`, in other tools `references/spec-reviewer.md`).
 
 ## Finish
 
-Run `specone next --json`. End with exactly one next step: its reason and its
-command. Offer to run it. Never make up a different step.
+Run `specone next --json`. Give exactly one next step: its reason, the offer
+to run it above the `Next:` line, and its command as the last line. Never make
+up a different step.
 
 For an existing spec run `specone next <ID> --json` instead. Use global next
 for an unknown ID or no `command` (`done`). For a `cancelled` spec,
-`specone next <ID>` gives `specone-spec <idea>`: start a new spec. A human-only step (developer review too) is
-shown as in **Tell the human the next step**; never offer to run it. Show
+`specone next <ID>` gives `specone-spec <idea>`: start a new spec. A
+human-only step (developer review too): never offer to run it. Show
 `update.text`, when set, right above `Next:`.
+Show `skills_outdated.text`, when set, below it, right above `Next:`.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
 PR? Recommended: yes". Run `specone pr <ID> --json` only on the user's yes and

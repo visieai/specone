@@ -55,9 +55,9 @@ recorded as `--spec-finding`).
      `Next:` line with the approve step; ask no separate "Approve?"
      question. That step is the
      `owner_command` from `specone next <ID> --json`, or its `cli_command`
-     when that is null. If this skill is named `specone-spec`, show instead its
-     `cli_command`, `specone approve <ID>`, to run in a terminal; when it
-     gives no approve command, build
+     when that is null. In other tools, show its `cli_command`,
+     `specone approve <ID>`, to run in a terminal; when neither gives an
+     approve command, build
      it with the launcher `.specone/bin/specone` (the approver name comes
      from `git config user.name`; add `--by "<name>"` only to approve under
      another name). The approval is the owner's act: never run `specone approve`

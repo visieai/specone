@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import sys
 from collections.abc import Iterable, Mapping
 from pathlib import Path, PurePosixPath
 from typing import Any, TypeGuard, cast
@@ -22,7 +23,7 @@ from specone.findings import open_blockers
 from specone.frontmatter import FrontMatterError, parse_frontmatter
 from specone.knowledge import is_patterns_file, matching_patterns
 from specone.owner import SLASH
-from specone.project import Project, app_for, skill_ref
+from specone.project import Project, app_for, skill_ref, spec_test_in_check
 from specone.secrets import (
     COMMIT_RE,
     git,
@@ -369,8 +370,12 @@ def knowledge_files(
             warnings += module_warnings
     budget = table.get("file_token_budget") if isinstance(table, dict) else None
     budget = budget if isinstance(budget, int) and not isinstance(budget, bool) else 1500
+    # KNOWLEDGE-FRESH-AC04: pattern files are bounded by `patterns_token_budget` only.
+    folders = [*knowledge_folders(app), PurePosixPath(_common_path(project)).as_posix()]
     for row in rows:
-        if row is not None and row["tokens"] > budget:
+        if row is None or is_patterns_file(str(row["path"]), folders):
+            continue
+        if row["tokens"] > budget:
             message = (
                 f"{row['path']} is {row['tokens']} tokens, over [knowledge] "
                 f"file_token_budget = {budget}; shorten it"
@@ -405,7 +410,8 @@ def _app_entry(project: Project, spec: Spec) -> dict[str, Any] | None:
         spec: The spec.
 
     Returns:
-        `{"name", "path", "test", "lint", "typecheck", "check"}`, or None.
+        `{"name", "path", "test", "lint", "typecheck", "check",
+        "spec_test_in_check"}`, or None.
     """
     app = app_for(project, spec)
     if app is None:
@@ -422,6 +428,7 @@ def _app_entry(project: Project, spec: Spec) -> dict[str, Any] | None:
         "lint": text("lint"),
         "typecheck": text("typecheck"),
         "check": app_check(project, spec),
+        "spec_test_in_check": spec_test_in_check(project, spec),
     }
 
 
@@ -795,7 +802,7 @@ def _step(
         cli: The plain CLI command for the same step, for any AI tool or a
             terminal; defaults to `command` when that is already a CLI command.
         step: The build step `/specone:spec <ID>` starts with (CLI-CONTEXT-AC06), or None.
-        owner: The owner's slash command for an owner step (OWNER-COMMANDS-AC03), or None.
+        owner: The owner's command for an owner step (OWNER-COMMANDS-AC03), or None.
 
     Returns:
         The payload fields.
@@ -813,16 +820,16 @@ def _step(
     }
 
 
-def owner_ref(project: Project, command: str) -> str | None:
-    """The owner's slash command, or None with copied Claude Code skills (OWNER-COMMANDS-AC03).
+def owner_ref(project: Project, command: str, cli: str) -> str:
+    """The owner's command for an owner step (OWNER-COMMANDS-AC03, NEXT-SUGGEST-AC04).
 
-    The owner skills come only with the Claude Code plugin. Only Claude Code
-    skills read `owner_command`, so it is None only when copied Claude Code
-    skills (`.claude/skills/specone-spec`) exist; copies for other tools
-    (`.agents/skills`) leave the plugin's slash command in place.
+    The owner skills come only with the Claude Code plugin. With copied Claude
+    Code skills (`.claude/skills/specone-spec`) it is `! ` followed by the
+    step's CLI command, which runs from the Claude Code prompt; copies for
+    other tools (`.agents/skills`) leave the plugin's slash command in place.
     """
     copied = (project.root / ".claude" / "skills" / "specone-spec").is_dir()
-    return None if copied else command
+    return f"! {cli}" if copied else command
 
 
 def start_step(project: Project, spec: Spec, state: StateData) -> str | None:
@@ -857,10 +864,17 @@ def start_step(project: Project, spec: Spec, state: StateData) -> str | None:
     return "verify"
 
 
-def prove_step(spec: Spec, tool: str) -> dict[str, Any]:
+def _has_host(project: Project) -> bool:
+    """Tells whether the project has a Spec Kit or Superpowers folder (CLI-CONTEXT-AC07)."""
+    return (project.root / SPECIFY_DIR).is_dir() or (project.root / PLANS_DIR).is_dir()
+
+
+def prove_step(project: Project, spec: Spec, tool: str) -> dict[str, Any]:
     """The next step of a generated spec: its host tool owns it (CLI-CONTEXT-AC07).
 
     Args:
+        project: The project; without a host folder the command is the status
+            skill (E2E-FIXES-AC06).
         spec: The generated spec.
         tool: `spec-kit` or `superpowers`.
 
@@ -879,6 +893,8 @@ def prove_step(spec: Spec, tool: str) -> dict[str, Any]:
     else:
         name = "Spec Kit"
         command = "/speckit.specone.verify"
+    if not _has_host(project):
+        command = skill_ref(project, "status")
     return _step(
         spec_id,
         "prove",
@@ -902,7 +918,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     spec_id = cast(str, spec.id)
     tool = generated_tool(spec.frontmatter.values if spec.frontmatter else None)
     if tool is not None:
-        return prove_step(spec, tool)
+        return prove_step(project, spec, tool)
     step = start_step(project, spec, state)
     current = state["state"]
     spec_command = f"{skill_ref(project, 'spec')} {spec_id}"
@@ -925,15 +941,16 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
     if current in ACTIVE or current == "done":  # AC02: done specs report blockers too
         blockers = open_blockers(spec)
         if blockers:
+            # WAIVE-ONE-AC01, OWNER-COMMANDS-AC03: the waive names its reason type.
+            waive = f"specone findings waive {spec_id} {blockers[0]} --type <type> --reason <text>"
             return _step(
                 spec_id,
                 "fix blockers",
                 f"open review blockers: {', '.join(blockers)}",
                 build,
-                # WAIVE-ONE-AC01, OWNER-COMMANDS-AC03: the waive names its reason type.
-                f"specone findings waive {spec_id} {blockers[0]} --type <type> --reason <text>",
+                waive,
                 owner=owner_ref(
-                    project, f"{SLASH['waive']} {spec_id} {blockers[0]} <type> <reason>"
+                    project, f"{SLASH['waive']} {spec_id} {blockers[0]} <type> <reason>", waive
                 ),
             )
     if current not in ("spec_review", "draft", "cancelled") and is_stale(spec, state):
@@ -961,7 +978,7 @@ def next_for_spec(project: Project, spec: Spec, state: StateData) -> dict[str, A
         approve = "specone approve" if bare else approve
         # OWNER-COMMANDS-AC03: the owner's slash command; the reason names no CLI command.
         slash = SLASH["approve"]
-        owner = owner_ref(project, slash if bare else f"{slash} {spec_id}")
+        owner = owner_ref(project, slash if bare else f"{slash} {spec_id}", approve)
         if (spec.path.parent / "review-request.md").exists():
             return _step(
                 spec_id,
@@ -1136,32 +1153,31 @@ def _project_step(project: Project, specs: list[Spec]) -> dict[str, Any]:
         for step in steps:
             if step["action"] in group:
                 return step
-    host = (project.root / SPECIFY_DIR).is_dir() or (project.root / PLANS_DIR).is_dir()
-    if host:
-        tools = [
-            tool
-            for s in specs
-            if (tool := generated_tool(s.frontmatter.values if s.frontmatter else None))
-        ]
-        if not specs or _adoption_stale(project):
-            return _step(
-                None,
-                "adopt",
-                "Spec Kit or Superpowers files found that are not adopted yet; adopt them "
-                "so tests can prove their acceptance scenarios and plan tasks",
-                "specone adopt",
-            )
-        if tools:
-            spec_kit = tools[0] == "spec-kit"
-            command = "/speckit.specone.verify" if spec_kit else skill_ref(project, "status")
-            return _step(
-                None,
-                "prove",
-                "the adopted specs are current; their host tools own the flow, so prove "
-                "their ACs with tests",
-                command,
-                "specone validate --require-tests",
-            )
+    host = _has_host(project)
+    tools = [
+        tool
+        for s in specs
+        if (tool := generated_tool(s.frontmatter.values if s.frontmatter else None))
+    ]
+    if host and (not specs or _adoption_stale(project)):
+        return _step(
+            None,
+            "adopt",
+            "Spec Kit or Superpowers files found that are not adopted yet; adopt them "
+            "so tests can prove their acceptance scenarios and plan tasks",
+            "specone adopt",
+        )
+    if tools:  # E2E-FIXES-AC06: adopted specs without a host folder get prove too
+        spec_kit = host and tools[0] == "spec-kit"
+        command = "/speckit.specone.verify" if spec_kit else skill_ref(project, "status")
+        return _step(
+            None,
+            "prove",
+            "the adopted specs are current; their host tools own the flow, so prove "
+            "their ACs with tests",
+            command,
+            "specone validate --require-tests",
+        )
     unconfirmed = _unconfirmed_stacks(project)
     if unconfirmed:  # NEXT-ONE-STEP-AC01: one step, before any feature
         # STACK-DRIFT review F21, F22: a safe app name in the command, no raw control characters.
@@ -1812,17 +1828,34 @@ def _run_next(args: argparse.Namespace, project: Project) -> Result:
         data = next_for_project(project)
     if project.has_config and (project.root / LAUNCHER).is_file():
         data = with_launcher(data, cli_launcher(project))
+    if project.has_config and _merge_driver_missing(project.root):
+        # E2E-FIXES-AC04: the clone lacks the state.json merge driver that .gitattributes names.
+        message = (
+            "the state.json merge driver is not set in this clone; "
+            f"run `{cli_launcher(project)} init`"
+        )
+        data["warnings"] = [
+            *data.get("warnings", []),
+            {"code": "merge_driver_missing", "message": message},
+        ]
     from specone import update
 
-    # UPDATE-NOTICE-AC03: one notice line directly above the next step; nothing else changes.
+    # UPDATE-NOTICE-AC03: one notice line directly above the next step, or above the
+    # skills_outdated line when that is set (SKILLS-STALE-AC01); nothing else changes.
     want = getattr(args, "update", True)
     data["update"] = update.check(project.config, project.root) if want else None
+    data["skills_outdated"] = skills_outdated(project)
     text = next_text(data)
     if data.get("warnings"):  # INPUT-ROBUST-AC02: broken specs above the step
         text = "\n".join([*warning_lines(data["warnings"]), text])
-    if data["update"] is not None:
-        lines = text.split("\n")
-        text = "\n".join([*lines[:-1], data["update"]["text"], lines[-1]])
+    for key in ("update", "skills_outdated"):  # SKILLS-STALE-AC01: below the notice
+        if data[key] is not None:
+            lines = text.split("\n")
+            text = "\n".join([*lines[:-1], data[key]["text"], lines[-1]])
+    command, cli = data["command"], data["cli_command"]
+    skill = isinstance(command, str) and command.startswith(("/", "the skill "))
+    if skill and cli and command != cli and not human_step(data) and sys.stdout.isatty():
+        text += f"\n  in a terminal: {cli}"  # E2E-FIXES-AC04: a person can run it here
     if sid := data.get("spec_id"):
         from specone.claims import Claims
 
@@ -1830,6 +1863,101 @@ def _run_next(args: argparse.Namespace, project: Project) -> Result:
         if message := claims.describe(sid, data, claims.read(sid)):
             text += "\n" + message
     return Result(NEXT_SCHEMA, data, 0, text)
+
+
+# git section names ignore case, subsection names do not (review F6).
+_DRIVER_SECTION_RE = re.compile(r'^\s*\[\s*(?i:merge)\s+"specone-state"\s*\]')
+_SECTION_RE = re.compile(r"^\s*\[")
+_DRIVER_KEY_RE = re.compile(r"^\s*driver\s*=", re.IGNORECASE)
+
+
+def _merge_driver_missing(root: Path) -> bool:
+    """Tells whether `.gitattributes` names the specone-state driver but git does not set it.
+
+    Reads the local git config file itself (E2E-FIXES-AC04): importing init
+    or running git would slow every `specone next`.
+    """
+    try:
+        attrs = (root / ".gitattributes").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    rules = [line for line in attrs.splitlines() if not line.lstrip().startswith("#")]
+    if not any("merge=specone-state" in line.split() for line in rules):  # review F7
+        return False
+    config = _git_config_file(root)
+    if config is None:
+        return False  # not a git work tree
+    try:
+        lines = config.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return True
+    inside = False
+    for line in lines:
+        if _SECTION_RE.match(line):
+            inside = bool(_DRIVER_SECTION_RE.match(line))
+        elif inside and _DRIVER_KEY_RE.match(line):
+            return False
+    return True
+
+
+def _git_config_file(root: Path) -> Path | None:
+    """The local git config of the work tree that holds `root`, or None outside git."""
+    for folder in (root, *root.parents):
+        dot = folder / ".git"
+        if dot.is_dir():
+            return dot / "config"
+        if dot.is_file():  # a linked worktree or submodule: `gitdir: <path>`
+            try:
+                first = dot.read_text(encoding="utf-8").strip()
+            except (OSError, UnicodeDecodeError):
+                return None
+            if not first.startswith("gitdir:"):
+                return None
+            gitdir = folder / first.removeprefix("gitdir:").strip()
+            try:
+                common = (gitdir / "commondir").read_text(encoding="utf-8").strip()
+            except (OSError, UnicodeDecodeError):
+                return gitdir / "config"
+            return gitdir / common / "config"
+    return None
+
+
+def skills_outdated(project: Project) -> dict[str, Any] | None:
+    """Names the recorded tools' old skill copies and the fix (SKILLS-STALE-AC01, AC02).
+
+    Args:
+        project: The project.
+
+    Returns:
+        `{"count", "folders", "text"}`, or None when no copy is old, the
+        project has no usable `tools` line, or anything cannot be read.
+    """
+    from specone import __version__, tools
+
+    value = project.config.get("tools") if project.has_config else None
+    if not isinstance(value, list):
+        return None
+    names = tools.order_tools([v for v in value if isinstance(v, str)])
+    try:
+        if "claude" in names and (project.root / ".claude" / "settings.json").is_file():
+            from specone.init import claude_plugin_enabled
+
+            if claude_plugin_enabled(project.root):  # FIX-BATCH-AC02: the plugin has them
+                names = [n for n in names if n != "claude"]
+        count, folders = tools.outdated_copies(project.root, names, tools.portable_skills_dir())
+    except (OSError, SpeconeError, ValueError):
+        return None  # AC02: a read error shows nothing
+    if not count:
+        return None
+    fix = f"`{cli_launcher(project)} init`"
+    where = ", ".join(folders)
+    if count == 1:
+        text = f"1 specone skill copy in {where} is older than this specone ({__version__}):"
+        text += f" update it with {fix}"
+    else:
+        text = f"{count} specone skill copies in {where} are older than this specone"
+        text += f" ({__version__}): update them with {fix}"
+    return {"count": count, "folders": folders, "text": text}
 
 
 _BARE_SPECONE_RE = re.compile(r"(?<![\w./-])specone(?= [a-z])")
@@ -1845,10 +1973,11 @@ def with_launcher(data: Mapping[str, Any], launcher: str) -> dict[str, Any]:
         launcher: The launcher path relative to the project root.
 
     Returns:
-        A copy with `reason`, `command` and `cli_command` rewritten.
+        A copy with `reason`, `command`, `cli_command` and `owner_command`
+        rewritten (NEXT-SUGGEST-AC04: `! specone ...` names the launcher too).
     """
     out = dict(data)
-    for key in ("reason", "command", "cli_command"):
+    for key in ("reason", "command", "cli_command", "owner_command"):
         value = out.get(key)
         if isinstance(value, str):
             out[key] = _BARE_SPECONE_RE.sub(launcher, value)

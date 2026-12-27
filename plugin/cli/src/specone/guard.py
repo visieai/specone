@@ -35,7 +35,7 @@ import re
 import shlex
 import sys
 import tomllib
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Container, Iterable
 from typing import IO, Any
 
 from specone import secrets
@@ -43,6 +43,8 @@ from specone.command import Result, Subparsers, add_command
 from specone.owner import ADVISORY_USAGE, SLASH, USAGES
 from specone.secrets import DENYLIST, SecretRules
 
+# SECURITY-HARDEN-AC01: tools whose `command` runs the Bash checks.
+COMMAND_TOOLS = ("Bash", "Monitor", "PowerShell")
 # Tool name -> the tool_input keys that hold a path, a glob or a file pattern.
 PATH_KEYS: dict[str, tuple[str, ...]] = {
     "Read": ("file_path",),
@@ -75,6 +77,12 @@ DRIVE = re.compile(r"[A-Za-z]:[\\/]")  # a drive path: `C:\x` or `c:/x` (GUARD-W
 NOT_DRIVE_COLON = re.compile(r":(?![\\/])|(?<![A-Za-z]):|(?<=[^=@<:][A-Za-z]):")
 WINDOWS = os.name == "nt"
 CHANGES_FOLDER = re.compile(r"(?:^|[\s;&|(`])(?:cd|pushd)(?=[\s;&|)]|$)")
+# A PowerShell folder change: any case, optionally module-qualified (SECURITY-HARDEN-AC01).
+PS_CHANGES_FOLDER = re.compile(
+    r"(?:^|[\s;&|(`])(?:[\w.-]+[/\\])?(?:set-location|sl|chdir|push-location|cd|pushd)"
+    r"(?=[\s;&|)]|$)",
+    re.IGNORECASE,
+)
 
 
 @functools.lru_cache(maxsize=8)
@@ -310,8 +318,9 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
     braced word is matched as a pattern instead: the secret sample it can
     make is added as a word.
     """
-    text = _ansi_c(command)
-    words = shell_words(text)
+    plain, named = _text_heredocs(command)
+    text = _ansi_c(plain)
+    words = [*shell_words(text), *named]
     words += [word[1:] for word in words if word.startswith("$") and len(word) > 1]
     if '$"' in text:  # bash drops the `$` of `$"..."` inside a word too (final audit)
         words += shell_words(text.replace('$"', '"'))
@@ -320,7 +329,7 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
             words += _bash_secret_words(inner, rules, depth + 1)
     braced = [word for word in words if "{" in word and "}" in word]
     if len(command) > MAX_COMMAND:
-        braced = [w for w in _ansi_c(command).split() if "{" in w and "}" in w]
+        braced = [w for w in text.split() if "{" in w and "}" in w]
     if not braced:
         return words
     expanded = None
@@ -330,6 +339,184 @@ def _bash_secret_words(command: str, rules: SecretRules, depth: int = 0) -> list
         return list(dict.fromkeys([*words, *expanded]))
     hits = (_brace_hit(word, rules) for word in braced)
     return [*words, *(hit for hit in hits if hit)]
+
+
+# E2E-FIXES-AC01: programs that read a heredoc body as text, not as a command.
+TEXT_READERS = ("cat", "tee", "git", "gh", "specone")
+# The `git` and `gh` subcommands that read a body as text. Any other one could be
+# an alias, and a `!` alias hands the body to a shell (task review F1).
+# `hash-object` is left out: `--stdin-paths` reads each body line as a path (review F12).
+TEXT_SUBCOMMANDS = {
+    "git": ("commit", "tag", "notes", "interpret-trailers", "stripspace"),
+    "gh": ("pr", "issue", "release", "gist", "api"),
+}
+PIPE_PIECES = re.compile(r"\|\||&&|[;&|\n]")
+# A name written as a path: right after a `/`, a quote or a backtick (`secret_named`).
+PATH_NAME = re.compile(r"""[/'"`]([^\s/'"`()\[\],;]+)""")
+# Grouping, substitution or process substitution can feed a body to another program.
+NOT_PLAIN = re.compile(r"[(){}`]")
+# A redirect and its target as written: `>`, `>>`, `>|`, `2>`, `&>`.
+REDIRECT = re.compile(r">>?\|?\s*(\S*)")
+# The only write target a prose body may go to: a plain relative name, with no
+# glob, quote, `$` or `~`, and no part starting with `.` (`.git`, `.specone`,
+# any case), checked as written (task review F2).
+PLAIN_TARGET = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./-]*")
+FD_TARGET = re.compile(r"&(?:\d+|-)")
+# Flags that make git read each stdin line as a path, not text (review F12).
+PATH_FLAGS = ("--stdin-paths", "--pathspec-from-file")
+# git's top-level flags that take no value. Before a text subcommand only these,
+# `-C <dir>` and a `--name=value` flag may come: a flag with a separate value
+# (`--namespace commit x`) hides the real subcommand, and `--exec-path` or
+# `-c`/`--config*` change the program, so the body stays checked (review F20).
+GIT_PLAIN_FLAGS = (
+    "-p",
+    "-P",
+    "--paginate",
+    "--no-pager",
+    "--bare",
+    "--no-replace-objects",
+    "--no-lazy-fetch",
+    "--no-optional-locks",
+    "--no-advice",
+    "--literal-pathspecs",
+    "--glob-pathspecs",
+    "--noglob-pathspecs",
+    "--icase-pathspecs",
+)
+
+
+CHANGES_PROGRAM = ("--config", "--exec-path")
+
+
+def _plain_target(target: str) -> bool:
+    """Whether a write target is a plain relative name, stdout or `/dev/null`."""
+    if target in ("-", "/dev/null") or FD_TARGET.fullmatch(target):
+        return True
+    return bool(PLAIN_TARGET.fullmatch(target)) and "/." not in target
+
+
+def _path_flag(word: str) -> bool:
+    """Whether a word is a PATH_FLAGS entry or a long-option prefix of one (review F16)."""
+    name = word.split("=", 1)[0]
+    return name.startswith("--") and len(name) > 2 and any(f.startswith(name) for f in PATH_FLAGS)
+
+
+def _words(piece: str) -> list[str] | None:
+    """The words of a simple command as bash unquotes them, redirects removed.
+
+    None when the quotes do not close. Every check reads this one word form, so
+    a quoted or escaped `"tee"` cannot pass one check and fail another (review F18).
+    """
+    try:
+        return shlex.split(REDIRECT.sub(" ", piece))
+    except ValueError:
+        return None
+
+
+def _text_reader(piece: str) -> bool:
+    """Whether a simple command is a text reader (`cat`, `tee`, `git commit`, ...).
+
+    Only the bare word `specone` counts, not a path to a launcher the same
+    call could write (task review F3). Every write target must be plain.
+    A flag that reads paths from stdin (`--pathspec-from-file=-`) makes the
+    body a list of paths, not text (review F12), and so does any unique
+    prefix git accepts for it (`--pathspec-from=-`, review F16). Words are
+    read unquoted, as bash runs them (review F17). Any `$` (`$'..'`, `$VAR`)
+    or a quoted or escaped program name makes it not a reader: shlex does
+    not expand them as bash does (review F17, F18). Before the subcommand
+    only `-C <dir>` and GIT_PLAIN_FLAGS (git) and `--name=value` flags other
+    than `--config*` and `--exec-path` may come: any other flag could hide
+    the real subcommand or change the program (review F20).
+    """
+    if not all(_plain_target(target) for target in REDIRECT.findall(piece)):
+        return False
+    words = _words(piece)
+    raw = REDIRECT.sub(" ", piece).split()
+    if not words or "$" in piece or raw[0] != words[0]:
+        return False
+    first = words[0]
+    if first == "tee":
+        return all(_plain_target(word) for word in words[1:] if not word.startswith(("-", "<")))
+    if first in ("cat", "specone"):
+        return True
+    if first not in TEXT_SUBCOMMANDS or "!" in piece:
+        return False
+    if any(_path_flag(word) for word in words):
+        return False
+    rest = iter(words[1:])
+    for word in rest:
+        if first == "git" and word == "-C":  # `git -C <dir> commit`
+            next(rest, None)
+        elif first == "git" and word in GIT_PLAIN_FLAGS:
+            continue
+        elif word.startswith("--") and "=" in word and not word.startswith(CHANGES_PROGRAM):
+            continue  # `git --git-dir=<dir> commit`
+        elif word.startswith("-"):  # `-c alias.x='!sh'`, `--namespace commit x`, `gh -R`
+            return False
+        else:
+            return word in TEXT_SUBCOMMANDS[first]
+    return False
+
+
+def _writes_file(piece: str) -> bool:
+    """Whether a simple command writes to a file: not stdout, `/dev/null` or `&N`.
+
+    Reads the unquoted words, so `"tee" run.sh` counts as a write; words that
+    cannot be read count as a write (review F18).
+    """
+    targets = REDIRECT.findall(piece)
+    words = _words(piece)
+    if words is None:
+        return True
+    if words[:1] == ["tee"]:
+        targets += [word for word in words[1:] if not word.startswith(("-", "<"))]
+    return any(
+        not (target in ("-", "/dev/null") or FD_TARGET.fullmatch(target)) for target in targets
+    )
+
+
+def _text_heredocs(command: str) -> tuple[str, list[str]]:
+    """The command without its prose heredoc bodies, and the extra words to check.
+
+    The extra words are the paths a prose body names, or, for a checked body,
+    its words split on white space and quotes.
+
+    E2E-FIXES-AC01: a body read as text by `cat`, `tee`, `git`, `gh` or the
+    CLI is prose: a secret name in it counts only when written as a path. It
+    counts as prose only when every simple command in the call is such a
+    reader and every write target is a plain relative name; otherwise a body
+    written to a file could run later in the same call (task review F2). When
+    any piece writes a file, every piece must be `cat` or `tee`: `git`, `gh` or
+    the CLI could run that file (task review F4). A body counts as prose only
+    when the call has no CR, its delimiter is a plain word and an exact line
+    closed it (gap audit). Any other body, and the command line, stay whole.
+    """
+    if "<<" not in command or len(command) > MAX_COMMAND:
+        return command, []
+    text, _, docs = _heredoc_scan(command)
+    # Bash reads no quotes in a body: a checked body is also split on quotes
+    # (`os.system('cat <name>')`, task review F4).
+    checked = [w for _, _, a, b, _ in docs for w in re.split(r"[\s'\"]+", command[a:b]) if w]
+    if "\r" in command or not all(exact for *_, exact in docs):  # gap audit: bash ends a
+        return command, checked  # body only at an exact line; a trimmed compare is unsafe
+    if NOT_PLAIN.search(text):
+        return command, checked
+    pieces = [piece for piece in PIPE_PIECES.split(text.replace("\\\n", " ")) if piece.strip()]
+    if not all(_text_reader(piece) for piece in pieces):
+        return command, checked
+    if any(_writes_file(piece) for piece in pieces) and not all(
+        (_words(piece) or [""])[0] in ("cat", "tee") for piece in pieces
+    ):  # `git commit` or `specone testrun` could run the written file (task review F4, F18)
+        return command, checked
+    kept: list[str] = []
+    named: list[str] = []
+    copied = 0
+    for _, _, body_start, body_end, _ in docs:
+        named += PATH_NAME.findall(command[body_start:body_end])
+        kept.append(command[copied:body_start])
+        copied = body_end
+    kept.append(command[copied:])
+    return "".join(kept), named
 
 
 def _brace_regex(text: str) -> str:
@@ -484,12 +671,20 @@ def named_secret(
     """
     rules = _rules(rules)
     values: Iterable[tuple[Any, bool, bool]]
-    if tool == "Bash":
+    if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
         words = _bash_secret_words(command, rules) if isinstance(command, str) else []
+        if tool == "PowerShell" and isinstance(command, str):
+            # The backtick escapes as PowerShell reads them (GUARD-WINDOWS review F8),
+            # and a backslash as a separator, never an escape (review F11), so
+            # `Get-Content x\ .env` names `.env` and is refused: the safer reading,
+            # described in the spec's Constraints (review F12).
+            words += _bash_secret_words(powershell_command(command), rules)
         words = list(dict.fromkeys(words))  # nested substitutions repeat words
         # After `cd` a word may name another folder's file: no `!` entry applies.
-        allow = not (isinstance(command, str) and CHANGES_FOLDER.search(command))
+        # PowerShell also changes folder by Set-Location and its aliases, any case.
+        changes = PS_CHANGES_FOLDER if tool == "PowerShell" else CHANGES_FOLDER
+        allow = not (isinstance(command, str) and changes.search(command))
         values = [(word, allow, False) for word in [*words, *_resolved(words, cwd)]]
     else:
         keys = PATH_KEYS.get(tool, ())
@@ -562,6 +757,8 @@ WRITES = (">>", ">")
 SPECONE_WORD = re.compile(r"\bspecone\b", re.IGNORECASE)
 RAW_KEYWORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b|--force(?![\w-])")
 RAW_QUOTES = re.compile(r"[\\\"']")
+RAW_VARIABLE = re.compile(r"\$(?:[A-Za-z_0-9@*]|\{[A-Za-z_0-9@*])")  # GUARD-GAPS-TWO-AC05
+RAW_HUMAN_WORD = re.compile(r"\b(approve|waive|accept|owner|state\s+merge)\b")
 # APPROVE-PR-AC06: an agent never approves a pull request on GitHub, since
 # `specone approve --pr` would record that review as the owner's approval.
 GH_REVIEW = "gh pr review --approve"
@@ -810,6 +1007,23 @@ def _raw_human_only(part: str) -> str | None:
     return None
 
 
+def _raw_variable_human_only(part: str) -> str | None:
+    """The human-only word after a `$NAME` or `${NAME}` on a line that cannot be split.
+
+    GUARD-GAPS-TWO-AC05: each line is searched once from its first expansion,
+    so the check stays linear; an assignment is not read here.
+    """
+    for raw in part.split("\n"):
+        line = RAW_QUOTES.sub("", raw)
+        first = RAW_VARIABLE.search(line)
+        if first is None:
+            continue
+        found = RAW_HUMAN_WORD.search(line, first.end())
+        if found:
+            return found.group(0)
+    return None
+
+
 def _raw_gh_review(part: str) -> bool:
     """Tells whether a line that cannot be split runs `gh pr review` with an approve flag."""
     for raw in part.split("\n"):
@@ -925,11 +1139,25 @@ RAW_REDIRECT = re.compile(r">>?\s*['\"]?([^\s'\";&|<>()]+)")
 
 
 HEREDOC_WORD_END = " \t\n;&|<>()"
+PLAIN_DELIMITER = re.compile(r"[A-Za-z0-9_]+")
+
+
+def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
+    """The command with heredoc bodies taken out, and the bodies bash expands."""
+    text, bodies, _ = _heredoc_scan(command)
+    return text, bodies
 
 
 @functools.lru_cache(maxsize=32)
-def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
-    """The command with heredoc bodies taken out, and the bodies bash expands.
+def _heredoc_scan(
+    command: str,
+) -> tuple[str, tuple[str, ...], tuple[tuple[int, int, int, int, bool], ...]]:
+    """The command without heredoc bodies, the bodies bash expands, and each heredoc.
+
+    Each heredoc is (`<<` index, end of its line, body start, body end,
+    exact). `exact` is True when the delimiter is a plain word
+    (`[A-Za-z0-9_]+`) and a line equal to it closed the body, as bash
+    compares it; a trimmed line, a CR or the end of input is not exact.
 
     One scan that keeps bash's quoting (final audit, third round): a `<<`
     is a heredoc only in command text, not inside quotes, a comment or
@@ -939,9 +1167,11 @@ def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
     are returned to be checked.
     """
     if "<<" not in command:
-        return command, ()
+        return command, (), ()
     kept: list[str] = []
     bodies: list[str] = []
+    docs: list[tuple[int, int, int, int, bool]] = []
+    starts: list[int] = []  # the `<<` index of each pending heredoc
     stack = ["c"]  # c: command, b: backticks, q: '...', d: "...", A: $((...)), a: (...) in it
     pending: list[tuple[str, bool, bool]] = []  # delimiter, quoted, `<<-`
     index = copied = 0
@@ -950,21 +1180,29 @@ def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
         char, top = command[index], stack[-1]
         if char == "\n" and pending and top not in "qd":
             kept.append(command[copied : index + 1])
+            head_end = index
             index += 1
-            for end, quoted, tabs in pending:
+            for (end, quoted, tabs), start in zip(pending, starts, strict=True):
                 lines: list[str] = []
+                body_start = body_end = index
+                exact = False
                 while index < size:
                     stop = command.find("\n", index)
                     stop = size if stop < 0 else stop
                     line = command[index:stop]
                     if (line.lstrip("\t") if tabs else line).strip() == end:
+                        exact = PLAIN_DELIMITER.fullmatch(end) is not None and (
+                            (line.lstrip("\t") if tabs else line) == end
+                        )
+                        body_end = index
                         index = stop
                         break
                     lines.append(line)
-                    index = stop + 1
+                    index = body_end = min(stop + 1, size)
+                docs.append((start, head_end, body_start, body_end, exact))
                 if not quoted:
                     bodies.append("\n".join(lines))
-            pending = []
+            pending, starts = [], []
             copied = index
             continue
         step = 1
@@ -1013,9 +1251,10 @@ def _heredocs(command: str) -> tuple[str, tuple[str, ...]]:
             step = 3
         elif command.startswith("<<", index):
             step = _heredoc_word(command, index, pending) - index
+            starts += [index] * (len(pending) - len(starts))
         index += max(step, 1)
     kept.append(command[copied:])
-    return "".join(kept), tuple(bodies)
+    return "".join(kept), tuple(bodies), tuple(docs)
 
 
 def _heredoc_word(command: str, index: int, pending: list[tuple[str, bool, bool]]) -> int:
@@ -1307,8 +1546,12 @@ def _module_word(name: str, python: bool) -> bool:
 
 # FIX-BATCH-FOUR-AC07: words that run the next word as the command.
 WRAPPERS = frozenset(
-    {"env", "command", "exec", "sudo", "nohup", "time", "timeout", "nice", "xargs", "uvx"}
-)
+    {
+        "env", "command", "exec", "sudo", "nohup", "time", "timeout", "nice", "xargs", "uvx",
+    }
+)  # fmt: skip
+# GUARD-GAPS-TWO-AC05: more runners, counted as wrappers only in the variable scan (review F9).
+VARIABLE_WRAPPERS = WRAPPERS | {"doas", "setsid", "ionice"}
 RUN_WRAPPERS = frozenset({"uv", "pipx", "poetry"})  # followed by `run`
 # Shell words that come before a command: `if x; then rm y; fi`, `{ rm y; }`, `! rm y`.
 KEYWORDS = frozenset({"if", "then", "else", "elif", "while", "until", "do", "!", "{", "builtin"})
@@ -1338,28 +1581,55 @@ def _python_module_start(words: list[str], index: int) -> int | None:
 
 
 def _command_start(words: list[str]) -> int | None:
-    """The index after the specone command word of a simple command, or None.
+    """The index after the specone command word of a simple command, or None."""
+    index = _command_index(words)
+    if index is None:
+        return None
+    word = words[index]
+    if _cli_name(word):
+        return index + 1
+    if PYTHON.fullmatch(word.replace("\\", "/").rsplit("/", 1)[-1]):
+        return _python_module_start(words, index + 1)
+    return None
+
+
+def _command_index(
+    words: list[str], start: int = 0, variables: bool = False, wrapped: bool = False
+) -> int | None:
+    """The index of a simple command's command word, or None when it has none.
 
     The command word comes after variable assignments and the wrappers;
     a wrapper's option words and one value after each are skipped, and so is
     the duration of `timeout`, failing closed. One pass (FIX-BATCH-FOUR-AC07).
+    With `variables`, a variable expansion stops the scan too, and `doas`,
+    `setsid` and `ionice` are wrappers too; `wrapped` starts the scan inside
+    a wrapper's options, as after `uv ... run` (GUARD-GAPS-TWO-AC05, review
+    F9, F10). An expansion where an option value can stand is skipped, but
+    is the command word when no expansion, CLI or runner follows, failing
+    closed (`sudo -E "$P" approve`).
     """
-    index = 0
-    wrapped = after_option = duration = False
+    index = start
+    after_option = duration = False
+    fallback: int | None = None
+    wrappers = VARIABLE_WRAPPERS if variables else WRAPPERS
     while index < len(words):
         word = words[index]
         name = word.replace("\\", "/").rsplit("/", 1)[-1]
-        if _cli_name(word):
-            return index + 1
-        if PYTHON.fullmatch(name):
-            return _python_module_start(words, index + 1)
-        if wrapped and word.startswith("-") and len(word) > 1:
+        option = wrapped and word.startswith("-") and len(word) > 1
+        # in the variable scan an option value (`sudo -u specone "$P"`) is no CLI word (review F11)
+        value = variables and wrapped and (after_option or duration) and not option
+        variable = variables and _variable_name(word)
+        if (variable and not value) or (not value and (_cli_name(word) or PYTHON.fullmatch(name))):
+            return index
+        if variable and fallback is None:
+            fallback = index  # `sudo -u "$U" "$P"`: a value, unless no command word follows
+        if option:
             after_option = True
         elif not wrapped and word in KEYWORDS:
             pass  # `then specone ...`, `! specone ...` (final audit, third round)
         elif ASSIGNMENT.fullmatch(word):
             after_option = False
-        elif name in WRAPPERS:
+        elif name in wrappers:
             wrapped, after_option, duration = True, False, name == "timeout"
         elif name in RUN_WRAPPERS and index + 1 < len(words) and words[index + 1] == "run":
             wrapped, after_option, duration = True, False, False
@@ -1367,10 +1637,121 @@ def _command_start(words: list[str]) -> int | None:
         elif wrapped and (after_option or duration):
             duration = duration and after_option  # an option value comes before the duration
             after_option = False
+        elif fallback is not None and name not in RUNNER_PREFIXES and name not in RUN_WRAPPERS:
+            return fallback
+        else:
+            return index
+        index += 1
+    return fallback
+
+
+# GUARD-GAPS-TWO-AC05: a word that is only a variable expansion (`$P`, `${P}`;
+# shlex has dropped the quotes of `"$P"`), a positional or special parameter
+# (`$1`, `${10}`, `$@`) or an array element (`${A[0]}`) (review F3), and the
+# builtins whose arguments are assignments.
+VARIABLE_WORD = re.compile(
+    r"\$(?:([A-Za-z_][A-Za-z0-9_]*|[0-9@*])"
+    r"|\{([A-Za-z_][A-Za-z0-9_]*|[0-9]+|[@*])(?:\[[^\]]*\])?\})"
+)
+DECLARE_WORDS = frozenset({"export", "declare", "local", "readonly", "typeset"})
+VARIABLE_CLI = "the specone CLI kept in a shell variable"
+
+
+def _variable_name(word: str) -> str | None:
+    """The variable a word that is only `$NAME`, `${NAME}`, `$1` or `${A[0]}` expands, or None."""
+    found = VARIABLE_WORD.fullmatch(word)
+    return (found[1] or found[2]) if found else None
+
+
+def _cli_assignments(words: list[str]) -> list[str]:
+    """The names a simple command assigns the CLI in command position (GUARD-GAPS-TWO-AC05).
+
+    Bare `NAME=value` words at the start (after keywords), or assignments
+    after `export`, `declare`, `local`, `readonly` or `typeset`, whose value's
+    last path part is exactly `specone`. One pass.
+    """
+    names: list[str] = []
+    index = 0
+    while index < len(words) and (words[index] in KEYWORDS or ASSIGNMENT.fullmatch(words[index])):
+        name, equals, value = words[index].partition("=")
+        if equals and _cli_value(value):
+            names.append(name)
+        index += 1
+    if index < len(words) and words[index] in DECLARE_WORDS:
+        for word in words[index + 1 :]:
+            name, equals, value = word.partition("=")
+            if equals and ASSIGNMENT.fullmatch(word) and _cli_value(value):
+                names.append(name)
+    return names
+
+
+def _cli_value(value: str) -> bool:
+    """Whether an assigned value's last path part is exactly `specone` (GUARD-GAPS-TWO-AC05)."""
+    return value.replace("\\", "/").rsplit("/", 1)[-1] == "specone"
+
+
+# GUARD-GAPS-AC01 prefixes that run the next word as the command; `flock`
+# takes a lock file first, and some of its options take a value.
+RUNNER_PREFIXES = frozenset({"eval", "stdbuf", "flock"})
+RUNNER_VALUE_FLAGS = {
+    "flock": frozenset({"-w", "--wait", "--timeout", "-E", "--conflict-exit-code"}),
+    "stdbuf": frozenset({"-i", "-o", "-e", "--input", "--output", "--error"}),  # spec sync
+}
+
+
+def _variable_command(words: list[str]) -> int | None:
+    """The index of a command word that is a variable expansion, or None (GUARD-GAPS-TWO-AC05).
+
+    The command word comes after the assignments, keywords and wrappers that
+    `_command_index` skips, after `eval`, `stdbuf` or `flock` with their
+    options (and `flock`'s lock file), and after `uv`, `pipx` or `poetry`
+    options up to `run` (GUARD-GAPS-AC01); the wrappers count again after
+    each of these (review F6, F7, F8). A variable that is an argument of some
+    other command (`echo "$X" approve`) is not one (review F5). Each step
+    moves forward, so this stays one pass.
+    """
+    index = _command_index(words, variables=True)
+    while index is not None:
+        if _variable_name(words[index]):
+            return index
+        runner = words[index].replace("\\", "/").rsplit("/", 1)[-1]
+        in_run = runner in RUN_WRAPPERS
+        if in_run:
+            try:  # `index` searches forward only, so this stays linear
+                index = words.index("run", index + 1) + 1
+            except ValueError:
+                return None
+        elif runner in RUNNER_PREFIXES:
+            index += 1
+            lock = runner == "flock"
+            while index < len(words) and (words[index].startswith("-") or lock):
+                if not words[index].startswith("-"):
+                    lock = False  # the lock file
+                elif words[index] in RUNNER_VALUE_FLAGS.get(runner, ()):
+                    index += 1
+                index += 1
         else:
             return None
-        index += 1
+        # run options (`run --frozen "$P"`) are skipped as a wrapper's (review F10)
+        index = _command_index(words, index, variables=True, wrapped=in_run)
     return None
+
+
+def _runs_variable(words: list[str], names: Container[str], prefix: list[str]) -> bool:
+    """Tells whether a simple command's command word expands one of `names` (review F6).
+
+    A `prefix` name the same command assigns counts only after `eval`, which
+    expands its words again with the prefix in effect (review F14).
+    """
+    index = _variable_command(words)
+    if index is None:
+        return False
+    name = _variable_name(words[index])
+    if name in names:
+        return True
+    return name in prefix and any(
+        word.replace("\\", "/").rsplit("/", 1)[-1] == "eval" for word in words[:index]
+    )
 
 
 # The CLI's top-level command names (GUARD-GAPS-AC01). A constant, so the hook
@@ -1413,6 +1794,10 @@ def _command_words(words: list[str], start: int, end: int) -> list[tuple[int, st
 
 def _human_only_words(words: list[str]) -> str | None:
     """Returns the human-only command one simple command runs, or None."""
+    # GUARD-GAPS-TWO-AC05: a command word that is a variable expansion may hold
+    # the CLI; its words are read as `specone`'s. Found before the `$` goes.
+    variable = _variable_command(words)
+    variables = [] if variable is None else [variable + 1]
     # Bash reads `$"approve"` as the plain word; shlex keeps the `$` (GUARD-GAPS
     # review F2), so it is dropped before matching. `_ansi_c` already rewrote
     # each closed `$'...'`.
@@ -1449,6 +1834,9 @@ def _human_only_words(words: list[str]) -> str | None:
     if command is not None and force_from(command) is not None and help_from(command) is None:
         return "--force"  # only the specone command's own `--force` (FIX-BATCH-FOUR-AC07)
     starts = _cli_starts(words)
+    for start in variables:  # also after a CLI word that was an option value (review F11)
+        if start not in starts:
+            bisect.insort(starts, start)
     for position, start in enumerate(starts):
         end = starts[position + 1] - 1 if position + 1 < len(starts) else len(words)
         names = _command_words(words, start, end)
@@ -1479,56 +1867,122 @@ def human_only(command: str) -> str | None:
         return None
 
 
-def _human_only(command: str, depth: int = 0) -> str | None:
+class _CliNames:
+    """The CLI variables a call has set so far, over the ones of its outer call (AC05).
+
+    Only `in` and truth are read. A substitution gets a view over the live
+    set of its call at its own position, so no set is copied (review F15).
+    """
+
+    def __init__(self, outer: _CliNames | None = None) -> None:
+        self.own: set[str] = set()
+        self.outer = outer
+
+    def __contains__(self, name: object) -> bool:
+        return name in self.own or (self.outer is not None and name in self.outer)
+
+    def __bool__(self) -> bool:
+        return bool(self.own) or bool(self.outer)
+
+
+def _human_only(command: str, depth: int = 0, outer: _CliNames | None = None) -> str | None:
     """Returns the human-only command a Bash command runs, or None (AC01, AC02).
 
     Each part (split at `;`, `&&`, `||`, `|`, `&` and newlines) and each
     subshell or substitution in it is checked on its own. A part that cannot
     be split into words is checked on its raw text, so a broken quote does not
     let a command through.
+
+    GUARD-GAPS-TWO-AC05: one pass reads the parts in order and keeps the CLI
+    variables set so far; each quoted substitution is checked when its part
+    is read, against the variables set by the end of that part, so an
+    assignment in a later part does not count for it (review F13) and every
+    copy is checked at its own place (review F15, F16). A substitution the
+    whole-call scan finds that no part held (an unquoted heredoc body) is
+    checked against all of the call's variables, failing closed.
     """
     if _gh_api_approves(command):
         return GH_API
     if len(command) > MAX_COMMAND:
         if "specone" in command.lower() or _raw_gh_review(command):
             return "a command too long to check"
-        return None
+        return _raw_variable_human_only(command)  # GUARD-GAPS-TWO-AC05 by text
     budget = [MAX_BRACE_WORDS, MAX_BRACE_STEPS, MAX_BRACE_MARKS]  # shared by the command
+    cli_names = _CliNames(outer)  # GUARD-GAPS-TWO-AC05: variables assigned the CLI
+    state = [False]  # whether a part runs a CLI variable (AC05)
+    checked: dict[str, int] = {}  # substitutions checked in their part, by text
     for part in _parts(_ansi_c(command)):
-        segments = _segments(part)
-        specone_part = SPECONE_WORD.search(part) is not None
-        if specone_part and RAW_ANSI_C.search(part):
-            # FIX-BATCH-FIVE-AC01: a `$'...'` with an escape left unread (its
-            # quote was taken for another one, or it cannot be split).
-            return TOO_COMPLEX
-        if specone_part and QUOTED_BRACE.search(part) and RAW_KEYWORD.search(part):
-            # FIX-BATCH-FIVE-AC01: a quoted or escaped `{`, `,` or `}` changes how
-            # bash pairs a list; read such a part on its raw text.
-            raw = _raw_human_only(part)
-            if raw:
-                return raw
-        if segments is None:
-            raw = _raw_human_only(part) or (GH_REVIEW if _raw_gh_review(part) else None)
-            if raw:
-                return raw
-            continue
-        gh_in_part = RAW_GH.search(part) is not None
-        for split, _writes in segments:
-            expanded = _expand_words(split, budget)
-            if expanded is None and specone_part:
-                return TOO_COMPLEX
-            words = split if expanded is None else expanded
-            approves = gh_in_part and _gh_review_approves(words, gh_in_part)
-            found = _human_only_words(words) or (GH_REVIEW if approves else None)
-            if found:
-                return found
-    for inner in quoted_substitutions(command):  # `"$(specone approve X)"` (final audit)
-        if depth >= MAX_NESTING:
-            return TOO_COMPLEX if "specone" in inner.lower() or _raw_gh_review(inner) else None
-        found = _human_only(inner, depth + 1)
+        found = _part_human_only(part, budget, cli_names, state)
         if found:
             return found
+        if "$(" in part or "`" in part:
+            for inner in _substitutions(part):
+                checked[inner] = checked.get(inner, 0) + 1
+                found = _substitution_human_only(inner, depth, cli_names, state)
+                if found:
+                    return found
+    for inner in quoted_substitutions(command):  # `"$(specone approve X)"` (final audit)
+        if checked.get(inner, 0):
+            checked[inner] -= 1  # this copy was checked at its own place
+            continue
+        found = _substitution_human_only(inner, depth, cli_names, state)
+        if found:
+            return found
+    # A human-only word anywhere in the call wins over this reason (AC05).
+    return VARIABLE_CLI if state[0] else None
+
+
+def _part_human_only(
+    part: str, budget: list[int], cli_names: _CliNames, state: list[bool]
+) -> str | None:
+    """Checks one part of `_human_only`; adds the CLI variables it sets to `cli_names`."""
+    segments = _segments(part)
+    specone_part = SPECONE_WORD.search(part) is not None
+    if specone_part and RAW_ANSI_C.search(part):
+        # FIX-BATCH-FIVE-AC01: a `$'...'` with an escape left unread (its
+        # quote was taken for another one, or it cannot be split).
+        return TOO_COMPLEX
+    if specone_part and QUOTED_BRACE.search(part) and RAW_KEYWORD.search(part):
+        # FIX-BATCH-FIVE-AC01: a quoted or escaped `{`, `,` or `}` changes how
+        # bash pairs a list; read such a part on its raw text.
+        raw = _raw_human_only(part)
+        if raw:
+            return raw
+    if segments is None:
+        return (
+            _raw_human_only(part)
+            or _raw_variable_human_only(part)
+            or (GH_REVIEW if _raw_gh_review(part) else None)
+        )
+    gh_in_part = RAW_GH.search(part) is not None
+    for split, _writes in segments:
+        expanded = _expand_words(split, budget)
+        if expanded is None and specone_part:
+            return TOO_COMPLEX
+        words = split if expanded is None else expanded
+        approves = gh_in_part and _gh_review_approves(words, gh_in_part)
+        found = _human_only_words(words) or (GH_REVIEW if approves else None)
+        if found:
+            return found
+        # bash expands `"$P"` before a prefix `P=specone` of the same command applies
+        same = _cli_assignments(words)
+        if cli_names or same:
+            state[0] = state[0] or _runs_variable(words, cli_names, same)
+        cli_names.own.update(same)
     return None
+
+
+def _substitution_human_only(
+    inner: str, depth: int, cli_names: _CliNames, state: list[bool]
+) -> str | None:
+    """Checks one quoted substitution against the CLI variables set before it (AC05)."""
+    if depth >= MAX_NESTING:
+        return TOO_COMPLEX if "specone" in inner.lower() or _raw_gh_review(inner) else None
+    found = _human_only(inner, depth + 1, cli_names)
+    if found == VARIABLE_CLI:
+        state[0] = True  # a human-only word in a later substitution still wins
+        return None
+    return found
 
 
 def _guarded_names(name: str) -> tuple[set[str], set[str]]:
@@ -1824,12 +2278,16 @@ def _bash_writes(
     names: tuple[str, ...] = WRITE_GUARDED,
     more: Callable[[list[str]], list[str]] | None = None,
     depth: int = 0,
+    targets: Callable[[list[str]], list[str]] = _write_targets,
+    folder: Callable[[list[str]], str] | None = None,
 ) -> str | None:
     """The file a Bash command writes that `match` picks, following `cd`.
 
     By default the proof files (HUMAN-ONLY-AC06); with `_config_file`, the
     project config (SECRET-LIST-AC06). A command over `MAX_COMMAND` counts
-    when it holds one of `names`.
+    when it holds one of `names`. `targets` reads the files a command writes
+    by its arguments (`_powershell_writes` for PowerShell); `folder` reads a
+    folder change (`_ps_folder` for PowerShell, else `cd`/`pushd`).
     """
     match = match or _proof_file
     cwd = cwd.replace("\\", "/")  # one form for links, `cd` and targets (GUARD-WINDOWS-AC02)
@@ -1847,12 +2305,12 @@ def _bash_writes(
             writes = [w[1:] if w.startswith("$") and len(w) > 1 else w for w in split_writes]
             while words and words[0] in KEYWORDS:  # final audit, third round
                 words = words[1:]
-            if words[:1] in (["cd"], ["pushd"]) and _cd_folder(words):
-                folder = _cd_folder(words)
-                cwd = _join(cwd, folder) if cwd else folder
+            moved = folder(words) if folder else _bash_folder(words)
+            if moved:
+                cwd = _join(cwd, moved) if cwd else moved
                 continue
             extra = more(words) if more else []
-            for target in [*writes, *_write_targets(words), *extra]:
+            for target in [*writes, *targets(words), *extra]:
                 found = match(target, cwd)
                 if found:
                     return found
@@ -1869,10 +2327,278 @@ def _bash_writes(
                 links[made[0]] = made[1]
     if depth < MAX_NESTING:  # `"$(echo x > <file>)"`: bash runs it (final audit)
         for inner in quoted_substitutions(command):
-            found = _bash_writes(inner, cwd, match, names, more, depth + 1)
+            found = _bash_writes(inner, cwd, match, names, more, depth + 1, targets, folder)
             if found:
                 return found
     return None
+
+
+# SECURITY-HARDEN-AC02: PowerShell cmdlets and aliases that write a file, in lower case.
+PS_COPIES = frozenset({"copy-item", "move-item", "cpi", "copy", "cp", "mi", "move", "mv"})
+PS_MOVES = frozenset({"move-item", "mi", "move", "mv"})
+PS_RENAMES = frozenset({"rename-item", "ren", "rni"})
+PS_REMOVES = frozenset({"remove-item", "ri", "del", "erase", "rd", "rmdir", "rm"})
+PS_WRITES = frozenset(
+    {
+        "set-content",
+        "add-content",
+        "clear-content",
+        "out-file",
+        "tee-object",
+        "tee",
+        "new-item",
+        "sc",
+        "ac",
+        "clc",
+        "ni",
+        *PS_RENAMES,
+        *PS_REMOVES,
+    }
+)
+PS_FOLDERS = frozenset({"set-location", "sl", "chdir", "push-location", "cd", "pushd"})
+PS_WORDS = PS_COPIES | PS_WRITES | PS_FOLDERS
+# Flags whose value is no path: their value is consumed, the common parameters included.
+PS_SKIPS = frozenset(
+    {
+        "-exclude",
+        "-include",
+        "-filter",
+        "-credential",
+        "-stackname",
+        *("-erroraction", "-ea", "-warningaction", "-wa", "-informationaction", "-ia"),
+        *("-errorvariable", "-ev", "-warningvariable", "-wv", "-informationvariable", "-iv"),
+        *("-outvariable", "-ov", "-outbuffer", "-ob", "-pipelinevariable", "-pv"),
+    }
+)
+# Switches take no value; they are listed so a short prefix (`-D`) stays ambiguous.
+PS_SWITCHES = frozenset({"-force", "-confirm", "-whatif", "-debug", "-verbose", "-recurse"})
+# The role of each known parameter and alias: a source (never a copy's target), a
+# name, the destination, a skipped value or a switch.
+PS_PARAMS = {
+    **dict.fromkeys(("-path", "-literalpath", "-filepath", "-lp", "-pspath"), "source"),
+    **dict.fromkeys(("-name", "-newname"), "name"),
+    "-destination": "destination",
+    **dict.fromkeys(PS_SKIPS, "skip"),
+    **dict.fromkeys(PS_SWITCHES, "switch"),
+}
+
+
+# PowerShell's backtick escapes that make a control character (about_Special_Characters).
+# No `e: PowerShell 7 reads it as ESC, which never names a file, but Windows
+# PowerShell 5.1 reads it as a plain `e`, which can (GUARD-WINDOWS review F8).
+PS_ESCAPES = {
+    "0": "\0",
+    "a": "\a",
+    "b": "\b",
+    "f": "\f",
+    "n": "\n",
+    "r": "\r",
+    "t": "\t",
+    "v": "\v",
+}
+
+
+# PowerShell 7's ``u{hex}`` escape: one to six hex digits.
+PS_CODE_POINT = re.compile(r"u\{([0-9A-Fa-f]{1,6})\}")
+
+
+def _ps_literal(char: str, quote: str) -> str:
+    """An escaped character as the POSIX split keeps it literal (GUARD-WINDOWS review F10).
+
+    An escaped quote is a plain character to PowerShell, so it is written in
+    the other kind of quotes (closing and reopening a double-quoted part
+    around it), and two of them never join the words between them. An
+    escaped backslash is a path separator, written as `/` (review F11).
+    """
+    if char == "\\":  # a separator to PowerShell, never an escape (review F11)
+        return "/"
+    if char == "'" and not quote:
+        return '"\'"'
+    if char == '"':
+        return "'\"'" if not quote else '"\'"\'"'
+    return char
+
+
+def ps_unescape(command: str) -> str:
+    """A PowerShell command with its backtick escapes read as PowerShell reads them.
+
+    Outside single quotes a backtick before a line break joins the lines, one
+    before `0abfnrtv` makes that control character, ``u{hex}`` makes that
+    character (PowerShell 7), and one before any other character leaves just
+    that character, so ``.`env`` names `.env` (GUARD-WINDOWS review F8). An
+    escaped quote stays a plain character (`_ps_literal`).
+    Where the two versions differ, the reading that can name a file is kept:
+    `e is a plain `e` (Windows PowerShell 5.1). Inside single quotes a
+    backtick is literal.
+    """
+    out: list[str] = []
+    quote = ""
+    i = 0
+    while i < len(command):
+        char = command[i]
+        if char == "`" and quote != "'":
+            following = command[i + 1 : i + 2]
+            if command[i + 1 : i + 3] == "\r\n":
+                i += 3
+                continue
+            code = PS_CODE_POINT.match(command, i + 1)
+            point = int(code.group(1), 16) if code else -1
+            if code and point <= sys.maxunicode and not 0xD800 <= point <= 0xDFFF:
+                out.append(_ps_literal(chr(point), quote))
+                i = code.end()
+                continue
+            plain = "" if following == "\n" else PS_ESCAPES.get(following, following)
+            out.append(_ps_literal(plain, quote))
+            i += 2
+            continue
+        if char in "'\"" and quote in ("", char):
+            quote = "" if quote else char
+        out.append(char)
+        i += 1
+    return "".join(out)
+
+
+def powershell_command(command: str) -> str:
+    """A PowerShell command as the POSIX split should read it (SECURITY-HARDEN-AC01).
+
+    PowerShell escapes with a backtick, so a backslash is a Windows separator
+    that the POSIX split would drop: each is read as `/`. Each backtick escape
+    is read as PowerShell reads it (`ps_unescape`).
+    """
+    return ps_unescape(command.replace("\\", "/"))
+
+
+def _ps_tool(words: list[str]) -> str:
+    """The cmdlet or alias in lower case, past a module prefix (`Module/Set-Content`)."""
+    return words[0].rsplit("/", 1)[-1].lower() if words else ""
+
+
+def _ps_role(flag: str) -> str:
+    """The role of a lower-case flag as PowerShell binds it ("" when unknown).
+
+    A flag is a known name or alias, or a prefix of known names that all have
+    the same role (`-Dest`, `-Pat`, `-NewN`); a prefix of names with different
+    roles (`-P`) or of no name stays unknown.
+    """
+    if flag in PS_PARAMS:
+        return PS_PARAMS[flag]
+    roles = {role for name, role in PS_PARAMS.items() if name.startswith(flag)}
+    return roles.pop() if len(roles) == 1 else ""
+
+
+def _ps_args(
+    args: list[str],
+) -> tuple[list[str], list[str], dict[str, list[str]], list[str]]:
+    """The plain arguments, the source values, the named values and the extra values.
+
+    A flag takes `-Name value` or `-Name:value` and is resolved by `_ps_role`;
+    the named values are keyed by role ("name", "destination"). Each value is
+    split on `,`, as a PowerShell list. The value of an unknown `-Flag:value`
+    (`-Confirm:$false`) is an extra value, never a plain argument;
+    `-Exclude`-like values and the common parameters' values (`-ErrorAction
+    Stop`) are skipped.
+    """
+    plain: list[str] = []
+    sources: list[str] = []
+    named: dict[str, list[str]] = {}
+    extra: list[str] = []
+    index = 0
+    while index < len(args):
+        word = args[index]
+        flag, colon, value = word.partition(":")
+        role = _ps_role(flag.lower()) if word.startswith("-") else ""
+        if not word.startswith("-"):
+            plain += _ps_list(word)
+        elif role in ("source", "name", "destination", "skip"):
+            if not colon:
+                index += 1
+                value = args[index] if index < len(args) else ""
+            if role == "source":
+                sources += _ps_list(value)
+            elif role != "skip":
+                named.setdefault(role, []).extend(_ps_list(value))
+        elif colon and role != "switch":
+            extra += _ps_list(value)
+        index += 1
+    return plain, sources, named, extra
+
+
+def _ps_list(value: str) -> list[str]:
+    """The non-empty items of a PowerShell comma list (`a.txt,b.txt`)."""
+    return [part for part in value.split(",") if part]
+
+
+def _ps_folder(words: list[str]) -> str:
+    """The folder a PowerShell folder change goes to ("" for another command).
+
+    An unknown `-Flag:value` value counts, failing closed, only when no other
+    folder argument is given.
+    """
+    if _ps_tool(words) not in PS_FOLDERS:
+        return ""
+    plain, sources, _, extra = _ps_args(words[1:])
+    return next(iter([*sources, *plain] or extra), "")
+
+
+def _powershell_writes(words: list[str]) -> list[str]:
+    """The files a non-PowerShell command in a PowerShell line writes by the Bash rules.
+
+    The cmdlets and aliases `_powershell_targets` reads are skipped here, so
+    the Bash `cp`/`mv` last-argument rule never meets a PowerShell flag.
+    """
+    return [] if _ps_tool(words) in PS_WORDS else _write_targets(words)
+
+
+def _powershell_targets(words: list[str]) -> list[str]:
+    """The files one PowerShell command writes by a cmdlet or alias (SECURITY-HARDEN-AC02).
+
+    A copy or move writes its `-Destination` value, else, failing closed,
+    every plain argument after the first source (every one when `-Path` is
+    given), and `<target>/<name>` for each source, as Bash `cp` counts a
+    folder target. A rename writes each plain argument after the source as a
+    new name in the source's folder, and New-Item its `-Name` in each `-Path`;
+    the other write words count every argument. Extra `-Flag:value` values
+    always count as targets too, and as names in each folder.
+    """
+    tool = _ps_tool(words)
+    plain, sources, named, extra = _ps_args(words[1:])
+    if tool in PS_COPIES:
+        targets = named.get("destination") or (plain if sources else plain[1:])
+        froms = [*sources, *plain]
+        joined = [
+            posixpath.join(t, posixpath.basename(f)) for t in targets for f in froms if f != t
+        ]
+        return [*targets, *joined, *extra]
+    if tool not in PS_WRITES:
+        return []
+    files = [*sources, *plain]
+    names = [*named.get("name", []), *extra]
+    if tool in PS_RENAMES:
+        names += files[1:]
+        files = files[:1]
+        folders = [posixpath.dirname(file) for file in files]
+    else:
+        folders = files
+    joined = [posixpath.join(f, n) for f in folders for n in names]
+    return [*files, *names, *joined]
+
+
+def _powershell_changes(words: list[str]) -> list[str]:
+    """The config arguments a PowerShell command changes (SECURITY-HARDEN-AC01/AC02).
+
+    A move or rename counts every argument, as Bash `mv` does, and a remove as
+    Bash `rm` does, `-Flag:value` values too.
+    """
+    tool = _ps_tool(words)
+    args = [*words[1:], *(w.partition(":")[2] for w in words[1:] if w.startswith("-"))]
+    as_bash = "mv" if tool in PS_MOVES | PS_RENAMES else "rm" if tool in PS_REMOVES else ""
+    moved = _config_changes([as_bash, *args] if as_bash else words)
+    return [*moved, *_powershell_targets(words)]
+
+
+def _bash_folder(words: list[str]) -> str:
+    """The folder a Bash `cd` or `pushd` goes to ("" for another command)."""
+    return _cd_folder(words) if words[:1] in (["cd"], ["pushd"]) else ""
 
 
 def _cd_folder(words: list[str]) -> str:
@@ -1937,7 +2663,7 @@ def setting_write(
     way, review F15); and any Bash command that writes one.
     """
     rules = _rules(rules)
-    if tool == "Bash":
+    if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
         if not isinstance(command, str):
             return None
@@ -1952,6 +2678,16 @@ def setting_write(
                 return value
             return value if holds and _holds_config(plain, where, rules) else None
 
+        if tool == "PowerShell":
+            return _bash_writes(
+                powershell_command(command),
+                cwd,
+                config,
+                (secrets.CONFIG_FILE,),
+                _powershell_changes,
+                targets=_powershell_writes,
+                folder=_ps_folder,
+            )
         return _bash_writes(command, cwd, config, (secrets.CONFIG_FILE,), _config_changes)
     if tool not in ("Edit", "Write", "MultiEdit"):
         return None
@@ -2066,9 +2802,19 @@ def _after_write(tool: str, tool_input: dict[str, Any], text: str) -> tuple[str,
 
 def proof_file_write(tool: str, tool_input: dict[str, Any], cwd: str = "") -> str | None:
     """Returns the proof file a tool call writes, or None (HUMAN-ONLY-AC06)."""
-    if tool == "Bash":
+    if tool in COMMAND_TOOLS:
         command = tool_input.get("command")
-        return _bash_writes(command, cwd) if isinstance(command, str) else None
+        if not isinstance(command, str):
+            return None
+        if tool == "PowerShell":
+            return _bash_writes(
+                powershell_command(command),
+                cwd,
+                more=_powershell_targets,
+                targets=_powershell_writes,
+                folder=_ps_folder,
+            )
+        return _bash_writes(command, cwd)
     if tool not in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         return None
     for key in PATH_KEYS[tool]:
@@ -2093,6 +2839,12 @@ def deny(reason: str) -> dict[str, Any]:
 
 def human_only_reason(name: str, command: str) -> str:
     """The refusal reason for a human-only command (HUMAN-ONLY-AC01)."""
+    if name == VARIABLE_CLI:  # GUARD-GAPS-TWO-AC05
+        return (
+            "specone: this call keeps the specone CLI in a shell variable and runs it "
+            "(GUARD-GAPS-TWO-AC05); write the specone CLI path in full; the guard cannot "
+            "read a shell variable."
+        )
     if name.startswith("state"):  # `state merge`, also from a line that cannot be split
         return (
             f"specone: `{MERGE_DRIVER}` is git's merge driver for state.json; git runs it "
@@ -2181,8 +2933,9 @@ def hook_main(stdin: IO[str], stdout: IO[str]) -> int:
             lambda: _maybe(proof_file_write(tool, tool_input, where), _proof_file_deny),
             lambda: _maybe(setting_write(tool, tool_input, where, rules), _setting_deny),
         ]
-        if tool == "Bash" and isinstance(command, str):
-            checks.append(lambda: _maybe(human_only(command), _human_only_deny(command)))
+        if tool in COMMAND_TOOLS and isinstance(command, str):
+            plain = powershell_command(command) if tool == "PowerShell" else command
+            checks.append(lambda: _maybe(human_only(plain), _human_only_deny(command)))
         with secrets.active(rules):
             for check in checks:
                 try:  # an error in one check never skips the others (final audit)

@@ -41,7 +41,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -159,13 +159,13 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      Give it the diff file and, per finding, only `file`, `line` and
      `summary`, plus `same_as` when set. It returns the findings it
      reproduced, complete, with `"verified": false`. Fixed claims
-     (`"fixed": true`) skip the second pass and are recorded as returned. Inline: do the second pass yourself after
-     re-reading only the code each finding points at. Tell the user how
+     (`"fixed": true`) skip the second pass and are recorded as returned. Inline: do the second pass yourself, reading
+     only the code each finding points at. Tell the user how
      many blocker and major findings were dropped.
    - Pipe the reproduced list as JSON on stdin, with a quoted heredoc, to
      `specone findings add <ID> --lens <lens> --json`.
-     A lens with no findings is still recorded with `[]` (it marks the
-     lens's old open findings fixed and stores the last review).
+     A lens with no findings is still recorded with `[]` (it closes the
+     lens's old open findings whose file changed and stores the last review).
    - Rejected (exit 1 with `errors[]`): follow **Rejected** in
      [findings.md](findings.md).
 4. **Decide.** With open findings, follow **Decide** in
@@ -174,7 +174,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Fixes chosen:
      `specone state set <ID> implementing --by specone --note - --json`
      (stdin: review fixes <ids>) (from `reviewing` in the full lane, from
-     `verifying` in the quick lane; the CLI counts it as rework). Hand the
+     `verifying` in the quick lane). Hand the
      finding ids to the implement step's "Fix mode", which alone holds the
      test and move rules for fixes. After fix mode moves the spec back, run
      this step again from step 1: the scope then starts at the last review.
@@ -200,6 +200,9 @@ Follow **Without subagents or hooks** in [findings.md](findings.md).
 When `/specone:spec` runs this step, return to it only:
 `{"step": "review", "status": "ok" | "fixes" | "blocked" | "stopped", "summary": "<= 300 words", "next": "verify" | "implement" | "spec"}`.
 
-When run alone, run `specone next --json`, end with exactly that one next
-step, and offer to run it. A human-only step is only shown, as in the spec
-skill's **Tell the human the next step**.
+Agents still running: see **While agents are still running** in
+[findings.md](findings.md).
+
+When run alone, show the next step from `specone next --json` per the
+spec skill's **Tell the human the next step**: any offer above the
+`Next:` line, the last line; never offer a human-only step.

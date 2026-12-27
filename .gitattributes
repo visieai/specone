@@ -2,7 +2,7 @@
 # are compared byte for byte (portable skills, templates) match on Windows
 # too (CLI-WINDOWS-AC02). Binary files are detected and never converted.
 * text=auto eol=lf
-# Windows launcher: cmd.exe needs CRLF line ends (INSTALL-ANY-TOOL Constraints).
+# Windows launcher: cmd.exe needs CRLF line ends (CLI-WINDOWS-AC02).
 # This line comes after `*`, so it wins for .cmd files.
 *.cmd text eol=crlf
 # state.json is merged by specone's driver (STATE-MERGE); `specone init` sets it.

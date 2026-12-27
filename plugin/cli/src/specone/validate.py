@@ -27,7 +27,7 @@ from specone.command import (
     import_command_modules,
     modules_calling,
 )
-from specone.project import Project, app_for, skill_ref, spec_test
+from specone.project import Project, app_for, skill_ref, spec_test, spec_test_in_check
 from specone.secrets import CONFIG_FILE, ignored_message, parse_rules, walk_files
 from specone.spec import (
     AC,
@@ -713,6 +713,43 @@ def _check_amend_lines(context: CheckContext, spec: Spec) -> list[Issue]:
     ]
 
 
+EARLY_STATES = ("draft", "spec_review", "approved")
+
+
+def _check_spec_test_same(context: CheckContext, spec: Spec) -> list[Issue]:
+    """Warns about a spec `test` that the app's `check` already runs (AGENT-LOOP-AC05).
+
+    Args:
+        context: The check context.
+        spec: The spec.
+
+    Returns:
+        One `spec_test_same_as_app` warning for a spec in `draft`,
+        `spec_review` or `approved` whose `test` equals its app's `test` while
+        the app sets `check`; else nothing.
+    """
+    if not spec_test_in_check(context.project, spec):
+        return []
+    try:
+        path = state_path(context.project, str(spec.id), spec=spec)
+        if not path.exists() or context.state(spec, path)["state"] not in EARLY_STATES:
+            return []
+    except SpeconeError:
+        return []  # a symlink or a bad state file: the state is unknown
+    return [
+        Issue(
+            "warning",
+            "spec_test_same_as_app",
+            spec.id,
+            spec.rel_path,
+            None,
+            "the front matter `test` equals the app's test, which `check` already runs; "
+            "remove it or narrow it",
+            "Remove `test:` from the front matter, or set it to only this spec's tests.",
+        )
+    ]
+
+
 def _check_multi_app(context: CheckContext, spec: Spec) -> list[Issue]:
     """Warns that only the first app's tests run for a spec naming two apps (FIX-DEPS-INIT-AC06).
 
@@ -966,6 +1003,7 @@ def validate(
         issues.extend(_check_open_questions(spec))
         issues.extend(_check_requirement_form(context, spec))
         issues.extend(_check_multi_app(context, spec))
+        issues.extend(_check_spec_test_same(context, spec))
         issues.extend(_check_amend_lines(context, spec))
     issues.extend(_check_duplicates(specs, selected))
     issues.extend(_check_secrets(project))

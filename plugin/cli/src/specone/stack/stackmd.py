@@ -32,6 +32,22 @@ def cell(value: str | None) -> str:
     return value.replace("|", "\\|")
 
 
+def framework_version(app: AppStack, name: str) -> str:
+    """Returns a framework's resolved version, else its declared constraint, else `unpinned`."""
+    for framework in app.frameworks:
+        if framework.name == name and framework.resolved:
+            return framework.resolved
+    for dep in app.dependencies:
+        if dep.name == name and dep.constraint:
+            return dep.constraint
+    return "unpinned"
+
+
+def dependency_count(count: int) -> str:
+    """Returns `1 dependency` or `<n> dependencies`."""
+    return f"{count} dependency" if count == 1 else f"{count} dependencies"
+
+
 def source_text(source: str, line: int | None) -> str:
     """Formats a source as `file:line`, or `file` when the line is unknown."""
     return source if line is None else f"{source}:{line}"
@@ -49,7 +65,10 @@ def render_stack_md(app: AppStack, *, confirmed: bool, date: str, kept: str | No
     Returns:
         The Markdown text, ending with a newline.
     """
-    frameworks = ", ".join(f"{f.name} {cell(f.resolved)}" for f in app.frameworks) or "none"
+    frameworks = (
+        ", ".join(f"{f.name} {cell(framework_version(app, f.name))}" for f in app.frameworks)
+        or "none"
+    )
     out = [
         f"# Stack: {app.name}",
         "",
@@ -93,7 +112,8 @@ def render_stack_md(app: AppStack, *, confirmed: bool, date: str, kept: str | No
         out.append(f"| {key} | {cell(value)} |")
     out += [
         "",
-        f"The {len(app.dependencies)} dependencies, with versions and sources, are in",
+        f"The {dependency_count(len(app.dependencies))}, with versions and sources,"
+        f" {'is' if len(app.dependencies) == 1 else 'are'} in",
         "`stack-deps.md` next to this file (`specone context` does not load it).",
         "",
         _status(confirmed, date, kept),

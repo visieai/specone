@@ -95,6 +95,11 @@ brainstorm pick included). Ask every question yourself, in this session.
    - Each rejected brainstorm option goes under Constraints and non-goals
      as `Rejected option: <option> (<reason>)`.
    - Anything still unknown goes under Open questions as `- [ ] ...`.
+   - When this spec makes an approved AC of another spec A work
+     differently, name it under Constraints and add one line to A's
+     History: `- <today>: Amended by <ID>: <A-ACnn>: <what changed>. AC
+     text unchanged.` Do not edit A's AC text, run `specone amend` on A
+     or move A.
 6. **Validate.** Run `specone validate <ID> --json`. Fix every error it
    reports and run it again until `counts.errors` is 0. A new draft has
    no tests yet, so sum up its `untested_ac` warnings in one line: "<n>

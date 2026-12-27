@@ -112,9 +112,12 @@ def missing(cli, args):
     """Reports a CLI that cannot be found (exit 2: a setup error, not a failed check)."""
     if MODE == "relative":
         hint = (
-            "if specone is a git submodule, run `git submodule update --init --recursive` "
-            "(for a submodule added from a local path: "
-            "`git -c protocol.file.allow=always submodule update --init --recursive`)"
+            "if specone is a git submodule in tools/specone and that folder is empty, run "
+            "`git clone --depth 1 -b dist https://github.com/visieai/specone.git tools/specone` "
+            "then `git submodule update --init --depth 1` in the project's folder "
+            "(for specone in a local folder: "
+            "`git clone --depth 1 -b dist file:///path/to/specone tools/specone` then "
+            "`git -c protocol.file.allow=always submodule update --init --depth 1`)"
         )
     elif MODE == "absolute":
         hint = (

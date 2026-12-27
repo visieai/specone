@@ -40,7 +40,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -145,7 +145,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    `specone:reviewer-security` in verify mode. Give it "audit mode", the
    audited path, the tool-call limit and the Grep rule of step 2, and, per
    first-pass finding, only `file`, `line` and `summary`. Keep only the findings it
-   reproduced. Tell the user how many were dropped.
+   reproduced. Tell the user how many were dropped. Step 4 then drops a
+   code finding that `checks[]` already reports.
 4. **Dependencies.** Run `specone audit --json` (schema `specone.audit/1`).
    This step shows no advisory line: it only collects the result, and every
    advisory is first shown in the step 5 list, after the summary line.
@@ -180,12 +181,20 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    filter by path.
    Never add, drop or change an advisory, never compare versions yourself,
    and never use WebFetch or WebSearch for an advisory.
+   Also collect `checks[]` (the CLI's deterministic check findings: secret
+   files, secret values, workflow rules); never open the file a `secret-file`
+   finding names, and never look up a `secret-value` finding's value.
+   Drop each code finding whose `file` and `line` a `checks[]` item already
+   reports (a `secret-file` item: its `file`), so it is not in the step 5
+   list or the step 8 report twice; tell the user how many were dropped.
    - Exit 1 with `specone.error/1`: `specone audit` exits 1 for any reason
      (offline, a bad `[audit] public_registries` or `GOPRIVATE` value, an
      unexpected OSV answer). First show the summary line "<n> code issues
-     (<counts>); the dependency check could not run: <the CLI's error>",
-     counted as in step 5; with no code issue, "No code issues; the
-     dependency check could not run: <the CLI's error>". So show its
+     (<counts>); the dependency check could not run: <the CLI's error>. Top fix: <command>",
+     counted as in step 5, with the `Top fix:` of step 5 built from the code
+     findings; with no code issue, "No code issues; the
+     dependency check could not run: <the CLI's error>", with no `Top fix:`
+     part. So show its
      `error` message as is; the line never says "no vulnerable packages".
      Then list the code findings as step 5 shows them, ask no "Which should
      I fix?" question, write no report, fix nothing and go to step 9. When
@@ -220,6 +229,13 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    replaces the package count. When `not_checkable[]` or `warnings` is not
    empty, the line ends with "; <k> dependencies not checked, <w> warnings
    (listed below)", and those items are listed, also when nothing was found.
+   When something was found, the line ends with `Top fix: <command>`, where
+   `<command>` is the fix command step 9 would print for the most severe
+   item, built from the step 4 result and the code findings. `Top fix:`
+   comes last, after every other part of the line, the not-checked suffix
+   included: "...; <k> dependencies not checked, <w> warnings (listed
+   below). Top fix: <command>". With nothing found, there is no `Top fix:`
+   part.
    Then the items, ordered critical, high, unknown, medium, low. Each keeps
    its first line
    `<F-number or advisory ID> <severity> <file>:<line> <summary>`, secrets
@@ -438,9 +454,15 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    never the `Next:` command. When the user waived advisories in this run,
    list them under `Kept in this report only. To keep a waiver for 30 days, type:`
    with one line per advisory: in Claude Code `/specone:waive <ID> <their reason>`,
-   in other tools `specone audit waive <ID> --reason '<their reason>'`, the
+   in other tools `specone audit waive <ID> --reason '<their reason>'` (also when this
+   skill is named `specone-security`), the
    reason being the user's typed words in single quotes, each `'` in it
    written as `'\''`. The `Next:` line follows its own rules.
+   Then list each open check finding (`checks[]` with `waiver` null), one
+   line each: `<severity> <rule> <file>[:<line>] <message>`; a waived one
+   counts as waived. Its owner waiver is, in Claude Code `/specone:waive <check ID> <reason>`,
+   in other tools `specone audit waive '<check ID>' --reason '<reason>'` (also when
+   this skill is named `specone-security`).
 
 ## Blocked and handoff
 
@@ -461,10 +483,16 @@ using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after")
-and nothing else on the line. Put prerequisites above that line.
+full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+and nothing else on the line. Put prerequisites, the offer to run the step
+and any question above that line. Never offer to run a human-only step.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
+
+When only your own agents are still running and the owner has nothing to
+run, approve or answer, end the reply with one plain line saying you are
+waiting for them and will go on by yourself, and no `Next:` line. Add a
+`Next:` line again only with a real step for the owner.
 
 ## Without subagents or hooks
 
@@ -484,7 +512,9 @@ included), starts with step 9's counts line and ends with exactly one
 `Next:` line, the step below.
 
 When open items remain (step 9), the one next step is the fix command of the
-most severe open item, as the `Next:` line; do not run `specone next`.
+most severe open item (the one still open at step 9), as the `Next:`
+line; do not run `specone next`. When nothing was fixed in step 6, it is the same command as
+the step 5 `Top fix:`.
 With no open item:
 when step 6 made fixes, do not run `specone next`. For each spec branch whose
 spec reached `done` in this run, ask "Push `<branch>` and open a PR?
@@ -492,13 +522,19 @@ Recommended: yes" and run `specone pr <ID> --json` only on the user's yes and
 show its output; on a no, say "Branch `<branch>` is ready: push it and open a
 PR titled with the first line of `specs/features/<id-lower>/pr.md`, the rest
 as the description." Then, only with the branch `fix/secure-<YYYYMMDD>` when
-step 6 made it, end with
-`Next: Look over each spec branch, then commit the branch fix/secure-<YYYYMMDD>`
-(its real name).
+step 6 made it, write "Look over each spec branch and the changes on
+`fix/secure-<YYYYMMDD>`" (each spec branch named) above the `Next:` line, and
+end with the command to commit the branch,
+``Next: `! git add -u && git add <new files> && git commit -m "fix: security fixes <YYYYMMDD>"` ``
+in Claude Code and the same command without `! ` in other tools (the
+branch's real date). `<new files>` are the files the fix round created (such
+as its regression tests), each named; with no new file the
+`git add <new files> && ` part is left out.
 Otherwise:
 
 A human-only step (approve, developer review, a waive) is shown as in
 **Tell the human the next step**; never offer to run it.
 
-Run `specone next --json`. End with exactly one next step: its reason and its
-command. Offer to run it. Never make up a different step.
+Run `specone next --json`. Give exactly one next step: its reason, the offer
+to run it above the `Next:` line, and its command as the last line. Never make
+up a different step.

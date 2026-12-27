@@ -4,9 +4,10 @@ Without `--fill` the command is read-only: path arguments are normalized by
 text only and the given files are never opened. Globs are compiled with
 trace's matcher, so `map` and `trace` never disagree on what a glob means.
 
-`specone map --fill <id>` (CLI-MAP-AC05) adds the files changed on the spec's
-branch to its `code` and `tests` front matter lists; only those two lines
-(or list blocks) of `spec.md` change.
+`specone map --fill <id>` (CLI-MAP-AC05) adds the files the spec's own commits
+changed (AC06) on its branch, or on the checked-out build branch (AC07), to its
+`code` and `tests` front matter lists; only those two lines (or list blocks)
+of `spec.md` change.
 """
 
 from __future__ import annotations
@@ -16,11 +17,11 @@ import contextlib
 import os
 import re
 from collections.abc import Sequence
-from pathlib import PurePath
+from pathlib import Path, PurePath
 from typing import Any
 
 from specone import trace
-from specone.branch import branch_start, spec_branches
+from specone.branch import branch_start, commit_files, scope_re, spec_branches
 from specone.command import Result, SpeconeError, Subparsers, UsageError, add_command
 from specone.frontmatter import _unquote
 from specone.project import Project
@@ -146,21 +147,59 @@ def register(subparsers: Subparsers) -> None:
     parser.set_defaults(run=run)
 
 
-_UNSAFE_ENTRY = frozenset(",[]\"'#")
+# Control characters and the Unicode line breaks `str.splitlines` splits at
+# would add lines to spec.md (CLI-MAP-AC05).
+_UNSAFE_ENTRY = frozenset(",[]\"'#" + "".join(map(chr, range(32))) + "\x7f\x85\u2028\u2029")
+
+
+def _commits(root: Path, start: str, tip: str, *flags: str) -> list[tuple[str, set[str]]]:
+    """Lists the non-merge commits in `start..tip` with the files each changed.
+
+    Args:
+        root: The project root (git runs there; paths are relative to it).
+        start: The start commit.
+        tip: The branch tip.
+        *flags: More `git log` flags (`--first-parent`).
+
+    Returns:
+        `(subject, files)` per commit, newest first.
+
+    Raises:
+        SpeconeError: When `git log` fails.
+    """
+    found = commit_files(root, "--no-merges", *flags, f"{start}..{tip}", "--")
+    if found is None:
+        raise SpeconeError(f"git log {start}..{tip} failed")
+    return [(subject, set(files)) for _merge, subject, files in found]
+
+
+def _own_files(root: Path, start: str, tip: str, spec_id: str) -> set[str]:
+    """The files the spec's own commits changed since its start (CLI-MAP-AC06).
+
+    Own commits are the non-merge commits whose subject has the scope
+    `(<id>)`; when none has it, the non-merge commits on the first-parent line.
+    """
+    scope = scope_re(spec_id)
+    scoped = [files for subject, files in _commits(root, start, tip) if scope.match(subject)]
+    if not scoped:
+        scoped = [files for _subject, files in _commits(root, start, tip, "--first-parent")]
+    return set().union(*scoped)
 
 
 def _branch_files(project: Project, spec_id: str, branch: str) -> list[str]:
-    """Lists the files changed on a branch since its start (BRANCH-BASE-AC02, AC03).
+    """Lists the files the spec's own commits changed on a branch (CLI-MAP-AC06).
 
     Args:
         project: The project.
         spec_id: The spec ID, whose recorded `branch_base` is the start
-            while it is valid; else the merge base with main or master.
-        branch: The spec branch (`feat/`, `fix/` or `specone/<id-lower>`).
+            while it is valid; else the merge base with main or master
+            (BRANCH-BASE-AC02, AC03).
+        branch: The branch to fill from: a spec branch or the checked-out one.
 
     Returns:
-        Root-relative POSIX paths that exist on the branch (deletions left
-        out), sorted; working-tree changes count when the branch is checked out.
+        Root-relative POSIX paths that differ between the start and the tip
+        and that an own commit changed (or, when the branch is checked out,
+        that have uncommitted changes); deletions left out; sorted.
 
     Raises:
         SpeconeError: Outside git, without the branch, or without a valid
@@ -176,13 +215,18 @@ def _branch_files(project: Project, spec_id: str, branch: str) -> list[str]:
         raise SpeconeError(f"no merge base between {branch} and main or master")
     base = start[0]
     current = git_text(root, "branch", "--show-current") or ""
-    target = [] if current == branch else [branch]
+    checked_out = current == branch
+    target = [] if checked_out else [branch]
     diff = git(
         root, "diff", "--name-only", "-z", "--relative", "--diff-filter=d", base, *target, "--"
     )
     if diff is None:
         raise SpeconeError(f"git diff against the merge base of {branch} failed")
-    return sorted({os.fsdecode(raw) for raw in diff.split(b"\0") if raw})
+    own = _own_files(root, base, "HEAD" if checked_out else f"refs/heads/{branch}", spec_id)
+    if checked_out:  # uncommitted changes to tracked files count (AC05, AC06)
+        dirty = git(root, "diff", "--name-only", "-z", "--relative", "HEAD", "--") or b""
+        own |= {os.fsdecode(raw) for raw in dirty.split(b"\0") if raw}
+    return sorted({os.fsdecode(raw) for raw in diff.split(b"\0") if raw} & own)
 
 
 def _left_out(rel: str, spec: Spec) -> bool:
@@ -314,16 +358,31 @@ def _not_usable(project: Project, branch: str) -> tuple[str, str, bool] | None:
     return base, f"{branch} is not based on the current {base}", True
 
 
+def _has_own_commit(project: Project, spec_id: str, branch: str) -> bool:
+    """Whether a branch has a non-merge commit scoped `(<id>)` since its start (CLI-MAP-AC07)."""
+    start = branch_start(project, spec_id, f"refs/heads/{branch}")
+    if start is None:
+        return False
+    scope = scope_re(spec_id)
+    commits = _commits(project.root, start[0], f"refs/heads/{branch}")
+    return any(scope.match(subject) for subject, _files in commits)
+
+
 def _usable_branch(project: Project, spec_id: str) -> str:
-    """Picks the first spec branch that holds the base tip (MAP-FILL-BRANCH-AC04).
+    """Picks the branch to fill from (MAP-FILL-BRANCH-AC04, CLI-MAP-AC07).
+
+    The checked-out branch, when it is not a spec branch, `main` or
+    `master`, and it has a commit scoped `(<id>)` or no spec branch exists;
+    else the first spec branch that holds the base tip.
 
     Args:
         project: The project.
         spec_id: The spec ID.
 
     Returns:
-        The branch name; `feat/<id>` when none exists, also outside git
-        (`_branch_files` then says "no branch" or "needs a git repository").
+        The branch name; `feat/<id>` when none exists and the checked-out
+        branch is not used (on `main`, `master`, a detached HEAD, outside
+        git: `_branch_files` then says "no branch" or "needs a git repository").
 
     Raises:
         SpeconeError: When every existing spec branch is old or unrelated to
@@ -337,6 +396,10 @@ def _usable_branch(project: Project, spec_id: str) -> str:
         for n in names
         if git(root, "rev-parse", "--verify", "--quiet", f"refs/heads/{n}") is not None
     ]
+    current = git_text(root, "branch", "--show-current") or ""
+    build = current and current not in names and current not in ("main", "master")
+    if build and (not existing or _has_own_commit(project, spec_id, current)):  # CLI-MAP-AC07
+        return current
     refused: list[tuple[str, str]] = []
     old = False
     for name in existing:
