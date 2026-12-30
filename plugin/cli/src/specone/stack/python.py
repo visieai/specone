@@ -60,16 +60,16 @@ ARCHIVE_SUFFIXES = (".whl", ".zip", ".tar.gz", ".tgz", ".tar.bz2")
 
 @dataclass(frozen=True)
 class Declared:
-    """A dependency as declared, before resolution.
+    "."
 
-    Attributes:
-        name: The PEP 503 name.
-        group: The dependency group.
-        constraint: The declared constraint.
-        source: The declaring file, relative to the app folder.
-        line: The 1-based declaration line, or None.
-        extras: The PEP 503 extras a PEP 508 requirement requests.
-    """
+
+
+
+
+
+
+
+
 
     name: str
     group: str
@@ -81,29 +81,29 @@ class Declared:
 
 
 def runtime(value: str, source: str, line: int | None) -> RuntimeValue:
-    """Builds a Python runtime value.
+    "."
 
-    Args:
-        value: The version as written.
-        source: The file, relative to the app folder.
-        line: The 1-based line.
 
-    Returns:
-        The runtime value, with `exact` set from the value.
-    """
+
+
+
+
+
+
+
     return RuntimeValue("python", value, source, line, is_exact(value))
 
 
 def first_line(text: str, *, skip_comments: bool) -> tuple[str, int] | None:
-    """Finds the first non-blank line of a text.
+    "."
 
-    Args:
-        text: The text.
-        skip_comments: Also skip lines starting with `#`.
 
-    Returns:
-        The stripped line and its 1-based number, or None.
-    """
+
+
+
+
+
+
     for number, line in enumerate(text.splitlines(), start=1):
         stripped = line.strip()
         if stripped and not (skip_comments and stripped.startswith("#")):
@@ -112,29 +112,29 @@ def first_line(text: str, *, skip_comments: bool) -> tuple[str, int] | None:
 
 
 def parse_requirement(text: str) -> tuple[str, str] | None:
-    """Splits a requirement string into a PEP 503 name and its constraint.
+    "."
 
-    Args:
-        text: A requirement such as `uvicorn[standard] >= 0.30 ; python_version > '3.8'`.
 
-    Returns:
-        `(name, constraint without spaces)`, or None when it is not a plain
-        named requirement.
-    """
+
+
+
+
+
+
     parsed = parse_requirement_extras(text)
     return (parsed[0], parsed[1]) if parsed else None
 
 
 def parse_requirement_extras(text: str) -> tuple[str, str, frozenset[str]] | None:
-    """Splits a requirement string as `parse_requirement` does, with its extras.
+    "."
 
-    Args:
-        text: A requirement such as `uvicorn[standard] >= 0.30`.
 
-    Returns:
-        `(name, constraint, PEP 503 extras)`, or None when it is not a plain
-        named requirement.
-    """
+
+
+
+
+
+
     text = text.split(";", 1)[0].strip()
     match = REQUIREMENT_RE.match(text)
     if not match or "://" in text:
@@ -145,14 +145,14 @@ def parse_requirement_extras(text: str) -> tuple[str, str, frozenset[str]] | Non
 
 
 def requirements_files(names: Iterable[str]) -> list[tuple[str, str]]:
-    """Orders the requirements files of an app folder and names their groups.
+    "."
 
-    Args:
-        names: File names in the app folder.
 
-    Returns:
-        `(file name, group)` with `requirements.txt` first, then the others sorted.
-    """
+
+
+
+
+
     found: list[tuple[str, str]] = []
     for name in sorted(names, key=lambda n: (n != "requirements.txt", n)):
         match = REQUIREMENTS_RE.match(name)
@@ -162,14 +162,14 @@ def requirements_files(names: Iterable[str]) -> list[tuple[str, str]]:
 
 
 def logical_lines(text: str) -> list[tuple[int, str]]:
-    """Joins lines that end in a backslash (FIX-DEPS-INIT-AC01).
+    "."
 
-    Args:
-        text: The file text.
 
-    Returns:
-        `(first line number, joined line)` pairs, in file order.
-    """
+
+
+
+
+
     joined: list[tuple[int, str]] = []
     start = 0
     parts: list[str] = []
@@ -187,13 +187,13 @@ def logical_lines(text: str) -> list[tuple[int, str]]:
 
 
 def _remote(value: str) -> bool:
-    """Tells whether a requirement value is a URL or VCS reference (not `file:`)."""
+    "."
     lowered = value.lower()
     return not lowered.startswith("file:") and ("://" in value or lowered.startswith(VCS_PREFIXES))
 
 
 def _local_path(value: str) -> bool:
-    """Tells whether a requirement value is a local path or archive (AUDIT-INPUTS-AC03)."""
+    "."
     first = value.split()[0]
     return (
         first.startswith((".", "/", "~", "file:"))
@@ -206,22 +206,22 @@ def _local_path(value: str) -> bool:
 def read_requirements(
     text: str, source: str, group: str, unnamed: list[int] | None = None
 ) -> list[Declared]:
-    """Reads the dependencies of one requirements file.
+    "."
 
-    A `name @ <url>` line and a URL or VCS line with `#egg=<name>` give a
-    `direct_url` dependency with no constraint; a URL or VCS line with no
-    name adds its line number to `unnamed`; local paths are skipped
-    (AUDIT-INPUTS-AC03). Includes and other options are skipped here.
 
-    Args:
-        text: The file text.
-        source: The file name.
-        group: The group of every dependency in it.
-        unnamed: Gets the line numbers of unnamed URL or VCS lines.
 
-    Returns:
-        The declared dependencies, in file order.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
     found: list[Declared] = []
     for number, raw in logical_lines(text):
         line = COMMENT_RE.sub("", raw).split(" --", 1)[0].split(";", 1)[0].strip()
@@ -258,13 +258,13 @@ DENIED_INCLUDE = "the name matches the secret denylist; not opened"
 
 
 def _include_problem(folder: str, include: str) -> tuple[str | None, str | None]:
-    """Resolves an include from the including file's root-relative folder.
+    "."
 
-    Returns:
-        `(root-relative target, None)`; `(None, reason)` when the include
-        is a URL or leaves the project root; `(target, DENIED_INCLUDE)` when
-        its name or path is on the secret list (never opened).
-    """
+
+
+
+
+
     if "://" in include or include.lower().startswith(("file:", *VCS_PREFIXES)):
         return None, "a URL include is never fetched"
     if include.startswith("/") or "\\" in include or re.match(r"[A-Za-z]:", include):
@@ -278,24 +278,24 @@ def _include_problem(folder: str, include: str) -> tuple[str | None, str | None]
 
 
 def requirement_files(app: AppFiles) -> tuple[list[tuple[str, str, str]], list[StackWarning]]:
-    """Reads an app's requirements files and the files they include (AUDIT-INPUTS-AC02).
+    "."
 
-    The top-level files come in `requirements_files` order, each followed by
-    the files it includes with `-r` or `--requirement`, resolved from the
-    including file's folder as pip does. Each file is read once (the
-    top-level files only by themselves), so a cycle ends. An include that is
-    a URL, leaves the project root, has a secret name, is missing or cannot
-    be read is never opened or fetched and gives a
-    `requirements_include_unread` warning; one with a secret name, or that
-    exists but cannot be read, is also kept in `app.unread_includes`, so
-    audit treats the app as private (AUDIT-INPUTS-AC02, amended).
 
-    Args:
-        app: The app's file reader (top-level read errors go to `invalid`).
 
-    Returns:
-        `(app-relative path, group, text)` per file read, and the warnings.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     tops = requirements_files(app.names)
     seen = {root_rel(app.app_path, name) for name, _group in tops}
     read: list[tuple[str, str, str]] = []
@@ -317,7 +317,7 @@ def requirement_files(app: AppFiles) -> tuple[list[tuple[str, str, str]], list[S
                 if target is not None and target in seen:
                     continue
                 if reason == DENIED_INCLUDE and target is not None:
-                    # Never opened; counts as unreadable, so the app is private.
+
                     seen.add(target)
                     app.unread_includes.append(target)
                 elif target is not None:
@@ -345,18 +345,18 @@ def requirement_files(app: AppFiles) -> tuple[list[tuple[str, str, str]], list[S
 
 
 def as_table(value: Any, where: str) -> dict[str, Any]:
-    """Checks that a TOML value is a table.
+    "."
 
-    Args:
-        value: The value (None counts as an empty table).
-        where: A label for the error message.
 
-    Returns:
-        The table.
 
-    Raises:
-        ValueError: When the value is not a table.
-    """
+
+
+
+
+
+
+
+
     if value is None:
         return {}
     if not isinstance(value, dict):
@@ -367,21 +367,21 @@ def as_table(value: Any, where: str) -> dict[str, Any]:
 def pep508_items(
     items: Any, group: str, lines: list[str], header: str, source: str
 ) -> list[Declared]:
-    """Reads a TOML array of PEP 508 strings.
+    "."
 
-    Args:
-        items: The array (non-string items such as include-group tables are skipped).
-        group: The group of every dependency.
-        lines: The file's lines.
-        header: The table holding the array, used to find lines.
-        source: The file name.
 
-    Returns:
-        The declared dependencies.
 
-    Raises:
-        ValueError: When `items` is not an array.
-    """
+
+
+
+
+
+
+
+
+
+
+
     if items is None:
         return []
     if not isinstance(items, list):
@@ -401,18 +401,18 @@ def pep508_items(
 def table_items(
     table: Any, group: str, lines: list[str], header: str, source: str
 ) -> list[Declared]:
-    """Reads a Poetry or Pipfile dependency table.
+    "."
 
-    Args:
-        table: The table (`name = "constraint"` or `name = {version = ...}`).
-        group: The group of every dependency.
-        lines: The file's lines.
-        header: The table name, used to find lines.
-        source: The file name.
 
-    Returns:
-        The declared dependencies, without `python`.
-    """
+
+
+
+
+
+
+
+
+
     found: list[Declared] = []
     for key, value in as_table(table, header).items():
         if key.lower() == "python":
@@ -428,18 +428,18 @@ def table_items(
 
 
 def read_pyproject(text: str) -> tuple[list[RuntimeValue], list[Declared]]:
-    """Reads runtime values and dependencies from `pyproject.toml`.
+    "."
 
-    Args:
-        text: The file text.
 
-    Returns:
-        Runtime candidates (requires-python, then Poetry python) and declared
-        dependencies.
 
-    Raises:
-        ValueError: When the TOML is invalid or a value has the wrong type.
-    """
+
+
+
+
+
+
+
+
     data = tomllib.loads(text)
     lines = text.splitlines()
     source = "pyproject.toml"
@@ -480,17 +480,17 @@ def read_pyproject(text: str) -> tuple[list[RuntimeValue], list[Declared]]:
 
 
 def read_pipfile(text: str) -> tuple[list[RuntimeValue], list[Declared]]:
-    """Reads the runtime and dependencies from a `Pipfile` (D0022).
+    "."
 
-    Args:
-        text: The file text.
 
-    Returns:
-        The `[requires]` runtime (if any) and the declared dependencies.
 
-    Raises:
-        ValueError: When the TOML is invalid or a value has the wrong type.
-    """
+
+
+
+
+
+
+
     data = tomllib.loads(text)
     lines = text.splitlines()
     runtimes: list[RuntimeValue] = []
@@ -507,16 +507,16 @@ def read_pipfile(text: str) -> tuple[list[RuntimeValue], list[Declared]]:
 
 
 def read_lock(app: AppFiles, ref: AppRef) -> tuple[dict[str, str], str | None]:
-    """Reads the nearest Python lockfile, from the app folder up to the root.
+    "."
 
-    Args:
-        app: The app's file reader.
-        ref: The app.
 
-    Returns:
-        Locked versions and the lockfile path relative to the app folder
-        (None when there is no usable lockfile).
-    """
+
+
+
+
+
+
+
     found = find_up(app.files, ref.path, PYTHON_LOCKS)
     if found is None:
         return {}, None
@@ -532,22 +532,22 @@ def read_lock(app: AppFiles, ref: AppRef) -> tuple[dict[str, str], str | None]:
 
 
 def resolve(declared: Declared, locked: dict[str, str], lock: str | None) -> Dependency:
-    """Resolves one dependency: lockfile first, else an exact pin, else null.
+    "."
 
-    Args:
-        declared: The declared dependency.
-        locked: Locked versions by PEP 503 name.
-        lock: The lockfile path relative to the app folder.
 
-    Returns:
-        The dependency with its resolved version.
-    """
+
+
+
+
+
+
+
     resolved: str | None = None
     resolved_from: str | None = None
     if declared.direct_url:
-        pass  # a URL or VCS line has no registry version (AUDIT-INPUTS-AC03)
+        pass
     elif lock is not None and declared.name in locked:
-        # "" marks a locked entry that is not a registry one (FIX-DEPS-INIT-AC02).
+
         resolved, resolved_from = locked[declared.name] or None, lock
     else:
         pin = PIN_RE.match(declared.constraint)
@@ -568,22 +568,22 @@ def resolve(declared: Declared, locked: dict[str, str], lock: str | None) -> Dep
 
 @functools.cache
 def find_interpreter(path: str | None, *, windows: bool) -> str | None:
-    """Finds the Python interpreter that answers `--version` (CLI-STACK-AC02).
+    "."
 
-    Args:
-        path: The PATH to search (None: the process PATH).
-        windows: Whether to try the Windows names (`py`, then `python`).
 
-    Returns:
-        The first of `python3` and `python` (Windows: `py`, `python`) that
-        exits 0 on `--version`, else None. Cached per PATH for one run.
-    """
+
+
+
+
+
+
+
     for name in WINDOWS_INTERPRETERS if windows else INTERPRETERS:
         program = find_program(name, path=path, windows=windows)
         if program is None:
             continue
         try:
-            done = subprocess.run(  # noqa: S603 - fixed argv: a PATH program and --version
+            done = subprocess.run(
                 [program, "--version"],
                 capture_output=True,
                 stdin=subprocess.DEVNULL,
@@ -600,17 +600,17 @@ def find_interpreter(path: str | None, *, windows: bool) -> str | None:
 def python_commands(
     deps: Iterable[Dependency], unittest_interpreter: str | None = None
 ) -> Commands:
-    """Suggests commands for the Python tools that are dependencies (CLI-STACK-AC02).
+    "."
 
-    Args:
-        deps: The app's Python dependencies.
-        unittest_interpreter: The interpreter for `-m unittest` when the app
-            has `tests/test_*.py`, else None.
 
-    Returns:
-        `pytest`, `ruff check .` and `mypy .` for the tools present; without
-        pytest, `<interpreter> -m unittest` when an interpreter is given.
-    """
+
+
+
+
+
+
+
+
     names = {d.name for d in deps}
     unittest = f"{unittest_interpreter} -m unittest" if unittest_interpreter else None
     return Commands(
@@ -621,16 +621,16 @@ def python_commands(
 
 
 def detect_python(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult:
-    """Detects the Python runtime, dependencies and commands of an app.
+    "."
 
-    Args:
-        root: The project root.
-        ref: The app.
-        files: The project's files.
 
-    Returns:
-        What was found; `present` is False when the folder has no Python manifest.
-    """
+
+
+
+
+
+
+
     app = AppFiles(root, ref.name, ref.path, files)
     if not any(is_python_marker(name) for name in app.names) and not is_stdlib_package(
         files, ref.path

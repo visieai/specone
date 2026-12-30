@@ -3,8 +3,42 @@
 Read by the review skill at the point it names. Follow it as if it were
 written there.
 
-Ask every question as [questions.md](questions.md) says: with the
+Ask every question as [../specone-spec/questions.md](../specone-spec/questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
+
+## Full-lane lenses
+
+In a tool with subagents, full lane: start
+`specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
+message, so they run in parallel, each in a fresh read-only context.
+Follow **Lens inputs** below, with the `knowledge[].path` list and
+`patterns` from the review context call named in step 2. From
+`specone findings scope`, pass each its `open_findings` with `id` for
+`same_as`, compliance its `other_specs` and security its `secret_files`
+and the stack for `app.name` named in step 2.
+
+## Lens inputs
+
+Give each only:
+- the spec path and, in the full lane, `design.md`;
+- `diff_file` and `changed_files`;
+- the `knowledge[].path` list from the review context call in SKILL.md
+  (only `stack.md`, `conventions.md` and the matching module notes);
+- for spec-compliance: the `patterns` from the same call (each
+  `title`, `file`, `line`), to flag a duplicated helper;
+- for spec-compliance: `other_specs` from `specone findings scope`,
+  to check those specs' ACs for drift (DRIFT-CHECK);
+- the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
+  `summary`, from `specone findings scope` or `specone findings list`),
+  so a finding still present is reported with the same `slug`; tell it
+  to set `same_as` to a finding's `id` when it reports that finding
+  again, even under another slug, and in an end review to return
+  `{"fixed": true, "same_as": "<id>", "evidence": "..."}` for one whose
+  line no longer shows the problem (FIX-FIRST);
+- for security only: `secret_files` (never opened; a tracked one is
+  reported by path only) and
+  `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
+  is `app.name` from the same call).
 
 ## Scope
 
@@ -13,6 +47,18 @@ AskUserQuestion tool when it is present, else as lettered text.
 - `base` is `null`: use `main` (or `master` when only that branch exists),
   say so in one line, and run
   `specone findings scope <ID> --base <ref> --json`.
+
+## Unneeded code
+
+The spec-compliance lens also reports each piece of code no AC needs
+(its checklist item 3, D0021): the finding names the code and its
+summary says "no AC requires it".
+
+## Second pass
+
+The verify-mode reviewer returns the findings it reproduced, complete, with
+`"verified": false`. Inline: do the second pass yourself, reading only the
+code each finding points at.
 
 ## Decide
 
@@ -27,7 +73,7 @@ AC). Then, without asking:
 A finding with `drift_ac` (another spec's AC that the change makes untrue,
 DRIFT-CHECK) is never fixed without asking. Ask "<id>: <drift_ac> no
 longer matches. Amend <drift_ac>, or revert the change? Recommended: <one,
-with a reason>".
+with a reason>" (the last line: ../specone-spec/questions.md).
 - "amend": add one line to the History of the other spec A:
   `- <today>: Amended by <ID>: <drift_ac>: <what changed>. AC text unchanged.`
   Leave A's AC text, state and approval as they are; do not run any
@@ -38,20 +84,35 @@ A later spec-compliance run that does not report it closes it when its
 file or that AC's text changed, or A has that `Amended by` line; otherwise
 it stays open.
 
+A fix that would add a behavior a user or caller can see and no AC names
+(a new refusal, limit, error or rule) is never fixed silently. Ask once,
+in the same question batch as the other Decide questions: "<id>: the fix
+adds <behavior>, which no AC names. Fix it and name it in <AC-ID>?
+Recommended: yes" (a new AC ID when no AC fits; the last line:
+../specone-spec/questions.md). On yes, return
+`stopped` with `next: "spec"` with the finding ID and the behavior; any
+other answer goes the "fix it or change the spec" way below. A fix whose
+behavior an AC already names is fixed without a question.
+
 Ask the owner only about a finding that needs their choice: its fix
 would change an approved AC, or it needs a product decision. Ask "<id>:
 fix it or change the spec? Recommended: <one, with a reason>". Waiving is
-human-only, never an option ([questions.md](questions.md)): the
+human-only, never an option ([../specone-spec/questions.md](../specone-spec/questions.md)): the
 owner may still say they want to waive it.
 A waiver needs a reason type and a reason the user typed in this session
-(asked in one question, [questions.md](questions.md)), and the owner
+(asked in one question, [../specone-spec/questions.md](../specone-spec/questions.md)), and the owner
 runs it. Only once the owner chooses to waive, show the plugin's waive
 command with `<ID> <id> <type> <their reason>`, the type they chose, as the one `Next:` line (the `owner_command` from `specone
 next <ID> --json` is it only when `<id>` is the first open blocker; the
 name comes from `git config user.name`). If this skill is named `specone-review`, show
-instead `specone findings waive <ID> <id> --type <type> --reason "<their reason>"`, the
+instead `! ` followed by `specone findings waive <ID> <id> --type <type> --reason "<their reason>"`, the
 `cli_command` from `specone next` when it is this waive command, else built
-with the launcher `.specone/bin/specone`, to run in a terminal. Never run `specone
+with the launcher `.specone/bin/specone`, to run in a terminal (without the
+`!`) or from the prompt of a tool with shell mode, with the line about `!` above it
+([../specone-spec/questions.md](../specone-spec/questions.md) **Owner steps**). Fill in the finding, type
+and reason: the shown line is never with `<` or `>` in it. For an open
+blocker the owner has not chosen to waive, the `Next:` line stays the build
+command. Never run `specone
 findings waive` yourself (the plugin's hook refuses it). Never write, shorten or improve the reason yourself.
 When the owner says it ran, run `specone findings list <ID> --json`;
 the finding still open: say so, show the command again and do not go

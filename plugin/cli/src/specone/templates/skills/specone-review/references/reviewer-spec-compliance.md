@@ -86,7 +86,7 @@ reviewer covers it.
   `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
   `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
   `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`
+  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`
   (`.env.example`, `.env.sample` and `.env.template` are allowed).
 - Never name a secret file or pattern in a command or a search, not even
   to leave it out.
@@ -107,7 +107,9 @@ each list in the findings format with its own `"lens"`.
 
 When the caller says "task", the diff file covers one plan task. Check
 items 1, 2 and 5 for the ACs the task covers, plus any obvious security
-problem. Use `"lens": "task"` in every finding.
+problem. Use `"lens": "task"` in every finding. With open findings given,
+check each open finding at its file and line, reading that file. Report it
+again with `same_as` while the problem is still there.
 
 ## Sync mode (review and verify steps)
 

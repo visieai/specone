@@ -15,7 +15,7 @@ the lane, the state, the AC list and whether the plan passes; you route,
 ask, write `design.md` and report.
 
 Work in one go: pause only to ask the user a question. Put the question
-last and wait. Ask by [questions.md](questions.md): the AskUserQuestion
+last and wait. Ask by `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the AskUserQuestion
 tool when it is present, else lettered text.
 
 If this skill is named `specone-plan`, write each `/specone:<name>` command as
@@ -40,7 +40,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -107,7 +107,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    For b or c, say in one line that `<path>` is used as the plan for <ID>.
    No hit: there is no host plan. With a host plan, the design
    points to it and maps every AC to its tasks; never repeat the host plan.
-3. **Draft.** If this skill is named `specone-plan`, or no `specone:architect`
+3. **Draft.** Codex: use the read-only `specone-architect` with the inputs
+   below and `references/design.md` when available and authorized. Otherwise
+   draft inline as in **Without subagents or hooks**. Outside Codex only:
+   If this skill is named `specone-plan`, or no `specone:architect`
    agent exists, draft as in **Without subagents or hooks**. Otherwise start
    the read-only `specone:architect` agent in a fresh context. Give it only:
    - the spec ID and the `specone context <ID> --role plan --json` output (its
@@ -131,7 +134,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    or an alternative, start a fresh architect with that answer. Install
    nothing; never run a package manager.
 5. **Version unknown.** When the architect returns blocked with a version
-   question, ask the user (Recommended: the constraint from `stack-deps.md`),
+   question, ask the user (Recommended: the constraint from `stack-deps.md`; the last line:
+   ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md),
    record the question as in step 4, then start a fresh architect with the
    answer.
 6. **Write `design.md`** next to `spec.md`. For a revision, edit the file

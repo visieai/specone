@@ -29,17 +29,17 @@ WAITING = ("blocked_question", "developer_review", "approval", "open_blockers", 
 
 
 def waiting_for(spec: Spec, state: StateData) -> str:
-    """Tells what a spec waits for: the first value of `WAITING` that applies.
+    "."
 
-    Args:
-        spec: The spec.
-        state: The spec's state data.
 
-    Returns:
-        One of `WAITING`.
-    """
+
+
+
+
+
+
     if generated_tool(spec.frontmatter.values if spec.frontmatter else None):
-        return "none"  # CLI-WORKFLOW-AC06: the host tool owns the flow
+        return "none"
     if state["state"] == "blocked":
         return "blocked_question"
     if state["state"] == "spec_review":
@@ -54,16 +54,16 @@ def waiting_for(spec: Spec, state: StateData) -> str:
 
 
 def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any]:
-    """Builds one status row.
+    "."
 
-    Args:
-        project: The project.
-        spec: The spec (must have an ID).
-        tested: AC IDs mentioned by tests.
 
-    Returns:
-        The row as in `specone.status/1`.
-    """
+
+
+
+
+
+
+
     spec_id = cast(str, spec.id)
     state = load_state(project, spec_id, spec=spec)
     ac_ids = [ac.id for ac in spec.acs if ac.id is not None]
@@ -71,17 +71,17 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
     title = spec.frontmatter.values.get("title") if spec.frontmatter else None
     host_tool = generated_tool(spec.frontmatter.values if spec.frontmatter else None)
     legacy = host_tool is None and (
-        is_baseline_only(state)  # LEGACY-BASELINE-AC05
+        is_baseline_only(state)
         or (
             not state_path(project, spec_id, spec=spec).exists()
-            and not lost_state(project, spec_id, spec=spec)  # LEGACY-SPECS-AC04
+            and not lost_state(project, spec_id, spec=spec)
         )
     )
     row: dict[str, Any] = {
         "id": spec_id,
         "title": title if isinstance(title, str) else "",
         "status": spec.status,
-        "state": "legacy" if legacy else state["state"],  # LEGACY-SPECS-AC02
+        "state": "legacy" if legacy else state["state"],
         "lane": state["lane"],
         "acs": len(ac_ids),
         "tested_acs": sum(1 for ac_id in ac_ids if ac_id in tested),
@@ -95,22 +95,22 @@ def spec_status(project: Project, spec: Spec, tested: set[str]) -> dict[str, Any
     runs = state.get("runs")
     last = runs[-1] if isinstance(runs, list) and runs else None
     if isinstance(last, dict) and isinstance(last.get("proven_by"), str):
-        row["proven_by"] = last["proven_by"]  # VERIFY-ONCE-AC04: the status skill's mark
+        row["proven_by"] = last["proven_by"]
     return row
 
 
 def status_rows(project: Project) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Builds the status rows of every spec with a valid ID (PLUGIN-BASE-AC04).
+    "."
 
-    Args:
-        project: The project.
 
-    Returns:
-        The rows: those waiting for the user (`waiting_for` other than
-        `none`) first, then the rest; each group sorted by ID. Then the
-        warnings for the specs it cannot show and for shared IDs
-        (INPUT-ROBUST-AC02).
-    """
+
+
+
+
+
+
+
+
     specs, warnings = spec_warnings(project, *load_specs(project))
     if not specs:
         return [], warnings
@@ -120,31 +120,31 @@ def status_rows(project: Project) -> tuple[list[dict[str, Any]], list[dict[str, 
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone status`.
+    "."
 
-    Args:
-        subparsers: The top-level subparsers object.
-    """
+
+
+
     parser = add_command(subparsers, "status", "show what each spec needs next")
     parser.set_defaults(run=run)
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone status`.
+    "."
 
-    Args:
-        args: The parsed arguments.
-        project: The project.
 
-    Returns:
-        The `specone.status/1` result (always exit 0), with `warnings`
-        when a spec cannot be shown or two share an ID (INPUT-ROBUST-AC02).
-    """
+
+
+
+
+
+
+
     from specone.claims import Claims
 
     rows, warnings = status_rows(project)
     claims = Claims(project)
-    # E2E-FIXES-AC08: no SPEC STATUS column; `--json` keeps `status`.
+
     table = [("ID", "STATE", "LANE", "TESTED", "WAITING FOR")]
     table += [
         (
@@ -174,6 +174,6 @@ def run(args: argparse.Namespace, project: Project) -> Result:
                 lines.append(f"{sid}: {message}")
         text = "\n".join(lines)
     text = "\n".join([text, *warning_lines(warnings)])
-    # INPUT-ROBUST-AC02: with no broken spec the output is unchanged (no `warnings` key;
-    # FAST-STATUS-AC02 goldens).
+
+
     return Result(SCHEMA, {"specs": rows, **({"warnings": warnings} if warnings else {})}, 0, text)

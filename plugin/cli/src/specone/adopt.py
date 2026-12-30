@@ -87,18 +87,18 @@ _APP_NAME_RE = re.compile(r"^[A-Za-z0-9_.@+-]{1,64}$")
 
 @dataclass(frozen=True)
 class SourceItem:
-    """One Spec Kit scenario or Superpowers task, as parsed.
+    "."
 
-    Attributes:
-        number: Spec Kit: the running scenario index; Superpowers: task N.
-        anchor: Story title + Given clause, or the task name.
-        position: (story, scenario), or (task N, 0).
-        title: The AC title to show.
-        text: The item text as written, used for the fingerprint.
-        clauses: given/when/then (Spec Kit) or name (Superpowers).
-        line: The 1-based line in the source.
-        record: The tool-specific fields kept in the mapping.
-    """
+
+
+
+
+
+
+
+
+
+
 
     number: int
     anchor: str
@@ -111,24 +111,24 @@ class SourceItem:
 
     @property
     def fingerprint(self) -> str:
-        """The sha256 of the text with whitespace collapsed and `*` removed."""
+        "."
         norm = " ".join(self.text.replace("*", "").split())
         return hashlib.sha256(norm.encode("utf-8")).hexdigest()
 
 
 @dataclass(frozen=True)
 class Source:
-    """One parsed source file.
+    "."
 
-    Attributes:
-        tool: The source tool.
-        rel_path: The root-relative POSIX path.
-        name: The folder name (Spec Kit) or file stem (Superpowers).
-        title: The feature title.
-        source_spec: The plan's `**Spec:**` path, or None.
-        goal: The plan's `**Goal:**`, or None.
-        items: The parsed items, in file order.
-    """
+
+
+
+
+
+
+
+
+
 
     tool: Tool
     rel_path: str
@@ -141,14 +141,14 @@ class Source:
 
 @dataclass(frozen=True)
 class AdoptWarning:
-    """A warning in the `specone.adopt/1` payload.
+    "."
 
-    Attributes:
-        code: The warning code.
-        file: The root-relative file, or None.
-        line: The 1-based line, or None.
-        message: What happened.
-    """
+
+
+
+
+
+
 
     code: str
     file: str | None
@@ -156,23 +156,23 @@ class AdoptWarning:
     message: str
 
     def to_dict(self) -> dict[str, Any]:
-        """Returns the JSON form."""
+        "."
         return {"code": self.code, "file": self.file, "line": self.line, "message": self.message}
 
 
 @dataclass
 class AdoptPlan:
-    """What one run computed: the new mapping, files to write, and the report.
+    "."
 
-    Attributes:
-        mapping: The new mapping.
-        mapping_text: The rendered mapping.
-        specs: The payload rows of the reported specs.
-        writes: (root-relative path, text) of generated specs to write.
-        removes: Root-relative paths of owned files to remove.
-        files: The payload `files` rows (actions computed against disk).
-        warnings: The warnings.
-    """
+
+
+
+
+
+
+
+
+
 
     mapping: Mapping_
     mapping_text: str
@@ -184,24 +184,24 @@ class AdoptPlan:
 
 
 def today() -> str:
-    """Returns today's date as `YYYY-MM-DD` (patched in tests)."""
+    "."
     return datetime.date.today().isoformat()
 
 
-# --- parsing --------------------------------------------------------------------------
+
 
 
 def _strip_comments(line: str, in_comment: bool) -> tuple[str, bool, bool]:
-    """Removes HTML comment parts from one line.
+    "."
 
-    Args:
-        line: The line.
-        in_comment: Whether a comment is open before this line.
 
-    Returns:
-        The kept text, whether a comment is open after it, and whether any
-        comment text was removed.
-    """
+
+
+
+
+
+
+
     kept: list[str] = []
     removed = in_comment
     rest = line
@@ -225,18 +225,18 @@ def _strip_comments(line: str, in_comment: bool) -> tuple[str, bool, bool]:
 
 
 def visible_lines(text: str) -> list[tuple[int, str]]:
-    """Numbers the lines outside fenced blocks and HTML comments.
+    "."
 
-    A fence opens with three or more backticks or tildes and closes with the
-    same character, at least as many times. A line that held only comment
-    text is dropped.
 
-    Args:
-        text: The file text.
 
-    Returns:
-        (1-based line, text) pairs.
-    """
+
+
+
+
+
+
+
+
     found: list[tuple[int, str]] = []
     fence: str | None = None
     in_comment = False
@@ -259,19 +259,19 @@ def visible_lines(text: str) -> list[tuple[int, str]]:
 
 
 def _clean_title(text: str) -> str:
-    """Makes a title safe for one front matter line and one heading.
+    "."
 
-    Args:
-        text: The raw title.
 
-    Returns:
-        The title without brackets, quotes and backticks, whitespace collapsed.
-    """
+
+
+
+
+
     return " ".join(_TITLE_DROP_RE.sub("", text).split())
 
 
 def _first_h1(lines: Sequence[tuple[int, str]]) -> str | None:
-    """Returns the text of the first `# ` heading, or None."""
+    "."
     for _, line in lines:
         match = _H1_RE.match(line)
         if match:
@@ -280,18 +280,18 @@ def _first_h1(lines: Sequence[tuple[int, str]]) -> str | None:
 
 
 def detect_format(text: str) -> Tool | None:
-    """Tells which tool wrote a file.
+    "."
 
-    Spec Kit: the first H1 starts with `Feature Specification` or a
-    `### User Story` heading exists. Superpowers: the first H1 ends with
-    `Implementation Plan` or a `**Goal:**` line exists.
 
-    Args:
-        text: The file text.
 
-    Returns:
-        The tool, or None when neither format is recognised.
-    """
+
+
+
+
+
+
+
+
     lines = visible_lines(text)
     h1 = _first_h1(lines)
     if h1 is not None and h1.startswith("Feature Specification"):
@@ -306,16 +306,16 @@ def detect_format(text: str) -> Tool | None:
 
 
 def _gwt_clauses(text: str) -> dict[str, str] | None:
-    """Splits a scenario on its bold Given/When/Then markers.
+    "."
 
-    `**And**` and `**But**` join the clause before them.
 
-    Args:
-        text: The scenario text.
 
-    Returns:
-        The clauses found (keys given, when, then), or None without `**Given**`.
-    """
+
+
+
+
+
+
     marks = list(_GWT_MARK_RE.finditer(text))
     if not any(m.group(1) == "Given" for m in marks):
         return None
@@ -335,25 +335,25 @@ def _gwt_clauses(text: str) -> dict[str, str] | None:
 
 
 def parse_speckit(text: str, rel_path: str) -> tuple[Source | None, list[AdoptWarning]]:
-    """Parses a Spec Kit feature spec (ADOPT-AC01).
+    "."
 
-    Every numbered item after `**Acceptance Scenarios**` inside a
-    `### User Story N - <title> (Priority: Pn)` section is one scenario;
-    indented lines continue it. Edge Cases, FR- and SC- lines give no item.
 
-    Args:
-        text: The file text.
-        rel_path: The root-relative path, for warnings.
 
-    Returns:
-        The source (None when it has no scenario) and the warnings.
-    """
+
+
+
+
+
+
+
+
+
     lines = visible_lines(text)
     warnings: list[AdoptWarning] = []
     items: list[SourceItem] = []
     raw: list[
         tuple[int, int, str, str | None, int, list[str]]
-    ] = []  # story, n, title, prio, line, parts
+    ] = []
     story: tuple[int, str, str | None] | None = None
     in_scenarios = False
     current: list[str] | None = None
@@ -437,17 +437,17 @@ def parse_speckit(text: str, rel_path: str) -> tuple[Source | None, list[AdoptWa
 
 
 def _plan_header(lines: Sequence[tuple[int, str]]) -> tuple[str | None, str | None]:
-    """Reads the plan's `**Goal:**` and `**Spec:**` values.
+    "."
 
-    The Spec value may wrap onto the next lines, up to a blank line, a
-    heading or another bold field.
 
-    Args:
-        lines: The visible lines.
 
-    Returns:
-        (goal, spec path).
-    """
+
+
+
+
+
+
+
     goal: str | None = None
     spec_parts: list[str] | None = None
     spec: str | None = None
@@ -473,19 +473,19 @@ def _plan_header(lines: Sequence[tuple[int, str]]) -> tuple[str | None, str | No
 
 
 def parse_superpowers(text: str, rel_path: str) -> tuple[Source | None, list[AdoptWarning]]:
-    """Parses a Superpowers plan (ADOPT-AC02).
+    "."
 
-    Each `### Task N: <name>` heading is one item. Recorded as written: the
-    `**Files:**` bullet lines, and each checkbox step whose title names a
-    test or that has a `Run:` line, with its `Run:` and `Expected:` lines.
 
-    Args:
-        text: The file text.
-        rel_path: The root-relative path, for warnings.
 
-    Returns:
-        The source (None when it has no task) and the warnings.
-    """
+
+
+
+
+
+
+
+
+
     lines = visible_lines(text)
     goal, spec = _plan_header(lines)
     warnings: list[AdoptWarning] = []
@@ -504,7 +504,7 @@ def parse_superpowers(text: str, rel_path: str) -> tuple[Source | None, list[Ado
             in_files = in_test_step = False
             step_title = ""
             if tasks and line.startswith(("# ", "## ", "### ")):
-                tasks.append((-1, "", number, [], []))  # closes the section
+                tasks.append((-1, "", number, [], []))
             continue
         if not tasks or tasks[-1][0] < 0:
             continue
@@ -527,7 +527,7 @@ def parse_superpowers(text: str, rel_path: str) -> tuple[Source | None, list[Ado
             continue
         run = _RUN_RE.match(line)
         if run and not in_test_step and step_title and run.group(1).startswith("Run:"):
-            # A step with a `Run:` line is a test step too (ADOPT-AC02).
+
             in_test_step = True
             steps.append(step_title)
         if in_test_step and run:
@@ -570,22 +570,22 @@ def parse_superpowers(text: str, rel_path: str) -> tuple[Source | None, list[Ado
     return Source("superpowers", rel_path, stem, title or fallback, spec, goal, items), warnings
 
 
-# --- IDs ------------------------------------------------------------------------------
+
 
 
 def _id_parts(prefix: str, name: str) -> list[str]:
-    """Splits a name into ID parts after the prefix.
+    "."
 
-    Segments starting with a digit join the part before them (the prefix for
-    leading ones).
 
-    Args:
-        prefix: `SK` or `SP`.
-        name: The folder or file name.
 
-    Returns:
-        The parts; the first is the prefix with any leading digits.
-    """
+
+
+
+
+
+
+
+
     folded = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
     segments = [s for s in re.split(r"[^A-Z0-9]+", folded.upper()) if s]
     parts = [prefix]
@@ -598,15 +598,15 @@ def _id_parts(prefix: str, name: str) -> list[str]:
 
 
 def _cut(parts: Sequence[str], limit: int) -> str:
-    """Joins ID parts with `-`, cut at a part boundary to `limit` characters.
+    "."
 
-    Args:
-        parts: The parts.
-        limit: The longest result.
 
-    Returns:
-        The joined ID.
-    """
+
+
+
+
+
+
     kept = list(parts)
     while len(kept) > 1 and len("-".join(kept)) > limit:
         kept.pop()
@@ -614,7 +614,7 @@ def _cut(parts: Sequence[str], limit: int) -> str:
 
 
 def _suffixes() -> Iterator[str]:
-    """Yields `B` to `Z`, then `BB`, `BC`, ... for ID clashes."""
+    "."
     letters = "BCDEFGHIJKLMNOPQRSTUVWXYZ"
     for size in itertools.count(1):
         for combo in itertools.product(letters, repeat=size):
@@ -622,21 +622,21 @@ def _suffixes() -> Iterator[str]:
 
 
 def spec_id_for(tool: Tool, name: str, taken: set[str]) -> str:
-    """Derives an adopted spec ID (decided 2026-12-01; rules in docs/cli-json.md).
+    "."
 
-    `SK` + folder name; `SP-` + plan name without the `YYYY-MM-DD-` date.
-    The name is folded to ASCII and upper-cased; other characters become
-    `-`; digit segments join the part before them. The root is cut at a part
-    boundary to 38 characters. A clash adds `-B`, `-C`, ... `-Z`, `-BB`.
 
-    Args:
-        tool: The source tool.
-        name: The folder name or plan file stem.
-        taken: IDs already in use.
 
-    Returns:
-        A spec ID that matches `SPEC_ID_RE` and is not in `taken`.
-    """
+
+
+
+
+
+
+
+
+
+
+
     if tool == "superpowers":
         name = _PLAN_DATE_RE.sub("", name)
     prefix = "SK" if tool == "spec-kit" else "SP"
@@ -650,30 +650,30 @@ def spec_id_for(tool: Tool, name: str, taken: set[str]) -> str:
         candidate = f"{_cut(parts, SPEC_ID_MAX_LEN - len(suffix) - 1)}-{suffix}"
         if candidate not in taken:
             return candidate
-    raise AssertionError("unreachable")  # pragma: no cover
+    raise AssertionError("unreachable")
 
 
-# --- matching -----------------------------------------------------------------------------
+
 
 
 def _ac_number(ac_id: str) -> int:
-    """Returns the number of an AC ID (0 when it has none)."""
+    "."
     match = _AC_NUMBER_RE.search(ac_id)
     return int(match.group(1)) if match else 0
 
 
 def _item_record(item: SourceItem, old: dict[str, Any] | None, ac: str, day: str) -> dict[str, Any]:
-    """Builds the mapping record of a matched or new item.
+    "."
 
-    Args:
-        item: The parsed item.
-        old: The old record, or None for a new item.
-        ac: The AC ID.
-        day: Today's date.
 
-    Returns:
-        The record, `adopted_on` kept from the old one.
-    """
+
+
+
+
+
+
+
+
     return {
         **item.record,
         "id": ac,
@@ -690,24 +690,24 @@ def _item_record(item: SourceItem, old: dict[str, Any] | None, ac: str, day: str
 def match_items(
     old: list[dict[str, Any]], new: list[SourceItem], next_ac: int, spec_id: str, day: str
 ) -> tuple[list[dict[str, Any]], int, dict[str, ItemStatus]]:
-    """Pairs new items with the mapping's old ones (ADOPT-AC03).
+    "."
 
-    In order, each pass pairing only unpaired items in file order: same
-    fingerprint (`unchanged`), same anchor (`changed`), same position
-    (`changed`). Old items left are `gone` (kept, number never reused); new
-    items left get the number after the highest ever used (`added`).
 
-    Args:
-        old: The old item records.
-        new: The parsed items, in file order.
-        next_ac: The mapping's next AC number.
-        spec_id: The adopted spec ID.
-        day: Today's date.
 
-    Returns:
-        The new item records sorted by number, the new `next_ac`, and the
-        status of every item by AC ID.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     highest = max((_ac_number(str(o.get("id", ""))) for o in old), default=0)
     next_ac = max(next_ac, highest + 1)
     candidates = [o for o in old if o.get("status") != "gone"]
@@ -756,15 +756,15 @@ def match_items(
 
 
 def _gone_entry(entry: dict[str, Any], day: str) -> dict[str, ItemStatus]:
-    """Marks an adopted spec whose source no longer exists as gone (in place).
+    "."
 
-    Args:
-        entry: The mapping entry.
-        day: Today's date.
 
-    Returns:
-        The status of every item (all `gone`).
-    """
+
+
+
+
+
+
     entry["status"] = "gone"
     entry["gone_on"] = entry.get("gone_on") or day
     for item in entry["items"]:
@@ -774,11 +774,11 @@ def _gone_entry(entry: dict[str, Any], day: str) -> dict[str, ItemStatus]:
     return {str(item["id"]): "gone" for item in entry["items"]}
 
 
-# --- mapping ------------------------------------------------------------------------------
+
 
 
 def _invalid(what: str) -> SpeconeError:
-    """Builds the `mapping_invalid` error."""
+    "."
     return SpeconeError(
         f"mapping_invalid: {MAPPING_PATH.as_posix()}: {what}; fix or remove the entry "
         "(adopt never overwrites a mapping it cannot read)"
@@ -786,7 +786,7 @@ def _invalid(what: str) -> SpeconeError:
 
 
 def _valid_spec_id(value: object) -> bool:
-    """Tells whether a value is a spec ID without a `.<n>` suffix."""
+    "."
     return (
         isinstance(value, str)
         and "." not in value
@@ -796,7 +796,7 @@ def _valid_spec_id(value: object) -> bool:
 
 
 def _safe_rel(value: str) -> bool:
-    """Tells whether a path is root-relative, normalized POSIX, with no `..` part (ADOPT-AC05)."""
+    "."
     return (
         bool(value)
         and "\\" not in value
@@ -808,17 +808,17 @@ def _safe_rel(value: str) -> bool:
 
 
 def _check_paths(spec_id: str, entry: dict[str, Any]) -> None:
-    """Checks the paths of one mapping entry: adopt reads and deletes only inside the root.
+    "."
 
-    Args:
-        spec_id: The entry's spec ID.
-        entry: The mapping entry.
 
-    Raises:
-        SpeconeError: `mapping_invalid` for a `source` or `generated` that is
-            absolute, not normalized or climbs out with `..`, a `generated`
-            that is not `<folder>/<name>/spec.md`, or a bad hash.
-    """
+
+
+
+
+
+
+
+
     if not _safe_rel(str(entry["source"])):
         raise _invalid(f"{spec_id}: source {entry['source']!r} is not a project-relative path")
     target = entry.get("generated")
@@ -834,17 +834,17 @@ def _check_paths(spec_id: str, entry: dict[str, Any]) -> None:
 
 
 def _check_mapping(data: object) -> Mapping_:
-    """Checks the mapping's shape and IDs.
+    "."
 
-    Args:
-        data: The decoded JSON.
 
-    Returns:
-        The mapping.
 
-    Raises:
-        SpeconeError: `mapping_invalid` naming the bad entry.
-    """
+
+
+
+
+
+
+
     if not isinstance(data, dict):
         raise _invalid("not a JSON object")
     if data.get("schema_version") != MAPPING_VERSION:
@@ -886,55 +886,57 @@ def _check_mapping(data: object) -> Mapping_:
             if ac in seen:
                 raise _invalid(f"duplicate id {ac}")
             seen.add(ac)
+            if not isinstance(item.get("adopted_on"), str):
+                raise _invalid(f"{ac}: `adopted_on` is missing or not text")
     return data
 
 
 def load_mapping(path: Path) -> Mapping_:
-    """Reads and checks `.specone/adopted.json` (an empty mapping when missing).
+    "."
 
-    Args:
-        path: The mapping path.
 
-    Returns:
-        The mapping.
 
-    Raises:
-        SpeconeError: `mapping_invalid` (exit 1) for unreadable or invalid content.
-    """
+
+
+
+
+
+
+
     if not os.path.lexists(path):
         return {"schema_version": MAPPING_VERSION, "specs": []}
     try:
         data = json.loads(read_text_bounded(path))
-    except (OSError, ValueError) as err:  # UnicodeDecodeError is a ValueError
+    except (OSError, ValueError, RecursionError) as err:
         raise _invalid(f"cannot read it ({err})") from err
     return _check_mapping(data)
 
 
 def render_mapping(mapping: Mapping_) -> str:
-    """Renders the mapping deterministically (sorted keys, 2-space indent).
+    "."
 
-    Args:
-        mapping: The mapping.
 
-    Returns:
-        The JSON text with a trailing newline.
-    """
+
+
+
+
+
     data = {**mapping, "specs": sorted(mapping["specs"], key=lambda e: str(e["id"]))}
     return json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False) + "\n"
 
 
-# --- generated specs ----------------------------------------------------------------------------
+
 
 
 def _plan_paths(items: Sequence[dict[str, Any]]) -> tuple[list[str], list[str]]:
-    """Collects safe `code` and `tests` paths from active plan items.
+    "."
 
-    Args:
-        items: The plan's active item records.
 
-    Returns:
-        (code paths, test paths), sorted and unique.
-    """
+
+
+
+
+
     code: set[str] = set()
     tests: set[str] = set()
     for item in items:
@@ -952,12 +954,12 @@ def _plan_paths(items: Sequence[dict[str, Any]]) -> tuple[list[str], list[str]]:
 
 
 def _one_line(text: object) -> str:
-    """Collapses whitespace so a value fits on one Markdown line."""
+    "."
     return " ".join(str(text or "").split())
 
 
 def _speckit_ac(item: dict[str, Any], source: str) -> list[str]:
-    """Renders the body of one Spec Kit AC."""
+    "."
     clauses = _gwt_clauses(str(item.get("text", ""))) or {}
     missing = "(not stated in the source scenario)"
     priority = f" (Priority: {item['priority']})" if item.get("priority") else ""
@@ -971,7 +973,7 @@ def _speckit_ac(item: dict[str, Any], source: str) -> list[str]:
 
 
 def _plan_ac(item: dict[str, Any], goal: object, source: str) -> list[str]:
-    """Renders the body of one Superpowers AC."""
+    "."
     files = "; ".join(
         _one_line(re.sub(r"^\s*[-*]\s+", "", str(f))) for f in item.get("files") or []
     )
@@ -991,7 +993,7 @@ def _plan_ac(item: dict[str, Any], goal: object, source: str) -> list[str]:
 
 
 def _ac_title(entry: dict[str, Any], item: dict[str, Any]) -> str:
-    """The AC title shown in headings and the payload."""
+    "."
     if entry["tool"] == "spec-kit":
         return (
             f"{_one_line(item.get('story_title'))} (story {item.get('story')}, "
@@ -1001,25 +1003,25 @@ def _ac_title(entry: dict[str, Any], item: dict[str, Any]) -> str:
 
 
 def _ac_text(entry: dict[str, Any], item: dict[str, Any]) -> str:
-    """The item text shown in Retired ACs and the payload."""
+    "."
     if entry["tool"] == "spec-kit":
         return _one_line(item.get("text"))
     return _ac_title(entry, item)
 
 
 def render_spec(entry: dict[str, Any]) -> str:
-    """Renders the generated specone spec of one adopted spec (ADOPT-AC04).
+    "."
 
-    It passes `specone validate` as written. Gone ACs are never AC headings;
-    they are listed under `## Retired ACs`. A gone source gives
-    `status: deprecated` and no AC heading.
 
-    Args:
-        entry: The mapping entry.
 
-    Returns:
-        The spec text.
-    """
+
+
+
+
+
+
+
+
     tool: Tool = entry["tool"]
     source = str(entry["source"])
     active = [i for i in entry["items"] if i.get("status") != "gone"]
@@ -1090,30 +1092,30 @@ def render_spec(entry: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-# --- sources ------------------------------------------------------------------------------
+
 
 
 def _rel_dir(project: Project) -> str:
-    """Returns `specs_dir` as a normalized root-relative POSIX path."""
+    "."
     return relative(project.specs_dir.resolve(), project.root)
 
 
 def _is_under(path: str, folder: str) -> bool:
-    """Tells whether a POSIX path equals or is below a folder (`.` is the root)."""
+    "."
     return folder == "." or path == folder or path.startswith(folder + "/")
 
 
 def _check_specs_dir(project: Project, speckit_folders: Sequence[str]) -> None:
-    """Refuses a `specs_dir` that mixes generated specs with the tools' files.
+    "."
 
-    Args:
-        project: The project.
-        speckit_folders: Root-relative Spec Kit feature folders.
 
-    Raises:
-        SpeconeError: `specs_dir` is `specs`, the root, above a feature folder,
-            or inside `.specify/`, `docs/superpowers/` or a feature folder.
-    """
+
+
+
+
+
+
+
     specs_dir = _rel_dir(project)
     tool: str | None = None
     in_feature = re.match(rf"^{SPECKIT_DIR}/[^/]+", specs_dir)
@@ -1135,15 +1137,15 @@ def _check_specs_dir(project: Project, speckit_folders: Sequence[str]) -> None:
 
 
 def _discover(root: Path, specs_dir: str) -> tuple[list[str], list[AdoptWarning]]:
-    """Finds Spec Kit feature specs and Superpowers plans.
+    "."
 
-    Args:
-        root: The project root.
-        specs_dir: The root-relative `specs_dir`.
 
-    Returns:
-        The root-relative source paths (sorted) and warnings for linked ones.
-    """
+
+
+
+
+
+
     found: list[str] = []
     warnings: list[AdoptWarning] = []
     speckit = root / SPECKIT_DIR
@@ -1167,19 +1169,19 @@ def _discover(root: Path, specs_dir: str) -> tuple[list[str], list[AdoptWarning]
 
 
 def _arg_source(root: Path, cwd: Path, arg: str) -> tuple[str, bool]:
-    """Turns a path argument into a root-relative source path.
+    "."
 
-    Args:
-        root: The resolved project root.
-        cwd: The current folder.
-        arg: The argument.
 
-    Returns:
-        (root-relative path, whether it exists).
 
-    Raises:
-        SpeconeError: The path is outside the root, inside `.specify/`, or missing.
-    """
+
+
+
+
+
+
+
+
+
     joined = Path(os.path.normpath(cwd / arg))
     if not os.path.lexists(joined):
         try:
@@ -1201,19 +1203,19 @@ def _arg_source(root: Path, cwd: Path, arg: str) -> tuple[str, bool]:
 
 
 def _read_source(root: Path, rel: str) -> tuple[Source | None, list[AdoptWarning]]:
-    """Reads and parses one source file.
+    "."
 
-    Args:
-        root: The project root.
-        rel: The root-relative path.
 
-    Returns:
-        The source (None when it has no item) and warnings.
 
-    Raises:
-        OSError, UnicodeDecodeError: The file cannot be read.
-        ValueError: The format is not recognised.
-    """
+
+
+
+
+
+
+
+
+
     if not (root / rel).resolve().is_relative_to(root.resolve()):
         raise OSError(f"{rel}: outside the project root")
     text = read_text_bounded(root / rel)
@@ -1226,15 +1228,15 @@ def _read_source(root: Path, rel: str) -> tuple[Source | None, list[AdoptWarning
 
 
 def _hand_spec_ids(project: Project, owned: set[str]) -> set[str]:
-    """Collects the IDs of specs in `specs_dir` not written by adopt.
+    "."
 
-    Args:
-        project: The project.
-        owned: Root-relative paths of generated specs in the mapping.
 
-    Returns:
-        The spec IDs (root form).
-    """
+
+
+
+
+
+
     ids: set[str] = set()
     for path in discover_specs(project.specs_dir):
         if relative(path, project.root) in owned:
@@ -1250,7 +1252,7 @@ def _hand_spec_ids(project: Project, owned: set[str]) -> set[str]:
 
 
 def _all_ids(mapping: Mapping_) -> set[str]:
-    """Collects every spec and AC ID in the mapping."""
+    "."
     ids: set[str] = set()
     for entry in mapping["specs"]:
         ids.add(str(entry["id"]))
@@ -1258,28 +1260,28 @@ def _all_ids(mapping: Mapping_) -> set[str]:
     return ids
 
 
-# --- plan and apply -----------------------------------------------------------------------
+
 
 
 def _sha(text: str) -> str:
-    """Returns the sha256 hex digest of UTF-8 text."""
+    "."
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def _update_entry(
     entry: dict[str, Any] | None, source: Source, spec_id: str, day: str
 ) -> tuple[dict[str, Any], dict[str, ItemStatus]]:
-    """Builds the new mapping entry of a parsed source.
+    "."
 
-    Args:
-        entry: The old entry, or None for a new source.
-        source: The parsed source.
-        spec_id: The spec ID.
-        day: Today's date.
 
-    Returns:
-        The new entry and the item statuses.
-    """
+
+
+
+
+
+
+
+
     old = entry or {}
     items, next_ac, statuses = match_items(
         list(old.get("items", [])), source.items, int(old.get("next_ac", 1)), spec_id, day
@@ -1303,7 +1305,7 @@ def _update_entry(
 
 
 def _spec_row(entry: dict[str, Any], statuses: dict[str, ItemStatus]) -> dict[str, Any]:
-    """Builds one `specs` row of the payload."""
+    "."
     return {
         "id": entry["id"],
         "tool": entry["tool"],
@@ -1327,16 +1329,16 @@ def _spec_row(entry: dict[str, Any], statuses: dict[str, ItemStatus]) -> dict[st
 
 
 def check_write_target(rel: str, specs_dir: str) -> None:
-    """Final guard: adopt writes only its mapping and files in `specs_dir` (ADOPT-AC05).
+    "."
 
-    Args:
-        rel: The root-relative path to write or remove.
-        specs_dir: The root-relative `specs_dir`.
 
-    Raises:
-        AssertionError: The path is a source tool's file or outside the two
-            allowed places.
-    """
+
+
+
+
+
+
+
     if not _safe_rel(rel):
         raise AssertionError(f"specone adopt must not write {rel}")
     source_place = (
@@ -1355,7 +1357,7 @@ def check_write_target(rel: str, specs_dir: str) -> None:
 
 
 def _file_action(root: Path, rel: str, text: str) -> str:
-    """Tells whether writing `text` creates, updates or leaves a file."""
+    "."
     path = root / rel
     if not os.path.lexists(path):
         return "created"
@@ -1368,18 +1370,18 @@ def _file_action(root: Path, rel: str, text: str) -> str:
 def _ownership(
     root: Path, target: str, old: dict[str, Any] | None, plan: AdoptPlan, source: str
 ) -> None:
-    """Checks that adopt may write a generated spec and plans removals.
+    "."
 
-    Args:
-        root: The project root.
-        target: The root-relative target path.
-        old: The old mapping entry, or None.
-        plan: The plan; a moved owned file is added to `removes`.
-        source: The source path, for the hand-edit message.
 
-    Raises:
-        SpeconeError: The target is not owned, or an owned file was edited.
-    """
+
+
+
+
+
+
+
+
+
     old_path = old.get("generated") if old else None
     old_sha = old.get("generated_sha256") if old else None
     path = root / target
@@ -1407,15 +1409,15 @@ def _ownership(
 
 
 def generated_tool(values: object) -> Tool | None:
-    """Tells which host tool owns a generated spec (CLI-CONTEXT-AC07, CLI-WORKFLOW-AC06).
+    "."
 
-    Args:
-        values: The spec's front matter values (a dict), or None.
 
-    Returns:
-        `spec-kit` or `superpowers` for a spec with `generated: specone adopt`
-        (`spec-kit` when the owner is not a known tool), else None.
-    """
+
+
+
+
+
+
     if not isinstance(values, dict) or values.get("generated") != "specone adopt":
         return None
     owner = values.get("owner")
@@ -1423,20 +1425,20 @@ def generated_tool(values: object) -> Tool | None:
 
 
 class AppNeededError(SpeconeError):
-    """A new adopted spec needs `--app`: the project has two or more apps (ADOPT-AC06).
+    "."
 
-    Attributes:
-        apps: The configured app names.
-        spec_ids: The adopted specs that need an app.
-    """
+
+
+
+
 
     def __init__(self, apps: Sequence[str], needs: Sequence[tuple[str, str]]) -> None:
-        """Creates the error.
+        "."
 
-        Args:
-            apps: The configured app names.
-            needs: The (spec ID, source path) of each adopted spec that needs an app.
-        """
+
+
+
+
         spec_ids = [spec_id for spec_id, _ in needs]
         examples = "; ".join(f"specone adopt {shlex.quote(src)} --app <name>" for _, src in needs)
         super().__init__(
@@ -1448,14 +1450,14 @@ class AppNeededError(SpeconeError):
 
 
 def configured_apps(project: Project) -> list[str]:
-    """Lists the app names in `.specone/config.toml`, in config order.
+    "."
 
-    Args:
-        project: The project.
 
-    Returns:
-        The `[[apps]]` names.
-    """
+
+
+
+
+
     apps = project.config.get("apps")
     if not isinstance(apps, list):
         return []
@@ -1463,15 +1465,15 @@ def configured_apps(project: Project) -> list[str]:
 
 
 def _check_app(app: str | None, names: Sequence[str]) -> None:
-    """Refuses an `--app` value that is not a configured app (ADOPT-AC06).
+    "."
 
-    Args:
-        app: The `--app` value, or None.
-        names: The configured app names.
 
-    Raises:
-        SpeconeError: The name is unknown or cannot be written in front matter.
-    """
+
+
+
+
+
+
     if app is None:
         return
     if app not in names or not _APP_NAME_RE.match(app):
@@ -1482,24 +1484,24 @@ def _check_app(app: str | None, names: Sequence[str]) -> None:
 def _set_app(
     entry: dict[str, Any], app: str | None, names: Sequence[str], new: bool, named: bool
 ) -> str | None:
-    """Sets the app of an adopted spec entry (ADOPT-AC06).
+    "."
 
-    `--app` sets the app of a new entry, of an entry without an app and of an
-    entry whose source was named on the command line; a recorded app is
-    otherwise kept, so `specone adopt --app X` alone never moves other specs.
-    Without `--app` the recorded app is kept, else a single configured app is
-    used.
 
-    Args:
-        entry: The new mapping entry, changed in place.
-        app: The `--app` value, or None.
-        names: The configured app names.
-        new: Whether the entry is new in this run.
-        named: Whether the source was named by a path argument.
 
-    Returns:
-        The spec ID when a new entry needs `--app` (two or more apps), else None.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if app is not None and (new or named or not entry.get("app")):
         entry["app"] = app
     elif not entry.get("app"):
@@ -1514,21 +1516,21 @@ def _set_app(
 def plan_adopt(
     project: Project, paths: Sequence[str], cwd: Path, day: str, app: str | None = None
 ) -> AdoptPlan:
-    """Computes everything a run would do, without writing (ADOPT-AC01 to AC06).
+    "."
 
-    Args:
-        project: The project.
-        paths: Path arguments; empty means every source found.
-        cwd: The current folder for relative paths.
-        day: Today's date.
-        app: The `--app` value: the app of the adopted specs (ADOPT-AC06).
 
-    Returns:
-        The plan.
 
-    Raises:
-        SpeconeError: A refusal (exit 1); nothing is written.
-    """
+
+
+
+
+
+
+
+
+
+
+
     root = project.root
     names = configured_apps(project)
     _check_app(app, names)
@@ -1626,14 +1628,14 @@ def plan_adopt(
 
 
 def apply_plan(project: Project, plan: AdoptPlan) -> None:
-    """Writes the plan: removed moves, generated specs, then the mapping.
+    "."
 
-    Files whose bytes would not change are not touched.
 
-    Args:
-        project: The project.
-        plan: The plan from `plan_adopt`.
-    """
+
+
+
+
+
     root = project.root
     actions = {row["path"]: row["action"] for row in plan.files}
     for rel in plan.removes:
@@ -1656,28 +1658,28 @@ def adopt(
     app: str | None = None,
     day: str | None = None,
 ) -> dict[str, Any]:
-    """Adopts sources and returns the `specone.adopt/1` data (host integrations call this).
+    "."
 
-    Refusals happen before anything is written. A run that writes holds a
-    lock on the mapping and plans again under it, so a hook and a user can
-    run adopt at the same time. A dry run takes no lock and writes nothing.
 
-    Args:
-        project: The project.
-        paths: Path arguments; empty means every source found.
-        cwd: The current folder for relative paths.
-        dry_run: Compute and report only.
-        check: Compute and report only, for CI (ADOPT-AC07); the caller
-            exits 1 when a file would change.
-        app: The `--app` value (ADOPT-AC06).
-        day: The date to record (default: today).
 
-    Returns:
-        The payload fields other than `schema` and `ok`.
 
-    Raises:
-        SpeconeError: A refusal (exit 1); nothing is written.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     day = day or today()
     plan = plan_adopt(project, paths, cwd, day, app)
     if not (dry_run or check) and any(row["action"] != "unchanged" for row in plan.files):
@@ -1702,7 +1704,7 @@ def adopt(
 
 
 def _text_report(data: dict[str, Any], launcher: str) -> str:
-    """Formats the report for people; `launcher` names the CLI in the next line."""
+    "."
     lines = ["Dry run: nothing written."] if data["dry_run"] else []
     if data.get("check"):
         stale = any(row["action"] != "unchanged" for row in data["files"])
@@ -1732,17 +1734,17 @@ def _text_report(data: dict[str, Any], launcher: str) -> str:
     ]
     ids = [row["id"] for row in data["specs"] if row["status"] != "deprecated"]
     if ids and not (data["dry_run"] or data.get("check")):
-        # E2E-FIXES-AC06: the command the user types, through the launcher when there is one.
+
         lines.append(f"next: {launcher} validate --require-tests {' '.join(ids)}")
     return "\n".join(lines)
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone adopt`.
+    "."
 
-    Args:
-        subparsers: The top-level subparsers object.
-    """
+
+
+
     parser = add_command(
         subparsers, "adopt", "give Spec Kit scenarios and Superpowers plan tasks specone AC IDs"
     )
@@ -1770,19 +1772,19 @@ def register(subparsers: Subparsers) -> None:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone adopt`.
+    "."
 
-    Args:
-        args: The parsed arguments.
-        project: The project.
 
-    Returns:
-        The `specone.adopt/1` result (exit 0, warnings allowed; with
-        `--check`, exit 1 when a file would change).
 
-    Raises:
-        SpeconeError: A refusal (exit 1); nothing is written.
-    """
+
+
+
+
+
+
+
+
+
     data = adopt(
         project,
         args.paths,

@@ -49,7 +49,7 @@ from specone.state import StateData, cli_launcher, load_state, state_path
 Severity = Literal["error", "warning"]
 
 SCHEMA = "specone.validate/1"
-# Pipeline order for `--from-state` (CLI-TRACE-AC03); the same order as CLI-STATE.
+
 PIPELINE = (
     "draft",
     "spec_review",
@@ -75,27 +75,27 @@ _REQUIREMENT_FORM_RE = re.compile(
 )
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 _MAX_QUOTE = 200
-APP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")  # an app name used as is
+APP_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
 def bare_line(line: str) -> str:
-    """A spec line without its white space, one list marker and leading bold markers."""
+    "."
     return _EMPHASIS_RE.sub("", _LIST_MARKER_RE.sub("", line.strip(), count=1), count=1)
 
 
 @dataclass(frozen=True)
 class Issue:
-    """One problem found by a check.
+    "."
 
-    Attributes:
-        severity: `error` or `warning`.
-        code: The issue code, such as `unknown_spec`.
-        spec_id: The spec the issue belongs to, or None.
-        file: The POSIX path relative to the project root, or None.
-        line: The 1-based line, or None when there is no single line.
-        message: What is wrong.
-        hint: What to change.
-    """
+
+
+
+
+
+
+
+
+
 
     severity: Severity
     code: str
@@ -106,31 +106,31 @@ class Issue:
     hint: str
 
     def to_dict(self) -> dict[str, Any]:
-        """Converts the issue to its JSON form.
+        "."
 
-        Returns:
-            The fields in declaration order.
-        """
+
+
+
         return asdict(self)
 
 
 @dataclass
 class ReadCache:
-    """What one check-context has read, so each file is read once (FAST-STATUS-AC01).
+    "."
 
-    One check-context is one `validate` call or one guard (knowledge's plan
-    guard also builds a CheckContext).
 
-    A cache lives in one CheckContext, so it never outlives the call.
 
-    Attributes:
-        states: The state data, or the error it raised, per spec ID.
-        scans: The test tree scans per `check_syntax` flag (filled by trace.py).
-        files: The project's file list, root-relative POSIX, walked once
-            (PATTERN-PATHS-AC01); None until a check needs it.
-        by_id: Every loaded spec by ID, built once (AMENDED-BY-AC04); None
-            until a check needs it.
-    """
+
+
+
+
+
+
+
+
+
+
+
 
     states: dict[str, StateData | SpeconeError] = dataclasses.field(default_factory=dict)
     scans: dict[bool, object] = dataclasses.field(default_factory=dict)
@@ -138,14 +138,14 @@ class ReadCache:
     by_id: dict[str, Spec] | None = None
 
     def project_files(self, root: Path) -> list[str]:
-        """Walks the project's files once and keeps them (PATTERN-PATHS-AC01).
+        "."
 
-        Args:
-            root: The project root.
 
-        Returns:
-            The file list, root-relative POSIX.
-        """
+
+
+
+
+
         if self.files is None:
             self.files = [relative(p, root) for p in walk_files(root)]
         return self.files
@@ -153,20 +153,20 @@ class ReadCache:
 
 @dataclass(frozen=True)
 class CheckContext:
-    """What a check gets to work on.
+    "."
 
-    Attributes:
-        project: The project.
-        specs: Every loaded spec, for rules that span specs.
-        selected: The specs being reported on.
-        selected_ids: The ID arguments ([] means all).
-        require_tests: Whether `--require-tests` was given.
-        failures: Every spec file that could not be loaded (already reported
-            as `read_error`), so checks can avoid follow-on issues.
-        from_state: With `--require-tests --from-state <state>`, the first
-            pipeline state whose specs need tests (CLI-TRACE-AC03); None for all.
-        cache: What this call has read so far (FAST-STATUS-AC01).
-    """
+
+
+
+
+
+
+
+
+
+
+
+
 
     project: Project
     specs: list[Spec]
@@ -178,19 +178,19 @@ class CheckContext:
     cache: ReadCache = dataclasses.field(default_factory=ReadCache, compare=False, repr=False)
 
     def state(self, spec: Spec, path: Path | None = None) -> StateData:
-        """Reads a spec's state file once per call (FAST-STATUS-AC01).
+        "."
 
-        Args:
-            spec: The spec.
-            path: Its state file path, when the caller already resolved it.
 
-        Returns:
-            The state data, as `load_state` returns it.
 
-        Raises:
-            SpeconeError: When `load_state` raised it; a cached error is
-                raised again on every call.
-        """
+
+
+
+
+
+
+
+
+
         spec_id = str(spec.id)
         cached = self.cache.states.get(spec_id)
         if cached is None:
@@ -210,46 +210,46 @@ _CHECKS: list[Check] = []
 
 
 def register_check(fn: Check) -> Check:
-    """Adds a check that `validate` runs after the built-in checks.
+    "."
 
-    Adding the same function twice has no effect. Usable as a decorator.
 
-    Args:
-        fn: The check.
 
-    Returns:
-        The same function.
-    """
+
+
+
+
+
+
     if fn not in _CHECKS:
         _CHECKS.append(fn)
     return fn
 
 
 def _error(spec: Spec, code: str, line: int | None, message: str, hint: str) -> Issue:
-    """Builds an error issue for a spec file.
+    "."
 
-    Args:
-        spec: The spec.
-        code: The issue code.
-        line: The 1-based line, or None.
-        message: What is wrong.
-        hint: What to change.
 
-    Returns:
-        The issue.
-    """
+
+
+
+
+
+
+
+
+
     return Issue("error", code, spec.id, spec.rel_path, line, message, hint)
 
 
 def _check_frontmatter(spec: Spec) -> list[Issue]:
-    """Checks front matter, required fields, ID, folder and status (AC01).
+    "."
 
-    Args:
-        spec: The spec.
 
-    Returns:
-        The issues found.
-    """
+
+
+
+
+
     if spec.frontmatter_error is not None:
         err = spec.frontmatter_error
         return [
@@ -334,29 +334,29 @@ def _check_frontmatter(spec: Spec) -> list[Issue]:
 
 
 def _valid_id(value: object) -> bool:
-    """Tells whether a front matter `id` value is a valid spec ID.
+    "."
 
-    Args:
-        value: The front matter value.
 
-    Returns:
-        True for a string matching `SPEC_ID_RE` whose root part has 2 to 40
-        characters.
-    """
+
+
+
+
+
+
     if not isinstance(value, str) or not SPEC_ID_RE.match(value):
         return False
     return SPEC_ID_MIN_LEN <= len(root_id(value)) <= SPEC_ID_MAX_LEN
 
 
 def _check_sections(spec: Spec) -> list[Issue]:
-    """Checks that the required sections exist (AC01).
+    "."
 
-    Args:
-        spec: The spec.
 
-    Returns:
-        One issue per missing section.
-    """
+
+
+
+
+
     return [
         _error(
             spec,
@@ -371,20 +371,20 @@ def _check_sections(spec: Spec) -> list[Issue]:
 
 
 def _check_acs_present(spec: Spec) -> list[Issue]:
-    """Checks that the Acceptance criteria section has at least one AC (AC01).
+    "."
 
-    A spec with no AC could otherwise be approved and built with nothing to
-    prove.
 
-    Args:
-        spec: The spec.
 
-    Returns:
-        One issue when the section of a spec that is not `deprecated` has no
-        `### ` heading, else none.
-    """
+
+
+
+
+
+
+
+
     if spec.acs or spec.status == "deprecated":
-        return []  # a deprecated spec (all ACs retired) is never built
+        return []
     prefix = spec.root_id if _valid_id(spec.id) else "<ID>"
     return [
         _error(
@@ -398,14 +398,14 @@ def _check_acs_present(spec: Spec) -> list[Issue]:
 
 
 def _check_ac_headings(spec: Spec) -> list[Issue]:
-    """Checks AC headings and their prefixes (AC02).
+    "."
 
-    Args:
-        spec: The spec.
 
-    Returns:
-        One issue per bad heading.
-    """
+
+
+
+
+
     issues: list[Issue] = []
     expected = spec.root_id if _valid_id(spec.id) else None
     for ac in spec.acs:
@@ -434,17 +434,17 @@ def _check_ac_headings(spec: Spec) -> list[Issue]:
 
 
 def _gwt_keywords(ac: AC) -> set[str]:
-    """Finds the Given, When and Then keywords in an AC body (AC03).
+    "."
 
-    Each line loses its whitespace, one list marker and leading bold markers;
-    And and But lines count as the previous keyword.
 
-    Args:
-        ac: The AC.
 
-    Returns:
-        The keywords found, lower-cased.
-    """
+
+
+
+
+
+
+
     found: set[str] = set()
     previous: str | None = None
     for _, line in ac.body:
@@ -463,14 +463,14 @@ def _gwt_keywords(ac: AC) -> set[str]:
 
 
 def _check_gwt(spec: Spec) -> list[Issue]:
-    """Checks that every AC has Given, When and Then lines (AC03).
+    "."
 
-    Args:
-        spec: The spec.
 
-    Returns:
-        One issue per AC that lacks a keyword.
-    """
+
+
+
+
+
     issues: list[Issue] = []
     for ac in spec.acs:
         if ac.id is None:
@@ -495,18 +495,18 @@ _PLACEHOLDER_REQUIREMENT = "when ..., the system shall ..."
 
 
 def _check_placeholders(spec: Spec) -> list[Issue]:
-    """Reports text left over from the `specone new` template.
+    "."
 
-    An AC titled `<short title>`, a Given/When/Then line that is only `...`
-    and the sample requirement `When ..., the system shall ...` are not real
-    content, so such a spec must not pass validation (or be approved).
 
-    Args:
-        spec: The spec.
 
-    Returns:
-        One error per placeholder line.
-    """
+
+
+
+
+
+
+
+
     found: list[tuple[int, str]] = []
     for ac in spec.acs:
         if "<short title>" in ac.title:
@@ -533,22 +533,22 @@ def _check_placeholders(spec: Spec) -> list[Issue]:
 
 
 def _requirements(spec: Spec) -> list[tuple[int, str, str]]:
-    """Splits the Requirements section into requirements (REQ-WORDING-AC01).
+    "."
 
-    A requirement is one top-level list item; its following indented lines,
-    nested list items included, are joined to it with one space. Other lines
-    are ignored.
 
-    Args:
-        spec: The spec.
 
-    Returns:
-        Per requirement: its first line number, that line, and the joined
-        text without the list marker.
-    """
+
+
+
+
+
+
+
+
+
     section = spec.sections.get("requirements")
     found: list[tuple[int, str, list[str]]] = []
-    parts: list[str] | None = None  # the open requirement's lines
+    parts: list[str] | None = None
     for number, line in section.lines if section is not None else ():
         if not line.strip():
             continue
@@ -563,19 +563,19 @@ def _requirements(spec: Spec) -> list[tuple[int, str, str]]:
 
 
 def _form_checked(context: CheckContext, spec: Spec) -> bool:
-    """Tells whether a spec's requirements are checked for the form (REQ-WORDING-AC02).
+    "."
 
-    Only a spec with a valid ID, a `state.json` (the `legacy` test of
-    `specone status`) whose state is not done or cancelled, that is neither
-    generated by `specone adopt` nor deprecated, is checked.
 
-    Args:
-        context: The check context.
-        spec: The spec.
 
-    Returns:
-        True when the spec is checked.
-    """
+
+
+
+
+
+
+
+
+
     values = spec.frontmatter.values if spec.frontmatter else None
     if not _valid_id(spec.id) or spec.status == "deprecated" or generated_tool(values):
         return False
@@ -583,52 +583,52 @@ def _form_checked(context: CheckContext, spec: Spec) -> bool:
 
 
 def quote(line: str) -> str:
-    r"""Makes a quoted spec line safe to print (REQ-WORDING-AC01, review F2).
+    "."
 
-    Args:
-        line: The line.
 
-    Returns:
-        Its first 200 characters, followed by `...` when longer, with each
-        control character written as a literal `\xNN`.
-    """
+
+
+
+
+
+
     return escape(line[:_MAX_QUOTE] + "..." if len(line) > _MAX_QUOTE else line)
 
 
 def escape(text: str) -> str:
-    r"""Writes each control character of a text as a literal `\xNN`, with no cut.
+    "."
 
-    Args:
-        text: The text.
 
-    Returns:
-        The text, safe to print (STACK-DRIFT review).
-    """
+
+
+
+
+
     return _CONTROL_RE.sub(lambda m: f"\\x{ord(m.group()):02x}", text)
 
 
 def shell_arg(name: str) -> str:
-    """Returns a name fit for a suggested shell command (review F21, CWE-78).
+    "."
 
-    Args:
-        name: The name, for example an app name.
 
-    Returns:
-        The name as is when it matches `APP_NAME_RE`, else shell-quoted and escaped.
-    """
+
+
+
+
+
     return name if APP_NAME_RE.match(name) else escape(shlex.quote(name))
 
 
 def _check_requirement_form(context: CheckContext, spec: Spec) -> list[Issue]:
-    """Warns about requirements not in the standard form (REQ-WORDING-AC01).
+    "."
 
-    Args:
-        context: The check context.
-        spec: The spec.
 
-    Returns:
-        One `requirement_form` warning per requirement not in the form.
-    """
+
+
+
+
+
+
     if not _form_checked(context, spec):
         return []
     return [
@@ -647,11 +647,11 @@ def _check_requirement_form(context: CheckContext, spec: Spec) -> list[Issue]:
 
 
 def _in_progress(context: CheckContext, spec: Spec) -> bool:
-    """Tells whether a spec is neither done nor cancelled (FIX-DEPS-INIT-AC06).
+    "."
 
-    A spec with no `state.json` counts as in progress; one whose state
-    cannot be read does not.
-    """
+
+
+
     try:
         path = state_path(context.project, str(spec.id), spec=spec)
         return not path.exists() or context.state(spec, path)["state"] not in (
@@ -659,36 +659,36 @@ def _in_progress(context: CheckContext, spec: Spec) -> bool:
             "cancelled",
         )
     except SpeconeError:
-        return False  # a symlink or a bad state file: the state is unknown
+        return False
 
 
 def _live_state(context: CheckContext, spec: Spec) -> bool:
-    """Tells whether a spec has a `state.json` whose state is not done or cancelled.
+    "."
 
-    The in-progress rule of REQ-WORDING, shared with AMENDED-BY-AC04: a spec
-    with no `state.json` (a legacy spec, as `specone status` tests it), or
-    one whose state cannot be read, is not in progress.
-    """
+
+
+
+
     try:
-        # Resolved once and passed on (REQ-WORDING F3).
+
         path = state_path(context.project, str(spec.id), spec=spec)
         if not path.exists():
             return False
         return context.state(spec, path)["state"] not in ("done", "cancelled")
     except SpeconeError:
-        return False  # a symlink or a bad state file: the state is unknown
+        return False
 
 
 def _check_amend_lines(context: CheckContext, spec: Spec) -> list[Issue]:
-    """Warns about an amend line from a spec in progress that names no AC (AMENDED-BY-AC04).
+    "."
 
-    Args:
-        context: The check context.
-        spec: The amended spec.
 
-    Returns:
-        One `amend_line_no_ac` warning per such History line.
-    """
+
+
+
+
+
+
     if not _valid_id(spec.id):
         return []
     if context.cache.by_id is None:
@@ -717,17 +717,17 @@ EARLY_STATES = ("draft", "spec_review", "approved")
 
 
 def _check_spec_test_same(context: CheckContext, spec: Spec) -> list[Issue]:
-    """Warns about a spec `test` that the app's `check` already runs (AGENT-LOOP-AC05).
+    "."
 
-    Args:
-        context: The check context.
-        spec: The spec.
 
-    Returns:
-        One `spec_test_same_as_app` warning for a spec in `draft`,
-        `spec_review` or `approved` whose `test` equals its app's `test` while
-        the app sets `check`; else nothing.
-    """
+
+
+
+
+
+
+
+
     if not spec_test_in_check(context.project, spec):
         return []
     try:
@@ -735,7 +735,7 @@ def _check_spec_test_same(context: CheckContext, spec: Spec) -> list[Issue]:
         if not path.exists() or context.state(spec, path)["state"] not in EARLY_STATES:
             return []
     except SpeconeError:
-        return []  # a symlink or a bad state file: the state is unknown
+        return []
     return [
         Issue(
             "warning",
@@ -751,16 +751,16 @@ def _check_spec_test_same(context: CheckContext, spec: Spec) -> list[Issue]:
 
 
 def _check_multi_app(context: CheckContext, spec: Spec) -> list[Issue]:
-    """Warns that only the first app's tests run for a spec naming two apps (FIX-DEPS-INIT-AC06).
+    "."
 
-    Args:
-        context: The check context.
-        spec: The spec.
 
-    Returns:
-        One `multi_app_tests` warning for a spec in progress whose `app` lists
-        two or more apps and that sets no spec-level `test`.
-    """
+
+
+
+
+
+
+
     names = spec.list_field("app")
     if len(names) < 2 or spec_test(spec) or not _in_progress(context, spec):
         return []
@@ -788,14 +788,14 @@ def _check_multi_app(context: CheckContext, spec: Spec) -> list[Issue]:
 
 
 def _check_open_questions(spec: Spec) -> list[Issue]:
-    """Reports unchecked boxes under Open questions (AC04).
+    "."
 
-    Args:
-        spec: The spec.
 
-    Returns:
-        Errors for an active spec, warnings for a draft, nothing otherwise.
-    """
+
+
+
+
+
     section = spec.sections.get(OPEN_QUESTIONS)
     severity: Severity
     if spec.status == "active":
@@ -822,15 +822,15 @@ def _check_open_questions(spec: Spec) -> list[Issue]:
 
 
 def _check_duplicates(specs: list[Spec], selected: list[Spec]) -> list[Issue]:
-    """Reports AC IDs used more than once, across all specs (AC02).
+    "."
 
-    Args:
-        specs: Every loaded spec.
-        selected: The specs being reported on.
 
-    Returns:
-        One issue per duplicate ID that has a location in a selected spec.
-    """
+
+
+
+
+
+
     locations: dict[str, list[tuple[Spec, int]]] = {}
     for spec in specs:
         for ac in spec.acs:
@@ -856,16 +856,16 @@ def _check_duplicates(specs: list[Spec], selected: list[Spec]) -> list[Issue]:
 
 
 def _check_secrets(project: Project) -> list[Issue]:
-    """Checks `[secrets] files` (SECRET-LIST-AC05).
+    "."
 
-    Args:
-        project: The project.
 
-    Returns:
-        A `secrets_config_invalid` error naming the first bad entry, and one
-        `secrets_entry_ignored` warning per entry that would hide specone's
-        own files.
-    """
+
+
+
+
+
+
+
     rules = parse_rules(project.config, project.root)
     issues: list[Issue] = []
     if rules.error is not None:
@@ -897,14 +897,14 @@ def _check_secrets(project: Project) -> list[Issue]:
 
 
 def _read_error(failure: SpecLoadError) -> Issue:
-    """Builds the issue for a spec that could not be read (AC05).
+    "."
 
-    Args:
-        failure: The load failure.
 
-    Returns:
-        The issue.
-    """
+
+
+
+
+
     return Issue(
         "error",
         "read_error",
@@ -917,14 +917,14 @@ def _read_error(failure: SpecLoadError) -> Issue:
 
 
 def _sort_key(issue: Issue) -> tuple[str, int, str, str]:
-    """Returns the sort key of an issue.
+    "."
 
-    Args:
-        issue: The issue.
 
-    Returns:
-        (file, line, code, message), with "" and 0 for missing values.
-    """
+
+
+
+
+
     return (issue.file or "", issue.line or 0, issue.code, issue.message)
 
 
@@ -932,19 +932,19 @@ _providers_loaded = False
 
 
 def _load_check_providers() -> None:
-    """Imports, once, every module that adds checks, so `_CHECKS` is complete.
+    "."
 
-    The CLI loads only the running command's module (FAST-START-AC01); the
-    modules found by their `register_check` calls are imported here, lazily,
-    so this module still never imports them at load time.
-    """
+
+
+
+
     global _providers_loaded
     if _providers_loaded:
         return
     providers = [n for n in modules_calling("register_check") if n != "validate"]
     if not providers:
-        # No source to search (for example a sourceless install): load every
-        # command module, so no check is ever skipped (review F1).
+
+
         import_command_modules()
     for name in providers:
         import_module(f"specone.{name}")
@@ -958,18 +958,18 @@ def validate(
     require_tests: bool = False,
     from_state: str | None = None,
 ) -> tuple[list[Issue], int]:
-    """Runs every check on the project's specs.
+    "."
 
-    Args:
-        project: The project.
-        ids: The ID arguments; empty checks every spec.
-        require_tests: Whether `--require-tests` was given.
-        from_state: The `--from-state` value, or None.
 
-    Returns:
-        The issues, sorted by file, line, code and message, and the number of
-        specs checked (selected specs plus selected files that failed to load).
-    """
+
+
+
+
+
+
+
+
+
     _load_check_providers()
     specs, failures = load_specs(project)
     selected, selected_failures, unknown = select(specs, failures, ids)
@@ -1022,8 +1022,8 @@ def validate(
     )
     for check in list(_CHECKS):
         issues.extend(check(context))
-    # A check may raise an issue to an error that another check reports as a
-    # warning (CLI-APPROVE-AC03 untested_ac); report it once, as the error.
+
+
     errors = {(i.code, i.file, i.line) for i in issues if i.severity == "error"}
     issues = [i for i in issues if i.severity == "error" or (i.code, i.file, i.line) not in errors]
     issues.sort(key=_sort_key)
@@ -1031,16 +1031,16 @@ def validate(
 
 
 def _text_report(issues: list[Issue], counts: dict[str, int]) -> str:
-    """Formats the report for people.
+    "."
 
-    Args:
-        issues: The sorted issues.
-        counts: The `counts` payload field.
 
-    Returns:
-        One `file:line: severity code: message` line per issue with its hint,
-        then a summary line.
-    """
+
+
+
+
+
+
+
     lines: list[str] = []
     for issue in issues:
         where = issue.file or issue.spec_id or "specone"
@@ -1055,11 +1055,11 @@ def _text_report(issues: list[Issue], counts: dict[str, int]) -> str:
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone validate [ids...] [--require-tests]`.
+    "."
 
-    Args:
-        subparsers: The top-level subparsers object.
-    """
+
+
+
     parser = add_command(
         subparsers,
         "validate",
@@ -1082,20 +1082,20 @@ def register(subparsers: Subparsers) -> None:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone validate`.
+    "."
 
-    Args:
-        args: Parsed arguments (`ids`, `require_tests`).
-        project: The project.
 
-    Returns:
-        The `specone.validate/1` result; exit 1 when any error was found.
-    """
+
+
+
+
+
+
     if args.from_state is not None and not args.require_tests:
         raise UsageError("--from-state needs --require-tests")
-    from specone.stack.detect import apps_from_config  # lazy: stack imports this module
+    from specone.stack.detect import apps_from_config
 
-    apps_from_config(project.config)  # a bad [[apps]] entry exits 1 (FIX-DEPS-INIT-AC05)
+    apps_from_config(project.config)
     issues, checked = validate(
         project,
         list(args.ids),

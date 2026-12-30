@@ -3,7 +3,7 @@
 Read by the done skill in step 3 (and for a blocked or handoff curator).
 Follow it as if it were written there.
 
-Ask every question as [questions.md](questions.md) says: with the
+Ask every question as [../specone-spec/questions.md](../specone-spec/questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
 ## App items
@@ -13,7 +13,7 @@ AskUserQuestion tool when it is present, else as lettered text.
   `<!-- source: <source>, updated: <today> -->`. A `patterns.md` item
   goes into `patterns/<spec-id-lower>.md` in that folder (make the
   folder and file when needed, same `## ` entry format); never add to
-  the app's `patterns.md`. In each entry,
+  the app's `patterns.md`, except the over-budget merge below. In each entry,
   `Paths` lists only the files the pattern is about, never a whole
   folder tree (`specone validate` warns `pattern_paths_broad` above 10
   files).
@@ -39,6 +39,20 @@ AskUserQuestion tool when it is present, else as lettered text.
   After writing the knowledge files, run `specone context <ID> --json`
   once; for each file it flags `file_over_budget` (1,500 tokens unless
   `[knowledge] file_token_budget` says otherwise), shorten that file.
+- After writing the knowledge files (new entries and the `replace` and
+  `drop` items), run `specone validate --json` again. When it has
+  `patterns_over_budget` for the spec's app, merge that app's per-spec
+  files into `patterns.md` (under `# Patterns (<app>)`), merge and
+  shorten entries, drop repeated and superseded entries and entries that
+  only restate an approved AC, remove each merged per-spec file, and run
+  `specone validate --json` again, at most 3 rounds, before
+  `specone knowledge record` (it refuses while the app is over budget).
+  When the warning is still there after 3 rounds, return `blocked` with
+  the question "Patterns for <app> are <tokens> tokens, over the
+  <budget> budget. Drop the entries I name, or raise
+  `[knowledge] patterns_token_budget`? Recommended: <one, with a
+  reason>" (the last line: ../specone-spec/questions.md). Without the warning, new pattern entries still go only into
+  `patterns/<spec-id-lower>.md`.
 - Record the step: `specone knowledge record <ID> --summary - --json`
   with one line per entry written, replaced or dropped; with no items,
   `specone knowledge record <ID> --nothing-new --reason - --json` with

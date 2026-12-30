@@ -16,7 +16,7 @@ guess. The CLI records runs and guards every move; you run the steps in
 order, judge why a red run failed, drive the agents and ask the user.
 
 Work in one go: pause only to ask a question, put last, by
-[questions.md](questions.md) (AskUserQuestion tool when it is present).
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` (AskUserQuestion tool when it is present).
 
 If this skill is named `specone-implement`, write each `/specone:<name>` command as
 the skill `specone-<name>`.
@@ -40,7 +40,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -78,14 +78,22 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
+Codex: when authorized, use `specone-test-writer` for tests,
+`specone-implementer` for code after red and
+`specone-reviewer-spec-compliance` for task reviews.
+If unavailable or unauthorized, use its checklist inline.
+
 1. **Start.** Run `specone context <ID> --json` once. Read `state.lane`,
    `state.state`, `app.test`, `design.tasks` and `state.last_run`.
    - The state is not `planned` (full lane), `approved` (quick lane) or
      `implementing`: write nothing, print the state and the step from
      `specone next --json`, and return.
    - Quick lane in `implementing` and `state.last_run` is a matched `green`
-     run: run no agent and no test;
-     only make the move of step 9.
+     run of this round (its `move_index` is above the 0-based index in
+     `history`, from `specone state get <ID> --json`, of the last move to
+     `implementing` not from `blocked`): run no agent and no test;
+     only make the move of step 9. With an older green run, sent back by review or verify:
+     **Fix mode** with the open findings.
 2. **Branch.** Run `specone branch <ID> --json`. The CLI picks the spec's
    branch (`feat/<id-lower>`, or `fix/<id-lower>` for a fix; an existing
    branch of the spec is reused) and switches to it; never choose or
@@ -93,7 +101,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Exit 1 because this is not a git repository: write nothing, say so,
      and ask the user what to do.
    - Its `spec_paths` (uncommitted files in the spec's own folder, such as
-     the `design.md` the plan step just wrote): commit exactly those on the
+     a new `design.md`): commit exactly those on the
      new branch first, with the message `docs(<ID>): spec and plan`.
    - Its `user_paths` are the user's: they came along uncommitted; name
      them once and never stage, commit or undo them.
@@ -133,7 +141,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - `{"status": "blocked" ...}` or `handoff` from any agent (also in the quick lane):
      read **Agent results** in [when-stuck.md](when-stuck.md).
    - Never run a green testrun per task: the one green run is step 8.
-8. **Green run.** After the last code task, run
+8. **Green run.** After the last code task, follow **Lint and typecheck**
+   in [when-stuck.md](when-stuck.md), then run
    `specone testrun <ID> --phase green --json`, again the spec's own tests.
    Never add `--cmd` to it, except exactly the red run's `--cmd` when it had one.
    - Fail: read **Green run failures** in [when-stuck.md](when-stuck.md).
@@ -153,7 +162,7 @@ the scope, and a plan task's commit has the trailer line `Task: <n>`:
   `/specone:fix`; `refactor(<ID>): <summary>` for a change with no new
   behavior).
 
-Every commit also stages `<spec folder>/state.json`, so a `git reset` or `git stash` never loses them.
+Every commit also stages `<spec folder>/state.json`.
 
 ## Quick lane
 

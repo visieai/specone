@@ -58,35 +58,35 @@ FILL_REFUSED = "fill_refused"
 
 
 def metrics_path(project: Project, spec_id: str) -> Path:
-    """Returns the metrics file of a spec.
+    "."
 
-    Args:
-        project: The project.
-        spec_id: The spec ID.
 
-    Returns:
-        `<spec folder>/metrics.json` (D0045).
 
-    Raises:
-        SpeconeError: When the ID is not a valid spec ID.
-    """
+
+
+
+
+
+
+
+
     return record_file(project, spec_id, METRICS_FILE)
 
 
 def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
-    """Reads a metrics file.
+    "."
 
-    Args:
-        project: The project.
-        spec_id: The spec ID.
 
-    Returns:
-        The document; an empty one when the file does not exist.
 
-    Raises:
-        SpeconeError: When the file is not valid JSON, not an object, or has
-            another `schema_version`. The message names the file.
-    """
+
+
+
+
+
+
+
+
+
     path = metrics_path(project, spec_id)
     rel = relative(path, project.root)
     try:
@@ -120,14 +120,14 @@ def load_metrics(project: Project, spec_id: str) -> dict[str, Any]:
 
 
 def _bad_entry(entry: object) -> str | None:
-    """Checks one stored metrics entry (CLI-HARDENING-AC02, CLI-HARDENING-AC03).
+    "."
 
-    Args:
-        entry: The stored entry.
 
-    Returns:
-        What is wrong with it; None when it is valid.
-    """
+
+
+
+
+
     if not isinstance(entry, dict):
         return "is not an object"
     step = entry.get("step")
@@ -155,27 +155,27 @@ def add_entry(
     *,
     wait: bool = True,
 ) -> dict[str, Any]:
-    """Appends one entry to a metrics file (AC01).
+    "."
 
-    Args:
-        project: The project.
-        spec_id: The spec ID.
-        kind: `question`, `spec_finding`, `tokens` or `fill_refused`.
-        value: The text, or the token count.
-        step: The workflow step, or None.
-        agents: The agent runs of a tokens entry, or None (METRICS-BASELINE-AC01).
-        wait: False: refuse instead of waiting for a busy lock (METRICS-SINCE-AC04).
 
-    Returns:
-        The written document.
-    """
+
+
+
+
+
+
+
+
+
+
+
     path = metrics_path(project, spec_id)
     if isinstance(value, str):
-        value = str(mask_secret_values(value))  # as state notes are (FIX-BATCH-FOUR Constraints)
+        value = str(mask_secret_values(value))
     entry: dict[str, Any] = {"kind": kind, "value": value, "step": step, "at": now_iso()}
     if kind == "tokens":
         entry["agents"] = agents
-    load_metrics(project, spec_id)  # a damaged file is refused before the lock file is made
+    load_metrics(project, spec_id)
     with locked(local_file(project, f"{spec_id}.metrics.json"), wait=wait):
         doc = load_metrics(project, spec_id)
         doc["entries"].append(entry)
@@ -184,17 +184,17 @@ def add_entry(
 
 
 def seconds_per_state(history: Sequence[dict[str, Any]]) -> dict[str, float]:
-    """Sums the time spent in each state between recorded moves (AC02).
+    "."
 
-    The time in the current state is not counted; entries with a time that
-    cannot be parsed are skipped.
 
-    Args:
-        history: The state history.
 
-    Returns:
-        State name to seconds.
-    """
+
+
+
+
+
+
+
     times: list[tuple[str, datetime]] = []
     for item in history:
         if not isinstance(item, dict):
@@ -203,7 +203,7 @@ def seconds_per_state(history: Sequence[dict[str, Any]]) -> dict[str, float]:
             at = datetime.fromisoformat(str(item["at"]))
         except (KeyError, ValueError):
             continue
-        if at.tzinfo is not None:  # naive and aware times cannot be subtracted
+        if at.tzinfo is not None:
             times.append((str(item["to"]), at))
     totals: dict[str, float] = {}
     for (state, start), (_next, end) in itertools.pairwise(times):
@@ -212,15 +212,15 @@ def seconds_per_state(history: Sequence[dict[str, Any]]) -> dict[str, float]:
 
 
 def tokens_by_step(entries: Sequence[dict[str, Any]]) -> dict[str, int] | None:
-    """Sums the tokens per step (METRICS-BASELINE-AC02).
+    "."
 
-    Args:
-        entries: The metrics entries.
 
-    Returns:
-        Step to summed tokens, `unknown` for entries without a step; None
-        when there is no tokens entry.
-    """
+
+
+
+
+
+
     totals: dict[str, int] = {}
     for entry in entries:
         if entry.get("kind") == "tokens":
@@ -230,14 +230,14 @@ def tokens_by_step(entries: Sequence[dict[str, Any]]) -> dict[str, int] | None:
 
 
 def agent_runs(entries: Sequence[dict[str, Any]]) -> int | None:
-    """Sums `agents` over the tokens entries (METRICS-BASELINE-AC02).
+    "."
 
-    Args:
-        entries: The metrics entries.
 
-    Returns:
-        The sum; None when there is no tokens entry or one has no `agents`.
-    """
+
+
+
+
+
     counts = [e.get("agents") for e in entries if e.get("kind") == "tokens"]
     if not counts or any(count is None for count in counts):
         return None
@@ -245,15 +245,15 @@ def agent_runs(entries: Sequence[dict[str, Any]]) -> int | None:
 
 
 def build_seconds(history: Sequence[dict[str, Any]]) -> float | None:
-    """Times the build from the last move into `approved` to the last move (METRICS-BASELINE-AC02).
+    "."
 
-    Args:
-        history: The state history.
 
-    Returns:
-        The seconds; None when the spec was never approved or a time cannot
-        be parsed.
-    """
+
+
+
+
+
+
     approved = [h for h in history if h.get("to") == "approved"]
     if not approved:
         return None
@@ -267,25 +267,25 @@ def build_seconds(history: Sequence[dict[str, Any]]) -> float | None:
 def summarize(
     project: Project, spec: Spec, doc: dict[str, Any], state: StateData
 ) -> dict[str, Any]:
-    """Computes the summary from recorded data only (AC02).
+    "."
 
-    Args:
-        project: The project.
-        spec: The spec.
-        doc: The metrics document.
-        state: The spec's state data.
 
-    Returns:
-        The summary object.
-    """
+
+
+
+
+
+
+
+
     entries = doc["entries"]
     tokens = [e["value"] for e in entries if e.get("kind") == "tokens"]
     findings = load_findings(spec)
     by_severity = {severity: 0 for severity in SEVERITIES}
     by_lens: dict[str, int] = {}
     by_status = {status: 0 for status in STATUSES}
-    # WAIVE-ONE-AC02: waivers counted by reason type, each 0 when there are none;
-    # an old waiver stored without a type counts as `untyped`.
+
+
     waived_by_type = {kind: 0 for kind in (*WAIVER_TYPES, "untyped")}
     for finding in findings:
         by_severity[finding["severity"]] += 1
@@ -325,16 +325,16 @@ def summarize(
 
 
 def review_text(summary: dict[str, Any]) -> str:
-    """Builds the exact Review line of `pr.md` and the change note (PR-TEXT-FROM-METRICS-AC01).
+    "."
 
-    Args:
-        summary: A metrics summary (`summarize`).
 
-    Returns:
-        `Review: no findings.`, or the counts by severity, by lens (above 0,
-        sorted by code point) and by status, every severity and status shown;
-        with waived findings, then their count by reason type (WAIVE-ONE-AC02).
-    """
+
+
+
+
+
+
+
     findings = summary["findings"]
     severity, lens, status = (findings[key] for key in ("by_severity", "by_lens", "by_status"))
     total = sum(severity.values())
@@ -355,15 +355,15 @@ def review_text(summary: dict[str, Any]) -> str:
 
 
 def _same_summary(old: object, new: dict[str, Any]) -> bool:
-    """Tells whether two summaries differ only in `recorded_at`.
+    "."
 
-    Args:
-        old: The stored summary (may be None or malformed).
-        new: The freshly computed summary.
 
-    Returns:
-        True when every other key has the same value.
-    """
+
+
+
+
+
+
     if not isinstance(old, dict):
         return False
     strip = {"recorded_at"}
@@ -373,14 +373,14 @@ def _same_summary(old: object, new: dict[str, Any]) -> bool:
 
 
 def _stat(values: Sequence[float | None]) -> dict[str, float | None]:
-    """Gives the median, minimum and maximum of the values that are set.
+    "."
 
-    Args:
-        values: The values; None means no value.
 
-    Returns:
-        `{median, min, max}`; each None when no value is set.
-    """
+
+
+
+
+
     known = [v for v in values if v is not None]
     if not known:
         return {"median": None, "min": None, "max": None}
@@ -394,28 +394,28 @@ STAT_FIELDS = ("tokens", "agent_runs", "build_seconds", "verify_rounds_total")
 
 
 def _waived(summary: dict[str, Any]) -> Any:
-    """Reads `findings.by_status.waived` of a stored summary.
+    "."
 
-    Args:
-        summary: The stored summary.
 
-    Returns:
-        The value; None when a level is missing or not an object.
-    """
+
+
+
+
+
     findings = summary.get("findings")
     by_status = findings.get("by_status") if isinstance(findings, dict) else None
     return by_status.get("waived") if isinstance(by_status, dict) else None
 
 
 def _bad_stat(summary: dict[str, Any]) -> str | None:
-    """Finds a statistic of a stored summary that is not a finite number or null.
+    "."
 
-    Args:
-        summary: The stored summary.
 
-    Returns:
-        The first bad field name; None when every statistic is valid.
-    """
+
+
+
+
+
     values = {name: summary.get(name) for name in STAT_FIELDS}
     values["findings.by_status.waived"] = _waived(summary)
     for name, value in values.items():
@@ -432,14 +432,14 @@ def _bad_stat(summary: dict[str, Any]) -> str | None:
 
 
 def _lane_stats(summaries: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """Builds one lane of `specone.metrics-summary/1` (METRICS-BASELINE-AC03).
+    "."
 
-    Args:
-        summaries: The stored summaries of the lane's `done` specs.
 
-    Returns:
-        The counts and `{median, min, max}` per statistic.
-    """
+
+
+
+
+
     return {
         "specs": len(summaries),
         "with_tokens": sum(1 for s in summaries if s.get("tokens") is not None),
@@ -455,20 +455,20 @@ SEVERITY_NAMES = ("blocker", "major", "minor", "nit")
 
 
 def resolve_since(project: Project, ref: str) -> tuple[str, str]:
-    """Resolves `--since <ref>` to a commit (METRICS-SINCE-AC03).
+    "."
 
-    Args:
-        project: The project.
-        ref: The ref as given (never empty, never starting with `-`).
 
-    Returns:
-        The full commit ID and the project folder's path from the
-        repository top (`""` or ending in `/`).
 
-    Raises:
-        SpeconeError: When git is not installed, the project is not in a git
-            work tree, or git cannot resolve the ref to a commit.
-    """
+
+
+
+
+
+
+
+
+
+
     root = project.root
     if git(root, "--version") is None:
         raise SpeconeError(f"--since {ref}: git is not installed")
@@ -481,53 +481,53 @@ def resolve_since(project: Project, ref: str) -> tuple[str, str]:
 
 
 def _done_moves(history: object) -> int:
-    """Counts the moves into `done` of a state history (METRICS-SINCE-AC01)."""
+    "."
     if not isinstance(history, list):
         return 0
     return sum(1 for h in history if isinstance(h, dict) and h.get("to") == "done")
 
 
 def _done_moves_at(project: Project, spec: Spec, commit: str, prefix: str) -> int:
-    """Counts the moves into `done` in the copy of a spec's state file at a commit.
+    "."
 
-    Args:
-        project: The project.
-        spec: The spec.
-        commit: The commit ID.
-        prefix: The project folder's path from the repository top.
 
-    Returns:
-        The count; 0 when the copy is missing or cannot be read (METRICS-SINCE-AC01).
-    """
+
+
+
+
+
+
+
+
     rel = state_path(project, str(spec.id), spec=spec).relative_to(project.root).as_posix()
     out = git(project.root, "show", f"{commit}:{prefix}{rel}")
     if out is None or len(out) > MAX_TEXT_BYTES:
         return 0
     try:
         data = loads_finite(out.decode("utf-8"))
-    except (ValueError, RecursionError):  # UnicodeDecodeError is a ValueError
+    except (ValueError, RecursionError):
         return 0
     return _done_moves(data.get("history")) if isinstance(data, dict) else 0
 
 
 def _whole(value: object) -> bool:
-    """Tells whether a stored value is a whole number from 0 to 10^15 (METRICS-SINCE-AC02)."""
+    "."
     return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= MAX_STAT
 
 
 def _since_values(summary: dict[str, Any]) -> dict[str, Any]:
-    """Reads the batch measures of a stored summary (METRICS-SINCE-AC02).
+    "."
 
-    Args:
-        summary: The stored summary.
 
-    Returns:
-        Measure name to its value; None when the summary has none.
 
-    Raises:
-        SpeconeError: When a value is not a whole number from 0 to 10^15, or
-            `findings.by_severity` is not an object; the message names the field.
-    """
+
+
+
+
+
+
+
+
     values: dict[str, Any] = {
         "verify_rounds": ("verify_rounds_total", summary.get("verify_rounds_total")),
         "questions": ("questions", summary.get("questions")),
@@ -549,7 +549,7 @@ def _since_values(summary: dict[str, Any]) -> dict[str, Any]:
 
 
 def _median_total(values: Sequence[int | None]) -> dict[str, Any]:
-    """Gives `{median, total}` over the values that are set (METRICS-SINCE-AC02)."""
+    "."
     known = [v for v in values if v is not None]
     return {"median": statistics.median(known) if known else None, "total": sum(known)}
 
@@ -557,17 +557,17 @@ def _median_total(values: Sequence[int | None]) -> dict[str, Any]:
 def _since_data(
     ref: str, commit: str, picked: Sequence[tuple[str, dict[str, Any], int, bool]]
 ) -> dict[str, Any]:
-    """Builds the `since` field (METRICS-SINCE-AC01, AC02).
+    "."
 
-    Args:
-        ref: The ref as given.
-        commit: Its full commit ID.
-        picked: Per picked spec with a summary: the ID, its batch measures,
-            its review rounds and whether it has a `fill_refused` entry.
 
-    Returns:
-        The `since` object.
-    """
+
+
+
+
+
+
+
+
     rows = sorted(picked, key=lambda row: row[0])
     return {
         "ref": ref,
@@ -585,7 +585,7 @@ def _since_data(
 
 
 def _since_line(since: dict[str, Any]) -> str:
-    """The text line of the `since` field (METRICS-SINCE-AC02)."""
+    "."
     verify, review = since["verify_rounds"], since["review_rounds"]
     findings = " ".join(
         f"{name} {since['findings_by_severity'][name]['total']}" for name in SEVERITY_NAMES
@@ -601,25 +601,25 @@ FLAKY_PHASES = ("green", "verify")
 
 
 def _flaky_runs(spec_runs: Sequence[tuple[str, Sequence[dict[str, Any]]]]) -> list[dict[str, Any]]:
-    """Lists the commands that failed and then passed at one commit (AGENT-LOOP-AC03).
+    "."
 
-    Only `green` and `verify` runs count that are not `dirty: true` and not
-    `proven_by` copies; a failed one must not have timed out. The counted
-    runs of all summarized specs are ordered by `started_at` (each spec's own
-    order breaks ties and places runs without one); a failed run followed by
-    a passing run of the same command, commit and `cwd`, in any summarized
-    spec, makes that command and commit flaky.
 
-    Args:
-        spec_runs: Per summarized spec: its ID and its runs, oldest first.
 
-    Returns:
-        One `{command, commit, specs, failed, passed}` per flaky command and
-        commit, sorted by commit then command; `specs` holds the sorted IDs
-        of the specs whose runs form such a pair, `failed` and `passed` count
-        the failed and the passing counted runs of that command and commit in
-        every summarized spec.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     counted: list[tuple[str, dict[str, Any]]] = [
         (spec_id, run)
         for spec_id, runs in spec_runs
@@ -657,20 +657,20 @@ def _flaky_runs(spec_runs: Sequence[tuple[str, Sequence[dict[str, Any]]]]) -> li
 
 
 def project_summary(project: Project, since: str | None = None) -> Result:
-    """Summarizes the `done` specs per lane; writes nothing (METRICS-BASELINE-AC03).
+    "."
 
-    Args:
-        project: The project.
-        since: A git ref: only the specs finished since it count, and the
-            result gains `since` (METRICS-SINCE); None: every `done` spec.
 
-    Returns:
-        The `specone.metrics-summary/1` result; exit code 1 when a spec's
-        state or metrics file cannot be read.
 
-    Raises:
-        SpeconeError: When `since` cannot be resolved (METRICS-SINCE-AC03).
-    """
+
+
+
+
+
+
+
+
+
+
     commit, prefix = resolve_since(project, since) if since is not None else ("", "")
     picked: list[tuple[str, dict[str, Any], int, bool]] = []
     spec_runs: list[tuple[str, list[dict[str, Any]]]] = []
@@ -688,7 +688,7 @@ def project_summary(project: Project, since: str | None = None) -> Result:
             if since is not None and _done_moves(state["history"]) <= _done_moves_at(
                 project, spec, commit, prefix
             ):
-                continue  # not finished since the ref (METRICS-SINCE-AC01)
+                continue
             doc = load_metrics(project, spec.id)
             summary = doc.get("summary")
             rel = relative(metrics_path(project, spec.id), project.root)
@@ -748,11 +748,11 @@ def project_summary(project: Project, since: str | None = None) -> Result:
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone metrics add|record|summary`.
+    "."
 
-    Args:
-        subparsers: The top-level subparsers object.
-    """
+
+
+
     parser = add_command(subparsers, "metrics", "add metrics entries or record the summary")
     actions = parser.add_subparsers(dest="metrics_action", metavar="<action>", required=True)
     add = actions.add_parser("add", parents=[global_flags()], help="add one entry")
@@ -784,7 +784,7 @@ def register(subparsers: Subparsers) -> None:
 
 
 def _within_limit(flag: str, digits: str) -> int:
-    """The whole number of a flag, refused above `MAX_STAT` (FIX-BATCH-FOUR-AC02)."""
+    "."
     trimmed = digits.lstrip("0") or "0"
     if len(trimmed) > len(str(MAX_STAT)) or int(trimmed) > MAX_STAT:
         raise UsageError(f"{flag} must be at most 10^15")
@@ -792,18 +792,18 @@ def _within_limit(flag: str, digits: str) -> int:
 
 
 def _entry_args(args: argparse.Namespace) -> tuple[str, str | int, int | None]:
-    """Checks the `metrics add` flags.
+    "."
 
-    Args:
-        args: The parsed arguments.
 
-    Returns:
-        The kind, the value and the agent runs (None when not given).
 
-    Raises:
-        UsageError: For empty text, a bad `--tokens`, or a bad or misplaced
-            `--agents` (METRICS-BASELINE-AC01).
-    """
+
+
+
+
+
+
+
+
     if args.agents is not None:
         if args.tokens is None:
             raise UsageError("--agents needs --tokens")
@@ -826,16 +826,16 @@ def _entry_args(args: argparse.Namespace) -> tuple[str, str | int, int | None]:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone metrics add|record|summary`.
+    "."
 
-    Args:
-        args: The parsed arguments.
-        project: The project.
 
-    Returns:
-        The `specone.metrics/1` result, or `specone.metrics-summary/1` for
-        `summary`.
-    """
+
+
+
+
+
+
+
     if args.metrics_action == "summary":
         since = args.since
         if since is not None and (not since or since.startswith("-")):
@@ -851,14 +851,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         spec = find_spec(project, args.id)
         spec_id = cast(str, spec.id)
         path = metrics_path(project, spec_id)
-        load_metrics(project, spec_id)  # a damaged file is refused before the lock file is made
+        load_metrics(project, spec_id)
         with locked(local_file(project, f"{spec_id}.metrics.json")):
             doc = load_metrics(project, spec_id)
             old = doc.get("summary")
             new = summarize(project, spec, doc, load_state(project, spec_id))
             if not (path.exists() and _same_summary(old, new)):
-                # Nothing new since the last run: keep the file byte for byte
-                # (CLI-METRICS Constraints), so a run after a commit is clean.
+
+
                 doc["summary"] = new
                 write_json_atomic(path, doc)
         summary = doc["summary"]
@@ -867,6 +867,6 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             f"{summary['acs']} ACs tested, {summary['rework_loops']} rework loops"
         )
     data = {key: value for key, value in doc.items() if key != "schema"}
-    if args.metrics_action == "record":  # computed, never stored (PR-TEXT-FROM-METRICS-AC01)
+    if args.metrics_action == "record":
         data["review_text"] = review_text(doc["summary"])
     return Result(SCHEMA, data, 0, text)

@@ -22,12 +22,12 @@ RENAMED = {"po_review": "spec_review", "po_finding": "spec_finding"}
 
 
 def _new(value: Any) -> Any:
-    """Returns the new name of an old one, else the value unchanged."""
+    "."
     return RENAMED.get(value, value) if isinstance(value, str) else value
 
 
 def _update_state(data: dict[str, Any]) -> None:
-    """Renames the state fields of a state file in place."""
+    "."
     for key in ("state", "blocked_from"):
         if key in data:
             data[key] = _new(data[key])
@@ -39,21 +39,21 @@ def _update_state(data: dict[str, Any]) -> None:
 
 
 def _update_metrics(data: dict[str, Any]) -> None:
-    """Renames the entry kinds of a metrics file in place."""
+    "."
     for entry in data.get("entries") or []:
         if isinstance(entry, dict) and "kind" in entry:
             entry["kind"] = _new(entry["kind"])
 
 
 def _migrated(path: Path, name: str, rel: str) -> dict[str, Any] | None:
-    """Returns the updated record, or None when nothing changes.
+    "."
 
-    Raises:
-        OSError: When the bounded reader refuses the file (a symlink, not a
-            regular file, or over `secrets.MAX_TEXT_BYTES`; CLI-HARDENING-AC04).
-        SpeconeError: When the JSON is nested deeper than Python can parse
-            (CLI-HARDENING-AC02).
-    """
+
+
+
+
+
+
     try:
         data = json.loads(read_text_bounded(path))
     except (UnicodeDecodeError, json.JSONDecodeError):
@@ -73,7 +73,7 @@ def _migrated(path: Path, name: str, rel: str) -> dict[str, Any] | None:
 
 
 def _unreadable(rel: str, reason: object) -> dict[str, Any]:
-    """Builds the `record_unreadable` warning for a skipped record (CLI-HARDENING-AC04)."""
+    "."
     return {
         "code": "record_unreadable",
         "app": None,
@@ -88,21 +88,21 @@ def migrate(
     specs: list[Spec] | None = None,
     warnings: list[dict[str, Any]] | None = None,
 ) -> list[str]:
-    """Finds, and with `write` rewrites, the records that use old names.
+    "."
 
-    Args:
-        project: The project.
-        write: False for a dry run.
-        specs: The loaded specs, when the caller already has them.
-        warnings: When given, gets a `record_unreadable` warning for each
-            record the bounded reader refuses; the record is skipped.
 
-    Returns:
-        The root-relative paths of the records that use old names, sorted.
 
-    Raises:
-        SpeconeError: When a record is nested deeper than Python can parse.
-    """
+
+
+
+
+
+
+
+
+
+
+
     found: list[str] = []
     if specs is None:
         specs, _failures = load_specs(project)

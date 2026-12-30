@@ -28,7 +28,7 @@ brainstorm pick included). Ask every question yourself, in this session.
    `ui_test_runner_missing`, ask one question in the next batch, instead of
    proposing a test command: "<app> has no UI test runner. Add Vitest with
    Testing Library for components and Playwright for end-to-end tests?
-   Recommended: yes"; install nothing unless the owner says yes in this
+   Recommended: yes" (the last line: questions.md); install nothing unless the owner says yes in this
    session. After a yes, install them with the app's package manager and
    set the test command with `specone stack detect --app <app>
    --test-command "<command>" --json`, adding `--replace` for
@@ -41,11 +41,12 @@ brainstorm pick included). Ask every question yourself, in this session.
    Use their terms in questions and in the draft. If the idea contradicts
    a fact in one of these files, ask about it as its own question that
    names the file, for example: "`domain.md` says todos have no due dates;
-   the idea needs them. Add due dates in this spec? Recommended: yes." Never
+   the idea needs them. Add due dates in this spec? Recommended: yes." (the last line:
+   questions.md). Never
    keep a contradiction silently.
 2. **Brainstorm (only when chosen).** Show 2 or 3 options, numbered. For
    each: one line on what it is, then its trade-offs. Mark exactly one with
-   `Recommended:` and say why. Ask the user to pick one or mix them, with
+   `Recommended:` and say why (the last line: questions.md). Ask the user to pick one or mix them, with
    a recommended answer (in Claude Code one picker question, the
    recommended option first; a mix is typed under "Other"), in the same batch as step 3's questions. Wait for
    the answer.
@@ -60,7 +61,7 @@ brainstorm pick included). Ask every question yourself, in this session.
    - In Codex, ask one batch of blocking questions. State safe defaults
      without asking for confirmation. If nothing is missing, ask nothing.
    - End every question with `Recommended: <answer>`, or "No recommended
-     answer".
+     answer", and the reply with its `Next:` line (questions.md).
    - Ask independent questions together, at most 4 in one message,
      lettered.
    - Ask a question that depends on an earlier answer only in a later
@@ -91,6 +92,10 @@ brainstorm pick included). Ask every question yourself, in this session.
    - One AC per behaviour. Differences between channels, variants or edge
      cases of the same behaviour go under that AC or into Constraints;
      a stated default in Constraints is better than a new AC.
+   - For a spec that adds or changes a guard, a gate, a parser or a
+     validator, name its fail-closed rules in the ACs: what happens on
+     missing, empty, malformed or unknown input. Such input is refused or
+     fails with a message naming it, never passed silently.
    - Use the terms and facts from the knowledge files.
    - Each rejected brainstorm option goes under Constraints and non-goals
      as `Rejected option: <option> (<reason>)`.

@@ -5,7 +5,8 @@
 Ask every question as [questions.md](questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
-End every question in this section with `Recommended: <answer>`. These are
+End every question in this section with `Recommended: <answer>`. End the
+reply with its `Next:` line (questions.md, The last line). These are
 review decisions: record no `--question` metrics for them (findings are
 recorded as `--spec-finding`).
 
@@ -13,7 +14,10 @@ recorded as `--spec-finding`).
    its `lane` (never guess it).
    - `quick` lane: skip this step (D0017); human approval still applies.
      Go to step 3.
-   - `full` lane: run `specone context <ID> --json`. If this skill is named
+   - `full` lane: run `specone context <ID> --json`. Codex: use the read-only
+     `specone-spec-reviewer` with the inputs below when available and
+     authorized. Otherwise follow its inline checklist. Outside Codex only:
+     If this skill is named
      `specone-spec`, or no `specone:spec-reviewer` agent exists, do the review
      as in **Without subagents or hooks**. Otherwise start the read-only
      `specone:spec-reviewer` agent in a fresh context, with the model
@@ -55,19 +59,27 @@ recorded as `--spec-finding`).
      `Next:` line with the approve step; ask no separate "Approve?"
      question. That step is the
      `owner_command` from `specone next <ID> --json`, or its `cli_command`
-     when that is null. In other tools, show its `cli_command`,
-     `specone approve <ID>`, to run in a terminal; when neither gives an
-     approve command, build
+     when that is null. If this skill is named `specone-spec`, show `! ` followed by its
+     `cli_command`, such as `! .specone/bin/specone approve` (with the spec ID
+     only when more than one spec waits), to run from the prompt of a tool with
+     shell mode, or without the `!` to run in a terminal, with the line about `!`
+     right above the `Next:` line, as questions.md **Owner steps** says; when neither gives an approve command, build
      it with the launcher `.specone/bin/specone` (the approver name comes
      from `git config user.name`; add `--by "<name>"` only to approve under
      another name). The approval is the owner's act: never run `specone approve`
-     yourself (the plugin's hook refuses it). In Claude Code a successful
-     approve command goes on with the build. Otherwise, at the owner's next
-     message run `specone state get <ID> --json`. Still not `approved`: say so,
-     show each `refusals[].message` the command printed (with the `owner_command` it
-     is in the chat; otherwise ask the owner to paste it), fix it with the
-     user, then
-     show the command again and do not go on. Never pass `--force`, and never change the
+     yourself (the plugin's hook refuses it).
+     **Codex approval handoff.** On the next turn of an active run, first check
+     `specone next <ID> --json` for the same ID, even after an "already approved"
+     message. Respect a stop, change request or read-only question. For
+     `start build` or `build`, run the indicated `step` without a resume prompt.
+     For `re-approve`, return to spec review. For `done`, report completion.
+     Respect blockers and other decisions. Only repeat the approval command
+     when the same revision still needs it.
+     In Claude Code a successful approve command goes on with the build.
+     Otherwise run `specone state get <ID> --json` on the owner's next message.
+     A pasted command or "done" alone is not an approval. If still waiting
+     for the same ID and revision, show each `refusals[].message`, explain it, and
+     show the command again only for `approve`. Never pass `--force`, and never change the
      state another way. Once `approved`, go straight on with **Build**.
    - Developer: write `review-request.md` next to `spec.md` (D0004) with:
      the AC list to review, the open points, the rejected findings with

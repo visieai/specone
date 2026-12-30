@@ -17,21 +17,21 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from specone import branch
-from specone.command import Result, Subparsers, add_command
+from specone.command import Result, SpeconeError, Subparsers, add_command
 from specone.project import Project
-from specone.secrets import find_program, git, git_text
-from specone.state import find_spec, load_state
+from specone.secrets import find_program, git, git_text, mask_secret_values, read_text_bounded
+from specone.state import find_spec, load_state, local_file, write_text_atomic
 
 SCHEMA = "specone.pr/1"
 PR_FILE = "pr.md"
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone pr`.
+    "."
 
-    Args:
-        subparsers: The top-level subparsers object.
-    """
+
+
+
     parser = add_command(
         subparsers, "pr", "push a done spec's branch and open its pull request (after a yes)"
     )
@@ -40,7 +40,7 @@ def register(subparsers: Subparsers) -> None:
 
 
 def main_branch(root: Path) -> str:
-    """The main branch: origin's default branch, else a local `main` or `master`."""
+    "."
     remote_head = git_text(root, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD")
     if remote_head and remote_head.startswith("origin/"):
         return remote_head.removeprefix("origin/")
@@ -51,7 +51,7 @@ def main_branch(root: Path) -> str:
 
 
 def _manual(name: str, base: str, title: str, pr_file: str) -> list[str]:
-    """The commands to run by hand."""
+    "."
     return [
         f"git push -u origin {shlex.quote(name)}",
         f"tail -n +2 {shlex.quote(pr_file)} | gh pr create --base {shlex.quote(base)} "
@@ -60,23 +60,23 @@ def _manual(name: str, base: str, title: str, pr_file: str) -> list[str]:
 
 
 def _call(argv: list[str], root: Path) -> subprocess.CompletedProcess[str]:
-    """Runs one program with an argument list (no shell)."""
-    return subprocess.run(  # noqa: S603 (argument list, no shell)
+    "."
+    return subprocess.run(
         argv, cwd=root, capture_output=True, text=True, check=False
     )
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone pr <ID>` (FLOW-SHIP-AC02).
+    "."
 
-    Args:
-        args: The parsed arguments.
-        project: The project.
 
-    Returns:
-        The `specone.pr/1` result: exit 0 with the PR link, else exit 1 with
-        the error and the commands to run by hand.
-    """
+
+
+
+
+
+
+
     root = project.root
     spec = find_spec(project, args.id)
     spec_id = str(spec.id)
@@ -91,9 +91,17 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "commands": [],
     }
 
+    text = masked = ""
+
     def failed(error: str) -> Result:
         data["error"] = error
         lines = [error]
+        if data["commands"] and masked != text:
+            try:
+                write_text_atomic(local_file(project, f"{spec_id}.pr.md"), masked)
+            except (OSError, SpeconeError) as err:
+                data["commands"] = [c for c in data["commands"] if "gh pr create" not in c]
+                lines.append(f"cannot write the masked text for the pull request: {err}")
         if data["commands"]:
             lines += ["run these by hand:", *(f"  {c}" for c in data["commands"])]
         return Result(SCHEMA, data, 1, "\n".join(lines))
@@ -114,12 +122,15 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         )
     pr_rel = (PurePosixPath(spec.rel_path).parent / PR_FILE).as_posix()
     try:
-        text = (root / pr_rel).read_text(encoding="utf-8")
-    except OSError as err:
+        text = read_text_bounded(root / pr_rel).replace("\r\n", "\n")
+    except (OSError, UnicodeDecodeError) as err:
         return failed(f"cannot read {pr_rel}: {err}; nothing was pushed")
-    title, _sep, body = text.partition("\n")
+
+    masked = str(mask_secret_values(text))
+    title, _sep, body = masked.partition("\n")
     title = title.strip()
-    data["commands"] = _manual(name, base, title, pr_rel)
+    by_hand = pr_rel if masked == text else f".specone/state/{spec_id}.pr.md"
+    data["commands"] = _manual(name, base, title, by_hand)
     git_program = find_program("git")
     gh = find_program("gh")
     if gh is None or git_program is None:

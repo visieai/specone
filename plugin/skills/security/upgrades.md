@@ -1,8 +1,10 @@
 # Upgrades and no-fix choices
 
 Read by `/specone:security` step 6 only for a row named here. Ask by
-[questions.md](questions.md): the AskUserQuestion tool when it is present,
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the AskUserQuestion tool when it is present,
 else lettered text.
+
+Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
 
 ## No fixed version choices
 
@@ -30,7 +32,8 @@ else lettered text.
   name with the same choice go in one fix-flow run. A run that fails or
   is stopped ends only that row, which stays `Not fixed: <reason>`
   (with its spec ID when it has one).
-- On `waive`, ask "Why not fix <advisory ID>? Type the reason." as in step 5 and
+- On `waive`, ask "Why not fix <advisory ID>? Type the reason." in its own
+  question (a yes to the step 5 triage plan never answers it) and
   record one waiver per advisory ID with the user's words; `by` is
   `git config user.name`, when empty the name asked once in step 5
   (asked here when not yet asked). A row left `Not fixed` is an open item.
@@ -82,7 +85,7 @@ else lettered text.
   Node install `yarn install --ignore-scripts` (yarn 2 or later
   `yarn install --mode=skip-build`); uv,
   `constraint-dependencies = ["<package>>=<upgrade_to>"]` under `[tool.uv]`
-  in `pyproject.toml`, then `uv lock`; PDM, `<package> = ">=<upgrade_to>"`
+  in `pyproject.toml`, then `uv lock --no-build` (never a plain `uv lock`); PDM, `<package> = ">=<upgrade_to>"`
   under `[tool.pdm.resolution.overrides]` in `pyproject.toml`, then
   `pdm lock`; Poetry has no override, so
   `poetry add "<package>>=<upgrade_to>"`; Pipfile has no override, so
@@ -91,7 +94,8 @@ else lettered text.
   `transitive: true` and `via: []` (a Go `// indirect` module without its
   graph, or a `Pipfile.lock` package) gets one yes/no question with the
   second choice only. The 14-day release-age exception applies to every
-  choice. Recommended: the first choice (yes for the yes/no question). With
+  choice. Recommended: the first choice (yes for the yes/no question); the
+  last line follows ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md. With
   `upgrade_major: true`, the major rules of step 6 apply: its own message, no
   recommended answer. After the owner's choice, change only that and run
   only that command.
@@ -125,3 +129,21 @@ else lettered text.
   proposes the same upgrade again. In the upgrade plan, a row that stops
   with "Not fixed: yarn version unknown" or the no-command text is skipped
   like a failed install, and the remaining rows still run.
+
+## Python install
+
+- **Python install:** every pip or uv command of this step installs or locks
+  wheels only, with the flags the pip and uv docs give: pip
+  `pip install --only-binary :all: <pkg>==<v>`; uv `uv add --no-build "<pkg>>=<v>"`,
+  `uv lock --no-build` and `uv sync --no-build`; for a uv-managed venv without
+  a lockfile `uv pip install --only-binary :all: <pkg>==<v>`. Poetry, PDM and
+  Pipenv get no wheels-only flag (their docs, checked 2026-12-27, give none
+  for `poetry add`, `pdm lock` and `pipenv install`): their install question,
+  the upgrade plan included, says once "This install can run build code from
+  a source package of <pkg>." When a wheels-only install fails, the skill
+  shows its error, runs nothing else, and keeps the advisory an open item
+  with "Not fixed: wheels-only install failed (a package has no wheel; see the error
+  above); to allow a source build, run: <command>",
+  where <command> is the same command without `--only-binary :all:` or
+  `--no-build`. Never run that command yourself; in the upgrade plan the
+  remaining rows still run.

@@ -17,7 +17,7 @@ owner decides only a finding that needs their choice. Only the user's own
 words can waive a blocker.
 
 Work in one go: pause only to ask a question, put last, by
-[questions.md](questions.md) (AskUserQuestion tool when it is present).
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` (AskUserQuestion tool when it is present).
 
 If this skill is named `specone-review`, write each `/specone:<name>` command as
 the skill `specone-<name>`.
@@ -41,7 +41,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -104,38 +104,23 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Then, also with `reuse` true, follow **Spec sync** in
      [findings.md](findings.md).
 2. **Review.** Two lenses: spec-compliance and security.
-   - In a tool with subagents, full lane: start
-     `specone:reviewer-spec-compliance` and `specone:reviewer-security` in one
-     message, so they run in parallel, each in a fresh read-only context.
-     Give each only:
-     - the spec path and, in the full lane, `design.md`;
-     - `diff_file` and `changed_files`;
-     - the `knowledge[].path` list from
-       `specone context <ID> --role review --json` (only `stack.md`,
-       `conventions.md` and the matching module notes);
-     - for spec-compliance: the `patterns` from the same call (each
-       `title`, `file`, `line`), to flag a duplicated helper;
-     - for spec-compliance: `other_specs` from `specone findings scope`,
-       to check those specs' ACs for drift (DRIFT-CHECK);
-     - the `open_findings` of its lens (`id`, `slug`, `file`, `line`,
-       `summary`, from `specone findings scope` or `specone findings list`),
-       so a finding still present is reported with the same `slug`; tell it
-       to set `same_as` to a finding's `id` when it reports that finding
-       again, even under another slug, and in an end review to return
-       `{"fixed": true, "same_as": "<id>", "evidence": "..."}` for one whose
-       line no longer shows the problem (FIX-FIRST);
-     - for security only: `secret_files` (never opened; a tracked one is
-       reported by path only) and
-       `.specone/knowledge/apps/<app>/stack-deps.md` when it exists (`<app>`
-       is `app.name` from `specone context`).
+   - Codex: for each reviewer call below, including sync and second passes,
+     use the matching read-only `specone-reviewer-spec-compliance` or
+     `specone-reviewer-security` when authorized and available. Otherwise
+     run that call inline by `references/reviewer-spec-compliance.md` or
+     `references/reviewer-security.md`, spec-compliance first. For quick reviews pass `references/reviewer-security.md`.
+   - In a tool with subagents, full lane: follow **Full-lane lenses** in
+     [findings.md](findings.md), with `patterns` from
+     `specone context <ID> --role review --json`, `other_specs` from
+     `specone findings scope` and the stack for `app.name` from `specone context`.
    - Quick lane: start one fresh read-only `specone:reviewer-spec-compliance`
      agent for both lenses (D0017). Give it the inputs
-     of both lenses above, the path
+     of both lenses from **Lens inputs**, the path
      `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md`, and say "both
      lenses". It returns `findings` with one list per lens:
      `{"spec-compliance": [...], "security": [...]}`. Verify stays a
      separate step.
-   - No subagents, or this skill is named `specone-review`: run both lenses
+   - Outside Codex only: No subagents, or this skill is named `specone-review`: run both lenses
      yourself, inline, one after the other: spec-compliance first, then
      security, with the same inputs. Before each, re-read only the spec, the diff
      file and that lens's agent file:
@@ -143,9 +128,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      `${CLAUDE_PLUGIN_ROOT}/agents/reviewer-security.md` (in other tools,
      `references/reviewer-spec-compliance.md` and
      `references/reviewer-security.md` in this skill's folder).
-   - The spec-compliance lens also reports each piece of code no AC needs
-     (its checklist item 3, D0021): the finding names the code and its
-     summary says "no AC requires it".
+   - Code no AC needs: follow **Unneeded code** in [findings.md](findings.md).
    - Each reviewer returns
      `{"status": "ok", "findings": [...], "summary": "<= 300 words"}`. Keep
      only that.
@@ -157,11 +140,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      second reviewer; its minor and nit findings are recorded as found, with
      `"verified": false`.
      Give it the diff file and, per finding, only `file`, `line` and
-     `summary`, plus `same_as` when set. It returns the findings it
-     reproduced, complete, with `"verified": false`. Fixed claims
-     (`"fixed": true`) skip the second pass and are recorded as returned. Inline: do the second pass yourself, reading
-     only the code each finding points at. Tell the user how
-     many blocker and major findings were dropped.
+     `summary`, plus `same_as` when set. Fixed claims (`"fixed": true`)
+     skip the second pass and are recorded as returned. Follow **Second
+     pass** in [findings.md](findings.md). Tell the user how many blocker
+     and major findings were dropped.
    - Pipe the reproduced list as JSON on stdin, with a quoted heredoc, to
      `specone findings add <ID> --lens <lens> --json`.
      A lens with no findings is still recorded with `[]` (it closes the

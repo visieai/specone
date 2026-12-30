@@ -32,6 +32,28 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
    else the app's `test`. When that command cannot take file paths, or no
    test file is listed, run the command once as it is.
 
+## Small-fix mode
+
+When the caller says "small fix", it gives the spec ID, one finding (`id`,
+`ac`, `file`, `line`, `summary`) and `<since>` instead of a task. Then:
+
+1. Run the quick-lane command of step 1 above (`--role implement`, no task
+   number). It gives the AC text and the test command.
+2. Write one failing test for the finding's AC, by the test-writer's test
+   rules: steps 3 to 5 of `${CLAUDE_PLUGIN_ROOT}/agents/test-writer.md`, or
+   of `references/test-writer.md` in the `specone-implement` skill's folder
+   (Codex: `.agents/skills/specone-implement/references/test-writer.md`).
+3. Commit only that test file and the spec folder's `state.json`, with the
+   subject `test(<ID>): failing test for <finding id>`.
+4. Run `specone testrun <ID> --phase red --json`.
+5. Only after it fails on an assertion, write the fix and leave it
+   uncommitted.
+
+After the red run, never change a test file. A test that passes on red, or
+a red run that does not count, means return `blocked` with the reason and
+write no fix. These steps replace the rules below on test files, runs and
+commits for this run only.
+
 ## Rules
 
 - Never copy real personal data (names, emails, phone numbers, addresses,
@@ -69,7 +91,7 @@ plugin it is `"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone"`; elsewhere
   `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
   `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
   `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`
+  `secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`
   (`.env.example`, `.env.sample` and `.env.template` are allowed). Never
   write secrets into code.
 - Never name a secret file or pattern in a command or a search, not even
@@ -97,3 +119,4 @@ most 300 words.
   file is needed, `"file": "<path>"`; when a `patterns` entry does not
   fit, `"pattern": "<entry heading>"`.
 - `"handoff"`: add `"done": [...]`, `"next": "..."`, `"notes": "..."`.
+- In small-fix mode, `task` is `"small-fix"`.

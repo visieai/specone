@@ -1,13 +1,17 @@
 @echo off
 rem Windows wrapper for the hybrid project launcher, next to this file.
+rem Python by its full path from PATH: a bare name looks in the current folder first.
 setlocal
 set "SPECONE_LAUNCHER=%~dp0specone"
-where py >nul 2>nul || goto trypython
-py -3 "%SPECONE_LAUNCHER%" %*
+set "SPECONE_PY="
+for %%I in (py.exe py.bat py.cmd) do if not defined SPECONE_PY set "SPECONE_PY=%%~$PATH:I"
+if not defined SPECONE_PY goto trypython
+"%SPECONE_PY%" -3 "%SPECONE_LAUNCHER%" %*
 exit /b %ERRORLEVEL%
 :trypython
-where python >nul 2>nul || goto nopython
-python "%SPECONE_LAUNCHER%" %*
+for %%I in (python.exe python.bat python.cmd) do if not defined SPECONE_PY set "SPECONE_PY=%%~$PATH:I"
+if not defined SPECONE_PY goto nopython
+"%SPECONE_PY%" "%SPECONE_LAUNCHER%" %*
 exit /b %ERRORLEVEL%
 :nopython
 >&2 echo specone needs Python 3.11 or newer: install it from https://www.python.org/downloads/ (found: none)

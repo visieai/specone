@@ -1,928 +1,521 @@
 {
-  "specone-done": [
-    {
-      "SKILL.md": "01dcb68ed6d21501a70ac452eb711bb9051efcc2953cfcd1b76e8033a1ddf72c",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "8b9e13d6b5f5fbbdb1d5e9101e084fa577bca18994476796414c12b55a5dbaba"
-    },
-    {
-      "SKILL.md": "ac9cae0ec92508af2fde081d1cb0034258c91ec32cefecadcc80a84071905531",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "8b9e13d6b5f5fbbdb1d5e9101e084fa577bca18994476796414c12b55a5dbaba"
-    },
-    {
-      "SKILL.md": "5420daae0678794404be50ab29c837b52e0bfe6e51b20bab98a5768acfa12136",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "8b9e13d6b5f5fbbdb1d5e9101e084fa577bca18994476796414c12b55a5dbaba"
-    },
-    {
-      "SKILL.md": "f59dd9142b510f94b196168cb51d529c116d9caf544e7b6ce1b64b60f050b6a8",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "8b9e13d6b5f5fbbdb1d5e9101e084fa577bca18994476796414c12b55a5dbaba"
-    },
-    {
-      "SKILL.md": "c69382e8d847f099392a417df54a86b1e1e369e3ce5445fa109905cfaa856ce6",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "8b9e13d6b5f5fbbdb1d5e9101e084fa577bca18994476796414c12b55a5dbaba"
-    },
-    {
-      "SKILL.md": "c69382e8d847f099392a417df54a86b1e1e369e3ce5445fa109905cfaa856ce6",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "9e98616017d84efd26d4fe3d01b2a61a764102c19c79c5439c28be661600ede9"
-    },
-    {
-      "SKILL.md": "ff28e78625cc19679d0d4f9f59b6a4b52653df6ffc1af07944b1a1a4e9c656e1",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "79c2291ee68e2679962ebc1242140d9d4e9507715c9774c53d2edd04343a6b68"
-    },
-    {
-      "SKILL.md": "59be89744874ad17b69567d3e6e109354110675eee952ed1da9b9c7cec67344d",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "79c2291ee68e2679962ebc1242140d9d4e9507715c9774c53d2edd04343a6b68"
-    },
-    {
-      "SKILL.md": "7607981f17a3d0c8eca7c9afd649315f6046f53a2bb9203d1af9130a1642f5f1",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "79c2291ee68e2679962ebc1242140d9d4e9507715c9774c53d2edd04343a6b68"
-    },
-    {
-      "SKILL.md": "adf1aff62bc24046d69d1bc7e33fbfbba44bfe55beb62acb9361ec179af91856",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "79c2291ee68e2679962ebc1242140d9d4e9507715c9774c53d2edd04343a6b68"
-    },
-    {
-      "SKILL.md": "dc0d3d0dffc500b2103bb58db29c8453dfd7dabc86085f437eab48803e12d5c0",
-      "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "3a3f1a6ec5eec9323044b7b6f67844f70092a980efacf94aff216c8eb7666f2e"
-    },
-    {
-      "SKILL.md": "a97fa8e1281e007a4151ac923031d0feeeda28580af61a0482575107e92e894e",
-      "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
-    },
-    {
-      "SKILL.md": "536a6b962f705d2fd6805f04fa72754981db270bd2cd852c3f9dd643c5b74d8b",
-      "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
-    },
-    {
-      "SKILL.md": "47b16eb6575b036b7fab074f5d401333b5635072ed086b2cefe1a91b2b2ac2bf",
-      "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
-    },
-    {
-      "SKILL.md": "44f82e827aff98486935bf61365912f32b8ae5803900c1724a305217229f259c",
-      "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
-    },
-    {
-      "SKILL.md": "194d8c53a29bd8a8bf33950b7bc50afe412008674f90df89a1b8ebac6ad72024",
-      "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "498c246237633ffa7ea525fdfbf05402cb6881a64b248a1b3e7d7f39cf6a829d"
-    },
-    {
-      "SKILL.md": "8103ae77b1108264abc70d215cc3a18255ab0f01c1aa82cff8ba57f814280052",
-      "change-note-rules.md": "20f2363110707b39c197ec5c579b45edf1575ee153ae40dbcc7d50aefed790f5",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "498c246237633ffa7ea525fdfbf05402cb6881a64b248a1b3e7d7f39cf6a829d"
-    },
-    {
-      "SKILL.md": "046f96db63c5c4afd7ffc6457a2fcbbee60a497f4b33b195ac7caac51c408543",
-      "change-note-rules.md": "dd6dc8f137e3bfdbbdb88e508ee719d0d58c8810ab838c7ba760dd2d156f54fb",
-      "knowledge.md": "bfaa4d86918c4f9bf2af470e8e99ac898ef499f20c5d1df49675c7da51ce60ab",
-      "references/change-note.md": "de46c8c99a34510ae38b1940bd260fa1abdfc309112bd1283598a50a748a4008",
-      "references/knowledge-curator.md": "c3fc3209f556b78b1d65a73d0dbfe7edd93ea7b56779d1b947e8a7a292561442"
-    },
-    {
-      "SKILL.md": "54d41d5cb04135f507173faa94a926ef54d11d2b56ceaa63c1f2855957d3e937",
-      "change-note-rules.md": "697173fd3c60d7c8808d7df7f664135becd5bfef063b0c8dbc6b56fbc5e67e48",
-      "knowledge.md": "22ca5585dae59310a66665be1e99adeaf5bc55983b520e7cb1e8824cf6489cc0",
-      "questions.md": "5b067d2d9e5a4d6fd1d06d38a0e90efc3ebf1715655da01a903eb0e130398883",
-      "references/change-note.md": "64cf89bf0181071e1b4f361807b13036e51b0f7f2c9fc61bea61ce200af55296",
-      "references/knowledge-curator.md": "ee0b65a5eafb861527597881283350c63efb38dc33c3f0f6fb8e59cb529818bd"
-    }
-  ],
-  "specone-fix": [
-    {
-      "SKILL.md": "f471491b9c88d3fd7e732cd449755bd4ba369906d5ba7c73fa144fa26170d4ad"
-    },
-    {
-      "SKILL.md": "c952d3a6a95333bd4c4fe9bc587b3d5e8ae9dac7b263552595889c32df292506"
-    },
-    {
-      "SKILL.md": "51618c8a9d8cd4763430bb215f524974d4b51f31060c8bd932bd15e5de6fce58"
-    },
-    {
-      "SKILL.md": "afe5120f1bf015fd960dbf28b7eda53e0deb06288348d7d82b1adbb4f3b05a1a"
-    },
-    {
-      "SKILL.md": "ecef5569b69bb3de6fb38d9aa003e7e73d9a489719d01ce956f3cdd35795ebc3"
-    },
-    {
-      "SKILL.md": "a91c378198024c2f81d28dba024e4fcbe507f75b788e64a08a2374e72e2bd419"
-    },
-    {
-      "SKILL.md": "6b65d7f312bf8e6a788d3f17f124a5d7700c0a68c1777420a99c37a954928723"
-    },
-    {
-      "SKILL.md": "cf6922c4c73c9452a2a5fa872ca079769277eeba609bb6fb2e54ee83d8abc289"
-    },
-    {
-      "SKILL.md": "7adc917c0083cd422efb25e38e779b07c8d2d1fdc446f55fe34f47c473426a3a"
-    },
-    {
-      "SKILL.md": "1a20e9442bac16485f77ca15c78ec0ea6aa7662af831da41425fb81426b96ac1",
-      "references/test-writer.md": "1a5cb2e585ee3ba7cc999f8ab888d1a6684eccc3b8bbd81c48d15a4e74c28fb3"
-    },
-    {
-      "SKILL.md": "a3e94dacde02ab15a992833acd80db9780c3cbd289ce3d4d7108313fee98a5d1",
-      "references/test-writer.md": "1a5cb2e585ee3ba7cc999f8ab888d1a6684eccc3b8bbd81c48d15a4e74c28fb3"
-    },
-    {
-      "SKILL.md": "818ac00a7a77d34d8aaca1ba91311da105e7fe82053eb6cf9af907964f91ffeb",
-      "references/test-writer.md": "1a5cb2e585ee3ba7cc999f8ab888d1a6684eccc3b8bbd81c48d15a4e74c28fb3"
-    },
-    {
-      "SKILL.md": "5c04fdf55e37f0eea38fb16a47cf8a9060c1f5066dd4543e88010cc3b6ef996d",
-      "references/test-writer.md": "865f588eb207aeedc12182d920bd0cb90da5006928b255497b98ccecb7c5cfa2"
-    },
-    {
-      "SKILL.md": "3298d11c385281b2db9f028c0c9b62e60d0f78a1e149a6b35a3e47b80c48165b",
-      "references/test-writer.md": "865f588eb207aeedc12182d920bd0cb90da5006928b255497b98ccecb7c5cfa2"
-    },
-    {
-      "SKILL.md": "1f8dfcef2e6653d4df659aa4cb39ca8cdb543b486bc1a0f1ccb986d707ded1e4",
-      "references/test-writer.md": "865f588eb207aeedc12182d920bd0cb90da5006928b255497b98ccecb7c5cfa2"
-    },
-    {
-      "SKILL.md": "1f8dfcef2e6653d4df659aa4cb39ca8cdb543b486bc1a0f1ccb986d707ded1e4",
-      "references/test-writer.md": "05ac5db39ba8564c95b28fb0e40a6c27f42e7d9c595206af58ff9b00790e04f4"
-    },
-    {
-      "SKILL.md": "d0c67fe87b8ec7bceb2e6ac145ad450aff75f0956186c8cf420769851d262cc7",
-      "references/test-writer.md": "05ac5db39ba8564c95b28fb0e40a6c27f42e7d9c595206af58ff9b00790e04f4"
-    },
-    {
-      "SKILL.md": "0cea8d67c71a3687adeb06c694adce2929fe8b2c8d89ef2c0cd030e019cd27a0",
-      "references/test-writer.md": "0770e6e5b615b949bd39248bb60311a246d2e091cb08edd33392851edb13b85b"
-    },
-    {
-      "SKILL.md": "4bbadd85f6559918704d0f31e0446f082e82e6f233e62f5cdf3c26177c0aa15a",
-      "questions.md": "5b067d2d9e5a4d6fd1d06d38a0e90efc3ebf1715655da01a903eb0e130398883",
-      "references/test-writer.md": "f7cf98af5be96f43fad77752b9668d746214f208af669be95885160b877d3a71"
-    }
-  ],
-  "specone-help": [
-    {
-      "SKILL.md": "6a3037fe106423ae4b7fa621663f761427b7115e1b2a2c8ed557ccb3ddd847bb"
-    },
-    {
-      "SKILL.md": "9fed2950220930ea5f9bdf629944cc8978e6f50165bcde4efbabe545996f9504"
-    },
-    {
-      "SKILL.md": "1fab06bb940a0cccd5aaf2821d1b93e340625664ba28378bf6f983999b83af24"
-    },
-    {
-      "SKILL.md": "63686572067acb8d25d21523abf4a84db5dbf875990ea5d711fa2297eb0b242a"
-    },
-    {
-      "SKILL.md": "97536cbbe79af709ca9f1b243dcb978786e7111cc023fd40a7f96d02e106a3a0"
-    },
-    {
-      "SKILL.md": "a49dffacd02dd575d146026434e990a8cc594967f178549c6138c79fcd647163"
-    },
-    {
-      "SKILL.md": "83cfd99c3d8494885a6722ec7630b49d88051cab648371d6beb2af8c99658db5"
-    },
-    {
-      "SKILL.md": "9fbcab6036d29fb74c38a69378f4401a12b830fe5dff44bf1bae4698fb8bb0d6"
-    },
-    {
-      "SKILL.md": "b62da91cd7fbfcdacd900edb55d25e0434cf6f97d6ac1d00a53f758ea43b77ed"
-    },
-    {
-      "SKILL.md": "feb3129203269ba1c78e27e4ac1f9c979acc41001ab7865b0f39417237444445"
-    },
-    {
-      "SKILL.md": "413eb2d33fbb3c00c54f73cd8f290baa72a2b9c97534b1993b95468b01005312"
-    },
-    {
-      "SKILL.md": "b3cdafdfef7d026cea8b35d42e43ea5544e554d85aea3b767d7ab1f5c9866a9d"
-    }
-  ],
-  "specone-implement": [
-    {
-      "SKILL.md": "1d40e1efcb8d1f3020451cbbd94af4d292bca0299f677d90349b09634f8ba50f",
-      "references/implementer.md": "2ed3686877942d50dde5d5ab8e8b38e83f9374fd294646faf2b70d0a9ed6b524",
-      "references/test-writer.md": "06ad8c2855c212d0b7b38afa24c701aed70c34605c5d5562e634715611d4d664"
-    },
-    {
-      "SKILL.md": "f69c5291cede00b0630be3ce4040b57eb66ac56e6e4f5ee743bb9e1fa6d22821",
-      "references/implementer.md": "2ed3686877942d50dde5d5ab8e8b38e83f9374fd294646faf2b70d0a9ed6b524",
-      "references/test-writer.md": "06ad8c2855c212d0b7b38afa24c701aed70c34605c5d5562e634715611d4d664"
-    },
-    {
-      "SKILL.md": "f69c5291cede00b0630be3ce4040b57eb66ac56e6e4f5ee743bb9e1fa6d22821",
-      "references/implementer.md": "11ccfeaece285d88642bd15720eaf5413183d890c5f0c35546d55fd5d66c19b8",
-      "references/test-writer.md": "62b695c3e913744ee1e8e96c5a0ba9c4ecc4a1bcf27832773533df70e940d582"
-    },
-    {
-      "SKILL.md": "3288078cf10963edcb24821e19f184bdefd3beb56d6733c1783a3db6b0b3d68a",
-      "references/implementer.md": "11ccfeaece285d88642bd15720eaf5413183d890c5f0c35546d55fd5d66c19b8",
-      "references/test-writer.md": "62b695c3e913744ee1e8e96c5a0ba9c4ecc4a1bcf27832773533df70e940d582"
-    },
-    {
-      "SKILL.md": "38124491cd35a6596ed3b3a2744e8ac1f2f6d95d89087cf3663f88d8dbdf9fc3",
-      "references/implementer.md": "11ccfeaece285d88642bd15720eaf5413183d890c5f0c35546d55fd5d66c19b8",
-      "references/test-writer.md": "62b695c3e913744ee1e8e96c5a0ba9c4ecc4a1bcf27832773533df70e940d582"
-    },
-    {
-      "SKILL.md": "38124491cd35a6596ed3b3a2744e8ac1f2f6d95d89087cf3663f88d8dbdf9fc3",
-      "references/implementer.md": "35029a2101c3cd28289fc3a53b3bc3ff5c80ac3f2ec5f372ca084b430318a159",
-      "references/test-writer.md": "a58fdf79b7d4390a8e1da77fd5ad7f62d2aa7256e034ac8d2fe175fa88e42f3f"
-    },
-    {
-      "SKILL.md": "15bb10f577fbfd499c6d9a2e33707b0ba4c0b7aa36191828c2824908c600e78c",
-      "references/implementer.md": "e39920defe6b370a81aade2a93ff1e88c8825e8a421bbab659d81506a5042d03",
-      "references/test-writer.md": "78d3ee61b6208439cf664c8110671a24549c155bc1653841ca2be58c4e60227f"
-    },
-    {
-      "SKILL.md": "ab1a32b23d2589171969eab3000c47ac09073d391e63c7b94315d7b79303daf8",
-      "references/implementer.md": "e39920defe6b370a81aade2a93ff1e88c8825e8a421bbab659d81506a5042d03",
-      "references/test-writer.md": "78d3ee61b6208439cf664c8110671a24549c155bc1653841ca2be58c4e60227f"
-    },
-    {
-      "SKILL.md": "51343331cba3c8298479e0f37b3b93135038ad3555790749ce88e32d646027f1",
-      "references/implementer.md": "e39920defe6b370a81aade2a93ff1e88c8825e8a421bbab659d81506a5042d03",
-      "references/test-writer.md": "78d3ee61b6208439cf664c8110671a24549c155bc1653841ca2be58c4e60227f"
-    },
-    {
-      "SKILL.md": "f2471664d1871900f4c761ec794b42b4995c7f4553bfa27ef928154bbec584c1",
-      "full-lane.md": "fcb120e5cc7e3d5b712ccd23aa5b1a706a0088e74467233ef2a94312b395e297",
-      "references/implementer.md": "e39920defe6b370a81aade2a93ff1e88c8825e8a421bbab659d81506a5042d03",
-      "references/test-writer.md": "78d3ee61b6208439cf664c8110671a24549c155bc1653841ca2be58c4e60227f",
-      "when-stuck.md": "f897c0eff297e1a36f971f52f0c5b8776fedd0e6905b6f0a57fa66f0d981d280"
-    },
-    {
-      "SKILL.md": "cbd85897272f5fd0fbf43b5a05fd71ea4a6e5d12be0ce245d8e8036d9c5ab2ea",
-      "full-lane.md": "b0b22b27cfbc7e14aa5a8b123e48c3525a6b0e7604378d48bc1a216358b14562",
-      "references/implementer.md": "0108f2d8dca2f0ef597c6c753294036bca8424bb5cdf83d6a3001eb053ea8c9c",
-      "references/test-writer.md": "1a5cb2e585ee3ba7cc999f8ab888d1a6684eccc3b8bbd81c48d15a4e74c28fb3",
-      "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
-    },
-    {
-      "SKILL.md": "08874b64f34254e9f394fbabe56970fa1bb85dbb47be68508cab8a087dd51e37",
-      "full-lane.md": "b0b22b27cfbc7e14aa5a8b123e48c3525a6b0e7604378d48bc1a216358b14562",
-      "references/implementer.md": "0108f2d8dca2f0ef597c6c753294036bca8424bb5cdf83d6a3001eb053ea8c9c",
-      "references/test-writer.md": "1a5cb2e585ee3ba7cc999f8ab888d1a6684eccc3b8bbd81c48d15a4e74c28fb3",
-      "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
-    },
-    {
-      "SKILL.md": "08874b64f34254e9f394fbabe56970fa1bb85dbb47be68508cab8a087dd51e37",
-      "full-lane.md": "340ca58190585ffab5b94fe28ff02155e8ae4dd96237fbf15207c98403c32c26",
-      "references/implementer.md": "872c86c4f311bd11183d094bef793f8d4880a3a8bb78d3a1b2cd4d7da761659e",
-      "references/test-writer.md": "865f588eb207aeedc12182d920bd0cb90da5006928b255497b98ccecb7c5cfa2",
-      "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
-    },
-    {
-      "SKILL.md": "6ad4eee795ee277816fa78805c0d786d6ea8e49f8a926b88515e181b1ea7d4ba",
-      "full-lane.md": "340ca58190585ffab5b94fe28ff02155e8ae4dd96237fbf15207c98403c32c26",
-      "references/implementer.md": "872c86c4f311bd11183d094bef793f8d4880a3a8bb78d3a1b2cd4d7da761659e",
-      "references/test-writer.md": "865f588eb207aeedc12182d920bd0cb90da5006928b255497b98ccecb7c5cfa2",
-      "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
-    },
-    {
-      "SKILL.md": "8a5bbccfad564c657802f3f877fdebbd4f5d01d89db4309944818c1dd757250e",
-      "full-lane.md": "340ca58190585ffab5b94fe28ff02155e8ae4dd96237fbf15207c98403c32c26",
-      "references/implementer.md": "b1078ba98480857af2883dbf3847c4b35e7168dc6465bd40dec4e5e11e1f10b0",
-      "references/test-writer.md": "05ac5db39ba8564c95b28fb0e40a6c27f42e7d9c595206af58ff9b00790e04f4",
-      "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
-    },
-    {
-      "SKILL.md": "8a5bbccfad564c657802f3f877fdebbd4f5d01d89db4309944818c1dd757250e",
-      "full-lane.md": "59f672ed6653cdc3649beab5b2ca952398c2700441640f00496658e4b12cad1c",
-      "references/implementer.md": "b1078ba98480857af2883dbf3847c4b35e7168dc6465bd40dec4e5e11e1f10b0",
-      "references/test-writer.md": "05ac5db39ba8564c95b28fb0e40a6c27f42e7d9c595206af58ff9b00790e04f4",
-      "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
-    },
-    {
-      "SKILL.md": "d43dced5992c8c391a9b392b785297e29d2cb586cc95ffd50e74587c79e32b04",
-      "full-lane.md": "0bb7f09ca320bf3c4b49429a5c811fd2deb69140cf51bff0411be06eddf1e0d6",
-      "references/implementer.md": "622bef40138e95b820b2b71cf90d461718d419ba0331568e707b1a2c2468cd80",
-      "references/test-writer.md": "0770e6e5b615b949bd39248bb60311a246d2e091cb08edd33392851edb13b85b",
-      "when-stuck.md": "a5dc1fb3259330ad41a8999180c8ff80aab22ae7ab280e2600a2c88953e4fac1"
-    },
-    {
-      "SKILL.md": "e9b3f09578c6ada32e663de26eec6dc82a5cb6c8def1ec2e5a2f98b53439fbfe",
-      "full-lane.md": "0ae24b648fc35333534f360e18de57deef07a064369e550f23909f31b813b9f7",
-      "questions.md": "5b067d2d9e5a4d6fd1d06d38a0e90efc3ebf1715655da01a903eb0e130398883",
-      "references/implementer.md": "d194aa8765c402c438f98f823e28e57ef5a5f812662fd26da93ea7ec9afeb153",
-      "references/test-writer.md": "f7cf98af5be96f43fad77752b9668d746214f208af669be95885160b877d3a71",
-      "when-stuck.md": "a3dd3383b9d7e10e4e977e19655cf022c060a3583eabe839687971912ee75671"
-    }
-  ],
-  "specone-init": [
-    {
-      "SKILL.md": "4daa3d01ebea5d33e2f0ce760a150fc1b47f929ec1dc161a548fd4b873cd8e46",
-      "references/knowledge-curator.md": "8b9e13d6b5f5fbbdb1d5e9101e084fa577bca18994476796414c12b55a5dbaba"
-    },
-    {
-      "SKILL.md": "1f53faf92331a0bf74b7cfd4130639c2a0172792072928d5b653c9dcaac4011c",
-      "references/knowledge-curator.md": "8b9e13d6b5f5fbbdb1d5e9101e084fa577bca18994476796414c12b55a5dbaba"
-    },
-    {
-      "SKILL.md": "f8dc4cf30a7e928610b3cfefab9176aeaba5e1b000bb2d1a1c15bae8f024431f",
-      "references/knowledge-curator.md": "8b9e13d6b5f5fbbdb1d5e9101e084fa577bca18994476796414c12b55a5dbaba"
-    },
-    {
-      "SKILL.md": "f2fae7cdd93ee85ba9807e31ebbf2db5433e735bbc26ebc2758811f3c0f589eb",
-      "references/knowledge-curator.md": "8b9e13d6b5f5fbbdb1d5e9101e084fa577bca18994476796414c12b55a5dbaba"
-    },
-    {
-      "SKILL.md": "f2fae7cdd93ee85ba9807e31ebbf2db5433e735bbc26ebc2758811f3c0f589eb",
-      "references/knowledge-curator.md": "9e98616017d84efd26d4fe3d01b2a61a764102c19c79c5439c28be661600ede9"
-    },
-    {
-      "SKILL.md": "6ce749100722700bcbd8da64237d31366ba5ca7887a38a03c1189f5cd410c5ca",
-      "references/knowledge-curator.md": "79c2291ee68e2679962ebc1242140d9d4e9507715c9774c53d2edd04343a6b68"
-    },
-    {
-      "SKILL.md": "2fcd66e5b90fcce8bb56c44a2a8ea072e53ad9424585e1cee917856534859a09",
-      "references/knowledge-curator.md": "79c2291ee68e2679962ebc1242140d9d4e9507715c9774c53d2edd04343a6b68"
-    },
-    {
-      "SKILL.md": "541044af7e67169c916eef71869809a5c329d0f99192a03d771831f522704745",
-      "references/knowledge-curator.md": "79c2291ee68e2679962ebc1242140d9d4e9507715c9774c53d2edd04343a6b68"
-    },
-    {
-      "SKILL.md": "d8e54f1eec974ba413cd0a52715ccd8f9a373cb24a4e6eb0b2df880882e98052",
-      "references/knowledge-curator.md": "3a3f1a6ec5eec9323044b7b6f67844f70092a980efacf94aff216c8eb7666f2e"
-    },
-    {
-      "SKILL.md": "7d6b192113613994d3c643970c0b8321ec0959fd37531b76fdcf73fd97083525",
-      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
-    },
-    {
-      "SKILL.md": "f360a50a2a70da31e341b686466f50916e68cd874b1715a3cb814f1cd4c7a083",
-      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
-    },
-    {
-      "SKILL.md": "ffa1639413d1b22d282374e820e3ae0de349f4f651ad3d3aeccb212d50e41bf9",
-      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
-    },
-    {
-      "SKILL.md": "f74cd35ffddecceaf5318331f0aa53f57499305f3a15c90f4caac9c9ba26d12f",
-      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
-    },
-    {
-      "SKILL.md": "128a5de65d172ebc12fa12476ff42b964b41ce5f1810421b54b819b86e3a70a3",
-      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
-    },
-    {
-      "SKILL.md": "79a3cf35e86cae7db34c3b6d5bc8802835fe568a0600d74830125f11ef3a250f",
-      "references/knowledge-curator.md": "6ad6e745bdea1e7feb03649eae383a264a53e4f618e68fa4bebcf47948e7026c"
-    },
-    {
-      "SKILL.md": "79a3cf35e86cae7db34c3b6d5bc8802835fe568a0600d74830125f11ef3a250f",
-      "references/knowledge-curator.md": "498c246237633ffa7ea525fdfbf05402cb6881a64b248a1b3e7d7f39cf6a829d"
-    },
-    {
-      "SKILL.md": "837f52dad391f541a04b1728224eb491d256af736950ea8c4b04c24acb179bbb",
-      "references/knowledge-curator.md": "c3fc3209f556b78b1d65a73d0dbfe7edd93ea7b56779d1b947e8a7a292561442"
-    },
-    {
-      "SKILL.md": "acdf09e963aa08e7f32d735f1dc8e694a5ceea502b089cbf12e09dd4c4022ebb",
-      "questions.md": "5b067d2d9e5a4d6fd1d06d38a0e90efc3ebf1715655da01a903eb0e130398883",
-      "references/knowledge-curator.md": "ee0b65a5eafb861527597881283350c63efb38dc33c3f0f6fb8e59cb529818bd"
-    }
-  ],
-  "specone-plan": [
-    {
-      "SKILL.md": "8a108f99710e8a8498a5bf8038f1557cb6842c3e3e53ee56d6d650fd74b98f5a",
-      "references/architect.md": "ed0e51a3f51018fa3d7bd56ff0923935f43f4598a2da3582078010462985ecbb",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "e0df322bc60621dcb8203b5e208ffd80ee2454983920e9607bccef91e3b431f7",
-      "references/architect.md": "ed0e51a3f51018fa3d7bd56ff0923935f43f4598a2da3582078010462985ecbb",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "715ef06542e30b9f52bd2bcab302df8c57eb01279be6ff48daeb9c1fc2133869",
-      "references/architect.md": "ed0e51a3f51018fa3d7bd56ff0923935f43f4598a2da3582078010462985ecbb",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "758f2e5740577a24e6b31cb8dd0f533b82c2fa908d09e0d4ad4f3c46ae074c32",
-      "references/architect.md": "e6788b94517e8ef2c8bfb13a8d1adf19a2609d8e71d28cdc63392c8c91719863",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "cf0baa1a32d009aff4a37c2e1891687b4ccb8da57693ccf11a9e4ec03e064a5e",
-      "references/architect.md": "b583d039b4859d4ead98186b4ec15465197f1948077ad926363baaeb0e12eac0",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "65e759f58762b2eddefcc9dcb625aa464de26c4641f9a3af46dd9baffb3349a6",
-      "references/architect.md": "b583d039b4859d4ead98186b4ec15465197f1948077ad926363baaeb0e12eac0",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "1e63408433c510e27fa17304e3b5aae80ef3a7a232e419e2e8b1b05f2793b53b",
-      "references/architect.md": "7d7eaf485e3e7677c251cee5d4086ccbd455a487360a8cbfdfd90be31d5fdfa8",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "c98a1c8ae04f6229b8bad639ec9cbc048b001ee7646ada939ab2b67051cdf046",
-      "references/architect.md": "7d7eaf485e3e7677c251cee5d4086ccbd455a487360a8cbfdfd90be31d5fdfa8",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "7e311abf5e655d4af6ccbc166b3ef3d8f04bde3a962799a6546b768057c839ba",
-      "references/architect.md": "d0cf5e7aab341f7ff56fe87f3d02c0a389db9d6d1ce115e8f19828e376a15802",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "c53369a5164ad6adbe03b6eb65036bfa2c06bec4d93b12718632aecc92e73ad7",
-      "references/architect.md": "d0cf5e7aab341f7ff56fe87f3d02c0a389db9d6d1ce115e8f19828e376a15802",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "eb777521132c809f795f4d5087a08e961c4c87d4a0418bb9f2b91e9486a6226c",
-      "references/architect.md": "e64420338865b62f0bd77c11ae5dddad1bbbca57248832d2e1deff6cb68ffdaf",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    },
-    {
-      "SKILL.md": "ebae9d47bdc4f97a29441698ec36f8b017ec85d7dbd2d260d1e0b0ace4019ed2",
-      "questions.md": "5b067d2d9e5a4d6fd1d06d38a0e90efc3ebf1715655da01a903eb0e130398883",
-      "references/architect.md": "845f95bef7be4f3ec32cb44d0910cf1aacd72822d3c6cee5a3254794572b7016",
-      "references/design.md": "06de1ce9744719f1a277d0389bf7f92c8b524d521202bee86e9830cf7103a45b"
-    }
-  ],
-  "specone-review": [
-    {
-      "SKILL.md": "1b7dd9de261858b6453b0217cdc6ed07cc3f04248279db2a6696758603ff2b98",
-      "references/reviewer-security.md": "efe5f81a0d84e97580ac15d50b3e20d84b40ee6abdebd1e8db540393c65ccc98",
-      "references/reviewer-spec-compliance.md": "855dcd1146aff146d60c338d773edc6d4da04fb37faa36c03814e68551f3cbf6"
-    },
-    {
-      "SKILL.md": "1b7dd9de261858b6453b0217cdc6ed07cc3f04248279db2a6696758603ff2b98",
-      "references/reviewer-security.md": "efe5f81a0d84e97580ac15d50b3e20d84b40ee6abdebd1e8db540393c65ccc98",
-      "references/reviewer-spec-compliance.md": "45222ea4ffda0a9f75ae5a9a82ce7dc8e2c5ce0f20956a4814f77d7da1dab339"
-    },
-    {
-      "SKILL.md": "0732a744d4e47e622fb0f97beaefb88d30bbaa055ba2ad5c59c0ba87bc29ef98",
-      "references/reviewer-security.md": "efe5f81a0d84e97580ac15d50b3e20d84b40ee6abdebd1e8db540393c65ccc98",
-      "references/reviewer-spec-compliance.md": "45222ea4ffda0a9f75ae5a9a82ce7dc8e2c5ce0f20956a4814f77d7da1dab339"
-    },
-    {
-      "SKILL.md": "28d141a7aa79a6f26321fb46f3bb2376ae3a482cda76822509c054bada9e909f",
-      "references/reviewer-security.md": "485418698cf85ef701f944c76a551d3037d619e4a63b7d21d0dc7abacb4220e0",
-      "references/reviewer-spec-compliance.md": "5d0484f9b5a1521aa572fc0a17938532517a50647f34d9bf39cd3f1031ab1fc2"
-    },
-    {
-      "SKILL.md": "4e53e003724a869514912bc205171398e1611c267557adaed21fd79783163117",
-      "references/reviewer-security.md": "485418698cf85ef701f944c76a551d3037d619e4a63b7d21d0dc7abacb4220e0",
-      "references/reviewer-spec-compliance.md": "5d0484f9b5a1521aa572fc0a17938532517a50647f34d9bf39cd3f1031ab1fc2"
-    },
-    {
-      "SKILL.md": "9ee496c8e2d0c9911074affc4c8c013f6fb7a51361638d04190cde5c0ad5e5ca",
-      "references/reviewer-security.md": "b0e40a9cfa18de8142f06323320c4863b8b41681f017110e7eb42bcb02dd3169",
-      "references/reviewer-spec-compliance.md": "047fc2e78e5bcade709b22243eaed7a35e416eacea1dc056349700a14768e5af"
-    },
-    {
-      "SKILL.md": "42cd5ca8adc7af352bfa9c6601a45835c9315486d2488b31ad8ec805614681d9",
-      "references/reviewer-security.md": "b0e40a9cfa18de8142f06323320c4863b8b41681f017110e7eb42bcb02dd3169",
-      "references/reviewer-spec-compliance.md": "047fc2e78e5bcade709b22243eaed7a35e416eacea1dc056349700a14768e5af"
-    },
-    {
-      "SKILL.md": "42cd5ca8adc7af352bfa9c6601a45835c9315486d2488b31ad8ec805614681d9",
-      "references/reviewer-security.md": "81e3b0dc1bdf35bad736bf3e93bf52052ddfbe7f915c7ccff34fd2c71e4eb07e",
-      "references/reviewer-spec-compliance.md": "c1b67862f79cce990320ab2f3b2f00f39795eeb5e90412ae69b38adddbda1f8f"
-    },
-    {
-      "SKILL.md": "5b1ab9ba291275b94a4d159a55e48ee67706235280f2e388051a85c267f4ea1c",
-      "references/reviewer-security.md": "81e3b0dc1bdf35bad736bf3e93bf52052ddfbe7f915c7ccff34fd2c71e4eb07e",
-      "references/reviewer-spec-compliance.md": "c1b67862f79cce990320ab2f3b2f00f39795eeb5e90412ae69b38adddbda1f8f"
-    },
-    {
-      "SKILL.md": "8ef259e1f06e4a34a37eb2721405dab5d1b918a85b5237882d31078d9c91e910",
-      "references/reviewer-security.md": "b68f0f5b0ac4c1b04770466fa74420b2fddc76aede456dac5357936878ea92aa",
-      "references/reviewer-spec-compliance.md": "de7e04703f75335b9113d0d0aedbc503ca54c674aba4f9c7079ceeefa101a1bf"
-    },
-    {
-      "SKILL.md": "bef3b2b4811686a8f532b550e13c550389022eaee5444b08f9be86c6103e9b0f",
-      "findings.md": "d1cc891cdb59e28910adb13b53fcde085fbe04db75d0d8a38beafcb922d51b69",
-      "references/reviewer-security.md": "b68f0f5b0ac4c1b04770466fa74420b2fddc76aede456dac5357936878ea92aa",
-      "references/reviewer-spec-compliance.md": "de7e04703f75335b9113d0d0aedbc503ca54c674aba4f9c7079ceeefa101a1bf"
-    },
-    {
-      "SKILL.md": "4fff74cc9353845e2fe01ec429699e09775551736ffbdec4cd95769acf8ce086",
-      "findings.md": "d1cc891cdb59e28910adb13b53fcde085fbe04db75d0d8a38beafcb922d51b69",
-      "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047",
-      "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
-    },
-    {
-      "SKILL.md": "561132596ec04289df7486d7f10b3c186a28db9e2de3a6800d89de28f43eb790",
-      "findings.md": "d1cc891cdb59e28910adb13b53fcde085fbe04db75d0d8a38beafcb922d51b69",
-      "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047",
-      "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
-    },
-    {
-      "SKILL.md": "92f83d2d6745234b6a51d9468ced2111d6ae0ae0b3ae1df98a59b1ed7c6ea89a",
-      "findings.md": "d1cc891cdb59e28910adb13b53fcde085fbe04db75d0d8a38beafcb922d51b69",
-      "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047",
-      "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
-    },
-    {
-      "SKILL.md": "7666d5123be86be472bcdc0769d87049b02d3a76994f4d281b1f96d161fb6d2e",
-      "findings.md": "d1cc891cdb59e28910adb13b53fcde085fbe04db75d0d8a38beafcb922d51b69",
-      "references/reviewer-security.md": "6b391e249f87ae3a991435c92353b477377a246126eea60fc450eedd9b498063",
-      "references/reviewer-spec-compliance.md": "e0bd4a6fc43d9c19ac9eeca9a47c087199b1cae23e9c5af5127e0d3588a7afa3"
-    },
-    {
-      "SKILL.md": "3078246e3ac6ce166e13cd15c66f6f92996f73a014a2b29694696d2f316ba9d9",
-      "findings.md": "2d05a2c7e723fb020ad0fad3e3cad744cf26841fc29c418e7f3ac46c37997ff7",
-      "references/reviewer-security.md": "6b391e249f87ae3a991435c92353b477377a246126eea60fc450eedd9b498063",
-      "references/reviewer-spec-compliance.md": "e0bd4a6fc43d9c19ac9eeca9a47c087199b1cae23e9c5af5127e0d3588a7afa3"
-    },
-    {
-      "SKILL.md": "786de87911eb3e1ea93c73e0c97dd20d61bcbf8263ebbd9e41b2379c9b6b36ff",
-      "findings.md": "0f8111f3fec720515fd23fa80e53d6b59ac832dc251a58f0bfddb48de37926d5",
-      "references/reviewer-security.md": "099403c9e7052a63c642ec083b61ebda4fbed2fe06b63f515b55192068ca78c3",
-      "references/reviewer-spec-compliance.md": "c76d862e18c08206ba398772772cbc5155d1d4a7494d076127e90419ec831c1d"
-    },
-    {
-      "SKILL.md": "17bef5b03bf77443c0a9c30d06d758afe8d788f696ba6ea56cd9e7542a64d3ab",
-      "findings.md": "1df985d3740b82db88f203f589fc805698f98e26455a7fd1be60cf718c4c3ee5",
-      "questions.md": "5b067d2d9e5a4d6fd1d06d38a0e90efc3ebf1715655da01a903eb0e130398883",
-      "references/reviewer-security.md": "cd6f89ae642724965814824938da61f31291baf674bb5efe1b4773621c7a794d",
-      "references/reviewer-spec-compliance.md": "b235bbeb12a04af08904223d0afc9b07926a34faf7bb0baaf10b08efef7a1150"
-    }
-  ],
-  "specone-security": [
-    {
-      "SKILL.md": "73a5db09bc0d3eee6feb7d7df76643a50603d9205ec635ccbfffde6e24f36ef0",
-      "references/reviewer-security.md": "efe5f81a0d84e97580ac15d50b3e20d84b40ee6abdebd1e8db540393c65ccc98"
-    },
-    {
-      "SKILL.md": "b72b6619f8b57cda56ebef5770394cc78f6404517a4f3bc0606422dd3c6cd13f",
-      "references/reviewer-security.md": "efe5f81a0d84e97580ac15d50b3e20d84b40ee6abdebd1e8db540393c65ccc98"
-    },
-    {
-      "SKILL.md": "b72b6619f8b57cda56ebef5770394cc78f6404517a4f3bc0606422dd3c6cd13f",
-      "references/reviewer-security.md": "485418698cf85ef701f944c76a551d3037d619e4a63b7d21d0dc7abacb4220e0"
-    },
-    {
-      "SKILL.md": "0f27e70c6a6de2d53e0d3ca9b737738523dcedb97c68ed38b775b3fb51a1d8d3",
-      "references/reviewer-security.md": "485418698cf85ef701f944c76a551d3037d619e4a63b7d21d0dc7abacb4220e0"
-    },
-    {
-      "SKILL.md": "e306c9972bfb232cf24fb2f48f10a90996ae0b7470c7c1499936ee675616b1ab",
-      "references/reviewer-security.md": "b0e40a9cfa18de8142f06323320c4863b8b41681f017110e7eb42bcb02dd3169"
-    },
-    {
-      "SKILL.md": "e306c9972bfb232cf24fb2f48f10a90996ae0b7470c7c1499936ee675616b1ab",
-      "references/reviewer-security.md": "81e3b0dc1bdf35bad736bf3e93bf52052ddfbe7f915c7ccff34fd2c71e4eb07e"
-    },
-    {
-      "SKILL.md": "e306c9972bfb232cf24fb2f48f10a90996ae0b7470c7c1499936ee675616b1ab",
-      "references/reviewer-security.md": "b68f0f5b0ac4c1b04770466fa74420b2fddc76aede456dac5357936878ea92aa"
-    },
-    {
-      "SKILL.md": "73a9cf1995ae2e3c53752061e8a28388f423cf8ba7dd77e0b5fec7abfa5fd5ef",
-      "references/reviewer-security.md": "b68f0f5b0ac4c1b04770466fa74420b2fddc76aede456dac5357936878ea92aa"
-    },
-    {
-      "SKILL.md": "a22e237a3ddfc83fe36a2f7f53a9be84a7462f9abe748afc50711827a38f96fb",
-      "references/reviewer-security.md": "b68f0f5b0ac4c1b04770466fa74420b2fddc76aede456dac5357936878ea92aa"
-    },
-    {
-      "SKILL.md": "3456cdc0a91fbbbf8a4fabe585e1f6ae006edc440c3f4f932dd1902218d1c5eb",
-      "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047"
-    },
-    {
-      "SKILL.md": "56308990c0c9dd0959a1baf1f01f99c9f33992dfb96cbd552f7851ad10d87956",
-      "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047"
-    },
-    {
-      "SKILL.md": "ec430629ddb8073884f41cdf36bb8661636ff39a2e5198f03530591bd6245bff",
-      "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047"
-    },
-    {
-      "SKILL.md": "e5f0abc5dd78347d00c4a67d818730d5a859b506c57f5ba81e554c239fab6919",
-      "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047"
-    },
-    {
-      "SKILL.md": "a5fa8f87945e93e59267876a03cc6fb3cd8c368e89ec2d5c57d7384f19c73ab9",
-      "references/reviewer-security.md": "0207ca80418189623538f065d709b61f972fc185bd5ec4070dae2ae2877b6047"
-    },
-    {
-      "SKILL.md": "bec80a3bbea083181d81e71f26c49eb6e1beb0c5fa7b311ce30d175bb5462a9f",
-      "references/reviewer-security.md": "6b391e249f87ae3a991435c92353b477377a246126eea60fc450eedd9b498063"
-    },
-    {
-      "SKILL.md": "271af6a447e466bc7913463dfba45709b50230b2632b8a2ee2a3b504c56c60fb",
-      "references/reviewer-security.md": "099403c9e7052a63c642ec083b61ebda4fbed2fe06b63f515b55192068ca78c3"
-    },
-    {
-      "SKILL.md": "3449f72a4c769cb50a916498ad66505b24fb0ce79a603cc4d1413c72c883bb5e",
-      "questions.md": "5b067d2d9e5a4d6fd1d06d38a0e90efc3ebf1715655da01a903eb0e130398883",
-      "references/reviewer-security.md": "cd6f89ae642724965814824938da61f31291baf674bb5efe1b4773621c7a794d",
-      "upgrades.md": "93f408bb7ccce68ed4befef73b07de7d2113a67c7f3a2b355468a0d61d2b1c90"
-    }
-  ],
-  "specone-spec": [
-    {
-      "SKILL.md": "fd4d7fa815693fe54b97c013687bedbc5eb92a295d8edc118063d652840abac7",
-      "references/product-owner.md": "9a0d9d3b9a714a42bea682d7d904863570b1070def819294c6a411ca0ecf9c0c"
-    },
-    {
-      "SKILL.md": "b8e907deaf9b64f263c8ec4ecf53e14026d751dbc278040c42ccd109a477ea33",
-      "references/spec-reviewer.md": "4464a876c986096878759607e5c59f632d36c26d9e76200bfb044ce25593ec94"
-    },
-    {
-      "SKILL.md": "4654a0f1cc701adaf3ae0a17e195b170de7ad40c4beb60dc0be353632ff6dc3b",
-      "references/spec-reviewer.md": "4464a876c986096878759607e5c59f632d36c26d9e76200bfb044ce25593ec94"
-    },
-    {
-      "SKILL.md": "616fad78b8fd15651907a265df448d59fe22ed781a52e9ee9c032a2f129bb671",
-      "references/spec-reviewer.md": "fdb52c356b1497b984898d96b32e29682975f7a7d4b5cf24959aa0c36fc5f20d"
-    },
-    {
-      "SKILL.md": "b214a807fc9402772151453bad6d8da43ea44743676a82b3c572990b0f937ec2",
-      "references/spec-reviewer.md": "fdb52c356b1497b984898d96b32e29682975f7a7d4b5cf24959aa0c36fc5f20d"
-    },
-    {
-      "SKILL.md": "3d26715c641809640122c0417bb3dc1f500580ffc5a557a0e237e5aeb3062b48",
-      "new-spec.md": "962afb2bad3c0b972b69c7bb2c5b59eeabb26d7aae5c175c5a81c6cac716f2e2",
-      "references/spec-reviewer.md": "0e0e1153befee701cc16276f3bd89643c50384f8b8383eff2b228aebf045a90a",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "1eba0192f0f27cd1b9899da02a4e2a2e20ff8e93c27cb9b3d265798a38ede655"
-    },
-    {
-      "SKILL.md": "032c8c89ffa6a9e445fc1de0ee406bf0d542daa9778e3408c75a84d9d7d99722",
-      "new-spec.md": "962afb2bad3c0b972b69c7bb2c5b59eeabb26d7aae5c175c5a81c6cac716f2e2",
-      "references/spec-reviewer.md": "0e0e1153befee701cc16276f3bd89643c50384f8b8383eff2b228aebf045a90a",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "1eba0192f0f27cd1b9899da02a4e2a2e20ff8e93c27cb9b3d265798a38ede655"
-    },
-    {
-      "SKILL.md": "032c8c89ffa6a9e445fc1de0ee406bf0d542daa9778e3408c75a84d9d7d99722",
-      "new-spec.md": "962afb2bad3c0b972b69c7bb2c5b59eeabb26d7aae5c175c5a81c6cac716f2e2",
-      "references/spec-reviewer.md": "0e0e1153befee701cc16276f3bd89643c50384f8b8383eff2b228aebf045a90a",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "384b06b03f59a53a7e8bb4ae8618fc18468df6c6aecd37ca7d17409fdcd0809f"
-    },
-    {
-      "SKILL.md": "032c8c89ffa6a9e445fc1de0ee406bf0d542daa9778e3408c75a84d9d7d99722",
-      "new-spec.md": "bd1d105e96e2e79005876cd831d565d5369afda3da1931a933c4a0128d4d40cb",
-      "references/spec-reviewer.md": "0e0e1153befee701cc16276f3bd89643c50384f8b8383eff2b228aebf045a90a",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "384b06b03f59a53a7e8bb4ae8618fc18468df6c6aecd37ca7d17409fdcd0809f"
-    },
-    {
-      "SKILL.md": "032c8c89ffa6a9e445fc1de0ee406bf0d542daa9778e3408c75a84d9d7d99722",
-      "new-spec.md": "bd1d105e96e2e79005876cd831d565d5369afda3da1931a933c4a0128d4d40cb",
-      "references/spec-reviewer.md": "0e0e1153befee701cc16276f3bd89643c50384f8b8383eff2b228aebf045a90a",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "5de29c67a8bd7de8aeac6e487555b8c5af9850fffe167b66c16d0342fe99a1b9"
-    },
-    {
-      "SKILL.md": "032c8c89ffa6a9e445fc1de0ee406bf0d542daa9778e3408c75a84d9d7d99722",
-      "new-spec.md": "bd1d105e96e2e79005876cd831d565d5369afda3da1931a933c4a0128d4d40cb",
-      "references/spec-reviewer.md": "0e0e1153befee701cc16276f3bd89643c50384f8b8383eff2b228aebf045a90a",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "3c01e99f7d40d7a1b736d6c18662f7c51ea16439ad4e1849bc40e049a54cacab"
-    },
-    {
-      "SKILL.md": "39364d3b3de7e9d93e0be2a865f535c2a702464b1211b069d41974efe2b423a4",
-      "new-spec.md": "bd1d105e96e2e79005876cd831d565d5369afda3da1931a933c4a0128d4d40cb",
-      "references/spec-reviewer.md": "0e0e1153befee701cc16276f3bd89643c50384f8b8383eff2b228aebf045a90a",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "3c01e99f7d40d7a1b736d6c18662f7c51ea16439ad4e1849bc40e049a54cacab"
-    },
-    {
-      "SKILL.md": "3f7202b49391c16b5006166bcc28383f081ac1f058632adc3303073b3d6e9e3c",
-      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
-      "new-spec.md": "bd1d105e96e2e79005876cd831d565d5369afda3da1931a933c4a0128d4d40cb",
-      "references/spec-reviewer.md": "0e0e1153befee701cc16276f3bd89643c50384f8b8383eff2b228aebf045a90a",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "3c01e99f7d40d7a1b736d6c18662f7c51ea16439ad4e1849bc40e049a54cacab"
-    },
-    {
-      "SKILL.md": "432c6c0b6e9ad6fd782e111fda247826243b07af6016cf761d4cdcb60c30e291",
-      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
-      "new-spec.md": "bd1d105e96e2e79005876cd831d565d5369afda3da1931a933c4a0128d4d40cb",
-      "references/spec-reviewer.md": "d36538cd20d11080c27236cb8a6e56216eeacb77b726e5d0c7b1a8a11dabcbee",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "3c01e99f7d40d7a1b736d6c18662f7c51ea16439ad4e1849bc40e049a54cacab"
-    },
-    {
-      "SKILL.md": "47cf4e262db3bbaec3ac301556e83fd4797d8f7cc96df6c9e642f511ce1b6f1a",
-      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
-      "new-spec.md": "bd1d105e96e2e79005876cd831d565d5369afda3da1931a933c4a0128d4d40cb",
-      "references/spec-reviewer.md": "d36538cd20d11080c27236cb8a6e56216eeacb77b726e5d0c7b1a8a11dabcbee",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "3c01e99f7d40d7a1b736d6c18662f7c51ea16439ad4e1849bc40e049a54cacab"
-    },
-    {
-      "SKILL.md": "b3d5aba527fbca2feae9378093b8e01ea65d8c829ce51a2c5dfe353ec2dfc4ff",
-      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
-      "new-spec.md": "bd1d105e96e2e79005876cd831d565d5369afda3da1931a933c4a0128d4d40cb",
-      "references/spec-reviewer.md": "d36538cd20d11080c27236cb8a6e56216eeacb77b726e5d0c7b1a8a11dabcbee",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "3c01e99f7d40d7a1b736d6c18662f7c51ea16439ad4e1849bc40e049a54cacab"
-    },
-    {
-      "SKILL.md": "b3d5aba527fbca2feae9378093b8e01ea65d8c829ce51a2c5dfe353ec2dfc4ff",
-      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
-      "new-spec.md": "cebcbfef9e71da3451a38a40508b199c7b3e26b2eb5245fdadfb30d19c4491b0",
-      "references/spec-reviewer.md": "d36538cd20d11080c27236cb8a6e56216eeacb77b726e5d0c7b1a8a11dabcbee",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "a5275f2bcf992bcc40efd8ac7086fa77ebcd4bfe6bfbd9ebcc0d09a1ef9458d7"
-    },
-    {
-      "SKILL.md": "03c03020fd551dc37c1391b9237ccb9138b381bb8432476a64ad27891daa0219",
-      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
-      "new-spec.md": "cebcbfef9e71da3451a38a40508b199c7b3e26b2eb5245fdadfb30d19c4491b0",
-      "references/spec-reviewer.md": "d36538cd20d11080c27236cb8a6e56216eeacb77b726e5d0c7b1a8a11dabcbee",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "a5275f2bcf992bcc40efd8ac7086fa77ebcd4bfe6bfbd9ebcc0d09a1ef9458d7"
-    },
-    {
-      "SKILL.md": "3c39c45b301e99da24fa4fe36751e77106f0f26092134385fee5c570a2ed718e",
-      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
-      "new-spec.md": "cebcbfef9e71da3451a38a40508b199c7b3e26b2eb5245fdadfb30d19c4491b0",
-      "references/spec-reviewer.md": "d36538cd20d11080c27236cb8a6e56216eeacb77b726e5d0c7b1a8a11dabcbee",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "a5275f2bcf992bcc40efd8ac7086fa77ebcd4bfe6bfbd9ebcc0d09a1ef9458d7"
-    },
-    {
-      "SKILL.md": "3c39c45b301e99da24fa4fe36751e77106f0f26092134385fee5c570a2ed718e",
-      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
-      "new-spec.md": "cebcbfef9e71da3451a38a40508b199c7b3e26b2eb5245fdadfb30d19c4491b0",
-      "references/spec-reviewer.md": "bebf3ea3fda445c58f755426e5c3e4421778527b0e56f8e9862eccf5bb904866",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "a5275f2bcf992bcc40efd8ac7086fa77ebcd4bfe6bfbd9ebcc0d09a1ef9458d7"
-    },
-    {
-      "SKILL.md": "e643b75640dbed64e6337b811667fbc255be883ae314804b6a8fa33d4b1ea151",
-      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
-      "new-spec.md": "cebcbfef9e71da3451a38a40508b199c7b3e26b2eb5245fdadfb30d19c4491b0",
-      "references/spec-reviewer.md": "bebf3ea3fda445c58f755426e5c3e4421778527b0e56f8e9862eccf5bb904866",
-      "reopen.md": "e40010a0ed1cd1f287e6b0c4343ea55fb1185b812629198f9c5461d500cb5e4e",
-      "review-and-approval.md": "87126bfb18e58fe426a76e38a9c10f87e2c851eb7245989dde7ec9c526d3e723"
-    },
-    {
-      "SKILL.md": "cd53a3abf2eb7313c1649c44b434a9670b7fe0ce950cd6663651adc018685bef",
-      "build-exceptions.md": "2c8468d9a162b527b0c8d7be0894778ac91bd296d4b9e9898d272345ac1a6e67",
-      "new-spec.md": "3ab359182858ec4675fa6435554e15d8e6b3f8c9a1a2104a562deb324668d96d",
-      "references/spec-reviewer.md": "7b80b97bc803d05338cdb4a82078d5f2b439a86e56b30c8ed93188c736b5f390",
-      "reopen.md": "7a229f9e646c6824a9776d22af6d3540d8a4e12140e32bef4f574e4b4b71ae3e",
-      "review-and-approval.md": "12dba5d6f6b526e63010f9663a3807674fe8b9029d1ca867de43d88d9786873f"
-    },
-    {
-      "SKILL.md": "09edec1469ed6eea885796cf71abb6ba25ba27964b674327ab9a5c71a4261635",
-      "build-exceptions.md": "6ebae20dfe9174052280cfca4964b93301c4c241988a019c1e91608d6b71ea81",
-      "new-spec.md": "0f6e2957fe4ba6d12c527d50d24b1790deed88065298c3ecbc08007e4f6955ab",
-      "questions.md": "5b067d2d9e5a4d6fd1d06d38a0e90efc3ebf1715655da01a903eb0e130398883",
-      "references/spec-reviewer.md": "861802ef1b359d2a76626ecd0841a1dc4b937bd3fbf01ea02e333ba38e199a7e",
-      "reopen.md": "09f86e1242cabe247e0c5641908842bb8a015586b674119f205a65a8126fcfb5",
-      "review-and-approval.md": "41ae8d2a899376d28ab81d10e3d6c189d8e9c4a6fd390180f73ce26af58abe37"
-    }
-  ],
-  "specone-status": [
-    {
-      "SKILL.md": "56fe7d29a6595d2f63245b5e74ae6e69bac1f2478b0718a05c24cbc1087f3550"
-    },
-    {
-      "SKILL.md": "2608d8287680eef6261bd30f423b169f462d2660f7c9601dd98d12a1ad9fab62"
-    },
-    {
-      "SKILL.md": "1c71e36790c28464570d06594a90afab7f6830d0e9e888968cb9a004d0b04f85"
-    },
-    {
-      "SKILL.md": "98dac5a5ccb9bc9eafc63ecbd0db325f87d352b6270ba222a53d6dd692ce20db"
-    },
-    {
-      "SKILL.md": "91df62fe314fc0787545fdff11a77325abab3f835108430db11fbd8f840d3519"
-    },
-    {
-      "SKILL.md": "36e7bf1d953d0153ac085b10478bcf98f70b6b77faaa85ed291fb4fd08d40cab"
-    },
-    {
-      "SKILL.md": "365493d134295305e0eac17cfa141895e88fda193eb01fddad612b6d4095de2b"
-    },
-    {
-      "SKILL.md": "e46e318f93ffcb5edc031820df2fc8e8c6e5c34e42ed29a92f2e0a299e2b7cfc"
-    },
-    {
-      "SKILL.md": "f96e4b4053d8a1e1a39fdb2831baf1a0475b38ae0afe8668b0e45bfad24de8ba"
-    },
-    {
-      "SKILL.md": "033cb8512d1e5832d6b1b4af325f8e6e7dbae4f900538ebaf72741f15eca24a1"
-    },
-    {
-      "SKILL.md": "40dc814ce790cccbb2011eb3aaa1f461dcf7bc2919aee68a546b1b7a8015fb54"
-    }
-  ],
-  "specone-verify": [
-    {
-      "SKILL.md": "f4b0ec2a8bd3451260973dcaebddbb6f513478dd5037596b71f0e0ad5386e81c",
-      "references/reviewer-spec-compliance.md": "855dcd1146aff146d60c338d773edc6d4da04fb37faa36c03814e68551f3cbf6"
-    },
-    {
-      "SKILL.md": "f4b0ec2a8bd3451260973dcaebddbb6f513478dd5037596b71f0e0ad5386e81c",
-      "references/reviewer-spec-compliance.md": "45222ea4ffda0a9f75ae5a9a82ce7dc8e2c5ce0f20956a4814f77d7da1dab339"
-    },
-    {
-      "SKILL.md": "b7b134903bc8f6d587a87f5173c8799c6f993dde998403e8c3b84ad5607b80b8",
-      "references/reviewer-spec-compliance.md": "45222ea4ffda0a9f75ae5a9a82ce7dc8e2c5ce0f20956a4814f77d7da1dab339"
-    },
-    {
-      "SKILL.md": "b7b134903bc8f6d587a87f5173c8799c6f993dde998403e8c3b84ad5607b80b8",
-      "references/reviewer-spec-compliance.md": "5d0484f9b5a1521aa572fc0a17938532517a50647f34d9bf39cd3f1031ab1fc2"
-    },
-    {
-      "SKILL.md": "6fdd4362177a0157c772c7888c79efda0ad2363f9efec7e1f73ce334e065073c",
-      "references/reviewer-spec-compliance.md": "5d0484f9b5a1521aa572fc0a17938532517a50647f34d9bf39cd3f1031ab1fc2"
-    },
-    {
-      "SKILL.md": "320c506a90ca86a2180433a0c9cd0e6ffae125791ccb640f707e3b589d39ab79",
-      "references/reviewer-spec-compliance.md": "047fc2e78e5bcade709b22243eaed7a35e416eacea1dc056349700a14768e5af"
-    },
-    {
-      "SKILL.md": "5e56496382f8bf9895db956e7e5b6352e39252995916571921db5abe0abdb585",
-      "references/reviewer-spec-compliance.md": "047fc2e78e5bcade709b22243eaed7a35e416eacea1dc056349700a14768e5af"
-    },
-    {
-      "SKILL.md": "5e56496382f8bf9895db956e7e5b6352e39252995916571921db5abe0abdb585",
-      "references/reviewer-spec-compliance.md": "c1b67862f79cce990320ab2f3b2f00f39795eeb5e90412ae69b38adddbda1f8f"
-    },
-    {
-      "SKILL.md": "201c1d1cb476f7591add90441b44044987bd3257b0e5137b07a2ae997d7d3842",
-      "references/reviewer-spec-compliance.md": "c1b67862f79cce990320ab2f3b2f00f39795eeb5e90412ae69b38adddbda1f8f"
-    },
-    {
-      "SKILL.md": "8621a744caa18198530424b38a98cd660817c68921f6d3182acde1d44fcb2f85",
-      "references/reviewer-spec-compliance.md": "c1b67862f79cce990320ab2f3b2f00f39795eeb5e90412ae69b38adddbda1f8f"
-    },
-    {
-      "SKILL.md": "8621a744caa18198530424b38a98cd660817c68921f6d3182acde1d44fcb2f85",
-      "references/reviewer-spec-compliance.md": "de7e04703f75335b9113d0d0aedbc503ca54c674aba4f9c7079ceeefa101a1bf"
-    },
-    {
-      "SKILL.md": "42f003696cf95e01b00c1f344d749b7c10e4ca09b436ab323ce2ba94a12223c7",
-      "failures.md": "73216f18735a22c2443de4a1028e81feebe606eb5f216a02c2a518744dc008f2",
-      "references/reviewer-spec-compliance.md": "de7e04703f75335b9113d0d0aedbc503ca54c674aba4f9c7079ceeefa101a1bf"
-    },
-    {
-      "SKILL.md": "5cabb308fcea84327dc0a7cf737b69ee829d7035d38a2d3dc0e8a63f6c31d88b",
-      "failures.md": "a1ba789dabaca556546718d5dd43460450a7d72b1c1886289b8529d664c249ef",
-      "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
-    },
-    {
-      "SKILL.md": "7710306b9aa4c7b3bc09b01bb358b9e76259df5874df902afb156e2b8d1dedd4",
-      "failures.md": "a1ba789dabaca556546718d5dd43460450a7d72b1c1886289b8529d664c249ef",
-      "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
-    },
-    {
-      "SKILL.md": "755d5e30c369b08356f2f761e7da2ee2419c8d173417e33e0eba5adab4b5cc94",
-      "failures.md": "a1ba789dabaca556546718d5dd43460450a7d72b1c1886289b8529d664c249ef",
-      "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
-    },
-    {
-      "SKILL.md": "7a7f00104fb4e008873a98544effe6436457cb38a16ebf88efb9d456f97e6f87",
-      "failures.md": "a1ba789dabaca556546718d5dd43460450a7d72b1c1886289b8529d664c249ef",
-      "references/reviewer-spec-compliance.md": "3c4c5abded5de8e8dad034e4ee3a8f9e9c9404a754ad274ff3fd8eb14e230243"
-    },
-    {
-      "SKILL.md": "31f8b7770226451460b0dee76f3c09c6c1f9339645f8df34796f345a596c2d47",
-      "failures.md": "a1ba789dabaca556546718d5dd43460450a7d72b1c1886289b8529d664c249ef",
-      "references/reviewer-spec-compliance.md": "e0bd4a6fc43d9c19ac9eeca9a47c087199b1cae23e9c5af5127e0d3588a7afa3"
-    },
-    {
-      "SKILL.md": "997e7a6da1403260e1332b04877ceda65b5216181d88b344132b1c6e89ddafb8",
-      "failures.md": "58497717b83ebffe37e4685afa51b63245b6306fb519a3f425c179e8b2cfe11b",
-      "references/reviewer-spec-compliance.md": "e0bd4a6fc43d9c19ac9eeca9a47c087199b1cae23e9c5af5127e0d3588a7afa3"
-    },
-    {
-      "SKILL.md": "ff5210fe9d1fa442f46609511c0eb542d7027836df0f794bbc952e735b29a5b7",
-      "failures.md": "6781628b0f88268bcc493af7a8baed3654579a164ba8d0592fe7011b3b74870a",
-      "references/reviewer-spec-compliance.md": "c76d862e18c08206ba398772772cbc5155d1d4a7494d076127e90419ec831c1d"
-    },
-    {
-      "SKILL.md": "ef29693d97aef76c0b086a331315b718d9628c0adde5da2aff7d6ba19c45b004",
-      "failures.md": "35c7ac2a1398ca71649d5e14b9aba8d3649f9bf140dec33f53a6d6de11e3ff97",
-      "questions.md": "5b067d2d9e5a4d6fd1d06d38a0e90efc3ebf1715655da01a903eb0e130398883",
-      "references/reviewer-spec-compliance.md": "b235bbeb12a04af08904223d0afc9b07926a34faf7bb0baaf10b08efef7a1150"
-    }
-  ]
+"#":[
+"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",
+"sQeLqYSAhXryiD2/OEfEs15xaNxkZb1A3sTl4R4fELA",
+"WfZy7WZTzcNkm+q1ssqVI5jCcARBZA8ASWZY5LEsrRw",
+"1D3O1ZksjDkamzkreFKX4p0stYbMlf/VDnRYfHnjKwQ",
+"C7fwnKMgvzxLSUKaXIEf0t62kUDPUb/wQRvgbt3x4NY",
+"YivvQBOOlbggsrcc+Q1GFxjUGboDMVaOcHsaLCRozYA",
+"6bPwlXjGraMuZj3ibuxtyCpctsje8ewuWi+YtTQ5+/4",
+"CuJLZI/DUzNTTzYOGN5X3u8HoGQ2nlUPI5CfMbgTufc",
+"0ZSqh2XEAsQ4+Y+CPijlfvWl+BJmL9JtqT6n7Jr+sVM",
+"o90zg7nX4Q5Ol34ZZVzwIsBgo1g+q+g5aHlxkS7nVnE",
+"xzoqxF/p0bnY4DD80JR/y5JW89WALhxOmvVQ32jCs4M",
+"axWRd7eQaPPe1grynsUCCbzOAaYH3WAza6ANw6+VWug",
+"Gk78xuMy4oC+gU0WT1AzB5yphXyxVss2z7h9FSRcxAg",
+"Tao9AevqXTPi8M52ChUPwbR/kp7B3BYaVI/UuHPNjkY",
+"H1P6+SMxoL90t8/UEwY5wqAXJ5IHKSjVtlPJ3KrEARw",
+"+NxM8wp+koYQs8/vq5F2rqul4bAAuy0aHBW66PAkQx8",
+"8vrnzdk+6FupgH4x678ttUM+c1u8JuvCdYgR88D1ies",
+"bOdJEAcicAvL2NpkI30xNmulyniHo4oDwRifXNQQxco",
+"L81m5bkPzOi7VsRKKo6gcuU62UJFheHO6ReFZTSFmgk",
+"VBBEr35nFpyRbu9xhpgJpcMp0PmRkqA9dxgx9SJwR0U",
+"2OVPHuyXS6QTzQpScVzNj5o3PLJKTm6wst+ICILpgFI",
+"fWsZIRNhOZTTxkOXDAuDIewJWf03Uxt2/c9z/ZcINSU",
+"82ClCipw2jHjQbaGRm9QkW5ozYdLFxWjy4FPHNTHoIM",
+"/6FjlBPRsi0oI3ToIOOuDeNJ9PZRrT067MshLVDkG/k",
+"90zTX/3ezOr1MYMx8KpT9XSZMF86FckPTKrJybom0S8",
+"Eopd5l0XLrwS+hJHb/QrlktBzl8YEEIbVLgZuG46cKM",
+"eaPPNehsrn2zTDttW8iAKDX+VooGANdIMBJfEe86JQ8",
+"g39S2tOR9UGgSxcoIk60kdJWr3NpUOqMSwTCSssXm7s",
+"rN8J6WOqCOfzLXNfHcjmlKXO6lArCJy/EuCd1MQCLrs",
+"vECSKbI1Y9CoEz9dz0M3KeXbzH0T3wOPLdNmIjeuzSY",
+"ihCPmXEOioSYpb+AOPFVfLaELD4+U+5W1tZQ/XS5j1o",
+"7Q5Ro/UQGPo9e9Vv8JI5NfQ/RZii2jWCB4AQRimF7Ls",
+"Bt4c6XRHGfGid9A4m/f5LItSTVISAr7obpgwz3EDpFs",
+"4N8yK8YGIdy4IDteII/9gO4kVJg5IOlge8zvkeO0Mfc",
+"cV7wZULjC59SvSvKswLfjFfrASeb5v9I2uucH8ITOGk",
+"dY8uV0BXeiTmsxy43Q9TO4LC+pCNCeDUrU88Rq4HTDI",
+"5niLlFF+jvLIv7E6jRrfGaJgnY5x0ozcYzksjJFxmGM",
+"zwuqGjLQCa/0o3wuGJFoe0zLjaV2k8zxGp5OwD4GSl4",
+"tYPQObSFnU6tmBhrTsFUZRl/GUgHetkmNjuq6w4S6sA",
+"ZedZ9Ydisu3e/MnctiWqRk3ibEZB+aOvRt2br/szSaY",
+"HmNAhDPFEOJ/oXME47Wq6A7zp6Iy5Bni6LGwXyeTtTs",
+"fX6vSF4+dnfCUc7l1Ahsy9RVpIc2Coy/39kL4x1f36g",
+"yYociuBPYim4utY57Jy8BIsAHudkatqTmrK2cFHN8EY",
+"fjEav15lXUr2zLwWaz7z2PBL3jqWJ5mmVGt2gFfIObo",
+"0M9eeqs0H3/1b+h/PQLAo4nbnW0c4RXo8Zgo43ahWAI",
+"xTNppRZK1q2+A7brZQNr+iwGvsTZOxJxhjKuzJLnOtc",
+"63d1IRMsgJ95X01Qh6COlhxMh9SgQYu58rkelIamImw",
+"5kQgM4hlti8L13wRrl3drRu7ylckiDLS4d7/bLaP/a8",
+"666dR73E+XopRBaY7Db4sBfshdfb0tJg0eCwrOQBntI",
+"hF+Vvve+Tz7DLLRNCRDPGqzXKCLTxs7loyVHlFcrcBY",
+"h2IRnWEgF9IVvBPf1E1JNYV3+xf8GO1BvXrz1DBu6os",
+"QThCCfBkus7aCXJa8WRjdmdqSNQwi8gf988Tg5N1CDY",
+"G33Z3iYYWLZFOwIXzcbtB8w/BCSCedsqZpZ1hgP/K5g",
+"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",
+"pfqPh5Rek+WSZ4dqA8xvs82MNo6J7C1cV9c4TxnHOrk",
+"vsgKO76ggxgdgecfJsSetuG+sMX6ezEc4w0XW7VGKp8",
+"Jxr2pEfkZrx5E0Y9+6RXCbUCMLJjK4ou4qO1BMVsYPs",
+"NEn3Kkx2nLUKkWSYrWZQWyT7DOeaYDzE0UE8csiDu14",
+"k/QIu3zM5o7Uvv73OwfefSETpnx/Ois1VGig1h0rHJA",
+"NTm6tqVQQCTtEubqjFe+sXJsQ3J3zL0xL4XFASjODr0",
+"/U1/qBVpP+VLl8ATaHvtvF65KildjtwRgGPWUoQKusc",
+"mg2dO5pxSkK+poLX2QSGNXCxBw3vgZKUxqQRyg7PnAw",
+"uOkH3q+bZPJjyOxOz1PhQCbXUdvCeAQMQszRCaR36jM",
+"RGSodsmGCWh4dZYH5cWfYy02wm2ediAL+wRM4lWT7JQ",
+"RlSg8cxwGtrzrgoX4ZWxcN561AxL62DcC+NTYy/23Ds",
+"YW+teLj9FWUZB6Jl30SNWf4i7XgaUununAMqLxKbtnE",
+"/bUsNWsUl7mEiY2Wsy4paCl196fUtc8klZqgw2/F8g0",
+"shSoB/yUAnchUUU7rW2NpD6kR0NnaoKzxXKZCw+TfsI",
+"PSZxXGQYCWQBIsBBe7PcH1AFgP/FpVeg4jflrrMGK0g",
+"lir7K608C5crace7LFtZ7quybXquXBdcWoHGyscW8uI",
+"Dg4RU77+5wHMFidvO9iWQ8UDhPi4OD7/KyKK6/BFqQo",
+"5AAQoO0c0fKH5rDEND6lX7EYW4EmKRmPnFRh1QDLXk4",
+"HroBkvDyfNG5iZ2gKk4qLiD/jpPCfLmz0mV5ijjt5lU",
+"AyyMif+mqeRF/B3g7kBr8NVC2ql3jjQIx1qE2dfZlyI",
+"OEsGsD9ZpTp+i7Suhhj8GEaN9sauzTfKfRdAn9zQgJ8",
+"vR0QXpbi55AFh2zYMdVl1Taa/aPaGTGpM8SgEo1NQMs",
+"XeKcZ6i9feiurG5IdVW4xa+YUP/+FntmwW0DQv6Zobk",
+"PAHpn31A16G3NtbBhmL3xR6hZDmtThhJvEDgSaVMrKs",
+"OTZNOz3n6dk+C+KoZfU1wqcCRksSEbBp1Bl07+K0I6Q",
+"P3ICtJORwWtQBhZrzCg4PwgawfBYYyrcMwMHOz1unjw",
+"LIRo2aFitSewyNe+CJR3iskb0pbUuemJjScjRawabmc",
+"QyxsC26a1v14LhEf2iR4JiQ7B69gFs92HUzctgww4pE",
+"02U4zSDREIDCcjbLim5WIW7qy3e3JuXQx7GooR2ry+4",
+"R89OJi2zu67DrDAVVug/1Hl9j3zJbfbJ5kL1Ec4bbxo",
+"s9WrpSf7yi/q6TeAk7jgHqZdjIKc5RosXf41PsLfxP8",
+"zry/755x2jRRo4pAUIsZnHs+JrLrUkX9rfsw0ZxEkbA",
+"pSdfK8+ZK8xA79iscIb6d+vNS/5r+9nrzA0Joe+UWNc",
+"A8AwIP1VHcN8E5G5I3zLkTizgbuEMkdqZK0niR2qAhk",
+"PDnEWzAemdok+k/jZ1HncQbw8mCSE0OF/uXFcKLtcY4",
+"vr8+o/2kRcWPdVQm5cPkQhd4UnsOVvjphi7M9buQSGY",
+"5kO3VkDb7WTmM3uBFmf7wlW+iDrjFIBLao+jPUseoVE",
+"hxJr+xjlj+Qmp244qcEPh+LIUetyRZid3n7JxSbT5yM",
+"zVOjq/LrcxPBZJxEtDSpZwt/4M6VDNZmNlGtwBhoW+8",
+"OrNZGChY7EZ1+mQ1VU4V2Oaz+MmhohBKVi3rMkZo2W0",
+"e4C5e8gD0FM4zbSoIHjV8rQ5qG5WswyO2TGIxza185A",
+"eiKfnmRsaCSpd20ir201QNik4SFA4yvvT1dOS0txrj4",
+"Etul1va1JuYwEPlmOjgHZ0/ouQKdHKhn3kPYjZeGhz8",
+"Ce3sFGntbuqIV5bPcau2uiW6J5ZLZ0Mnq5pccaQmFjU",
+"brriDf6RdAUigM/KSWS5MwHEwkGYigGcHpFgjWtx6oE",
+"D24pV/5LptEsUn1Q0ksXkN7tiAZSmMPsvAgAfk9pVas",
+"hhgC7xs1nSp2Ym7NCEGh3EuTe9P78B6gLjM7o44Zmn4",
+"CfhuEkLKviR+DFZBkIhCu4oBVYa2dBGfIFplqBJvz7U",
+"Qa6NKomTdtKKuB0Q49bBidjpxKb9OQGA9zziavWKvjc",
+"LdbVKwm2FBm5LEVxQA9L5e7zDcK8ztR9DCDSuKsdYc8",
+"JC9iRZfVWVRU0jDBza/zffZt7HKMzmxHi0v52K2HP3Q",
+"wYrCLGrPyPD46eruOipkdAA5QqTm5mCc98GE8S1eioU",
+"LgOqfUAIw4Okn76uWtxHDguSSbA2ErQ1hUtGoZsO3FI",
+"hUukgUHRDPByzcJBhdyli31Q2iYBkp2E6FbX2RGUi/s",
+"Vv59KaZZXS9jJFtedK5uabrB8keLBxigXCTLwQh/NVA",
+"JgjYKHaA7vYmG9MPQjsWn0YtJmD3yWAd2Y0Soa2fq2I",
+"HHHjZ5DChGRXDQZZSpCvq39oMNDp6IiWjLmgBNCwT4U",
+"mNrFpcy5vJ6vxj7L0NsyX4fTUrYnC6IipT1t1pLOINs",
+"kd9i/jFPwHh1Rf3/EadzJaurP4NRCEMNsR+9j4QNNRk",
+"Nue/HZU9AVOsCFsQR4vPmPcLa3f6qoXtKR+0/QjUDKs",
+"NlST0TQpUwXg6sF8+hQYleiP2hk+sB/drWErbUCV3is",
+"5G4xj5P/y17cAxgg3y/I6Mblw05C7SmpLy4KKZ4rfPw",
+"+W5LQFPYoeGjn9soMbrxoEdbOK4K/oZosORb+tJN6Lo",
+"Azy4US0eWDLWsbSvMl+Obn265PkAU4669ydB8V7KJKE",
+"QNyBTOeQzMuyAR6zqqH0Ydz3vCkZruaKVGsbeoAV+1Q",
+"Evdn4OsIYBI7dhqlxrHDLIaoyESj/i0bB3DliZmXT9k",
+"9LDsKovTRRJglz3K6927b1E0eN1QN1lrcfDgrVOG6Bw",
+"t7E0kDvI9tWHqH9Rc8h5nG+ZPd6ZhAPow7hK1WB7gLg",
+"b91DYhd6AVfHcseIjHnv2grSNj+e/sfh9zzjNOBlBzw",
+"MgxQapDKhqIYBDOgyc0Ob/rhJXkcy2QPcH47WJ05q3k",
+"XlZJY4L4v5iV25VufltjUuOSUplZFlcZIdtavgq9tYU",
+"IBwdHLR291ka3ZBEG0QESYe9Mlew5RN7B6KumX19OEI",
+"hiGnRMqhgZhTBCSzipjNZggXxokh9tMYKs3h1E/LL4U",
+"QvADaWz5XgGwDB80TXSbfBDkygm0NqsyPOK6lKEiI8c",
+"cyFvGHNaIsJEPeShAo6B/uvmButfIWoCwqUYdE3ACPI",
+"XKuzCPzqhDJ9wKfPc3tp7oKdcDXTii09wOimP2wx2Is",
+"obp4nauspVZUZxjV3UNGBFCn1yscGIYom4Up1mTCSe8",
+"dxAwa5qkx7O8CbAbs1i552JZ31h035Aq+xVuK40d7dQ",
+"dV1eMMNpsINW8vdh59ou4kGcjRc0F+M+Drpa2rS1zJQ",
+"en8AEE+04AiHOphUTv/mQ2RXyzihbr+I77nUVvl+b4c",
+"Mfi3dwImRRRgsN7nbzwJxsH5M5ZF+N80eW80WllsLUc",
+"mX56baFAMmDhMysEh3ztpltSFhgdiLNEEyscbondr7g",
+"WEl3F7g+v/435Gha+lG2MkW2MG+1GaP0JcF56LLP4Rs",
+"/1IQ/p0fpEL0ZglRHA61QtcCeDbfD3lLvJUuc1sppbc",
+"Z4Fiiw+IJovMSTr3qLrtNlRXmhZLqNBZL+cBGzt0hwo",
+"7ylpPZeu92wLCGozExW3GNlijArd5doq/31roZxFsAQ",
+"NcesKhOYynFknV4Uuauo02Sfm/FA3sM/U6bW3hHj/5c",
+"YgS8g+JCWBL+Sj0cMRTMwbEQSMm5Ax9DH9HWyfwxY+o",
+"PC0P7lKUmf1dJurQOGTHsz6k79WxurnchcH9t3l+mOs"
+],
+"specone-done":[
+{"SKILL.md":0,"references/change-note.md":1,"references/knowledge-curator.md":2},
+{"SKILL.md":3,"references/change-note.md":1,"references/knowledge-curator.md":2},
+{"SKILL.md":4,"references/change-note.md":1,"references/knowledge-curator.md":2},
+{"SKILL.md":5,"references/change-note.md":1,"references/knowledge-curator.md":2},
+{"SKILL.md":6,"references/change-note.md":1,"references/knowledge-curator.md":2},
+{"SKILL.md":6,"references/change-note.md":1,"references/knowledge-curator.md":7},
+{"SKILL.md":8,"references/change-note.md":1,"references/knowledge-curator.md":9},
+{"SKILL.md":10,"references/change-note.md":1,"references/knowledge-curator.md":9},
+{"SKILL.md":11,"references/change-note.md":1,"references/knowledge-curator.md":9},
+{"SKILL.md":12,"references/change-note.md":1,"references/knowledge-curator.md":9},
+{"SKILL.md":13,"change-note-rules.md":14,"references/change-note.md":1,"references/knowledge-curator.md":15},
+{"SKILL.md":16,"change-note-rules.md":14,"references/change-note.md":1,"references/knowledge-curator.md":17},
+{"SKILL.md":18,"change-note-rules.md":14,"references/change-note.md":1,"references/knowledge-curator.md":17},
+{"SKILL.md":19,"change-note-rules.md":14,"references/change-note.md":1,"references/knowledge-curator.md":17},
+{"SKILL.md":20,"change-note-rules.md":14,"references/change-note.md":1,"references/knowledge-curator.md":17},
+{"SKILL.md":21,"change-note-rules.md":14,"references/change-note.md":1,"references/knowledge-curator.md":22},
+{"SKILL.md":23,"change-note-rules.md":14,"references/change-note.md":1,"references/knowledge-curator.md":22},
+{"SKILL.md":24,"change-note-rules.md":25,"knowledge.md":26,"references/change-note.md":1,"references/knowledge-curator.md":27},
+{"SKILL.md":28,"change-note-rules.md":29,"knowledge.md":30,"questions.md":31,"references/change-note.md":32,"references/knowledge-curator.md":33},
+{"SKILL.md":34,"change-note-rules.md":35,"knowledge.md":36,"questions.md":37,"references/change-note.md":32,"references/knowledge-curator.md":38}
+],
+"specone-fix":[
+{"SKILL.md":39},
+{"SKILL.md":40},
+{"SKILL.md":41},
+{"SKILL.md":42},
+{"SKILL.md":43},
+{"SKILL.md":44},
+{"SKILL.md":45},
+{"SKILL.md":46},
+{"SKILL.md":47},
+{"SKILL.md":48,"references/test-writer.md":49},
+{"SKILL.md":50,"references/test-writer.md":49},
+{"SKILL.md":51,"references/test-writer.md":49},
+{"SKILL.md":52,"references/test-writer.md":53},
+{"SKILL.md":54,"references/test-writer.md":53},
+{"SKILL.md":55,"references/test-writer.md":53},
+{"SKILL.md":55,"references/test-writer.md":56},
+{"SKILL.md":57,"references/test-writer.md":56},
+{"SKILL.md":58,"references/test-writer.md":59},
+{"SKILL.md":60,"questions.md":31,"references/test-writer.md":61},
+{"SKILL.md":62,"questions.md":37,"references/test-writer.md":63}
+],
+"specone-help":[
+{"SKILL.md":64},
+{"SKILL.md":65},
+{"SKILL.md":66},
+{"SKILL.md":67},
+{"SKILL.md":68},
+{"SKILL.md":69},
+{"SKILL.md":70},
+{"SKILL.md":71},
+{"SKILL.md":72},
+{"SKILL.md":73},
+{"SKILL.md":74},
+{"SKILL.md":75},
+{"SKILL.md":76}
+],
+"specone-implement":[
+{"SKILL.md":77,"references/implementer.md":78,"references/test-writer.md":79},
+{"SKILL.md":80,"references/implementer.md":78,"references/test-writer.md":79},
+{"SKILL.md":80,"references/implementer.md":81,"references/test-writer.md":82},
+{"SKILL.md":83,"references/implementer.md":81,"references/test-writer.md":82},
+{"SKILL.md":84,"references/implementer.md":81,"references/test-writer.md":82},
+{"SKILL.md":84,"references/implementer.md":85,"references/test-writer.md":86},
+{"SKILL.md":87,"references/implementer.md":88,"references/test-writer.md":89},
+{"SKILL.md":90,"references/implementer.md":88,"references/test-writer.md":89},
+{"SKILL.md":91,"references/implementer.md":88,"references/test-writer.md":89},
+{"SKILL.md":92,"full-lane.md":93,"references/implementer.md":88,"references/test-writer.md":89,"when-stuck.md":94},
+{"SKILL.md":95,"full-lane.md":96,"references/implementer.md":97,"references/test-writer.md":49,"when-stuck.md":98},
+{"SKILL.md":99,"full-lane.md":96,"references/implementer.md":97,"references/test-writer.md":49,"when-stuck.md":98},
+{"SKILL.md":99,"full-lane.md":100,"references/implementer.md":101,"references/test-writer.md":53,"when-stuck.md":98},
+{"SKILL.md":102,"full-lane.md":100,"references/implementer.md":101,"references/test-writer.md":53,"when-stuck.md":98},
+{"SKILL.md":103,"full-lane.md":100,"references/implementer.md":104,"references/test-writer.md":56,"when-stuck.md":98},
+{"SKILL.md":103,"full-lane.md":105,"references/implementer.md":104,"references/test-writer.md":56,"when-stuck.md":98},
+{"SKILL.md":106,"full-lane.md":107,"references/implementer.md":108,"references/test-writer.md":59,"when-stuck.md":98},
+{"SKILL.md":109,"full-lane.md":110,"questions.md":31,"references/implementer.md":111,"references/test-writer.md":61,"when-stuck.md":112},
+{"SKILL.md":113,"full-lane.md":110,"questions.md":37,"references/implementer.md":114,"references/test-writer.md":63,"when-stuck.md":115}
+],
+"specone-init":[
+{"SKILL.md":116,"references/knowledge-curator.md":2},
+{"SKILL.md":117,"references/knowledge-curator.md":2},
+{"SKILL.md":118,"references/knowledge-curator.md":2},
+{"SKILL.md":119,"references/knowledge-curator.md":2},
+{"SKILL.md":119,"references/knowledge-curator.md":7},
+{"SKILL.md":120,"references/knowledge-curator.md":9},
+{"SKILL.md":121,"references/knowledge-curator.md":9},
+{"SKILL.md":122,"references/knowledge-curator.md":9},
+{"SKILL.md":123,"references/knowledge-curator.md":15},
+{"SKILL.md":124,"references/knowledge-curator.md":17},
+{"SKILL.md":125,"references/knowledge-curator.md":17},
+{"SKILL.md":126,"references/knowledge-curator.md":17},
+{"SKILL.md":127,"references/knowledge-curator.md":17},
+{"SKILL.md":128,"references/knowledge-curator.md":17},
+{"SKILL.md":129,"references/knowledge-curator.md":17},
+{"SKILL.md":129,"references/knowledge-curator.md":22},
+{"SKILL.md":130,"references/knowledge-curator.md":27},
+{"SKILL.md":131,"questions.md":31,"references/knowledge-curator.md":33},
+{"SKILL.md":132,"questions.md":37,"references/knowledge-curator.md":38}
+],
+"specone-plan":[
+{"SKILL.md":133,"references/architect.md":134,"references/design.md":135},
+{"SKILL.md":136,"references/architect.md":134,"references/design.md":135},
+{"SKILL.md":137,"references/architect.md":134,"references/design.md":135},
+{"SKILL.md":138,"references/architect.md":139,"references/design.md":135},
+{"SKILL.md":140,"references/architect.md":141,"references/design.md":135},
+{"SKILL.md":142,"references/architect.md":141,"references/design.md":135},
+{"SKILL.md":143,"references/architect.md":144,"references/design.md":135},
+{"SKILL.md":145,"references/architect.md":144,"references/design.md":135},
+{"SKILL.md":146,"references/architect.md":147,"references/design.md":135},
+{"SKILL.md":148,"references/architect.md":147,"references/design.md":135},
+{"SKILL.md":149,"references/architect.md":150,"references/design.md":135},
+{"SKILL.md":151,"questions.md":31,"references/architect.md":152,"references/design.md":135},
+{"SKILL.md":153,"questions.md":37,"references/architect.md":154,"references/design.md":135}
+],
+"specone-review":[
+{"SKILL.md":155,"references/reviewer-security.md":156,"references/reviewer-spec-compliance.md":157},
+{"SKILL.md":155,"references/reviewer-security.md":156,"references/reviewer-spec-compliance.md":158},
+{"SKILL.md":159,"references/reviewer-security.md":156,"references/reviewer-spec-compliance.md":158},
+{"SKILL.md":160,"references/reviewer-security.md":161,"references/reviewer-spec-compliance.md":162},
+{"SKILL.md":163,"references/reviewer-security.md":161,"references/reviewer-spec-compliance.md":162},
+{"SKILL.md":164,"references/reviewer-security.md":165,"references/reviewer-spec-compliance.md":166},
+{"SKILL.md":167,"references/reviewer-security.md":165,"references/reviewer-spec-compliance.md":166},
+{"SKILL.md":167,"references/reviewer-security.md":168,"references/reviewer-spec-compliance.md":169},
+{"SKILL.md":170,"references/reviewer-security.md":168,"references/reviewer-spec-compliance.md":169},
+{"SKILL.md":171,"references/reviewer-security.md":172,"references/reviewer-spec-compliance.md":173},
+{"SKILL.md":174,"findings.md":175,"references/reviewer-security.md":172,"references/reviewer-spec-compliance.md":173},
+{"SKILL.md":176,"findings.md":175,"references/reviewer-security.md":177,"references/reviewer-spec-compliance.md":178},
+{"SKILL.md":179,"findings.md":175,"references/reviewer-security.md":177,"references/reviewer-spec-compliance.md":178},
+{"SKILL.md":180,"findings.md":175,"references/reviewer-security.md":177,"references/reviewer-spec-compliance.md":178},
+{"SKILL.md":181,"findings.md":175,"references/reviewer-security.md":182,"references/reviewer-spec-compliance.md":183},
+{"SKILL.md":184,"findings.md":185,"references/reviewer-security.md":182,"references/reviewer-spec-compliance.md":183},
+{"SKILL.md":186,"findings.md":187,"references/reviewer-security.md":188,"references/reviewer-spec-compliance.md":189},
+{"SKILL.md":190,"findings.md":191,"questions.md":31,"references/reviewer-security.md":192,"references/reviewer-spec-compliance.md":193},
+{"SKILL.md":194,"findings.md":195,"questions.md":37,"references/reviewer-security.md":196,"references/reviewer-spec-compliance.md":197}
+],
+"specone-security":[
+{"SKILL.md":198,"references/reviewer-security.md":156},
+{"SKILL.md":199,"references/reviewer-security.md":156},
+{"SKILL.md":199,"references/reviewer-security.md":161},
+{"SKILL.md":200,"references/reviewer-security.md":161},
+{"SKILL.md":201,"references/reviewer-security.md":165},
+{"SKILL.md":201,"references/reviewer-security.md":168},
+{"SKILL.md":201,"references/reviewer-security.md":172},
+{"SKILL.md":202,"references/reviewer-security.md":172},
+{"SKILL.md":203,"references/reviewer-security.md":172},
+{"SKILL.md":204,"references/reviewer-security.md":177},
+{"SKILL.md":205,"references/reviewer-security.md":177},
+{"SKILL.md":206,"references/reviewer-security.md":177},
+{"SKILL.md":207,"references/reviewer-security.md":177},
+{"SKILL.md":208,"references/reviewer-security.md":177},
+{"SKILL.md":209,"references/reviewer-security.md":182},
+{"SKILL.md":210,"references/reviewer-security.md":188},
+{"SKILL.md":211,"questions.md":31,"references/reviewer-security.md":192,"upgrades.md":212},
+{"SKILL.md":213,"questions.md":37,"references/reviewer-security.md":196,"upgrades.md":212}
+],
+"specone-spec":[
+{"SKILL.md":214,"references/product-owner.md":215},
+{"SKILL.md":216,"references/spec-reviewer.md":217},
+{"SKILL.md":218,"references/spec-reviewer.md":217},
+{"SKILL.md":219,"references/spec-reviewer.md":220},
+{"SKILL.md":221,"references/spec-reviewer.md":220},
+{"SKILL.md":222,"new-spec.md":223,"references/spec-reviewer.md":224,"reopen.md":225,"review-and-approval.md":226},
+{"SKILL.md":227,"new-spec.md":223,"references/spec-reviewer.md":224,"reopen.md":225,"review-and-approval.md":226},
+{"SKILL.md":227,"new-spec.md":223,"references/spec-reviewer.md":224,"reopen.md":225,"review-and-approval.md":228},
+{"SKILL.md":227,"new-spec.md":229,"references/spec-reviewer.md":224,"reopen.md":225,"review-and-approval.md":228},
+{"SKILL.md":227,"new-spec.md":229,"references/spec-reviewer.md":224,"reopen.md":225,"review-and-approval.md":230},
+{"SKILL.md":227,"new-spec.md":229,"references/spec-reviewer.md":224,"reopen.md":225,"review-and-approval.md":231},
+{"SKILL.md":232,"new-spec.md":229,"references/spec-reviewer.md":224,"reopen.md":225,"review-and-approval.md":231},
+{"SKILL.md":233,"build-exceptions.md":234,"new-spec.md":229,"references/spec-reviewer.md":224,"reopen.md":225,"review-and-approval.md":231},
+{"SKILL.md":235,"build-exceptions.md":234,"new-spec.md":229,"references/spec-reviewer.md":236,"reopen.md":225,"review-and-approval.md":231},
+{"SKILL.md":237,"build-exceptions.md":234,"new-spec.md":229,"references/spec-reviewer.md":236,"reopen.md":225,"review-and-approval.md":231},
+{"SKILL.md":238,"build-exceptions.md":234,"new-spec.md":229,"references/spec-reviewer.md":236,"reopen.md":225,"review-and-approval.md":231},
+{"SKILL.md":238,"build-exceptions.md":234,"new-spec.md":239,"references/spec-reviewer.md":236,"reopen.md":225,"review-and-approval.md":240},
+{"SKILL.md":241,"build-exceptions.md":234,"new-spec.md":239,"references/spec-reviewer.md":236,"reopen.md":225,"review-and-approval.md":240},
+{"SKILL.md":242,"build-exceptions.md":234,"new-spec.md":239,"references/spec-reviewer.md":236,"reopen.md":225,"review-and-approval.md":240},
+{"SKILL.md":242,"build-exceptions.md":234,"new-spec.md":239,"references/spec-reviewer.md":243,"reopen.md":225,"review-and-approval.md":240},
+{"SKILL.md":244,"build-exceptions.md":234,"new-spec.md":239,"references/spec-reviewer.md":243,"reopen.md":225,"review-and-approval.md":245},
+{"SKILL.md":246,"build-exceptions.md":234,"new-spec.md":247,"references/spec-reviewer.md":248,"reopen.md":249,"review-and-approval.md":250},
+{"SKILL.md":251,"build-exceptions.md":252,"new-spec.md":253,"questions.md":31,"references/spec-reviewer.md":254,"reopen.md":255,"review-and-approval.md":256},
+{"SKILL.md":257,"build-exceptions.md":252,"new-spec.md":258,"questions.md":37,"references/spec-reviewer.md":259,"reopen.md":260,"review-and-approval.md":261}
+],
+"specone-status":[
+{"SKILL.md":262},
+{"SKILL.md":263},
+{"SKILL.md":264},
+{"SKILL.md":265},
+{"SKILL.md":266},
+{"SKILL.md":267},
+{"SKILL.md":268},
+{"SKILL.md":269},
+{"SKILL.md":270},
+{"SKILL.md":271},
+{"SKILL.md":272},
+{"SKILL.md":273}
+],
+"specone-verify":[
+{"SKILL.md":274,"references/reviewer-spec-compliance.md":157},
+{"SKILL.md":274,"references/reviewer-spec-compliance.md":158},
+{"SKILL.md":275,"references/reviewer-spec-compliance.md":158},
+{"SKILL.md":275,"references/reviewer-spec-compliance.md":162},
+{"SKILL.md":276,"references/reviewer-spec-compliance.md":162},
+{"SKILL.md":277,"references/reviewer-spec-compliance.md":166},
+{"SKILL.md":278,"references/reviewer-spec-compliance.md":166},
+{"SKILL.md":278,"references/reviewer-spec-compliance.md":169},
+{"SKILL.md":279,"references/reviewer-spec-compliance.md":169},
+{"SKILL.md":280,"references/reviewer-spec-compliance.md":169},
+{"SKILL.md":280,"references/reviewer-spec-compliance.md":173},
+{"SKILL.md":281,"failures.md":282,"references/reviewer-spec-compliance.md":173},
+{"SKILL.md":283,"failures.md":284,"references/reviewer-spec-compliance.md":178},
+{"SKILL.md":285,"failures.md":284,"references/reviewer-spec-compliance.md":178},
+{"SKILL.md":286,"failures.md":284,"references/reviewer-spec-compliance.md":178},
+{"SKILL.md":287,"failures.md":284,"references/reviewer-spec-compliance.md":178},
+{"SKILL.md":288,"failures.md":284,"references/reviewer-spec-compliance.md":183},
+{"SKILL.md":289,"failures.md":290,"references/reviewer-spec-compliance.md":183},
+{"SKILL.md":291,"failures.md":292,"references/reviewer-spec-compliance.md":189},
+{"SKILL.md":293,"failures.md":294,"questions.md":31,"references/reviewer-spec-compliance.md":193},
+{"SKILL.md":295,"failures.md":296,"questions.md":37,"references/reviewer-spec-compliance.md":197}
+]
 }

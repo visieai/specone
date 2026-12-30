@@ -3,8 +3,10 @@
 Read by the verify skill at the point it names. Follow it as if it were
 written there.
 
-Ask every question as [questions.md](questions.md) says: with the
+Ask every question as `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` says: with the
 AskUserQuestion tool when it is present, else as lettered text.
+
+Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
 
 ## No test command
 
@@ -29,7 +31,7 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 ## Mismatches
 
 - A mismatch is the owner's choice. For each, ask: change the code or change the spec? Each
-  question ends with `Recommended: <answer>`. Ask up to 4 per message
+  question ends with `Recommended: <answer>` (the last line: ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md). Ask up to 4 per message
   (independent questions in one batch). When the same code was already a
   review finding the owner waived (read
   `review.sarif` in the spec's folder), suggest that earlier
@@ -38,9 +40,10 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 - Change the code: `specone state set <ID> implementing --by specone --note -
   --json` (stdin: spec sync: <AC ID or file:line>) (rework), then the implement
   step's "Fix mode": a behavior change, so a failing test first.
-- Change the spec: hand over to `/specone:spec <ID>`. Its reopen route
-  moves `verifying` to `spec_review` and clears the approval. Never edit
-  `spec.md` yourself.
+- Change the spec: hand over to `/specone:spec <ID>` as a spec-sync change,
+  also for a spec that is `blocked` after "No answer now". Its reopen route
+  amends the spec with itself as the source, so after approval it comes
+  back to `verifying` without a rebuild. Never edit `spec.md` yourself.
 - No answer now: `specone state set <ID> blocked --question -
   --json` (stdin: <text>) and stop. Leaving `blocked` later needs the user's answer:
   `specone state set <ID> <state> --by specone --note -
@@ -73,7 +76,7 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
 4. **At 3** (3 failed rounds: `verify_rounds` of step 2), **stop** and ask, recording the question with `specone metrics add
    <ID> --question - --step verify --json` (stdin: <text>) (this resets the count):
    "Verify failed 3 rounds in a row. Keep fixing, change the AC, or cancel?
-   Recommended: <one, with a reason>".
+   Recommended: <one, with a reason>" (the last line: ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md).
    - keep fixing: go on with step 5;
    - change the AC: hand over to `/specone:spec <ID>` (back to `spec_review`);
    - cancel: `specone state set <ID> cancelled --by specone --json`.
@@ -83,9 +86,9 @@ Neither the spec's front matter `test` nor the app's `test` is set (and
      recorded as usual, and the implement step makes its normal move.
    - A fix that changes no behavior (lint, typecheck): change the code and
      commit it (a green run with uncommitted files does not count), run
-     `specone testrun <ID> --phase green --skip-proven --json` with no
-     `--cmd` (the app's full test; a result with `"skipped": "proven"` is a
-     passing green run, reused from a clean run of it at HEAD), then `specone state set <ID> <next> --by specone
+     `specone testrun <ID> --phase green --json` with no `--cmd` (the
+     spec's own tests when the app has a spec-scoped command, else the
+     app's `test`; verify's full check still runs after), then `specone state set <ID> <next> --by specone
      --no-behavior-change --note - --json` (stdin: verify fix <check>, no
      behavior change). `<next>` is `reviewing` in the full lane and `verifying` in the
      quick lane (the CLI allows no other move out of `implementing`).

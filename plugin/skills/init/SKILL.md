@@ -13,7 +13,7 @@ the project's files. When a fact is not there, ask or leave a TODO. Never
 invent one.
 
 Work in one go. End your reply only to ask a question or at **Finish**. Put
-the question last and wait. Ask by [questions.md](questions.md): the
+the question last and wait. Ask by `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the
 AskUserQuestion tool when it is present, else lettered text.
 
 If this skill is named `specone-init`, write each `/specone:<name>` command as
@@ -41,7 +41,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -108,14 +108,15 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    the same batch "Add a pull request check that runs specone validate in
    GitHub Actions? Recommended: yes". Yes: run
    `specone init --pr-check --json`; no: run
-   `specone init --no-pr-check --json`.
+   `specone init --no-pr-check --json`. Each reply that asks ends as
+   ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md says (The last line).
 3. **Confirm the stack.** For each app, show one line
    `<app>: kind <kind>, <detected stack values>` from the init output. Ask in one batch (at most 4
    questions), each with `Recommended:` and an answer:
    - "Is this stack right for `<app>`?" (Recommended: yes)
    - For an app with the warning `no_test_command` or
      `test_command_not_found`, state a test command that needs no new
-     dependency instead of asking (questions.md, Safe defaults):
+     dependency instead of asking (${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md, Safe defaults):
      `node --test` when the detected Node runtime is 22 or newer; for
      Python, read `interpreter` from
      `specone stack detect --app <name> --json` and use
@@ -159,12 +160,14 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    agents per app, all started in one message so they run in parallel. In `apps` mode also give one agent each module file in
    `.specone/knowledge/apps/<app>/modules/`. The drafting rules (sources,
    reading order, token budget, nothing invented) are in that agent's file
-   only. Each returns its draft and writes nothing. Ask the user its
+   only. Each returns its draft and writes nothing. Codex: when authorized,
+   use `specone-knowledge-curator` for drafts; if unavailable or unauthorized,
+   use its checklist inline. Ask the user its
    `questions` (product goals among them) in one batch of at most 4, each
    ending with `Recommended:` and the answer the draft points to
-   (questions.md, Open questions).
+   (${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md, Open questions).
 5. **Approve each file.** Show each draft and ask "Approve, edit or reject
-   each knowledge file? Recommended: approve all". The user approves, edits
+   each knowledge file? Recommended: approve all" (`` Next: `approve all` ``). The user approves, edits
    or rejects each file before anything is written. A file is still identical
    to its init template when it is in the `knowledge_templates` list of the
    init output (the CLI compares it; never compare by hand). Such a file is
@@ -190,7 +193,7 @@ these changes, and ask at most one question in all:
   ("I'll use `<default>`; say no to change it."), never confirmed; with no
   safe default, ask for it as in step 3. Show the stack lines and ask one
   question that holds everything to confirm, for example "Stack: proj, kind
-  backend-api, Python 3.12. Right? Recommended: yes". With nothing to
+  backend-api, Python 3.12. Right? Recommended: yes" (`` Next: `yes` ``). With nothing to
   confirm, ask nothing: the stack lines shown count as confirmed, so run
   `specone stack detect --app <app> --write --confirmed --json` for each
   app. On a yes, run the commands of step 3. On a no, write no stack for
@@ -213,9 +216,9 @@ using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+full CLI path (a copied `specone-*` skill puts `! ` before it: ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md **Owner steps**). Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
-and any question above that line. Never offer to run a human-only step.
+and any question above that line. A reply that waits for the owner's answer ends with what they type (${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md **The last line**). Never offer to run a human-only step.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 

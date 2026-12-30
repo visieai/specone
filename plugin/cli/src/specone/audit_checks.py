@@ -65,12 +65,12 @@ _ECOSYSTEM_OF = {name: eco for eco, names in ECOSYSTEMS for name in names}
 
 @dataclass
 class Checks:
-    """The result of `run_checks`.
+    "."
 
-    Attributes:
-        findings: The check findings, one per check ID (`audit` sorts them, AC05).
-        warnings: `ecosystem_unchecked` and `secret_scan_capped` warnings.
-    """
+
+
+
+
 
     findings: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[dict[str, Any]] = field(default_factory=list)
@@ -84,7 +84,7 @@ def finding(
     message: str,
     tracked: bool | None = None,
 ) -> dict[str, Any]:
-    """One check finding; its ID holds only the rule, the path and the line (Glossary)."""
+    "."
     ident = f"{rule}:{file}" if line is None else f"{rule}:{file}:{line}"
     return {
         "id": ident,
@@ -98,21 +98,21 @@ def finding(
     }
 
 
-# ---------------------------------------------------------------- file list
+
 
 
 def list_project(root: Path) -> tuple[list[tuple[str, bool | None]], bool]:
-    """Lists the project's files with whether git tracks each (AC01).
+    "."
 
-    Inside git: one `git ls-files -t` call, tracked (any tag but `?`) and
-    untracked files that are not ignored. Outside git: the shared walker's
-    folder walk (hidden and ignored folders skipped), `tracked` None. Secret
-    names are kept; nothing is opened.
 
-    Returns:
-        Sorted `(root-relative POSIX path, tracked)` pairs and whether git
-        listed them.
-    """
+
+
+
+
+
+
+
+
     out = git(root, "ls-files", "-z", "-t", "--cached", "--others", "--exclude-standard")
     if out is None:
         walked = [(p.relative_to(root).as_posix(), None) for p in walk_folder(root)]
@@ -122,7 +122,7 @@ def list_project(root: Path) -> tuple[list[tuple[str, bool | None]], bool]:
         if len(raw) < 3:
             continue
         name = os.fsdecode(raw[2:])
-        if not name.endswith("/"):  # a nested repository or worktree
+        if not name.endswith("/"):
             seen[name] = seen.get(name, False) or raw[:1] != b"?"
     return sorted(seen.items()), True
 
@@ -132,10 +132,10 @@ def _workflow_name(rel: str) -> bool:
 
 
 def _folder_workflows(root: Path) -> list[str]:
-    """Outside git: the workflow files read from the folder itself (Constraints).
+    "."
 
-    A linked `.github` or `.github/workflows` folder is never followed.
-    """
+
+
     if any(os.path.islink(root / part) for part in (".github", WORKFLOWS)):
         return []
     try:
@@ -146,20 +146,20 @@ def _folder_workflows(root: Path) -> list[str]:
     return [n for n in names if _workflow_name(n) and not is_secret(n)]
 
 
-# ---------------------------------------------------------------- value scan
+
 
 
 @dataclass(frozen=True)
 class _Kind:
-    """One secret-value format compiled for a fast search.
+    "."
 
-    A leading word boundary or character class turns off the regex engine's literal
-    prefix search, so `find` is the pattern without them: a leading class
-    is checked one character back (`back`), the word boundary by hand. A
-    pattern with a lazy `.*?` (the private key block) has its `tail`, the
-    part after it, with its literal start `tail_text`: the search ends at the
-    last complete tail, so a header with no end after it is never scanned.
-    """
+
+
+
+
+
+
+
 
     kind: str
     find: re.Pattern[str]
@@ -190,12 +190,12 @@ _KINDS = _compile_kinds()
 
 
 def _word(char: str) -> bool:
-    """Whether a regex word boundary counts `char` as a word character."""
+    "."
     return char.isalnum() or char == "_"
 
 
 def _last_tail(text: str, tail: re.Pattern[str], literal: str) -> int:
-    """Where the last complete `tail` ends (0 with none): a lazy match never passes it."""
+    "."
     at = len(text)
     while literal and (at := text.rfind(literal, 0, at)) >= 0:
         if (found := tail.match(text, at)) is not None:
@@ -204,14 +204,14 @@ def _last_tail(text: str, tail: re.Pattern[str], literal: str) -> int:
 
 
 def find_values(text: str) -> list[tuple[str, int]]:
-    """Finds the secret values in a text, as the joined `SECRET_VALUE_RE` would.
+    "."
 
-    Each format is searched on its own; matches are then kept leftmost
-    first, the earlier format winning at the same place, never overlapping.
 
-    Returns:
-        `(kind, start offset)` per match, in text order; never the value.
-    """
+
+
+
+
+
     hits: list[tuple[int, int, int, str]] = []
     for order, item in enumerate(_KINDS):
         pos, stop = 0, len(text)
@@ -237,7 +237,7 @@ def find_values(text: str) -> list[tuple[str, int]]:
 
 
 def value_findings(rel: str, text: str) -> list[dict[str, Any]]:
-    """The `secret-value/<kind>` findings of one text: one per kind and line (AC02)."""
+    "."
     out: list[dict[str, Any]] = []
     seen: set[tuple[str, int]] = set()
     line, offset = 1, 0
@@ -260,16 +260,16 @@ def value_findings(rel: str, text: str) -> list[dict[str, Any]]:
 
 
 def read_text(path: str | Path) -> tuple[str | None, int]:
-    """Reads one listed file for the scan with the shared bounded reader (AC02).
+    "."
 
-    `secrets.read_bounded` refuses a secret name, a link and anything but a
-    regular file, and reads at most `MAX_SCAN_FILE + 1` bytes.
 
-    Returns:
-        The UTF-8 text, or None for a binary (a NUL in the first
-        `BINARY_PROBE` bytes), larger than `MAX_SCAN_FILE`, non-UTF-8 or
-        unreadable file; and the bytes read.
-    """
+
+
+
+
+
+
+
     try:
         data = read_bounded(Path(path), MAX_SCAN_FILE)
     except OSError:
@@ -282,11 +282,18 @@ def read_text(path: str | Path) -> tuple[str | None, int]:
         return None, len(data)
 
 
-# ---------------------------------------------------------------- workflows
 
-_USES_RE = re.compile(r"""^\s*(?:-\s+)?uses:\s*(['"]?)([^\s'"#]+)\1\s*(?:#.*)?$""")
-_RUN_RE = re.compile(r"^(\s*(?:-\s+)?)run:(?:\s+(.*))?$")
-_REF_RE = re.compile(r"^\s*(?:-\s+)?ref:\s*(.*)$")
+
+_USES_RE = re.compile(
+    r"""^\s*(?:-\s+)?(?:uses|'uses'|"uses")\s*:\s*(['"]?)([^\s'"#]+)\1\s*(?:#.*)?$"""
+)
+
+_FLOW_RE = re.compile(
+    r"""[{,]\s*(['"]?)uses\1\s*:\s*(['"]?)(?P<uses>[^\s'"#,{}\[\]]+)\2"""
+    r"""|(?<=[\s{\[,:])(?:'[^']*'|"(?:[^"\\]|\\.)*")|(?<=\s)\#.*""",
+)
+_RUN_RE = re.compile(r"""^(\s*(?:-\s+)?)(?:run|'run'|"run")\s*:(?:\s+(.*))?$""")
+_REF_RE = re.compile(r"""^\s*(?:-\s+)?(?:ref|'ref'|"ref")\s*:\s*(.*)$""")
 _ITEM_RE = re.compile(r"^(\s*)-(?:\s|$)")
 _JOBS_RE = re.compile(r"^jobs:\s*(?:#.*)?$")
 _BLOCK_RE = re.compile(r"^[|>][0-9+-]*\s*(?:#.*)?$")
@@ -309,7 +316,7 @@ def _comment(line: str) -> bool:
 
 
 def _pinned(value: str) -> bool:
-    """A local action, a digest-pinned Docker image or an action at a 40-hex SHA (AC03)."""
+    "."
     if value.startswith("./"):
         return True
     if value.startswith("docker://"):
@@ -317,13 +324,22 @@ def _pinned(value: str) -> bool:
     return bool(_SHA_RE.search(value))
 
 
-def _run_lines(lines: Sequence[str]) -> dict[int, str]:
-    """The text of every `run:` value by line index: one line, or a block's lines.
+def _uses(line: str) -> list[str]:
+    "."
+    if (block := _USES_RE.match(line)) is not None:
 
-    A `|` or `>` value (with modifiers) continues on the next lines indented
-    past the `run:` key; an empty value (such as the `defaults: run:`
-    settings mapping) is no script.
-    """
+        return [block.group(2).rstrip(",]}")]
+    values = [m for m in _FLOW_RE.finditer(line) if m.group("uses")]
+    return [m.group("uses") for m in values if "{" in line[: m.start() + 1]]
+
+
+def _run_lines(lines: Sequence[str]) -> dict[int, str]:
+    "."
+
+
+
+
+
     out: dict[int, str] = {}
     index = 0
     while index < len(lines):
@@ -346,7 +362,7 @@ def _run_lines(lines: Sequence[str]) -> dict[int, str]:
 
 
 def _expressions(text: str) -> Iterator[str]:
-    """The inside of each `${{ ... }}`, in one pass: an opening with no closing ends it."""
+    "."
     pos = 0
     while (start := text.find("${{", pos)) >= 0:
         end = text.find("}}", start + 3)
@@ -357,13 +373,13 @@ def _expressions(text: str) -> Iterator[str]:
 
 
 def _untrusted(text: str) -> str | None:
-    """The first untrusted event field named in a `${{ ... }}` expression, or None."""
+    "."
     for expr in _expressions(text):
         for match in _FIELD_RE.finditer(expr):
             if match.group(1) is None:
                 return "github.head_ref"
             parts = [a or b for a, b in _PART_RE.findall(match.group(1))]
-            if not parts:  # only odd bracket text: no field to name
+            if not parts:
                 continue
             last, before = parts[-1], parts[-2] if len(parts) > 1 else ""
             if (
@@ -376,7 +392,7 @@ def _untrusted(text: str) -> str | None:
 
 
 def _step_uses(lines: Sequence[str], index: int) -> list[str]:
-    """The `uses:` values of the list item (step) that holds line `index`."""
+    "."
     depth = _indent(lines[index])
     start = None
     for back in range(index, -1, -1):
@@ -391,13 +407,12 @@ def _step_uses(lines: Sequence[str], index: int) -> list[str]:
         line = lines[at]
         if at > start and line.strip() and not _comment(line) and _indent(line) <= depth:
             break
-        if (uses := _USES_RE.match(line)) is not None:
-            values.append(uses.group(2))
+        values += _uses(line)
     return values
 
 
 def _pr_target(lines: Sequence[str]) -> bool:
-    """Whether a non-comment line before `jobs:` names `pull_request_target` (AC03)."""
+    "."
     for line in lines:
         if _JOBS_RE.match(line):
             return False
@@ -407,15 +422,15 @@ def _pr_target(lines: Sequence[str]) -> bool:
 
 
 def workflow_findings(rel: str, text: str) -> list[dict[str, Any]]:
-    """The `workflow/...` findings of one workflow file, by text rules (AC03).
+    "."
 
-    Args:
-        rel: The root-relative path.
-        text: The file's text.
 
-    Returns:
-        One finding per rule and line, in line order.
-    """
+
+
+
+
+
+
     lines = [line.rstrip("\r") for line in text.split("\n")]
     runs = _run_lines(lines)
     target = _pr_target(lines)
@@ -425,7 +440,7 @@ def workflow_findings(rel: str, text: str) -> list[dict[str, Any]]:
             continue
         number = index + 1
         run = runs.get(index)
-        if run is None and (uses := _USES_RE.match(line)) and not _pinned(uses.group(2)):
+        if run is None and any(not _pinned(value) for value in _uses(line)):
             out.append(
                 finding(
                     "workflow/unpinned-uses",
@@ -468,15 +483,15 @@ def workflow_findings(rel: str, text: str) -> list[dict[str, Any]]:
     return out
 
 
-# ---------------------------------------------------------------- ecosystems
+
 
 
 def ecosystem_warnings(paths: Iterable[str]) -> list[dict[str, Any]]:
-    """One `ecosystem_unchecked` warning per ecosystem with a manifest, by name only (AC04).
+    "."
 
-    Args:
-        paths: Root-relative paths; no file is opened.
-    """
+
+
+
     groups: dict[str, list[str]] = {name: [] for name, _names in ECOSYSTEMS}
     for rel in paths:
         base = rel.rsplit("/", 1)[-1]
@@ -496,7 +511,7 @@ def ecosystem_warnings(paths: Iterable[str]) -> list[dict[str, Any]]:
     ]
 
 
-# ---------------------------------------------------------------- all checks
+
 
 
 def _secret_file(rel: str, tracked: bool | None) -> dict[str, Any]:
@@ -509,16 +524,16 @@ def _secret_file(rel: str, tracked: bool | None) -> dict[str, Any]:
 
 
 def run_checks(root: Path) -> Checks:
-    """Runs the four checks on a project (AC01 to AC05).
+    "."
 
-    Args:
-        root: The project root.
 
-    Returns:
-        The findings, one per check ID, and the warnings.
-    """
+
+
+
+
+
     top = Path(os.path.abspath(root))
-    base = str(top)  # plain strings: a Path per file costs more than the read
+    base = str(top)
     listed, in_git = list_project(top)
     result = Checks()
     plain: list[tuple[str, int]] = []
@@ -528,9 +543,9 @@ def run_checks(root: Path) -> Checks:
         except OSError:
             continue
         if not stat.S_ISREG(info.st_mode):
-            continue  # a symlink is never followed
+            continue
         if is_secret(rel):
-            result.findings.append(_secret_file(rel, tracked))  # by path only, never opened
+            result.findings.append(_secret_file(rel, tracked))
         else:
             plain.append((rel, info.st_size))
     workflows = [rel for rel, _size in plain if _workflow_name(rel)]

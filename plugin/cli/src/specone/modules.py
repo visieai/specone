@@ -30,14 +30,14 @@ Parts = tuple[str, ...]
 
 @dataclass(frozen=True)
 class Module:
-    """One module of an app (CLI-INIT-AC06).
+    "."
 
-    Attributes:
-        app: The app name.
-        name: The module name, safe as a file name and unique in the app.
-        path: The module folder, root-relative POSIX.
-        source: The file that proves the module, root-relative POSIX.
-    """
+
+
+
+
+
+
 
     app: str
     name: str
@@ -45,40 +45,40 @@ class Module:
     source: str
 
     def to_dict(self) -> dict[str, Any]:
-        """Returns the JSON form used in `specone.init/1`."""
+        "."
         return {"app": self.app, "name": self.name, "path": self.path, "source": self.source}
 
 
 @dataclass(frozen=True)
 class ModuleScan:
-    """The modules of every app, with warnings.
+    "."
 
-    Attributes:
-        modules: Modules grouped by app (in app order), each group sorted by path.
-        warnings: `no_modules` and `modules_capped` warnings in their JSON form.
-    """
+
+
+
+
 
     modules: tuple[Module, ...]
     warnings: tuple[dict[str, Any], ...]
 
 
 def _is_skipped(name: str) -> bool:
-    """Tells whether a folder is never a module or inside one."""
+    "."
     return name.startswith((".", "_")) or name in SKIPPED_FOLDERS
 
 
 def app_files(app: AppStack, apps: Sequence[AppStack], files: Iterable[str]) -> set[Parts]:
-    """Lists an app's files as path parts relative to the app folder.
+    "."
 
-    Args:
-        app: The app.
-        apps: Every app (files of an app nested inside this one are left out).
-        files: The project's files, root-relative POSIX.
 
-    Returns:
-        The parts of every file below the app folder whose folders are not
-        skipped (hidden, `_`, tests, migrations, scripts, vendored).
-    """
+
+
+
+
+
+
+
+
     base: Parts = () if app.path == "." else tuple(app.path.split("/"))
     nested = [
         tuple(other.path.split("/"))
@@ -98,45 +98,45 @@ def app_files(app: AppStack, apps: Sequence[AppStack], files: Iterable[str]) -> 
 
 
 def _folders(files: set[Parts], parent: Parts) -> list[Parts]:
-    """Returns the direct child folders of `parent` that hold files, sorted."""
+    "."
     depth = len(parent)
     children = {f[: depth + 1] for f in files if len(f) > depth + 1 and f[:depth] == parent}
     return sorted(children)
 
 
 def _first_file(files: set[Parts], folder: Parts, stems: Sequence[str] = ()) -> Parts:
-    """Returns the shallowest file below a folder, preferring the given stems."""
+    "."
     below = [f for f in files if f[: len(folder)] == folder and len(f) > len(folder)]
     preferred = [f for f in below if f[-1].split(".")[0] in stems]
     return min(preferred or below, key=lambda f: (len(f), f))
 
 
 def django_modules(files: set[Parts]) -> list[tuple[Parts, Parts]]:
-    """Finds Django apps: every folder with `apps.py`.
+    "."
 
-    Args:
-        files: The app's files as parts relative to the app folder.
 
-    Returns:
-        (module folder, proof file) pairs.
-    """
+
+
+
+
+
     return [(f[:-1], f) for f in files if len(f) > 1 and f[-1] == "apps.py"]
 
 
 def _packages_below(files: set[Parts], folder: Parts) -> list[tuple[Parts, Parts]]:
-    """Lists the packages directly inside a folder, with their proof files.
+    "."
 
-    A package is a folder with `__init__.py`, or a folder that holds `.py`
-    files without one (a PEP 420 namespace package).
 
-    Args:
-        files: The app's files as parts relative to the app folder.
-        folder: The folder whose child packages are wanted (`()` is the app root).
 
-    Returns:
-        (package folder, proof file) pairs; the proof is `__init__.py` when
-        present, else the shallowest `.py` file below the folder.
-    """
+
+
+
+
+
+
+
+
+
     depth = len(folder)
     below: dict[Parts, list[Parts]] = {}
     for f in files:
@@ -155,18 +155,18 @@ def _packages_below(files: set[Parts], folder: Parts) -> list[tuple[Parts, Parts
 
 
 def _main_package(files: set[Parts]) -> Parts | None:
-    """Finds the app's main package, at the app root or under `src/`.
+    "."
 
-    The main package holds `main.py` or `app.py` (the first by path when
-    several do), else it is the only top-level regular package (one with
-    `__init__.py`) at the root, or else under `src/` (PyPA src layout).
 
-    Args:
-        files: The app's files as parts relative to the app folder.
 
-    Returns:
-        The main package folder, or None.
-    """
+
+
+
+
+
+
+
+
     with_main: list[Parts] = []
     for base in ((), ("src",)):
         depth = len(base)
@@ -184,7 +184,7 @@ def _main_package(files: set[Parts]) -> Parts | None:
     if with_main:
         return with_main[0]
     if any(len(f) == 1 and f[0] in PYTHON_MAIN_FILES for f in files):
-        return None  # a flat app: its modules are the top-level packages
+        return None
     for base in ((), ("src",)):
         depth = len(base)
         packages = sorted(
@@ -202,19 +202,19 @@ def _main_package(files: set[Parts]) -> Parts | None:
 
 
 def python_modules(files: set[Parts]) -> list[tuple[Parts, Parts]]:
-    """Finds the modules of a Python app (CLI-INIT-AC06, D0036).
+    "."
 
-    The modules are the packages inside the main package (`_main_package`,
-    at the app root or under `src/`). A flat app with `main.py` or `app.py`
-    at its root and no main package uses the top-level packages next to it.
 
-    Args:
-        files: The app's files as parts relative to the app folder.
 
-    Returns:
-        (module folder, proof file) pairs. Empty without a main package or
-        a flat entry point.
-    """
+
+
+
+
+
+
+
+
+
     main = _main_package(files)
     if main is not None:
         return _packages_below(files, main)
@@ -224,18 +224,18 @@ def python_modules(files: set[Parts]) -> list[tuple[Parts, Parts]]:
 
 
 def node_modules(files: set[Parts]) -> list[tuple[Parts, Parts]]:
-    """Finds Node modules: route folders, else `src/features/`, else `src/`.
+    "."
 
-    Route folders are looked for under `app/`, `src/app/`, `pages/` and
-    `src/pages/`, in that order.
 
-    Args:
-        files: The app's files as parts relative to the app folder.
 
-    Returns:
-        (module folder, proof file) pairs; route folders prefer a `page`,
-        `layout` or `route` file as proof.
-    """
+
+
+
+
+
+
+
+
     for root in NODE_ROUTE_ROOTS:
         folders = [f for f in _folders(files, root) if not _is_skipped(f[-1])]
         if any(f[: len(root)] == root for f in files):
@@ -248,18 +248,18 @@ def node_modules(files: set[Parts]) -> list[tuple[Parts, Parts]]:
 
 
 def go_modules(files: set[Parts]) -> list[tuple[Parts, Parts]]:
-    """Finds Go modules: every package folder below the app root (GO-STACK-AC01).
+    "."
 
-    A package folder holds `.go` files directly; folders under `vendor/` or
-    `testdata/` are left out.
 
-    Args:
-        files: The app's files as parts relative to the app folder.
 
-    Returns:
-        (module folder, proof file) pairs; a non-test `.go` file is preferred
-        as proof.
-    """
+
+
+
+
+
+
+
+
     packages: dict[Parts, list[Parts]] = {}
     for f in files:
         if len(f) > 1 and f[-1].endswith(".go") and not GO_SKIPPED_FOLDERS & set(f[:-1]):
@@ -271,20 +271,20 @@ def go_modules(files: set[Parts]) -> list[tuple[Parts, Parts]]:
 
 
 def _layout(app: AppStack) -> str:
-    """Names the layout rule for an app: `django`, `python`, `node` or `go`."""
+    "."
     if any(f.name == "django" for f in app.frameworks):
         return "django"
     return app.language
 
 
 def _join(app: AppStack, parts: Parts) -> str:
-    """Turns parts relative to the app folder into a root-relative path."""
+    "."
     rel = "/".join(parts)
     return rel if app.path == "." else f"{app.path}/{rel}"
 
 
 def _base_name(part: str) -> str:
-    """Makes a folder name file-safe; route group parentheses are dropped."""
+    "."
     base = _UNSAFE_NAME_RE.sub("-", part.replace("(", "").replace(")", ""))
     return base.strip("-.") or "module"
 
@@ -292,23 +292,23 @@ def _base_name(part: str) -> str:
 def _names(
     folders: Sequence[Parts], existing: Mapping[Parts, str] | None = None
 ) -> dict[Parts, str]:
-    """Gives each folder a unique, file-safe module name that stays stable.
+    "."
 
-    A folder that already has a module file (matched by that file's `paths`)
-    keeps its name. Plain folders are named next, shallowest first, by their
-    folder name. A route group `(x)` whose name is taken becomes `x-group`;
-    another plain folder whose name is taken is named after its path
-    (`apps/blog` becomes `apps-blog`). A number is added only when even
-    that is taken.
 
-    Args:
-        folders: The module folders, relative to the app folder.
-        existing: Module folders that already have a module file, mapped to
-            that file's name.
 
-    Returns:
-        Folder to module name.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
     known = dict(existing or {})
     names: dict[Parts, str] = {f: known[f] for f in folders if f in known}
     taken = set(known.values())
@@ -334,19 +334,19 @@ def scan_modules(
     files: Iterable[str],
     existing: Mapping[str, Mapping[str, str]] | None = None,
 ) -> ModuleScan:
-    """Finds the modules of every app (CLI-INIT-AC06).
+    "."
 
-    Args:
-        apps: The detected apps.
-        files: The project's files, root-relative POSIX (from the walker).
-        existing: Per app, the root-relative folder of each existing module
-            file (from its `paths`) mapped to that file's name, so a re-run
-            keeps every name (stable names).
 
-    Returns:
-        The modules (at most `MAX_MODULES` per app, first by path) and the
-        warnings `no_modules` and `modules_capped`.
-    """
+
+
+
+
+
+
+
+
+
+
     listed = list(files)
     modules: list[Module] = []
     warnings: list[dict[str, Any]] = []
@@ -384,15 +384,15 @@ def scan_modules(
 
 
 def render_module(module: Module, date: str) -> str:
-    """Renders a module knowledge stub: front matter and empty headings.
+    "."
 
-    Args:
-        module: The module.
-        date: Today's date, `YYYY-MM-DD`.
 
-    Returns:
-        The Markdown text; nothing in it is invented.
-    """
+
+
+
+
+
+
     return (
         "---\n"
         f"paths: [{module.path}/**]\n"

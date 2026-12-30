@@ -31,24 +31,24 @@ GO_VET = "go vet ./..."
 GO_TEST_FILES = ("**/*_test.go",)
 TOKEN_MAX = 300
 TOKEN_RE = re.compile(r"[A-Za-z0-9.\-_~/+]+")
-# The `go` value: a version, at most 64 characters (CLI-HARDENING-AC11).
+
 GO_VERSION_RE = re.compile(r"[A-Za-z0-9.+-]+")
 GO_VERSION_MAX = 64
-# Verbs whose `verb (` opens a block of one statement per line.
+
 BLOCK_VERBS = ("module", "require", "replace", "exclude")
 
 
 def statements(text: str) -> Iterator[tuple[str, list[str], str, int]]:
-    """Splits `go.mod` into statements, with blocks opened up.
+    "."
 
-    Args:
-        text: The `go.mod` text.
 
-    Yields:
-        The verb, its arguments, the `//` comment after them (`""` when
-        none) and the 1-based line. A line inside a `require (`, `replace (`,
-        `exclude (` or `module (` block gets the block's verb.
-    """
+
+
+
+
+
+
+
     block: str | None = None
     for number, line in enumerate(text.splitlines(), start=1):
         code, _, comment = line.partition("//")
@@ -66,19 +66,19 @@ def statements(text: str) -> Iterator[tuple[str, list[str], str, int]]:
 
 
 def directives(text: str) -> dict[str, tuple[str, int]]:
-    """Reads the `module`, `go` and `toolchain` directives.
+    "."
 
-    Args:
-        text: The `go.mod` text.
 
-    Returns:
-        Directive name mapped to its value (quotes and `//` comments removed)
-        and 1-based line; the first one wins. A `module (` block gives the
-        path on the next line that holds one; lines inside `require`,
-        `replace` and `exclude` blocks are never directives. A `go` line
-        with no value or several gives them joined by spaces, which is not
-        a version (CLI-HARDENING-AC11).
-    """
+
+
+
+
+
+
+
+
+
+
     found: dict[str, tuple[str, int]] = {}
     for verb, args, _comment, number in statements(text):
         if verb == "go" and len(args) != 1:
@@ -89,41 +89,41 @@ def directives(text: str) -> dict[str, tuple[str, int]]:
 
 
 def safe_token(value: str) -> bool:
-    """Tells whether a module or toolchain token can be written to stack.md.
+    "."
 
-    Args:
-        value: The token.
 
-    Returns:
-        True when it uses only module-path characters and is at most 300 long.
-    """
+
+
+
+
+
     return len(value) <= TOKEN_MAX and TOKEN_RE.fullmatch(value) is not None
 
 
 def _odd(app: AppFiles, verb: str, number: int) -> None:
-    """Records a `require` or `replace` line that cannot be read (GO-AUDIT-AC02).
+    "."
 
-    Args:
-        app: The app's files; the line is recorded as invalid.
-        verb: `require` or `replace`.
-        number: The 1-based line; the value itself is never echoed.
-    """
+
+
+
+
+
     reason = "has an odd shape or characters outside a module path"
     app.fail(GO_MOD, f"{verb} on line {number} {reason}")
 
 
 def requires(app: AppFiles, text: str) -> list[tuple[str, str, int, bool]]:
-    """Reads the `require` lines of `go.mod` (GO-AUDIT-AC01, AC02).
+    "."
 
-    Args:
-        app: The app's files; an odd line is recorded as invalid.
-        text: The `go.mod` text.
 
-    Returns:
-        `(module, version, line, indirect)` per require, versions as written,
-        the first one per module; lines with an odd shape or unsafe token
-        are skipped with a warning.
-    """
+
+
+
+
+
+
+
+
     found: dict[str, tuple[str, str, int, bool]] = {}
     for verb, args, comment, number in statements(text):
         if verb != "require":
@@ -138,17 +138,17 @@ def requires(app: AppFiles, text: str) -> list[tuple[str, str, int, bool]]:
 
 
 def replacements(app: AppFiles, text: str) -> dict[tuple[str, str | None], tuple[str, str] | None]:
-    """Reads the `replace` lines of `go.mod` (GO-AUDIT-AC01, AC02).
+    "."
 
-    Args:
-        app: The app's files; an odd line is recorded as invalid.
-        text: The `go.mod` text.
 
-    Returns:
-        `(module, version or None)` mapped to the replacement `(module,
-        version)`, or None for a local path (no version). Lines with an odd
-        shape or unsafe token are skipped with a warning.
-    """
+
+
+
+
+
+
+
+
     found: dict[tuple[str, str | None], tuple[str, str] | None] = {}
     for verb, args, _comment, number in statements(text):
         if verb != "replace":
@@ -167,17 +167,17 @@ def replacements(app: AppFiles, text: str) -> dict[tuple[str, str | None], tuple
 
 
 def go_dependencies(app: AppFiles, text: str, sums: set[tuple[str, str]]) -> list[Dependency]:
-    """Builds the Go dependencies from `go.mod` and go.sum (GO-AUDIT-AC01, AC02).
+    "."
 
-    Args:
-        app: The app's files; odd `require` and `replace` lines are recorded.
-        text: The `go.mod` text.
-        sums: The `(module, version)` pairs of go.sum (empty without one).
 
-    Returns:
-        One dependency per require; a replaced module is the replacement,
-        a local replacement has no resolved version.
-    """
+
+
+
+
+
+
+
+
     replaced = replacements(app, text)
     dependencies: list[Dependency] = []
     for module, version, line, indirect in requires(app, text):
@@ -206,16 +206,16 @@ def go_dependencies(app: AppFiles, text: str, sums: set[tuple[str, str]]) -> lis
 
 
 def _token(app: AppFiles, found: dict[str, tuple[str, int]], name: str) -> str | None:
-    """Gives a directive's value, or None when it is missing or unsafe.
+    "."
 
-    Args:
-        app: The app's files; an unsafe value is recorded as invalid.
-        found: The directives.
-        name: `module` or `toolchain`.
 
-    Returns:
-        The value, or None.
-    """
+
+
+
+
+
+
+
     if name not in found:
         return None
     value, line = found[name]
@@ -226,17 +226,17 @@ def _token(app: AppFiles, found: dict[str, tuple[str, int]], name: str) -> str |
 
 
 def detect_go(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult:
-    """Detects the Go version, toolchain, module path, dependencies and commands.
+    "."
 
-    Args:
-        root: The project root.
-        ref: The app.
-        files: The project's files.
 
-    Returns:
-        What was found; `present` is False when there is no go.mod. Requires
-        without a go.sum give a `lock_missing` warning (GO-AUDIT-AC02).
-    """
+
+
+
+
+
+
+
+
     app = AppFiles(root, ref.name, ref.path, files)
     if GO_MOD not in app.names:
         return EcosystemResult("go", False)

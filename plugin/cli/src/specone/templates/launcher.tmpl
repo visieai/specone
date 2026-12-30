@@ -9,7 +9,7 @@ found=""
 for py in python3.14 python3.13 python3.12 python3.11 python3 python "py -3"; do
   command -v "${py%% *}" >/dev/null 2>&1 || continue
   if version=$($py -c 'import sys; print("%d.%d" % sys.version_info[:2]); sys.exit(sys.version_info < (3, 11))' 2>/dev/null); then
-    exec $py "$0" "$@"
+    exec $py -P "$0" "$@"
   fi
   [ -n "$version" ] && found="${found:+$found, }$py $version"
 done
@@ -21,13 +21,19 @@ exit 2
 '''
 """Runs the specone CLI for this project. Written by `specone init`; do not edit."""
 
+import sys
+
+# Python looks for modules in this script's folder first, and any file can land there:
+# take it out before the other imports (AUDIT-FIXES-AC05). `-P` and `-I` left it out.
+if not getattr(sys.flags, "safe_path", sys.flags.isolated):
+    del sys.path[0]
+
 import glob
 import importlib.util
 import json
 import os
 import shutil
 import subprocess
-import sys
 
 MODE = {{MODE}}
 TARGET = {{TARGET}}
@@ -39,6 +45,8 @@ if TARGET:
     except UnicodeError:
         pass
 CLI = os.path.join("cli", "bin", "specone")
+# `-P` is new in Python 3.11; an older one still starts the CLI, which says so.
+PYTHON = [sys.executable, *(["-P"] if sys.version_info >= (3, 11) else [])]
 
 
 def newest(paths):
@@ -182,7 +190,7 @@ def installed_cli(here, args):
                 os.environ["SPECONE_LAUNCHER"] = "1"
                 run([found, *args])
     if importlib.util.find_spec("specone") is not None:
-        run([sys.executable, "-m", "specone", *args])
+        run([*PYTHON, "-m", "specone", *args])
 
 
 def main():
@@ -202,7 +210,7 @@ def main():
         cli = plugin_cli()
     if not cli or not os.path.isfile(cli):
         missing(cli, args)
-    run([sys.executable, cli, *args])
+    run([*PYTHON, cli, *args])
 
 
 main()

@@ -26,37 +26,37 @@ from specone.command import Result, SpeconeError, Subparsers, UsageError, add_co
 from specone.frontmatter import _unquote
 from specone.project import Project
 from specone.secrets import git, git_text, is_secret, read_text_bounded
-from specone.spec import Spec, load_specs
+from specone.spec import Spec, load_specs, relative
 from specone.state import find_spec, load_state, write_text_atomic
-from specone.tools import not_feature_file
+from specone.tools import is_spec_record, not_feature_file
 
 SCHEMA = "specone.map/1"
 
 
 def _relative_paths(args: Sequence[str], root: PurePath) -> list[str]:
-    """Turns path arguments into root-relative POSIX paths.
+    "."
 
-    Each argument is joined to the current folder and normalized by text, so
-    nothing is opened and symlinks are not followed. An absolute argument
-    that reaches the root only through a symlinked prefix (or a different
-    letter case) is therefore refused. Duplicates are dropped, keeping the
-    first occurrence.
 
-    Args:
-        args: The path arguments, relative to the current folder or absolute.
-        root: The resolved project root.
 
-    Returns:
-        The root-relative POSIX paths, in input order.
 
-    Raises:
-        SpeconeError: A path is not below the project root, or is the root
-            itself (exit 1).
-    """
-    # The current folder is resolved like the root, so a relative argument
-    # matches it even when the folder name differs only in form (a Windows
-    # short name such as RUNNER~1, CLI-WINDOWS-AC03). Arguments are still
-    # joined by text and never resolved.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     cwd = os.path.realpath(os.getcwd())
     found: list[str] = []
     seen: set[str] = set()
@@ -75,16 +75,16 @@ def _relative_paths(args: Sequence[str], root: PurePath) -> list[str]:
 
 
 def _spec_globs(specs: Sequence[Spec]) -> list[tuple[Spec, list[trace.Glob]]]:
-    """Compiles the `code` and `tests` entries of every spec with an ID.
+    "."
 
-    An entry ending in `/` is a folder entry and matches every file below it.
 
-    Args:
-        specs: The loaded specs.
 
-    Returns:
-        Each spec with an ID, paired with its compiled globs.
-    """
+
+
+
+
+
+
     compiled: list[tuple[Spec, list[trace.Glob]]] = []
     for spec in specs:
         if spec.id is None:
@@ -96,17 +96,17 @@ def _spec_globs(specs: Sequence[Spec]) -> list[tuple[Spec, list[trace.Glob]]]:
 
 
 def map_files(files: Sequence[str], specs: Sequence[Spec]) -> dict[str, Any]:
-    """Maps files to the specs whose `code` or `tests` globs match them.
+    "."
 
-    Args:
-        files: Root-relative POSIX paths.
-        specs: The loaded specs.
 
-    Returns:
-        `{"files", "specs", "unmapped"}` as in `specone.map/1`: matched files in
-        input order with their sorted spec IDs, the matched specs sorted by ID
-        with their ACs in spec order, and the files no spec matches.
-    """
+
+
+
+
+
+
+
+
     spec_globs = _spec_globs(specs)
     mapped: list[dict[str, Any]] = []
     unmapped: list[str] = []
@@ -131,11 +131,11 @@ def map_files(files: Sequence[str], specs: Sequence[Spec]) -> dict[str, Any]:
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone map`.
+    "."
 
-    Args:
-        subparsers: The top-level subparsers object.
-    """
+
+
+
     parser = add_command(subparsers, "map", "map changed files to their specs and ACs")
     parser.add_argument("files", nargs="*", metavar="FILE", help="changed files")
     parser.add_argument(
@@ -147,26 +147,26 @@ def register(subparsers: Subparsers) -> None:
     parser.set_defaults(run=run)
 
 
-# Control characters and the Unicode line breaks `str.splitlines` splits at
-# would add lines to spec.md (CLI-MAP-AC05).
+
+
 _UNSAFE_ENTRY = frozenset(",[]\"'#" + "".join(map(chr, range(32))) + "\x7f\x85\u2028\u2029")
 
 
 def _commits(root: Path, start: str, tip: str, *flags: str) -> list[tuple[str, set[str]]]:
-    """Lists the non-merge commits in `start..tip` with the files each changed.
+    "."
 
-    Args:
-        root: The project root (git runs there; paths are relative to it).
-        start: The start commit.
-        tip: The branch tip.
-        *flags: More `git log` flags (`--first-parent`).
 
-    Returns:
-        `(subject, files)` per commit, newest first.
 
-    Raises:
-        SpeconeError: When `git log` fails.
-    """
+
+
+
+
+
+
+
+
+
+
     found = commit_files(root, "--no-merges", *flags, f"{start}..{tip}", "--")
     if found is None:
         raise SpeconeError(f"git log {start}..{tip} failed")
@@ -174,11 +174,11 @@ def _commits(root: Path, start: str, tip: str, *flags: str) -> list[tuple[str, s
 
 
 def _own_files(root: Path, start: str, tip: str, spec_id: str) -> set[str]:
-    """The files the spec's own commits changed since its start (CLI-MAP-AC06).
+    "."
 
-    Own commits are the non-merge commits whose subject has the scope
-    `(<id>)`; when none has it, the non-merge commits on the first-parent line.
-    """
+
+
+
     scope = scope_re(spec_id)
     scoped = [files for subject, files in _commits(root, start, tip) if scope.match(subject)]
     if not scoped:
@@ -187,24 +187,24 @@ def _own_files(root: Path, start: str, tip: str, spec_id: str) -> set[str]:
 
 
 def _branch_files(project: Project, spec_id: str, branch: str) -> list[str]:
-    """Lists the files the spec's own commits changed on a branch (CLI-MAP-AC06).
+    "."
 
-    Args:
-        project: The project.
-        spec_id: The spec ID, whose recorded `branch_base` is the start
-            while it is valid; else the merge base with main or master
-            (BRANCH-BASE-AC02, AC03).
-        branch: The branch to fill from: a spec branch or the checked-out one.
 
-    Returns:
-        Root-relative POSIX paths that differ between the start and the tip
-        and that an own commit changed (or, when the branch is checked out,
-        that have uncommitted changes); deletions left out; sorted.
 
-    Raises:
-        SpeconeError: Outside git, without the branch, or without a valid
-            `branch_base` or a merge base with `main`/`master` (exit 1).
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     root = project.root
     if git(root, "rev-parse", "--is-inside-work-tree") is None:
         raise SpeconeError("specone map --fill needs a git repository")
@@ -223,31 +223,56 @@ def _branch_files(project: Project, spec_id: str, branch: str) -> list[str]:
     if diff is None:
         raise SpeconeError(f"git diff against the merge base of {branch} failed")
     own = _own_files(root, base, "HEAD" if checked_out else f"refs/heads/{branch}", spec_id)
-    if checked_out:  # uncommitted changes to tracked files count (AC05, AC06)
+    if checked_out:
         dirty = git(root, "diff", "--name-only", "-z", "--relative", "HEAD", "--") or b""
         own |= {os.fsdecode(raw) for raw in dirty.split(b"\0") if raw}
     return sorted({os.fsdecode(raw) for raw in diff.split(b"\0") if raw} & own)
 
 
-def _left_out(rel: str, spec: Spec) -> bool:
-    """Tells whether a changed file is never added (CLI-MAP-AC05)."""
+def own_entry_globs(spec: Spec) -> list[trace.Glob]:
+    "."
+    return [
+        trace.compile_glob(trace.entry_glob(_without_comment(e)))
+        for e in spec.list_field("code") + spec.list_field("tests")
+    ]
+
+
+def _left_out(rel: str, spec: Spec, specs_dir: str) -> bool:
+    "."
+
+
+
+
     folder = spec.rel_path.rsplit("/", 1)[0] + "/"
-    specs = spec.rel_path.rsplit("/", 2)[0]  # `<specs_dir>/<folder>/spec.md`
+    under_specs = specs_dir not in ("", ".") and rel.startswith(specs_dir.rstrip("/") + "/")
     return (
-        not_feature_file(rel, specs)
+        not_feature_file(rel)
+        or under_specs
         or rel.startswith(folder)
         or is_secret(rel)
         or rel != rel.strip()
     )
 
 
-def _safe_entry(rel: str) -> str | None:
-    """The front matter entry for a changed file (CLI-MAP-AC05).
+def _other_record(rel: str, specs_dir: str, root: Path) -> bool:
+    "."
 
-    A path with a character a front matter list cannot hold (a Next.js
-    `[slug].js` route, say) becomes its nearest safe parent folder `dir/`, a
-    folder entry that covers it; None when no parent folder is safe.
-    """
+
+
+
+    if specs_dir not in ("", "."):
+        return False
+    folder = rel.partition("/")[0]
+    return is_spec_record(rel, "") and (root / folder / "spec.md").is_file()
+
+
+def _safe_entry(rel: str) -> str | None:
+    "."
+
+
+
+
+
     if _UNSAFE_ENTRY.isdisjoint(rel):
         return rel
     parts = rel.split("/")[:-1]
@@ -256,33 +281,33 @@ def _safe_entry(rel: str) -> str | None:
     return "/".join(parts) + "/" if parts else None
 
 
-_ONE_VALUE = re.compile(r"(\"[^\"]*\"|'[^']*'|.*?)(\s+#.*)?")  # one value, then a comment
+_ONE_VALUE = re.compile(r"(\"[^\"]*\"|'[^']*'|.*?)(\s+#.*)?")
 
 
 def _without_comment(entry: str) -> str:
-    """A front matter value without its trailing `# comment` and outer quotes (AC03)."""
+    "."
     match = _ONE_VALUE.fullmatch(entry)
     return _unquote(match[1] if match else entry)
 
 
 def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
-    """Appends paths to one front matter list, changing no other byte.
+    "."
 
-    Args:
-        text: The whole `spec.md`.
-        key: `code` or `tests`.
-        paths: The entries to append.
 
-    Returns:
-        The new text: an inline list `key: [a]` gets `, b`; one value
-        `key: a` becomes `key: [a, b]` (a comment stays after it); a block list gets
-        one `- b` line per path after its last item; a missing key gets a
-        `key: [b]` line before the closing `---`.
-    """
+
+
+
+
+
+
+
+
+
+
     if not paths:
         return text
     lines = text.splitlines(keepends=True)
-    eol = "\r\n" if lines[0].endswith("\r\n") else "\n"  # CLI-HARDENING-AC04: keep CRLF
+    eol = "\r\n" if lines[0].endswith("\r\n") else "\n"
     end = next(i for i in range(1, len(lines)) if lines[i].rstrip() == "---")
     for index in range(1, end):
         line = lines[index]
@@ -297,7 +322,7 @@ def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
             lines[index] = f"{name}: [{', '.join(items)}]{newline or eol}"
             return "".join(lines)
         one = _ONE_VALUE.fullmatch(body)
-        if one and one[1] and one[1][0] not in "[#":  # FIX-BATCH-FOUR-AC03: `key: a`
+        if one and one[1] and one[1][0] not in "[#":
             items = [one[1], *paths]
             lines[index] = f"{name}: [{', '.join(items)}]{one[2] or ''}{newline or eol}"
             return "".join(lines)
@@ -318,22 +343,22 @@ def add_entries(text: str, key: str, paths: Sequence[str]) -> str:
 
 
 def _not_usable(project: Project, branch: str) -> tuple[str, str, bool] | None:
-    """Tells why a spec branch is not used by `--fill` (MAP-FILL-BRANCH-AC01, AC02).
+    "."
 
-    The base is the first of `main`, `master` that exists and shares history
-    with the branch (as `branch_start` picks it). The branch is used when it
-    holds the local base tip or the `origin/<base>` tip.
 
-    Args:
-        project: The project.
-        branch: The local spec branch name.
 
-    Returns:
-        None when the branch is used, or when neither `main` nor `master`
-        exists (no base tip to check; `branch_base` decides then); else
-        `(base, reason, old)`, where `old` is true when the branch shares
-        history with the base but lacks its tip (METRICS-SINCE-AC04).
-    """
+
+
+
+
+
+
+
+
+
+
+
+
     root = project.root
     ref = f"refs/heads/{branch}"
     bases = [
@@ -359,7 +384,7 @@ def _not_usable(project: Project, branch: str) -> tuple[str, str, bool] | None:
 
 
 def _has_own_commit(project: Project, spec_id: str, branch: str) -> bool:
-    """Whether a branch has a non-merge commit scoped `(<id>)` since its start (CLI-MAP-AC07)."""
+    "."
     start = branch_start(project, spec_id, f"refs/heads/{branch}")
     if start is None:
         return False
@@ -369,28 +394,28 @@ def _has_own_commit(project: Project, spec_id: str, branch: str) -> bool:
 
 
 def _usable_branch(project: Project, spec_id: str) -> str:
-    """Picks the branch to fill from (MAP-FILL-BRANCH-AC04, CLI-MAP-AC07).
+    "."
 
-    The checked-out branch, when it is not a spec branch, `main` or
-    `master`, and it has a commit scoped `(<id>)` or no spec branch exists;
-    else the first spec branch that holds the base tip.
 
-    Args:
-        project: The project.
-        spec_id: The spec ID.
 
-    Returns:
-        The branch name; `feat/<id>` when none exists and the checked-out
-        branch is not used (on `main`, `master`, a detached HEAD, outside
-        git: `_branch_files` then says "no branch" or "needs a git repository").
 
-    Raises:
-        SpeconeError: When every existing spec branch is old or unrelated to
-            the base (exit 1); the message names each one. When one of them
-            is old, a `fill_refused` entry is added first (METRICS-SINCE-AC04).
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     root = project.root
-    names = spec_branches(spec_id)  # feat/, fix/ or the older specone/ (CLI-WORKFLOW-AC09)
+    names = spec_branches(spec_id)
     existing = [
         n
         for n in names
@@ -398,7 +423,7 @@ def _usable_branch(project: Project, spec_id: str) -> str:
     ]
     current = git_text(root, "branch", "--show-current") or ""
     build = current and current not in names and current not in ("main", "master")
-    if build and (not existing or _has_own_commit(project, spec_id, current)):  # CLI-MAP-AC07
+    if build and (not existing or _has_own_commit(project, spec_id, current)):
         return current
     refused: list[tuple[str, str]] = []
     old = False
@@ -422,33 +447,33 @@ def _usable_branch(project: Project, spec_id: str) -> str:
 
 
 def _record_refusal(project: Project, spec_id: str, message: str) -> None:
-    """Adds a `fill_refused` entry to the spec's metrics file (METRICS-SINCE-AC04).
+    "."
 
-    The entry is written under the metrics lock without waiting for it; when
-    it cannot be written (unreadable file, busy lock, size limit), nothing is
-    written and the refusal stays the same.
 
-    Args:
-        project: The project.
-        spec_id: The spec ID.
-        message: The refusal message.
-    """
-    from specone.metrics import FILL_REFUSED, add_entry  # lazy: only on a refusal
+
+
+
+
+
+
+
+
+    from specone.metrics import FILL_REFUSED, add_entry
 
     with contextlib.suppress(SpeconeError, OSError):
         add_entry(project, spec_id, FILL_REFUSED, message, None, wait=False)
 
 
 def _front_matter_problem(spec: Spec) -> str | None:
-    """Tells why `fill` cannot edit the spec's front matter (INPUT-ROBUST-AC04).
+    "."
 
-    Args:
-        spec: The spec.
 
-    Returns:
-        The parse error, or for a `code` or `tests` value that opens a list
-        with `[` and never closes it, that problem; None when it parses.
-    """
+
+
+
+
+
+
     if spec.frontmatter_error is not None:
         return str(spec.frontmatter_error)
     front = spec.frontmatter
@@ -460,43 +485,45 @@ def _front_matter_problem(spec: Spec) -> str | None:
 
 
 def fill(project: Project, spec_arg: str) -> dict[str, Any]:
-    """Adds the branch's unmatched changed files to a spec (CLI-MAP-AC05).
+    "."
 
-    Args:
-        project: The project.
-        spec_arg: The spec ID or folder name.
 
-    Returns:
-        `{"id", "branch", "added", "code", "tests", "tests_left_out"}`. An
-        approved spec's `tests` is never changed (the approval covers it,
-        FILL-KEEPS-APPROVAL-AC01): its new test files go to `tests_left_out`.
 
-    Raises:
-        SpeconeError: Outside git, without the branch or merge base, when no
-            spec branch holds the current base tip (MAP-FILL-BRANCH-AC01), or
-            when `spec.md` cannot be read or its front matter does not parse
-            (exit 1); nothing is written then.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
     spec = find_spec(project, spec_arg)
     spec_id = str(spec.id)
     problem = _front_matter_problem(spec)
-    if problem is not None:  # INPUT-ROBUST-AC04: never rewrite what does not parse
+    if problem is not None:
         raise SpeconeError(
             f"{spec.rel_path}: front matter does not parse ({problem}); "
             f"fix it, then run specone map --fill {spec_arg}"
         )
     branch = _usable_branch(project, spec_id)
     changed = _branch_files(project, spec_id, branch)
+    specs_dir = relative(project.specs_dir, project.root)
     specs, _failures = load_specs(project)
     test_globs = trace._test_globs(specs)
-    own = [
-        trace.compile_glob(trace.entry_glob(_without_comment(e)))
-        for e in spec.list_field("code") + spec.list_field("tests")
-    ]
+    own = own_entry_globs(spec)
     code: list[str] = []
     tests: list[str] = []
     for rel in changed:
-        if _left_out(rel, spec) or any(g.fullmatch(rel) for g in own):
+        if (
+            _left_out(rel, spec, specs_dir)
+            or _other_record(rel, specs_dir, project.root)
+            or any(g.fullmatch(rel) for g in own)
+        ):
             continue
         entry = _safe_entry(rel)
         if entry is None or entry in code or entry in tests:
@@ -507,8 +534,8 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
         left_out, tests = tests, []
     if code or tests:
         path = project.root / spec.rel_path
-        try:  # CLI-HARDENING-AC04: no symlink, non-regular or oversize file
-            # INPUT-ROBUST-AC01: a leading BOM is dropped, nothing else changes.
+        try:
+
             text = read_text_bounded(path).removeprefix("\ufeff")
         except (OSError, UnicodeDecodeError) as err:
             raise SpeconeError(f"{spec.rel_path}: cannot read it: {err}") from err
@@ -526,21 +553,21 @@ def fill(project: Project, spec_arg: str) -> dict[str, Any]:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone map`.
+    "."
 
-    Args:
-        args: The parsed arguments.
-        project: The project.
 
-    Returns:
-        The `specone.map/1` result (exit 0); with `--fill`, `fill` holds the
-        added paths and the map covers them.
 
-    Raises:
-        SpeconeError: A path is outside the project root, or `--fill` cannot
-            find the branch diff (exit 1).
-        UsageError: Neither files nor `--fill`, or both (exit 2).
-    """
+
+
+
+
+
+
+
+
+
+
+
     if args.fill is not None:
         if args.files:
             raise UsageError("specone map: give files or --fill <id>, not both")

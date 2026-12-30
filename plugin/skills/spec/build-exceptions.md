@@ -6,6 +6,26 @@ written there.
 Ask every question as [questions.md](questions.md) says: with the
 AskUserQuestion tool when it is present, else as lettered text.
 
+Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
+
+## Step status
+
+A step returned a `status` other than `ok`:
+
+- `fixes` (review) or `failed` (verify): run implement (it works in fix
+  mode), then continue from the new state (start table).
+- `blocked`: ask its question (see **Blocked** below).
+- `stopped` with `next: "spec"` (the owner chose to change the spec or the
+  AC): reopen it (**Reopen**, step 3) in the spec skill.
+- `stopped`: a retry limit was reached; stop and finish.
+- `refused` (done): show the refusals and stop; the spec stays in
+  `verifying` and the next run verifies again.
+- `outgrown`: see **Quick lane outgrown** below.
+- `replan` (implement needs a file outside the plan): load the plan step
+  with implement's `reason` as the reason for change, then run implement
+  again.
+- `handoff`: see **Handoff** below.
+
 ## Blocked
 
 - State `blocked`: show `state.question` and ask it. Run
@@ -34,6 +54,10 @@ A step returned `handoff`: run
 `specone handoff <ID> --note - --json` (stdin: <its notes>), then run the step again;
 a fresh agent starts from `specone context <ID> --json` and the handoff
 note only.
+
+Never paste a subagent's transcript or a step's tool output into this
+session; keep only the four-field results. A new session resumes from
+`specone context` and `.specone/state/<ID>.handoff.md` alone.
 
 ## Without subagents or hooks
 

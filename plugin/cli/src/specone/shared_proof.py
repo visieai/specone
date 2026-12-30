@@ -20,7 +20,7 @@ from specone.secrets import is_regular_file
 from specone.spec import Spec, relative
 from specone.state import STATE_FILE, StateData, find_spec, load_state
 
-# The fields a reused run copies from its source (VERIFY-ONCE-AC01).
+
 COPIED = (
     "command",
     "command_sha256",
@@ -38,25 +38,25 @@ COPIED = (
 
 @dataclass
 class AllRuns:
-    """The runs of every spec in the project.
+    "."
 
-    Attributes:
-        runs: `(spec ID, run)` pairs, in spec folder order.
-        unreadable: The root-relative path of the first state file (or the
-            specs folder) that cannot be read, or None.
-    """
+
+
+
+
+
 
     runs: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
     unreadable: str | None = None
 
 
-# The last answer of `all_runs` per specs folder, with the state files'
-# fingerprint it was read from (v0.32 speed audit: `next` asks once per spec).
+
+
 _CACHE: dict[str, tuple[tuple[Any, ...], AllRuns]] = {}
 
 
 def _fingerprint(folders: list[Path]) -> tuple[Any, ...]:
-    """Each folder's link flag and its state file's identity, size and times."""
+    "."
     marks: list[Any] = []
     for folder in folders:
         try:
@@ -69,23 +69,23 @@ def _fingerprint(folders: list[Path]) -> tuple[Any, ...]:
 
 
 def all_runs(project: Project) -> AllRuns:
-    """Reads the runs of every `specs_dir/*/state.json` (VERIFY-ONCE-AC02).
+    "."
 
-    The answer is kept for the process and read again only when a state file
-    or a spec folder changes.
 
-    Args:
-        project: The project.
 
-    Returns:
-        The runs; `unreadable` names a state file that is a symlink, a
-        special file, or cannot be read or parsed, or the specs folder when
-        it cannot be listed.
-    """
+
+
+
+
+
+
+
+
+
     try:
         folders = sorted(p for p in project.specs_dir.iterdir() if p.is_dir())
     except OSError:
-        # The folder cannot be listed: it may hide a failed run (VERIFY-ONCE-AC03).
+
         return AllRuns(unreadable=relative(project.specs_dir, project.root))
     key = str(project.specs_dir.resolve())
     marks = _fingerprint(folders)
@@ -98,7 +98,7 @@ def all_runs(project: Project) -> AllRuns:
 
 
 def _read_runs(project: Project, folders: list[Path]) -> AllRuns:
-    """Reads the runs of the state files in `folders` (see `all_runs`)."""
+    "."
     found = AllRuns()
     for folder in folders:
         path = folder / STATE_FILE
@@ -120,7 +120,7 @@ def _read_runs(project: Project, folders: list[Path]) -> AllRuns:
 
 
 def is_failed(run: dict[str, Any]) -> bool:
-    """Tells whether a run is a failed green or verify run (red runs never count)."""
+    "."
     return run.get("phase") in ("green", "verify") and (
         run.get("matched") is not True or run.get("timed_out") is True
     )
@@ -129,24 +129,24 @@ def is_failed(run: dict[str, Any]) -> bool:
 def failed_by(
     runs: AllRuns, masked: str, digest: str, cwd: str, commit: str, raw: str | None = None
 ) -> str | None:
-    """Names a spec with a failed run of a command in a folder at a commit (VERIFY-ONCE-AC02).
+    "."
 
-    A run without `command_sha256` matches by masked text (RUN-HASH-AC03);
-    one without `cwd` matches any folder.
 
-    Args:
-        runs: Every spec's runs.
-        masked: The command's masked text.
-        digest: The command's `command_sha256`.
-        cwd: The root-relative folder.
-        commit: The commit.
-        raw: The command as typed; a run without a hash that holds it (an
-            older CLI that masked less) matches too, so reuse is refused.
 
-    Returns:
-        The first such spec's ID, or None.
-    """
-    from specone.workflow import same_command  # workflow imports this module
+
+
+
+
+
+
+
+
+
+
+
+
+
+    from specone.workflow import same_command
 
     for spec_id, run in runs.runs:
         if (
@@ -165,24 +165,24 @@ def failed_by(
 def source_run(
     runs: AllRuns, spec_id: str, digest: str, cwd: str, head: str
 ) -> tuple[str, dict[str, Any]] | None:
-    """Finds another spec's clean passing run of a command at HEAD (VERIFY-ONCE-AC01).
+    "."
 
-    A source is a `green` or `verify` run with `matched` true, `dirty`
-    false, `commit` HEAD, the same `command_sha256` and `cwd`, and no
-    `proven_by` (proof never chains) or `scope` (a spec-scoped run covers
-    only its own spec's tests, GREEN-ONCE-AC02).
 
-    Args:
-        runs: Every spec's runs.
-        spec_id: The spec that wants to reuse a run; its own runs never count.
-        digest: The command's `command_sha256`.
-        cwd: The root-relative folder.
-        head: The HEAD commit.
 
-    Returns:
-        `(spec ID, run)` of the newest source by `started_at`, ties broken by
-        spec ID; or None.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     found = [
         (other, run)
         for other, run in runs.runs
@@ -210,17 +210,17 @@ def source_run(
 def reused_record(
     source: dict[str, Any], proven_by: str, move_index: int, phase: str = "verify"
 ) -> dict[str, Any]:
-    """Builds the `proven_by` run that copies a source run (VERIFY-ONCE-AC01, GREEN-ONCE-AC01).
+    "."
 
-    Args:
-        source: The source run.
-        proven_by: The source run's spec ID.
-        move_index: This spec's current `move_index`.
-        phase: The phase of the recorded run, `verify` or `green`.
 
-    Returns:
-        The run record.
-    """
+
+
+
+
+
+
+
+
     record: dict[str, Any] = {"phase": phase}
     record.update({key: source[key] for key in COPIED if key in source})
     record.setdefault("collection_error", False)
@@ -229,16 +229,16 @@ def reused_record(
 
 
 def spoiled(runs: AllRuns, run: dict[str, Any]) -> str | None:
-    """Tells why a `proven_by` run no longer counts (VERIFY-ONCE-AC03).
+    "."
 
-    Args:
-        runs: Every spec's runs.
-        run: A `proven_by` verify or green run (GREEN-ONCE-AC03).
 
-    Returns:
-        A short reason naming the spec with a failed run of it at its commit,
-        or the state file that cannot be read; None when the run counts.
-    """
+
+
+
+
+
+
+
     command = f"{run.get('phase')} run of `{run.get('command')}`"
     if runs.unreadable is not None:
         return (
@@ -259,22 +259,22 @@ def spoiled(runs: AllRuns, run: dict[str, Any]) -> str | None:
     )
 
 
-# --- the amend path (AMEND-PROOF) --------------------------------------------
+
 
 REBUILD = "amend without --source to rebuild"
 
 
 def _full_commands(project: Project, spec: Spec) -> tuple[list[str], str]:
-    """Returns the `command_sha256` of the app's `test` and `check` and the app folder.
+    "."
 
-    Args:
-        project: The project.
-        spec: The amended spec (X); its app decides the commands and folder.
 
-    Returns:
-        The hashes (empty when the app sets neither) and the root-relative folder.
-    """
-    from specone.workflow import app_check, command_sha256  # workflow imports this module
+
+
+
+
+
+
+    from specone.workflow import app_check, command_sha256
 
     app = app_for(project, spec)
     test = app.get("test") if app else None
@@ -284,57 +284,60 @@ def _full_commands(project: Project, spec: Spec) -> tuple[list[str], str]:
     return [command_sha256(c) for c in commands], relative(cwd, project.root)
 
 
-def amend_proof(project: Project, spec: Spec, source: str) -> tuple[dict[str, Any] | None, str]:
-    """Finds the run of SRC that proves X's amended ACs (AMEND-PROOF-AC01, Glossary proof rule).
+def amend_proof(
+    project: Project, spec: Spec, source: str, *, amending: bool = False
+) -> tuple[dict[str, Any] | None, str]:
+    "."
 
-    SRC is another spec of the project, not `cancelled`; every state file
-    is readable; the run is SRC's newest `green` or `verify` run since SRC
-    last entered `implementing` that passed with a clean tree, has no
-    `proven_by` or `scope`, ran X's app `test` or `check` in X's app folder,
-    and has no failed run of that command and folder at its commit in any spec.
 
-    Args:
-        project: The project.
-        spec: The amended spec (X).
-        source: SRC's ID or folder name.
 
-    Returns:
-        `(run, "")`, or `(None, why)` naming the missing part.
-    """
-    from specone.workflow import implementing_start  # workflow imports this module
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    from specone.workflow import implementing_start
 
     try:
         found = find_spec(project, source)
     except SpeconeError:
         return None, f"{source} is not a spec of this project"
     src = str(found.id)
-    if src == spec.id:
-        return None, f"{src} is the amended spec itself"
     every = all_runs(project)
     if every.unreadable is not None:
         return None, f"state file {every.unreadable} cannot be read"
     state = load_state(project, src)
+    itself = src == spec.id
+    if itself and amending and not _self_amendable(state):
+        where = state["state"] + (
+            f" from {state.get('blocked_from')}" if state["state"] == "blocked" else ""
+        )
+        return None, f"{src} amends itself only from verifying (or blocked from it), not {where}"
     if state["state"] == "cancelled":
         return None, f"{src} is cancelled"
     digests, cwd = _full_commands(project, spec)
     start = implementing_start(state)
+    if itself:
+        start = max(start, _after_last_review(state, amending))
     runs = [r for r in state["runs"] if isinstance(r, dict)]
     for run in reversed(runs):
-        digest = run.get("command_sha256")
-        commit = run.get("commit")
-        if (
-            run.get("phase") in ("green", "verify")
-            and isinstance(run.get("move_index"), int)
-            and run["move_index"] >= start
-            and run.get("matched") is True
-            and run.get("timed_out") is not True
-            and run.get("dirty") is False
-            and "proven_by" not in run
-            and "scope" not in run
-            and digest in digests
-            and run.get("cwd") == cwd
-            and isinstance(commit, str)
-            and failed_by(every, str(run.get("command")), str(digest), cwd, commit) is None
+        if not (isinstance(run.get("move_index"), int) and run["move_index"] >= start):
+            continue
+        if _counts(every, run, digests, cwd) or (
+            itself and _copy_counts(project, every, run, digests, cwd)
         ):
             return run, ""
     return None, (
@@ -344,8 +347,84 @@ def amend_proof(project: Project, spec: Spec, source: str) -> tuple[dict[str, An
     )
 
 
+def _counts(every: AllRuns, run: dict[str, Any], digests: list[str], cwd: str) -> bool:
+    "."
+    digest = run.get("command_sha256")
+    commit = run.get("commit")
+    return (
+        run.get("phase") in ("green", "verify")
+        and run.get("matched") is True
+        and run.get("timed_out") is not True
+        and run.get("dirty") is False
+        and "proven_by" not in run
+        and "scope" not in run
+        and digest in digests
+        and run.get("cwd") == cwd
+        and isinstance(commit, str)
+        and failed_by(every, str(run.get("command")), str(digest), cwd, commit) is None
+    )
+
+
+def _copy_counts(
+    project: Project, every: AllRuns, run: dict[str, Any], digests: list[str], cwd: str
+) -> bool:
+    "."
+
+
+
+
+
+    from specone.workflow import implementing_start
+
+    source = run.get("proven_by")
+    if not isinstance(source, str) or run.get("phase") != "verify":
+        return False
+    plain = {key: value for key, value in run.items() if key != "proven_by"}
+    if not _counts(every, plain, digests, cwd):
+        return False
+    try:
+        state = load_state(project, str(find_spec(project, source).id))
+    except SpeconeError:
+        return False
+    if state["state"] == "cancelled":
+        return False
+    start = implementing_start(state)
+    return any(
+        isinstance(other, dict)
+        and isinstance(other.get("move_index"), int)
+        and other["move_index"] >= start
+        and all(other.get(key) == run.get(key) for key in COPIED if key in run)
+        and _counts(every, other, digests, cwd)
+        for other in state["runs"]
+    )
+
+
+def _self_amendable(state: StateData) -> bool:
+    "."
+    current = state["state"]
+    return current == "verifying" or (
+        current == "blocked" and state.get("blocked_from") == "verifying"
+    )
+
+
+def _after_last_review(state: StateData, amending: bool) -> int:
+    "."
+
+
+
+
+    moves = [
+        i
+        for i, item in enumerate(state.get("history", []))
+        if isinstance(item, dict) and item.get("to") == "spec_review"
+    ]
+    if not amending:
+        moves = moves[:-1]
+    return moves[-1] + 1 if moves else 0
+
+
 def amend_source(state: StateData) -> str | None:
-    """Returns the `amend_source` of the spec's last move into `spec_review`, or None."""
+    "."
     for item in reversed(state.get("history", [])):
         if isinstance(item, dict) and item.get("to") == "spec_review":
             value = item.get("amend_source")
@@ -354,7 +433,7 @@ def amend_source(state: StateData) -> str | None:
 
 
 def built_since_review(state: StateData) -> bool:
-    """Tells whether the spec entered `planned` or `implementing` after its last `spec_review`."""
+    "."
     for item in reversed(state.get("history", [])):
         if not isinstance(item, dict):
             continue
@@ -366,12 +445,12 @@ def built_since_review(state: StateData) -> bool:
 
 
 def amend_path_source(state: StateData) -> str | None:
-    """Names SRC while the spec is on the amend path past its move to verifying (AMEND-PROOF-AC04).
+    "."
 
-    Returns:
-        SRC when the spec's last `approved -> verifying` move has `amend_source`
-        and it has not entered `implementing` since; else None.
-    """
+
+
+
+
     for item in reversed(state.get("history", [])):
         if not isinstance(item, dict):
             continue
@@ -384,11 +463,11 @@ def amend_path_source(state: StateData) -> str | None:
 
 
 def amend_move_refusal(project: Project, spec: Spec, state: StateData) -> str | None:
-    """Tells why `approved -> verifying` is not allowed (AMEND-PROOF-AC03).
+    "."
 
-    Returns:
-        The missing part, or None when the move is allowed.
-    """
+
+
+
     source = amend_source(state)
     if source is None:
         return "the last amend named no source (`specone amend --source`); plan and build as usual"
@@ -399,13 +478,13 @@ def amend_move_refusal(project: Project, spec: Spec, state: StateData) -> str | 
 
 
 def amend_mutate(project: Project, spec: Spec) -> Callable[[StateData], None]:
-    """Returns the change the `approved -> verifying` move writes (AMEND-PROOF-AC02, AC03).
+    "."
 
-    It marks the move with `amend_source` and appends one `green` run linked
-    to SRC's proof. The guard checked the proof under the same lock; it is
-    read again here, and a proof gone meanwhile aborts the write.
-    """
-    from specone.workflow import append_run  # workflow imports this module
+
+
+
+
+    from specone.workflow import append_run
 
     def mutate(state: StateData) -> None:
         source = amend_source(state)

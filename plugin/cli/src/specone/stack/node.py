@@ -42,7 +42,7 @@ GROUPS = (
     ("optionalDependencies", "optional"),
 )
 EXACT_NPM_RE = re.compile(r"^\d+\.\d+\.\d+([-+].*)?$")
-# Each manager's own lockfiles, in lookup order (MORE-LOCKFILES-AC01, AC02).
+
 LOCKS_OF: dict[str, list[str]] = {}
 for _lock, _manager in NODE_LOCKS.items():
     LOCKS_OF.setdefault(_manager, []).append(_lock)
@@ -53,18 +53,18 @@ MAX_SOURCE_FILES = 2000
 
 
 def find_server(root: Path, ref: AppRef, files: frozenset[str]) -> Framework | None:
-    """Finds a plain Node HTTP server in the app's own source (CLI-STACK-AC06).
+    "."
 
-    Args:
-        root: The project root.
-        ref: The app.
-        files: The project's files (the shared walker's list).
 
-    Returns:
-        A `node:http` framework entry at the first source line that imports
-        `node:http` or calls `http.createServer`, else None. `node_modules`
-        is never read; at most `MAX_SOURCE_FILES` files are read.
-    """
+
+
+
+
+
+
+
+
+
     prefix = "" if ref.path == "." else f"{ref.path}/"
     sources = sorted(
         rel
@@ -86,29 +86,29 @@ def find_server(root: Path, ref: AppRef, files: frozenset[str]) -> Framework | N
 
 
 def runtime(value: str, source: str, line: int | None) -> RuntimeValue:
-    """Builds a Node runtime value.
+    "."
 
-    Args:
-        value: The version as written.
-        source: The file, relative to the app folder.
-        line: The 1-based line.
 
-    Returns:
-        The runtime value, with `exact` set from the value.
-    """
+
+
+
+
+
+
+
     return RuntimeValue("node", value, source, line, is_exact(value))
 
 
 def version_file(app: AppFiles, name: str) -> RuntimeValue | None:
-    """Reads `.nvmrc` or `.node-version`.
+    "."
 
-    Args:
-        app: The app's file reader.
-        name: The file name.
 
-    Returns:
-        The first non-blank line without a leading `v`, or None.
-    """
+
+
+
+
+
+
     text = app.read(name)
     if text is None:
         return None
@@ -120,15 +120,15 @@ def version_file(app: AppFiles, name: str) -> RuntimeValue | None:
 
 
 def read_manifest(app: AppFiles) -> tuple[dict[str, Any], list[str]]:
-    """Reads `package.json`.
+    "."
 
-    Args:
-        app: The app's file reader.
 
-    Returns:
-        The decoded object (empty when invalid, with a warning recorded) and
-        the file's lines.
-    """
+
+
+
+
+
+
     text = app.read("package.json")
     if text is None:
         return {}, []
@@ -146,18 +146,18 @@ def read_manifest(app: AppFiles) -> tuple[dict[str, Any], list[str]]:
 def package_manager(
     app: AppFiles, ref: AppRef, data: dict[str, Any], lines: list[str]
 ) -> tuple[PackageManager | None, tuple[str, str] | None]:
-    """Finds the package manager and the lockfile used for resolution.
+    "."
 
-    Args:
-        app: The app's file reader.
-        ref: The app.
-        data: The decoded package.json.
-        lines: The package.json lines.
 
-    Returns:
-        The package manager (`npm` when nothing names another) and its lockfile as `(root-relative,
-        app-relative)` paths (or None).
-    """
+
+
+
+
+
+
+
+
+
     field = data.get("packageManager")
     if isinstance(field, str) and field.strip():
         name, _, version = field.strip().partition("@")
@@ -172,14 +172,14 @@ def package_manager(
         return manager, lock
     lock = find_up(app.files, ref.path, list(NODE_LOCKS))
     if lock is None:
-        # Nothing names another manager: npm (CLI-STACK-AC03).
+
         return PackageManager("npm", None, "package.json", None), None
     manager_name = NODE_LOCKS[PurePosixPath(lock[0]).name]
     return PackageManager(manager_name, None, lock[1], None), lock
 
 
 def _dependency_names(data: dict[str, Any]) -> list[str]:
-    """Lists the dependency names of every group in `package.json`."""
+    "."
     names: list[str] = []
     for key, _group in GROUPS:
         table = data.get(key)
@@ -188,15 +188,15 @@ def _dependency_names(data: dict[str, Any]) -> list[str]:
 
 
 def app_in_lock_folder(app_path: str, lock_root_rel: str) -> str:
-    """Gives the app folder relative to the lockfile's folder.
+    "."
 
-    Args:
-        app_path: The app folder, root-relative (`.` for the root).
-        lock_root_rel: The lockfile, root-relative.
 
-    Returns:
-        The relative folder, `""` when it is the same folder.
-    """
+
+
+
+
+
+
     lock_folder = str(PurePosixPath(lock_root_rel).parent)
     if app_path == lock_folder:
         return ""
@@ -206,16 +206,16 @@ def app_in_lock_folder(app_path: str, lock_root_rel: str) -> str:
 
 
 def detect_node(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResult:
-    """Detects the Node runtime, package manager, dependencies and commands.
+    "."
 
-    Args:
-        root: The project root.
-        ref: The app.
-        files: The project's files.
 
-    Returns:
-        What was found; `present` is False when there is no package.json.
-    """
+
+
+
+
+
+
+
     app = AppFiles(root, ref.name, ref.path, files)
     if "package.json" not in app.names:
         return EcosystemResult("node", False)
@@ -273,7 +273,7 @@ def detect_node(root: Path, ref: AppRef, files: frozenset[str]) -> EcosystemResu
                 else:
                     found = locked.get(name)
                 if found is not None:
-                    # "" marks a locked entry that is not a registry one (FIX-DEPS-INIT-AC02).
+
                     resolved, resolved_from = found or None, lock[1]
             if resolved_from is None and EXACT_NPM_RE.match(constraint):
                 resolved, resolved_from = constraint, "package.json"

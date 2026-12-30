@@ -16,9 +16,9 @@ with the owner's words as text on stdin (no shell reads them); it uses the
 project's own specone when the project has one:
 
 ```!
-"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner approve --exit-zero <<'SPECONE_OWNER_WORDS_END'
+"${CLAUDE_PLUGIN_ROOT}/cli/bin/specone" owner approve --exit-zero <<'SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b'
 $ARGUMENTS
-SPECONE_OWNER_WORDS_END
+SPECONE_OWNER_WORDS_END_936e0ccb0e2ec1642ac6c17bdcfd197b
 ```
 
 Show its output and exit status as they are. Run nothing else. End with

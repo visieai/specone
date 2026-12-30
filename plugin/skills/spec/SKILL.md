@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Turn your feature idea into tested, working code: write the spec, get your OK, then build and review it. Or give a spec ID to pick up where you left off.
+description: "Turn your feature idea into tested, working code: write the spec, get your OK, then build and review it. Or give a spec ID to pick up where you left off."
 argument-hint: "<idea> | <SPEC-ID> | brainstorm: <idea>"
 license: MIT
 metadata:
@@ -38,7 +38,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -97,6 +97,9 @@ this order:
 
 ## Parts read on demand
 
+Codex: keep owner questions in the parent session. Helpers never approve, waive,
+push or grant trust.
+
 Read a part only when the route needs it, then follow it as if it were
 written here:
 
@@ -127,7 +130,7 @@ work it out yourself. With `step` null, act by state:
 |---|---|
 | `approved` | full lane: plan; quick lane: implement |
 | `planned` | implement |
-| `implementing` | implement, at the first task with `done: false` in `design.tasks` (quick lane: when `state.last_run` is a matched `green` run, implement only makes its move) |
+| `implementing` | implement, at the first task with `done: false` in `design.tasks` (quick lane: when `state.last_run` is a matched `green` run since the last move into `implementing`, implement only makes its move; sent back: its Fix mode) |
 | `reviewing` | review |
 | `verifying` | verify (quick lane: the review first, reused when nothing changed since) |
 | `blocked` | ask `state.question` (see Blocked and outgrown) |
@@ -144,9 +147,8 @@ If `.specone/state/<ID>.handoff.md` exists, read it and pass it to the step.
 Load each step's internal skill with the Skill tool: `specone:plan`,
 `specone:implement`, `specone:review`, `specone:verify`, `specone:done` (in
 other tools the skills `specone-plan`, `specone-implement`,
-`specone-review`, `specone-verify`, `specone-done`). The step skill itself
-runs in this session, never in a subagent, because only this session can
-ask the user. Each step does its work in fresh agents that start only from
+`specone-review`, `specone-verify`, `specone-done`). The step skill runs
+in this session, never in a subagent: only this session can ask the user. Each step does its work in fresh agents that start only from
 `specone context <ID> --json` (with `--task <n>` for one task): plan,
 tests, each code task, each review lens, the verify spec sync and the
 knowledge update. Each agent returns a summary of at most 300 words.
@@ -156,22 +158,8 @@ In the quick lane, implement records green and moves the spec to
 
 Each step returns only `{"step", "status", "summary", "next"}` (plus
 `question` with `blocked`, and the `exceeded` rows with `outgrown`). Keep
-only that. By `status`:
-
-- `ok`: go on with the next step.
-- `fixes` (review) or `failed` (verify): run implement (it works in fix
-  mode), then continue from the new state (start table).
-- `blocked`: ask its question (see Blocked and outgrown).
-- `stopped` with `next: "spec"` (the owner chose to change the spec or the
-  AC): reopen it (**Reopen**, step 3).
-- `stopped`: a retry limit was reached; stop and finish.
-- `refused` (done): show the refusals and stop; the spec stays in
-  `verifying` and the next run verifies again.
-- `outgrown`: see Blocked and outgrown.
-- `replan` (implement needs a file outside the plan): load the plan step
-  with implement's `reason` as the reason for change, then run implement
-  again.
-- `handoff`: see Handoff and summaries only.
+only that. `status` `ok`: go on with the next step. Any other `status`:
+follow **Step status** in [build-exceptions.md](build-exceptions.md).
 
 ### After each step
 
@@ -216,12 +204,8 @@ same command.
 
 ### Handoff and summaries only
 
-- A step returns `handoff`: follow **Handoff** in
-  [build-exceptions.md](build-exceptions.md).
-- Never paste a subagent's transcript or a step's tool output into this
-  session; keep only the four-field results.
-- A new session resumes from `specone context` and
-  `.specone/state/<ID>.handoff.md` alone.
+A step returns `handoff`, or a new session resumes: follow **Handoff** in
+[build-exceptions.md](build-exceptions.md).
 
 ## Rules
 
@@ -244,9 +228,9 @@ using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+full CLI path (copied `specone-*` skills add `! ` before it: questions.md **Owner steps**). Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
-and any question above that line.
+and any question above that line. A reply that waits for the owner's answer ends with what they type (questions.md **The last line**).
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 
@@ -273,7 +257,7 @@ human-only step (developer review too): never offer to run it. Show
 Show `skills_outdated.text`, when set, below it, right above `Next:`.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
-PR? Recommended: yes". Run `specone pr <ID> --json` only on the user's yes and
+PR? Recommended: yes", ending with `` Next: `yes` ``. Run `specone pr <ID> --json` only on the user's yes and
 show its output. On a no, end with the done step's line: "Branch `<branch>` is ready (the spec's branch, such as
 `feat/<id-lower>`): push it and open a PR titled with the first line of
 `specs/features/<id-lower>/pr.md`, the rest as the description." Offer nothing else.

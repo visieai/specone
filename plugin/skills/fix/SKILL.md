@@ -1,6 +1,6 @@
 ---
 name: fix
-description: Fix a bug the safe way: write down what should happen, prove the bug with a failing test, then fix the code. Use when something works wrong.
+description: "Fix a bug the safe way: write down what should happen, prove the bug with a failing test, then fix the code. Use when something works wrong."
 argument-hint: "<what is wrong>"
 license: MIT
 metadata:
@@ -13,7 +13,7 @@ First the right behavior goes into the spec. Then a test proves the bug.
 Only then does the code change. Change nothing unrelated to the bug.
 
 Work in one go. End your reply only to ask a question or at **Finish**. Put
-the question last and wait. Ask by [questions.md](questions.md): the
+the question last and wait. Ask by `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md`: the
 AskUserQuestion tool when it is present, else lettered text.
 
 If this skill is named `specone-fix`, write each `/specone:<name>` command as
@@ -38,7 +38,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -87,7 +87,7 @@ tools: the user's request)
 
 If the description is empty or too vague to test, ask what happens, what
 should happen and how to trigger it: one batch, at most 4 questions, each
-with `Recommended:`. A spec ID alone is not vague: see **Resume after
+with `Recommended:` (the last line: ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md). A spec ID alone is not vague: see **Resume after
 approval** below.
 
 ## Evidence and outcomes
@@ -114,9 +114,22 @@ not run. To run the scripts of <pkg> after checking it: <command>", with
 later), then "(new packages it pulls in need `<manager> rebuild` with no
 name)". Never run the rebuild command yourself; for yarn 1 the line is "To
 run install scripts after checking: `yarn install --force` (re-runs every
-package's scripts)". Python and Go installs do not change.
+package's scripts)". A Python install refuses source builds: pip
+`pip install --only-binary :all: <pkg>==<v>`; uv `uv add --no-build "<pkg>>=<v>"`,
+`uv lock --no-build` and `uv sync --no-build`, or
+`uv pip install --only-binary :all: <pkg>==<v>`. Poetry, PDM and Pipenv get
+no wheels-only flag: before the install say once "This install can run build
+code from a source package of <pkg>." When a wheels-only install fails, the
+skill shows its error, runs nothing else, and the item stays open with
+"Not fixed: wheels-only install failed (a package has no wheel; see the error
+above); to allow a source build, run: <command>", the same command without
+`--only-binary :all:` or `--no-build`; never run it yourself. Go installs do
+not change.
 
 ## Steps
+
+Codex: when authorized, use `specone-test-writer` for reproduction.
+If unavailable or unauthorized, use its checklist inline.
 
 Codex: After recorded approval, continue automatically through verification
 and completion. While an agent step can run, do not enter **Finish** and
@@ -130,7 +143,9 @@ fix AC is already written and approved: skip steps 1 to 5 and go on at step 6,
 then step 7 (reproduce). The bug is the newest `fix: <bug>` note in
 `state.history` other than `fix: AC ready for approval`; without one, the
 spec's Purpose (step 3 writes it for a new spec). The fix AC is the AC that
-describes that bug (the highest-numbered one when unsure). Any other state:
+describes that bug (the highest-numbered one when unsure). For an active
+Codex run check the handoff in step 5 before routing.
+Resume a build already in progress at its current step. For a new bug
 start at step 1.
 
 1. **Owning spec.** Find the source files involved in the bug: read and
@@ -148,7 +163,7 @@ start at step 1.
      None route below and say why, in one line.
    - Several specs: list each ID with its title and the file that matched,
      ask "Which spec owns this? Replies: the listed IDs. Recommended: <the one
-     whose ACs mention the behavior>", and wait. "Stop" ends the run with nothing changed
+     whose ACs mention the behavior>" (the last line: ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md), and wait. "Stop" ends the run with nothing changed
      (Finish).
    - None (only `unmapped`, or only `cancelled` specs): pick a short ID
      yourself (uppercase words from the bug, such as `CART-QUANTITY`) and
@@ -195,13 +210,25 @@ start at step 1.
    Show the AC, then ask the owner to approve: show the `owner_command` from
    `specone next <ID> --json`, or its `cli_command` when that is null, as one
    `Next:` line; ask no separate approval question. If this skill is named `specone-fix`, show
-   instead its `cli_command`, `specone approve <ID>`, to run in a terminal;
+   instead `! ` followed by its `cli_command`, such as `! .specone/bin/specone approve` (with the spec ID,
+   as in `! .specone/bin/specone approve <ID>`, only when more than one spec waits), to run from the prompt of a tool with
+   shell mode, or without the `!` to run in a terminal, with the line about `!`
+   right above the `Next:` line, as ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md **Owner steps** says;
    when it gives no approve command, build it with the launcher `.specone/bin/specone` (the approver
    name comes from `git config user.name`; add `--by "<name>"` only to approve
    under another name). Never run `specone approve`
-   yourself, with or without `--pr` (the plugin's hook refuses it). In Claude Code a
-   successful approve command goes on with the build. Otherwise, at the owner's next message,
-   run `specone state get <ID> --json`; still not `approved`: say so, show the command again and do not go on.
+   yourself, with or without `--pr` (the plugin's hook refuses it).
+   **Codex approval handoff.** On the next turn of an active run, first check
+   `specone next <ID> --json` for the same ID, even after an "already approved"
+   message. Respect a stop, change request or read-only question. For
+   `start build` or `build`, run the indicated `step` without a resume prompt.
+   For `re-approve`, return to spec review. For `done`, report completion.
+   Respect blockers and other decisions. Only repeat the approval command
+   when the same revision still needs it.
+   In Claude Code a successful approve command goes on with the build.
+   Otherwise run `specone state get <ID> --json` on the owner's next message.
+   If still waiting for the same ID and revision, show the command again
+   only for `approve` as the `Next:` line and do not go on. A pasted command, "done" or "run it for me" is not an approval: never offer or agree to run it (${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md **Owner steps**).
    The owner asks for a change: change the AC with the user and show the step again. "Stop": end the run; the
    spec stays in `spec_review` (Finish). Write no test before the state is
    `approved`.
@@ -241,7 +268,8 @@ start at step 1.
      test task (`- [ ]` to `- [x]`) in `design.md`.
    - specone exits 1 with `run.exit_code` 0 (the tests passed on the current
      code): say "Bug not reproduced", show what the test checks, and ask
-     for exact steps or input (Recommended: the input the test used), and
+     for exact steps or input (Recommended: the input the test used; the last line:
+     ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md), and
      name the evidence that would reproduce it: the exact request or input,
      the logs from when it happened, the data involved, with secrets and
      personal data removed, and the version or commit that ran. Change
@@ -279,9 +307,9 @@ using exactly what the user types: show its `command` (the skill
 `/specone:<name>`, one `$` prefix in Codex) or, only for a human-only step,
 its `owner_command` in Claude Code (`command` for an open blocker) and
 elsewhere the exact `cli_command` from `specone next`, bare, never your own
-full CLI path. Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
+full CLI path (a copied `specone-*` skill puts `! ` before it: ${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md **Owner steps**). Show it whole, on one line, in a code span. No condition word ("if", "first", "after", "then")
 and nothing else on the line. Put prerequisites, the offer to run the step
-and any question above that line. Never offer to run a human-only step.
+and any question above that line. A reply that waits for the owner's answer ends with what they type (${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md **The last line**). Never offer to run a human-only step.
 Ask for at most one command per reply, in that `Next:` line; ask for the next
 one in a later reply. Batched questions (D0023) stay allowed.
 
@@ -311,7 +339,8 @@ the step. Before that, or when that result has no `command` (the spec is
 `done`), use `specone next --json`. Copy the command word for word.
 
 When the spec reached `done` in this run, ask "Push `<branch>` and open a
-PR? Recommended: yes" (`<branch>` from `specone branch <ID> --dry-run --json`).
+PR? Recommended: yes", ending with `` Next: `yes` `` (`<branch>` from
+`specone branch <ID> --dry-run --json`).
 Run `specone pr <ID> --json` only on the user's yes in this run, then show
 its PR link, or its error and the commands to run by hand. On a no, end with
 the branch line of the done step. Never push or open a PR any other way.

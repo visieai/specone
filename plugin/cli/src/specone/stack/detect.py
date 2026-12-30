@@ -40,9 +40,9 @@ KIND_RULES: tuple[tuple[Kind, tuple[str, ...]], ...] = (
 )
 
 
-# Dependency groups that are not runtime dependencies (owner plan D2): a
-# framework found only there does not decide the kind. Matched per word of
-# the group name, so `test`, `tests`, `dev-test` and `extra:docs` all match.
+
+
+
 DEV_WORDS = frozenset(
     {
         "dev",
@@ -62,16 +62,16 @@ _WORD_RE = re.compile(r"[a-z0-9]+")
 
 
 def is_runtime(dep: Dependency, private: bool = False) -> bool:
-    """Tells whether a dependency counts for the app kind (CLI-STACK-AC06).
+    "."
 
-    Args:
-        dep: The dependency.
-        private: Whether the app is a `"private": true` Node package (an app,
-            never published, so its `dev` dependencies count too).
 
-    Returns:
-        False for a dev, test, peer, lint, typing or docs group.
-    """
+
+
+
+
+
+
+
     words = set(_WORD_RE.findall(dep.group.lower()))
     if private and dep.ecosystem == "node" and dep.group == "dev":
         return True
@@ -81,18 +81,18 @@ def is_runtime(dep: Dependency, private: bool = False) -> bool:
 def app_kind(
     deps: Sequence[Dependency], package: PackageInfo | None = None
 ) -> tuple[Kind, tuple[Framework, ...]]:
-    """Finds an app's kind and frameworks (CLI-STACK-AC06).
+    "."
 
-    Args:
-        deps: The app's direct dependencies.
-        package: What the app's own manifests say about it, or None.
 
-    Returns:
-        The first of `frontend-web`, `backend-api` and `docs` with a match
-        (else `other`), and every matched runtime dependency in dependency
-        order. A library (it publishes a framework, or has a Python
-        `Framework ::` classifier) is `other`.
-    """
+
+
+
+
+
+
+
+
+
     package = package or PackageInfo()
     known = set(FRONTEND + BACKEND + DOCS)
     frameworks: list[Framework] = []
@@ -113,14 +113,14 @@ def app_kind(
 
 @dataclass(frozen=True)
 class PackageInfo:
-    """What an app's own manifests say about it (CLI-STACK-AC06, owner plan D2).
+    "."
 
-    Attributes:
-        names: The names it publishes: package.json `name` as written, and
-            the PEP 503 name of pyproject `[project]` or `[tool.poetry]`.
-        private: package.json has `"private": true`.
-        library: pyproject has a `Framework :: ...` classifier.
-    """
+
+
+
+
+
+
 
     names: frozenset[str] = frozenset()
     private: bool = False
@@ -128,7 +128,7 @@ class PackageInfo:
 
 
 def _manifest(root: Path, ref: AppRef, files: frozenset[str], name: str) -> str | None:
-    """Reads one manifest of an app folder, or None when missing or unreadable."""
+    "."
     rel = name if ref.path == "." else f"{ref.path}/{name}"
     if rel not in files:
         return None
@@ -139,19 +139,19 @@ def _manifest(root: Path, ref: AppRef, files: frozenset[str], name: str) -> str 
 
 
 def package_info(root: Path, ref: AppRef, files: frozenset[str]) -> PackageInfo:
-    """Reads an app's package name, `private` flag and classifiers.
+    "."
 
-    Broken manifests give empty values; their warnings come from the
-    ecosystem detectors.
 
-    Args:
-        root: The project root.
-        ref: The app.
-        files: The project's files.
 
-    Returns:
-        The package facts.
-    """
+
+
+
+
+
+
+
+
+
     names: set[str] = set()
     private = library = False
     text = _manifest(root, ref, files, "package.json")
@@ -180,26 +180,26 @@ def package_info(root: Path, ref: AppRef, files: frozenset[str]) -> PackageInfo:
     return PackageInfo(frozenset(names), private, library)
 
 
-# The version file to suggest per ecosystem (CLI-STACK-AC01, AC03: the first source).
+
 RUNTIME_FILES = {"python": ".python-version", "node": ".nvmrc", "go": "go.mod"}
 
 
 def major_minor(value: str) -> tuple[str, ...]:
-    """Returns the first two parts of an exact version."""
+    "."
     return tuple(value.split(".")[:2])
 
 
 def conflict_warnings(app: AppRef, result: EcosystemResult) -> list[StackWarning]:
-    """Compares the exact runtime versions of one ecosystem (CLI-STACK-AC01).
+    "."
 
-    Args:
-        app: The app.
-        result: The ecosystem's detection result.
 
-    Returns:
-        One `runtime_conflict` per exact value whose major.minor differs from
-        the first exact candidate's.
-    """
+
+
+
+
+
+
+
     exact = [c for c in result.candidates if c.exact]
     if not exact:
         return []
@@ -218,8 +218,8 @@ def conflict_warnings(app: AppRef, result: EcosystemResult) -> list[StackWarning
     return warnings
 
 
-# FRONTEND-READY-AC01: test runners for a frontend app, as packages and as
-# commands in its `test` script.
+
+
 UI_RUNNERS = frozenset(
     {
         "vitest",
@@ -239,7 +239,7 @@ UI_RUNNER_COMMANDS = re.compile(
 
 
 def _package(root: Path, rel: str, files: frozenset[str]) -> dict[str, Any]:
-    """Reads one `package.json` as a dict, or {} when missing or broken."""
+    "."
     if rel not in files:
         return {}
     try:
@@ -250,7 +250,7 @@ def _package(root: Path, rel: str, files: frozenset[str]) -> dict[str, Any]:
 
 
 def _runner_names(data: dict[str, Any]) -> set[str]:
-    """The names in a package.json's dependencies and devDependencies."""
+    "."
     names: set[str] = set()
     for group in ("dependencies", "devDependencies"):
         value = data.get(group)
@@ -262,11 +262,11 @@ def _runner_names(data: dict[str, Any]) -> set[str]:
 def ui_runner_missing(
     root: Path, ref: AppRef, files: frozenset[str], dependencies: Sequence[Dependency]
 ) -> str | None:
-    """Returns the app's `package.json` path when it has no UI test runner (AC01).
+    "."
 
-    A runner package in the dependencies or devDependencies of the app or the
-    workspace root, or a runner command in the app's `test` script, counts.
-    """
+
+
+
     rel = "package.json" if ref.path == "." else f"{ref.path}/package.json"
     if any(
         d.ecosystem == "node" and d.group in ("main", "dev") and d.name in UI_RUNNERS
@@ -286,18 +286,18 @@ def ui_runner_missing(
 
 
 def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
-    """Detects one app's stack, merging Python, Node and Go.
+    "."
 
-    Args:
-        root: The project root.
-        ref: The app.
-        files: The project's files.
 
-    Returns:
-        The app's stack with its warnings in the order manifest_invalid,
-        lock_missing, runtime_missing, runtime_conflict, no_test_command,
-        ui_test_runner_missing.
-    """
+
+
+
+
+
+
+
+
+
     detected = (
         detect_python(root, ref, files),
         detect_node(root, ref, files),
@@ -309,7 +309,7 @@ def detect_app(root: Path, ref: AppRef, files: frozenset[str]) -> AppStack:
     dependencies = tuple(d for r in results for d in r.dependencies)
     kind, frameworks = app_kind(dependencies, package_info(root, ref, files))
     if kind in ("docs", "other") and "node" in languages:
-        # A plain Node server is a backend too (CLI-STACK-AC06).
+
         server = find_server(root, ref, files)
         if server is not None:
             kind, frameworks = "backend-api", (*frameworks, server)
@@ -380,20 +380,20 @@ def detect(
     only: str | None = None,
     files: frozenset[str] | None = None,
 ) -> Detection:
-    """Detects the stack of every app (or of one app).
+    "."
 
-    Args:
-        root: The project root.
-        refs: The apps to detect; None finds them with `find_apps`.
-        only: Keep only the app with this name.
-        files: The project's files; None lists them with `list_files`.
 
-    Returns:
-        The apps and their warnings; `no_apps` when there is no app.
 
-    Raises:
-        UsageError: When `only` names no app (exit 2).
-    """
+
+
+
+
+
+
+
+
+
+
     files = list_files(root) if files is None else files
     apps = list(refs) if refs is not None else find_apps(root, files)
     if only is not None:
@@ -414,18 +414,18 @@ COMMAND_KEYS = ("test", "lint", "typecheck")
 
 
 def apps_from_config(config: dict[str, Any]) -> list[AppRef] | None:
-    """Reads the `[[apps]]` entries of `.specone/config.toml`.
+    "."
 
-    Args:
-        config: The loaded config.
 
-    Returns:
-        The apps, or None when the config lists none.
 
-    Raises:
-        SpeconeError: When an entry has no string `name` or `path`, or its path
-            leaves the project (exit 1).
-    """
+
+
+
+
+
+
+
+
     entries = config.get("apps")
     if not entries:
         return None
@@ -438,7 +438,7 @@ def apps_from_config(config: dict[str, Any]) -> list[AppRef] | None:
         if not isinstance(name, str) or not name or not isinstance(path, str):
             raise SpeconeError(f"config: [[apps]] entry {index} needs a string name and path")
         posix = _app_path(path)
-        # A `\`, `:` or drive letter leave the project on Windows (FIX-DEPS-INIT-AC05).
+
         bad_path = posix.is_absolute() or ".." in posix.parts or "\\" in path
         bad_path = bad_path or bool(re.match(r"\s*[A-Za-z]:", path))
         bad_name = any(c in name for c in "/\\:") or name in (".", "..")
@@ -454,27 +454,27 @@ def apps_from_config(config: dict[str, Any]) -> list[AppRef] | None:
 
 
 def _app_path(value: str) -> PurePosixPath:
-    """Turns a configured folder into the path form of `[[apps]]` (spec: STACK-DRIFT-AC07).
+    "."
 
-    Args:
-        value: The folder as written in the config.
 
-    Returns:
-        The trimmed POSIX path, `.` when empty.
-    """
+
+
+
+
+
     return PurePosixPath(value.strip() or ".")
 
 
 def ignored_apps(config: dict[str, Any]) -> tuple[frozenset[str], bool]:
-    """Reads the top-level `ignore_apps` list of `.specone/config.toml` (spec: STACK-DRIFT-AC07).
+    "."
 
-    Args:
-        config: The loaded config.
 
-    Returns:
-        The ignored folders in the path form of `apps_from_config`, and True
-        when the key is set but is not a list of strings (then it is ignored).
-    """
+
+
+
+
+
+
     value = config.get("ignore_apps")
     if value is None:
         return frozenset(), False
@@ -484,20 +484,20 @@ def ignored_apps(config: dict[str, Any]) -> tuple[frozenset[str], bool]:
 
 
 def new_apps(root: Path, config: dict[str, Any], files: frozenset[str]) -> list[AppRef] | None:
-    """Finds the app folders no `[[apps]]` or `ignore_apps` entry covers (spec: STACK-DRIFT-AC01).
+    "."
 
-    Args:
-        root: The project root.
-        config: The loaded config.
-        files: The project's files (from `list_files`).
 
-    Returns:
-        The `find_apps` apps not covered, in path order, or None when the
-        config lists no app.
 
-    Raises:
-        SpeconeError: When an `[[apps]]` entry is invalid (from `apps_from_config`).
-    """
+
+
+
+
+
+
+
+
+
+
     refs = apps_from_config(config)
     if refs is None:
         return None

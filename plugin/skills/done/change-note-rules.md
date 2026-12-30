@@ -1,10 +1,18 @@
 # Done: change note
 
-Read by the done skill in steps 2 and 6. Follow it as if it were written
+Read by the done skill in steps 1, 2 and 6. Follow it as if it were written
 there.
 
-Ask every question as [questions.md](questions.md) says: with the
+Ask every question as `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` says: with the
 AskUserQuestion tool when it is present, else as lettered text.
+
+Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
+
+## Map fill
+
+An approved spec's `tests:` is never changed (the approval covers it):
+show each path in `fill.tests_left_out` and say it can be added only with
+a new approval. If `specone map --fill` exits 1, say its message and go on.
 
 ## Fill the note
 

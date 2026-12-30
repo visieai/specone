@@ -76,7 +76,7 @@ from specone.stack.python import (
     read_pyproject,
     requirement_files,
 )
-from specone.state import STATE_FILE, write_json_atomic, write_text_atomic
+from specone.state import STATE_FILE, local_file, locked, write_json_atomic, write_text_atomic
 
 SCHEMA = "specone.audit/1"
 OSV_API = "https://api.osv.dev/v1"
@@ -84,18 +84,18 @@ OSV_HOST = "https://api.osv.dev"
 OSV_VULN_URL = "https://osv.dev/vulnerability/"
 ECOSYSTEMS: dict[str, str] = {"python": "PyPI", "node": "npm", "go": "Go"}
 BATCH_MAX = 1000
-MAX_PAGES = 50  # pages per query; more is an unexpected answer, never a hang
-# A version a registry publishes: starts with a digit (an optional `v`), no `:`
-# `/` or `@`, so git URLs, `file:`/`link:` paths and aliases are never sent (D0019).
+MAX_PAGES = 50
+
+
 REGISTRY_VERSION_RE = re.compile(r"^v?\d[0-9A-Za-z.+!_-]*$")
 URL_USERINFO_RE = re.compile(r"(?<=://)[^/@\s]+@")
 WORKERS = 8
-# The files in a spec folder that `--sarif` must never overwrite (CLI-HARDENING-AC01).
+
 SPEC_FILE_NAMES = frozenset({SARIF_NAME, STATE_FILE, METRICS_FILE, "spec.md"})
 TIMEOUT_SECONDS = 30
 MAX_BODY = 16 * 1024 * 1024
 LEVELS = ("critical", "high", "medium", "low", "unknown")
-MALICIOUS_PREFIX = "MAL-"  # an OSV record of a known malicious package version
+MALICIOUS_PREFIX = "MAL-"
 DATABASE_LEVELS: dict[str, str] = {
     "critical": "critical",
     "high": "high",
@@ -108,10 +108,10 @@ FINDING_SEVERITY: dict[str, str] = {
     "high": "major",
     "medium": "minor",
     "low": "nit",
-    "unknown": "major",  # an unrated advisory is never shown as harmless (design Q1)
+    "unknown": "major",
 }
 WAIVER_FIELDS = ("id", "by", "reason")
-# WAIVER-STORE: advisory waivers kept between runs, each until an expiry date.
+
 WAIVER_FILE = ".specone/audit-waivers.toml"
 WAIVER_HEADER = "# Written by specone audit; edit until or delete entries by hand."
 WAIVER_KEYS = ("id", "by", "reason", "at", "until")
@@ -119,18 +119,18 @@ WAIVER_DAYS = 30
 WAIVER_MAX = 1024 * 1024
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 WAIVER_HEAD_RE = re.compile(r"^\s*\[\[\s*waivers\s*\]\]")
-# WAIVER-HUMAN: `specone audit waive`, run only by the owner, stores one advisory waiver.
+
 WAIVE_SCHEMA = "specone.audit-waive/1"
-# An OSV advisory ID of an audited ecosystem: a known prefix, then at least one letter or digit.
+
 ADVISORY_ID_RE = re.compile(
     r"(?:GHSA|CVE|PYSEC|GO|RUSTSEC|MAL|OSV)-(?=[A-Za-z0-9._:-]*[A-Za-z0-9])[A-Za-z0-9._:-]+"
 )
-PLACEHOLDER_RE = re.compile(r"<[^<>\s][^<>]*>")  # a `<reason>` left in the typed words
+PLACEHOLDER_RE = re.compile(r"<[^<>\s][^<>]*>")
 VERSION_RE = re.compile(r"^v?(\d+(?:\.\d+)*)(?:[-.]?(a|alpha|b|beta|c|rc|pre|preview)[.-]?(\d*))?$")
 PRE_RANK: dict[str, int] = {"a": 0, "alpha": 0, "b": 1, "beta": 1}
 
 Fetch = Callable[[str, str, object], object]
-# (app name, `node` or `python`) -> (root-relative lockfile, its tree) (AUDIT-TRANSITIVE-AC01)
+
 Trees = dict[tuple[str, str], tuple[str, LockTree]]
 TREE_LOCKS = (
     "npm-shrinkwrap.json",
@@ -144,11 +144,11 @@ TREE_LOCKS = (
     "Pipfile.lock",
     "pylock.toml",
 )
-# Lockfiles that record npm aliases (AUDIT-INPUTS-AC01, MORE-LOCKFILES-AC01, AC02).
+
 ALIAS_LOCKS = (*locks.NPM_LOCKS, "bun.lock")
-# `go mod graph` runs offline, with no workspace, no toolchain switch, no user
-# `go env -w` file, no VCS fetch and no private or insecure module patterns
-# (AUDIT-TRANSITIVE-AC06).
+
+
+
 GO_GRAPH_ENV = {
     "GOPROXY": "off",
     "GOWORK": "off",
@@ -162,46 +162,46 @@ GO_GRAPH_ENV = {
     "GOINSECURE": "",
 }
 GO_GRAPH_TIMEOUT = 30
-# The most `go mod graph` output read; more counts as unavailable (AUDIT-TRANSITIVE-AC07).
+
 GO_GRAPH_MAX_BYTES = 16 * 1024 * 1024
 GO_GRAPH_CHUNK = 64 * 1024
-# The most of the time limit kept for waiting for a killed `go`, so it leaves no
-# process behind and the wait stays inside the limit (AUDIT-TRANSITIVE-AC08).
+
+
 GO_REAP_TIMEOUT = 1
-# The longest error text a `lock_tree_unreadable` warning repeats.
+
 TREE_REASON_MAX = 200
 
 
 class OsvError(Exception):
-    """The OSV database could not be reached or gave an unexpected answer."""
+    "."
 
 
 @dataclass(frozen=True, order=True)
 class Query:
-    """One package version to check.
+    "."
 
-    Attributes:
-        ecosystem: The OSV ecosystem (`PyPI`, `npm` or `Go`).
-        name: The package name (PEP 503 normalized for PyPI; the module path
-            for Go).
-        version: The resolved version.
-    """
+
+
+
+
+
+
 
     ecosystem: str
     name: str
     version: str
 
 
-# ---------------------------------------------------------------- collect
+
 
 
 def registry_version(version: str) -> bool:
-    """Tells whether a resolved version is a registry version OSV can check (D0019)."""
+    "."
     return bool(REGISTRY_VERSION_RE.match(version))
 
 
 def _masked(value: object) -> object:
-    """Strips URL user info and known secret values from a shown value."""
+    "."
     if not isinstance(value, str):
         return value
     return mask_secret_values(URL_USERINFO_RE.sub("***@", value))
@@ -217,13 +217,13 @@ PrivateKeys = dict[tuple[str, str], frozenset[tuple[str, str]]]
 
 
 def public_hosts(config: Mapping[str, Any]) -> frozenset[str]:
-    """Gives the public registry hosts: the built-in ones plus `[audit] public_registries`.
+    "."
 
-    Spec: PRIVATE-REGISTRY-AC03. Entries are lower-cased.
 
-    Raises:
-        SpeconeError: When the value is not a list of plain host names.
-    """
+
+
+
+
     table = config.get("audit")
     value = table.get("public_registries") if isinstance(table, dict) else None
     if value is None:
@@ -244,13 +244,13 @@ NAME_FORBIDDEN = re.compile(r"[\s,]")
 
 
 def private_packages(config: Mapping[str, Any]) -> tuple[str, ...]:
-    """Reads `[audit] private_packages`: names never sent to OSV (AUDIT-PRIVATE-AC01).
+    "."
 
-    Raises:
-        SpeconeError: When the value is not a list of names, or a name is
-            empty, holds whitespace or a `,`, or has a `*` that is not its
-            last character (or is `*` alone).
-    """
+
+
+
+
+
     table = config.get("audit")
     value = table.get("private_packages") if isinstance(table, dict) else None
     if value is None:
@@ -267,13 +267,13 @@ def private_packages(config: Mapping[str, Any]) -> tuple[str, ...]:
 
 
 def named_private(name: str, ecosystem: str, entries: Sequence[str]) -> bool:
-    """Tells whether a package name matches an `[audit] private_packages` entry.
+    "."
 
-    Spec: AUDIT-PRIVATE-AC01. An entry ending in `*` matches every name that
-    starts with the text before it; any other entry matches one exact name.
-    npm and Go names match as written; Python names after PEP 503
-    normalization of both sides.
-    """
+
+
+
+
+
     for entry in entries:
         prefix = entry.endswith("*")
         want = entry[:-1] if prefix else entry
@@ -285,18 +285,18 @@ def named_private(name: str, ecosystem: str, entries: Sequence[str]) -> bool:
     return False
 
 
-# The project files whose registry or index settings `specone audit` reads
-# (AUDIT-PRIVATE-AC02); secret files such as `.npmrc` are never among them.
+
+
 PNPM_WORKSPACE = "pnpm-workspace.yaml"
 PYPROJECT = "pyproject.toml"
-# `-i` also takes its value attached (`-ihttps://...`), as pip's short options do.
+
 INDEX_OPTION_RE = re.compile(
     r"(?:-i(?:\s*=\s*|\s*)|(?:--index-url|--extra-index-url)(?:\s*=\s*|\s+))(\S+)"
 )
 
 
 def _unquote(value: str) -> str:
-    """Strips one pair of YAML quotes."""
+    "."
     value = value.strip()
     if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
         return value[1:-1]
@@ -304,12 +304,12 @@ def _unquote(value: str) -> str:
 
 
 def _pnpm_urls(text: str) -> list[str]:
-    """Reads the top-level `registry` and `registries` values of `pnpm-workspace.yaml`.
+    "."
 
-    Raises:
-        ValueError: For a `registries` value this small line reader does not
-            know (a flow map, or a line with no `key: value`).
-    """
+
+
+
+
     urls: list[str] = []
     block = False
     for raw in text.splitlines():
@@ -335,7 +335,7 @@ def _pnpm_urls(text: str) -> list[str]:
 
 
 def _requirement_urls(text: str) -> list[str]:
-    """Reads the `-i`, `--index-url` and `--extra-index-url` values of a requirements file."""
+    "."
     urls: list[str] = []
     for _number, raw in logical_lines(text):
         match = INDEX_OPTION_RE.match(raw.split(" #", 1)[0].strip())
@@ -345,11 +345,11 @@ def _requirement_urls(text: str) -> list[str]:
 
 
 def _pyproject_urls(text: str) -> list[str]:
-    """Reads the `[[tool.uv.index]]` and `[[tool.pdm.source]]` `url` values.
+    "."
 
-    Raises:
-        ValueError: When the file is not TOML or a table has the wrong shape.
-    """
+
+
+
     tool = tomllib.loads(text).get("tool", {})
     if not isinstance(tool, dict):
         raise ValueError("tool is not a table")
@@ -373,19 +373,19 @@ Settings = dict[tuple[str, str], tuple[list[str], list[str]]]
 def private_settings(
     root: Path, files: frozenset[str], detection: Detection, public: frozenset[str]
 ) -> Settings:
-    """Finds each app and ecosystem whose project config names a private registry or index.
+    "."
 
-    Spec: AUDIT-PRIVATE-AC02. Read in the app's folder and in the folder of
-    the lockfile it uses: `pnpm-workspace.yaml` (node), the requirements
-    files the stack reads and `pyproject.toml` (python). A URL is private
-    when it has no `http`/`https` host or its host is not public. A file
-    that exists but cannot be read or parsed counts as private (fail
-    closed). Only hosts are looked at; no URL is kept or shown.
 
-    Returns:
-        `(app, ecosystem)` to (the files that named a private setting, the
-        files that could not be read), for the private ones only.
-    """
+
+
+
+
+
+
+
+
+
+
     found: Settings = {}
     for app in detection.apps:
         for ecosystem in ("node", "python"):
@@ -406,7 +406,7 @@ def private_settings(
                 if ecosystem == "node":
                     candidates = [PNPM_WORKSPACE] if PNPM_WORKSPACE in names else []
                 else:
-                    # Included files too (AUDIT-INPUTS-AC02): every file the stack reads.
+
                     reader = AppFiles(root, app.name, where, files)
                     for rel, _group, text in requirement_files(reader)[0]:
                         if any(locks.url_host(u) not in public for u in _requirement_urls(text)):
@@ -431,12 +431,12 @@ def private_settings(
 
 
 def _hidden_names(root: Path, prefix: str) -> set[str]:
-    """The setting files in a folder that `[secrets] files` hides (SECRET-LIST-AC07).
+    "."
 
-    They are never opened: `read_text` refuses them, so each counts as
-    unreadable and its ecosystem's packages are withheld (fail closed).
-    Only the folder's names are listed; no file is opened.
-    """
+
+
+
+
     wanted = (PNPM_WORKSPACE, PYPROJECT)
     try:
         listed = os.listdir(root / prefix) if prefix else os.listdir(root)
@@ -460,24 +460,24 @@ GO_ENV_FAILED = (
 
 
 def go_env_private() -> tuple[str | None, str | None]:
-    """Reads `GOPRIVATE` with `go env GOPRIVATE` (AUDIT-PRIVATE-AC03).
+    "."
 
-    `go` comes from `find_program`, runs with list arguments and no shell in
-    the system temp folder (no `go.mod` toolchain line applies), with
-    `GOTOOLCHAIN=local` and `GOFLAGS=` added to the environment, stdin
-    closed, stderr discarded, stdout capped at 64 KiB and a 10-second limit.
 
-    Returns:
-        `(value, None)` on success (trailing line end trimmed); `(None,
-        GO_ENV_NOT_FOUND)` when `go` is not on `PATH`; `(None,
-        GO_ENV_FAILED)` when the run fails, times out, prints too much or
-        prints text that is not UTF-8.
-    """
+
+
+
+
+
+
+
+
+
+
     program = find_program("go")
     if program is None:
         return None, GO_ENV_NOT_FOUND
     try:
-        proc = subprocess.Popen(  # noqa: S603 - fixed argv: the PATH `go` and `env GOPRIVATE`
+        proc = subprocess.Popen(
             [program, "env", "GOPRIVATE"],
             cwd=tempfile.gettempdir(),
             env={**os.environ, "GOTOOLCHAIN": "local", "GOFLAGS": ""},
@@ -515,12 +515,12 @@ def go_env_private() -> tuple[str | None, str | None]:
 
 
 def _go_escape(pattern: str, index: int) -> tuple[str, int]:
-    """Reads one character of a `[...]` class, as Go's `getEsc` does.
+    "."
 
-    Raises:
-        ValueError: For a class character that is `-` or `]`, a trailing
-            backslash, or a class that does not end.
-    """
+
+
+
+
     if index >= len(pattern) or pattern[index] in "-]":
         raise ValueError("bad character class")
     if pattern[index] == "\\":
@@ -533,7 +533,7 @@ def _go_escape(pattern: str, index: int) -> tuple[str, int]:
 
 
 def _go_class(pattern: str, index: int) -> tuple[str, int]:
-    """Turns the `[...]` class after `pattern[index - 1]` into a regular expression."""
+    "."
     negate = index < len(pattern) and pattern[index] == "^"
     index += negate
     ranges: list[tuple[str, str]] = []
@@ -543,7 +543,7 @@ def _go_class(pattern: str, index: int) -> tuple[str, int]:
         if pattern[index] == "-":
             high, index = _go_escape(pattern, index + 1)
         ranges.append((low, high))
-    # A reversed range matches nothing in Go; it is not an error there.
+
     body = "".join(f"{re.escape(lo)}-{re.escape(hi)}" for lo, hi in ranges if lo <= hi)
     if negate:
         return (f"[^{body}]" if body else "(?s:.)"), index + 1
@@ -551,11 +551,11 @@ def _go_class(pattern: str, index: int) -> tuple[str, int]:
 
 
 def _go_pattern(pattern: str) -> re.Pattern[str]:
-    """Turns one Go `path.Match` pattern into a regular expression.
+    "."
 
-    Raises:
-        ValueError: For a pattern Go's `path.Match` calls malformed.
-    """
+
+
+
     out: list[str] = []
     index = 0
     while index < len(pattern):
@@ -581,20 +581,20 @@ def _go_pattern(pattern: str) -> re.Pattern[str]:
 def go_private(
     environ: Mapping[str, str], origin: str = ""
 ) -> tuple[tuple[int, re.Pattern[str]], ...]:
-    """Reads `GOPRIVATE`: each pattern with the number of path elements it covers.
+    "."
 
-    Spec: PRIVATE-REGISTRY-AC04 (`go help private`). Empty items are ignored.
 
-    Args:
-        environ: Where `GOPRIVATE` is read.
-        origin: `"go env"` when the value came from `go env GOPRIVATE`
-            (AUDIT-PRIVATE-AC03), named in the error.
 
-    Raises:
-        SpeconeError: When a pattern is malformed.
-    """
+
+
+
+
+
+
+
+
     found: list[tuple[int, re.Pattern[str]]] = []
-    # Go trims one trailing `/` from each item (`module.MatchPrefixPatterns`).
+
     items = [item.strip().removesuffix("/") for item in environ.get("GOPRIVATE", "").split(",")]
     for number, item in enumerate(items, start=1):
         if not item:
@@ -611,7 +611,7 @@ def go_private(
 
 
 def _go_matches(path: str, patterns: Sequence[tuple[int, re.Pattern[str]]]) -> bool:
-    """Tells whether a module path's leading elements match a `GOPRIVATE` pattern."""
+    "."
     parts = path.split("/")
     return any(
         len(parts) >= size and regex.fullmatch("/".join(parts[:size])) is not None
@@ -626,10 +626,10 @@ def _withheld(
     recorded: frozenset[tuple[str, str]],
     named: Sequence[str],
 ) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
-    """Splits the keys never sent: by a private setting with no recorded source, by name.
+    "."
 
-    Spec: AUDIT-PRIVATE-AC01, AC02.
-    """
+
+
     by_setting = {key for key in keys if setting and key not in recorded}
     by_name = {key for key in keys if named_private(key[0], ecosystem, named)}
     return by_setting, by_name
@@ -643,33 +643,33 @@ def _trees(
     named: Sequence[str] = (),
     unrecorded: list[dict[str, Any]] | None = None,
 ) -> tuple[Trees, list[dict[str, Any]], PrivateKeys]:
-    """Reads the dependency tree of each app's lockfile in `TREE_LOCKS`.
+    "."
 
-    Spec: AUDIT-TRANSITIVE-AC01, AC02, AC04, AC05. The lockfile is the one the app's
-    direct versions came from. Another lockfile gives no tree. A supported
-    lockfile whose tree cannot be read, parsed or walked (or needs more than
-    `LOCK_TREE_MAX_EDGES` edges) gives no tree and a `lock_tree_unreadable`
-    warning: that app stays direct-only.
 
-    Args:
-        root: The project root.
-        detection: The stack detection result.
-        public: The public registry hosts (`public_hosts`).
-        settings: The private settings per app and ecosystem
-            (`private_settings`): every package with no recorded source is
-            withheld, and the walk stops at it (AUDIT-PRIVATE-AC02).
-        named: The `[audit] private_packages` entries: each match is
-            withheld, and the walk stops at it (AUDIT-PRIVATE-AC01).
-        unrecorded: When given, gets one `registry_unrecorded` warning per
-            app and ecosystem with a withheld package, sorted by app path
-            and ecosystem (AUDIT-PRIVATE-AC02).
 
-    Returns:
-        The trees by app and ecosystem, the `lock_tree_unreadable` warnings
-        in the `warnings` shape, and the private registry keys per app and
-        ecosystem (PRIVATE-REGISTRY-AC01, AC02), read from the same lockfile
-        and never walked through.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     trees: Trees = {}
     warnings: list[dict[str, Any]] = []
     private: PrivateKeys = {}
@@ -704,7 +704,7 @@ def _trees(
                 text = read_text(root / lock)
                 entries = locks.private_entries(name, text, public, app_rel)
                 private[(app.name, ecosystem)] = entries.direct
-                # A source is recorded where specone reads one (any host).
+
                 recorded = (
                     locks.private_entries(name, text, frozenset(), app_rel).direct
                     if setting
@@ -731,7 +731,7 @@ def _trees(
                         )
             except (ReadError, ValueError, TypeError, RecursionError) as err:
                 by_setting, by_name = _withheld(direct_keys, ecosystem, setting, frozenset(), named)
-                if by_setting or by_name:  # fail closed: withheld when the lock cannot be read
+                if by_setting or by_name:
                     private[(app.name, ecosystem)] = frozenset(by_setting | by_name)
                 if by_setting:
                     counts.append(
@@ -754,7 +754,7 @@ def _trees(
                 trees[(app.name, ecosystem)] = (lock, tree)
                 continue
             why = locks.direct_only_reason(name, text)
-            if why is not None:  # AUDIT-SAFE-INSTALL-AC02
+            if why is not None:
                 warnings.append(
                     _lock_warning(
                         "lock_direct_only",
@@ -783,23 +783,23 @@ def _trees(
     return trees, warnings, private
 
 
-# A registry package name: lower-case, an optional scope, no spaces, `:` or URL text.
+
 NPM_NAME_RE = re.compile(r"^(?:@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$")
 
 
 def npm_aliases(
     root: Path, detection: Detection, private: PrivateKeys, named: Sequence[str] = ()
 ) -> dict[tuple[str, str], str]:
-    """Finds the npm aliases to query by their real name (AUDIT-INPUTS-AC01).
+    "."
 
-    Read from the `package-lock.json`, `npm-shrinkwrap.json` or `bun.lock`
-    each Node app's versions came from;
-    a private alias (by its folder key, or an alias named in
-    `[audit] private_packages`) keeps today's handling.
 
-    Returns:
-        `(app name, alias)` mapped to the real package name.
-    """
+
+
+
+
+
+
+
     found: dict[tuple[str, str], str] = {}
     for app in detection.apps:
         deps = [
@@ -817,7 +817,7 @@ def npm_aliases(
         try:
             real = read(read_text(root / lock), app_in_lock_folder(app.path, lock))
         except (ReadError, ValueError, TypeError, RecursionError):
-            continue  # the tree step already warns about an unreadable lockfile
+            continue
         keys = private.get((app.name, "node"), frozenset())
         for dep in deps:
             private_alias = (dep.name, dep.resolved) in keys or named_private(
@@ -831,12 +831,12 @@ def npm_aliases(
 def real_names(
     detection: Detection, aliases: Mapping[tuple[str, str], str]
 ) -> tuple[Detection, dict[Query, str]]:
-    """Renames aliased npm dependencies to their real names (AUDIT-INPUTS-AC01).
+    "."
 
-    Returns:
-        The renamed detection, and each query used only through one alias
-        mapped to that alias.
-    """
+
+
+
+
     if not aliases:
         return detection, {}
     apps: list[AppStack] = []
@@ -856,12 +856,12 @@ def real_names(
 
 
 def _lock_warning(code: str, app: str, files: list[str], message: str) -> dict[str, Any]:
-    """Builds one lockfile warning in the `warnings` shape."""
+    "."
     return {"code": code, "app": app, "files": files, "message": message}
 
 
 def _used_lock(app: AppStack, deps: Sequence[Dependency]) -> str | None:
-    """Gives the root-relative supported lockfile any version came from, as `_trees` picks it."""
+    "."
     used = sorted(
         {
             d.resolved_from
@@ -873,7 +873,7 @@ def _used_lock(app: AppStack, deps: Sequence[Dependency]) -> str | None:
 
 
 def _unread_locks(files: frozenset[str], app_path: str, names: Sequence[str]) -> list[str]:
-    """Finds each unread lockfile name with `find_up`, by name only (never opened)."""
+    "."
     found = (find_up(files, app_path, [name]) for name in names)
     return sorted({hit[0] for hit in found if hit is not None})
 
@@ -881,24 +881,24 @@ def _unread_locks(files: frozenset[str], app_path: str, names: Sequence[str]) ->
 def _lock_warnings(
     files: frozenset[str], detection: Detection, tree_warnings: Sequence[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """Adds the `lock_unsupported` and "no lockfile used" warnings and sorts them.
+    "."
 
-    Spec: AUDIT-SAFE-INSTALL-AC01, AC02. Per app and ecosystem with npm or
-    Python dependencies: one `lock_unsupported` per unread lockfile found
-    from the app folder up to the root; with no supported lockfile used, no
-    detection warning on a supported one, and a supported lockfile found or
-    no unread one, one `lock_direct_only` naming the manifests. `tree_warnings` (from `_trees`)
-    join them, sorted by (app path, node then python, files, code).
 
-    Args:
-        files: The project's files, as detection listed them.
-        detection: The stack detection result.
-        tree_warnings: The `lock_tree_unreadable` and `lock_direct_only`
-            warnings of `_trees`.
 
-    Returns:
-        The lockfile warnings in output order.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     unread_names = {"node": locks.UNREAD_NODE_LOCKS, "python": tuple(_pylock_names(files))}
     supported = {"node": tuple(locks.NODE_LOCKS), "python": locks.PYTHON_LOCKS}
     paths = {app.name: app.path for app in detection.apps}
@@ -948,22 +948,22 @@ def _lock_warnings(
 
 
 def _pylock_names(files: frozenset[str]) -> list[str]:
-    """The sorted `pylock.toml` and `pylock.<name>.toml` file names in the project."""
+    "."
     names = {f.rsplit("/", 1)[-1] for f in files}
     return sorted(name for name in names if locks.PYLOCK_RE.match(name))
 
 
 def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
-    """Gives the extras the app's `pyproject.toml` requests per name (`{}` without one).
+    "."
 
-    Spec: AUDIT-TRANSITIVE-AC04. `pdm.lock` does not record them, so the
-    `[project]` dependencies, optional dependencies, `[dependency-groups]`
-    and `[tool.pdm.dev-dependencies]` are read.
 
-    A pyproject.toml that cannot be read, or has a value of the wrong type,
-    requests no extras, so the lockfile's own tree is still walked
-    (review F23).
-    """
+
+
+
+
+
+
+
     path = root / app.path / "pyproject.toml"
     if not path.is_file():
         return {}
@@ -985,22 +985,22 @@ def _requested_extras(root: Path, app: AppStack) -> dict[str, set[str]]:
 
 
 def _go_graph(folder: Path) -> str | None:
-    """Runs `go mod graph` offline in a module folder; None when it cannot run.
+    "."
 
-    Spec: AUDIT-TRANSITIVE-AC06, AC07, AC08. List arguments, no shell,
-    `GO_GRAPH_ENV` and one 30-second limit for reading, waiting for the exit
-    and waiting after a kill, so it never downloads modules or toolchains.
-    Reading and waiting for the exit stop `GO_REAP_TIMEOUT` (1 s) early, so
-    the wait after a kill still ends by the limit. A reader thread takes the output
-    in chunks and ends `go` past `GO_GRAPH_MAX_BYTES` or `LOCK_TREE_MAX_EDGES`
-    lines; the caller waits for it only until the time limit, so a child of
-    `go` that keeps the pipe open cannot hold the audit.
-    """
+
+
+
+
+
+
+
+
+
     program = find_program("go")
     if program is None:
         return None
     try:
-        proc = subprocess.Popen(  # noqa: S603 - fixed argv: the PATH `go` and `mod graph`
+        proc = subprocess.Popen(
             [program, "mod", "graph"],
             cwd=folder,
             env={**os.environ, **GO_GRAPH_ENV},
@@ -1010,8 +1010,8 @@ def _go_graph(folder: Path) -> str | None:
         )
     except (OSError, ValueError):
         return None
-    # Reading and waiting stop early enough that the wait for a killed `go`
-    # still ends by the one deadline.
+
+
     deadline = time.monotonic() + GO_GRAPH_TIMEOUT
     run_until = deadline - GO_REAP_TIMEOUT
     found: list[bytes | None] = []
@@ -1040,12 +1040,12 @@ def _go_graph(folder: Path) -> str | None:
 
 
 def _end(proc: subprocess.Popen[bytes], deadline: float) -> None:
-    """Kills a `go` process that is still running and waits for it, never for its pipe.
+    "."
 
-    Spec: AUDIT-TRANSITIVE-AC08: the wait after the kill leaves no finished
-    process behind and ends by the run's deadline (`time.monotonic()`); a
-    pipe a child of `go` holds is not read.
-    """
+
+
+
+
     if proc.poll() is None:
         try:
             proc.kill()
@@ -1057,10 +1057,10 @@ def _end(proc: subprocess.Popen[bytes], deadline: float) -> None:
 def _read_capped(
     proc: subprocess.Popen[bytes], deadline: float, max_bytes: int | None = None
 ) -> bytes | None:
-    """Reads stdout up to the byte and line limits; None (and ends `go`) past them.
+    "."
 
-    `max_bytes` defaults to `GO_GRAPH_MAX_BYTES`, read at call time.
-    """
+
+
     limit = GO_GRAPH_MAX_BYTES if max_bytes is None else max_bytes
     stream = proc.stdout
     if stream is None:
@@ -1070,7 +1070,7 @@ def _read_capped(
     try:
         while chunk := stream.read(GO_GRAPH_CHUNK):
             size += len(chunk)
-            # A line ends in `\n`, `\r\n` or a lone `\r` (AUDIT-TRANSITIVE-AC08).
+
             lines += chunk.count(b"\n") + chunk.count(b"\r") - chunk.count(b"\r\n")
             if size > limit or lines > locks.LOCK_TREE_MAX_EDGES:
                 _end(proc, deadline)
@@ -1082,13 +1082,13 @@ def _read_capped(
 
 
 def _go_app_via(root: Path, app: AppStack) -> dict[Query, list[str]] | None:
-    """Names the parents of one Go app's checked `// indirect` modules.
+    "."
 
-    Returns:
-        `{}` when the app checks no `// indirect` module (no `go` run), else
-        each indirect module's query mapped to its parents, or None when the
-        graph is unavailable (missing tool, failure, timeout, too many edges).
-    """
+
+
+
+
+
     go_deps = [
         (dep, q) for dep in app.dependencies if dep.ecosystem == "go" and (q := _dep_query(dep))
     ]
@@ -1108,10 +1108,10 @@ def _go_app_via(root: Path, app: AppStack) -> dict[Query, list[str]] | None:
 def _go_parents(
     root: Path, detection: Detection
 ) -> tuple[dict[Query, list[str]], list[dict[str, Any]]]:
-    """Gives the Go `// indirect` parents and one `go_graph_unavailable` warning per app.
+    "."
 
-    Spec: AUDIT-TRANSITIVE-AC02, AC06.
-    """
+
+
     parents: dict[Query, list[str]] = {}
     warnings: list[dict[str, Any]] = []
     for app in detection.apps:
@@ -1140,7 +1140,7 @@ GO_RELEASE_RE = re.compile(r"(\d+)\.(\d+)(?:\.(\d+))?", re.ASCII)
 
 
 def _go_release(value: str) -> tuple[int, int, int] | None:
-    """Reads a Go release version, `1.22` or `1.22.3` in digits only (AUDIT-GO-STDLIB-AC01)."""
+    "."
     match = GO_RELEASE_RE.fullmatch(value) if len(value) <= GO_VERSION_MAX else None
     if match is None:
         return None
@@ -1155,17 +1155,17 @@ CONFIG_SOURCE = ".specone/config.toml"
 
 
 def go_version_override(config: Mapping[str, Any]) -> str | None:
-    """Reads `[audit] go_version`, the Go version for every stdlib query.
+    "."
 
-    Spec: GO-VERSION-OVERRIDE-AC02. Checked with the other `[audit]` keys,
-    before detection and any OSV call.
 
-    Returns:
-        The value as written, or None when the key (or `[audit]`) is absent.
 
-    Raises:
-        SpeconeError: When the value is not a string holding a Go release version.
-    """
+
+
+
+
+
+
+
     table = config.get("audit")
     value = table.get("go_version") if isinstance(table, dict) else None
     if value is None:
@@ -1178,12 +1178,12 @@ def go_version_override(config: Mapping[str, Any]) -> str | None:
 def _override_stdlib(
     detection: Detection, written: str
 ) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
-    """Gives the one stdlib query at the `[audit] go_version` value (GO-VERSION-OVERRIDE-AC01).
+    "."
 
-    go.mod is not read: every Go app gets a `config` item and is listed in
-    the query with its own go.mod and no line, and no app gets a stdlib
-    `not_checkable` row.
-    """
+
+
+
+
     sent = ".".join(str(part) for part in cast(tuple[int, int, int], _go_release(written)))
     items: list[dict[str, Any]] = []
     uses: list[dict[str, Any]] = []
@@ -1208,26 +1208,26 @@ def _override_stdlib(
 def go_stdlib(
     root: Path, detection: Detection, override: str | None = None
 ) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]], list[dict[str, Any]]]:
-    """Gives one OSV query for the Go standard library of each Go app.
+    "."
 
-    Spec: AUDIT-GO-STDLIB-AC01, AC02; GO-VERSION-OVERRIDE-AC01 (`override`,
-    the `[audit] go_version` value, replaces the go.mod versions). The version comes from the go.mod
-    `toolchain go<X>` line when `<X>` is a release version not lower than the
-    `go` line, else from the `go` line; `<major>.<minor>` is sent as
-    `<major>.<minor>.0`. go.mod is read as text (no Go command), only the
-    first `go` and `toolchain` lines count (`directives`), and `go.work` is
-    never read. `GOPRIVATE` never applies: `stdlib` is not a module path.
 
-    Args:
-        root: The project root.
-        detection: The stack detection result.
-        override: The `[audit] go_version` value, or None.
 
-    Returns:
-        The queries (each with every app's go.mod and line), the `go_stdlib`
-        items sorted by app, and one `not_checkable` row per Go app with no
-        usable version (or a go.mod that cannot be read).
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if override is not None:
         return _override_stdlib(detection, override)
     queries: dict[Query, list[dict[str, Any]]] = {}
@@ -1282,36 +1282,36 @@ def go_stdlib(
 
 
 def _dep_query(dep: Dependency) -> Query | None:
-    """Gives one dependency's query, or None without a resolved registry version."""
+    "."
     if dep.resolved is None or not registry_version(dep.resolved):
         return None
     return Query(ECOSYSTEMS[dep.ecosystem], dep.name, dep.resolved)
 
 
 def _private(dep: Dependency) -> bool:
-    """Tells whether a locked dependency is a git, path, file or URL entry.
+    "."
 
-    Spec: FIX-DEPS-INIT-AC02. The lockfile readers mark one with no version,
-    so it has a lockfile but no resolved version; an unlocked dependency
-    keeps its `no resolved version` row.
-    """
+
+
+
+
     return dep.resolved is None and dep.resolved_from is not None
 
 
 def _direct_queries(app: AppStack) -> set[Query]:
-    """Lists the queries of one app's own dependencies."""
+    "."
     return {query for dep in app.dependencies if (query := _dep_query(dep)) is not None}
 
 
 def _tree_queries(
     app: AppStack, trees: Trees, private: PrivateKeys | None = None
 ) -> Iterator[tuple[Query, str, set[str]]]:
-    """Yields each locked package one app pulls in: query, lockfile, parents.
+    "."
 
-    A package version that is also one of the app's own dependencies is
-    skipped (AUDIT-TRANSITIVE-AC01), unless that dependency is private and so
-    never sent (PRIVATE-REGISTRY-AC01).
-    """
+
+
+
+
     direct = _direct_queries(app)
     for ecosystem in ("node", "python"):
         keys = (private or {}).get((app.name, ecosystem), frozenset())
@@ -1333,24 +1333,24 @@ def transitive_marks(
     go_via: Mapping[Query, list[str]] | None = None,
     private: PrivateKeys | None = None,
 ) -> dict[Query, dict[str, Any]]:
-    """Gives each query its `transitive` and `via` fields (AUDIT-TRANSITIVE-AC01, AC02, AC06).
+    "."
 
-    A version is `transitive: false` when any app has it as its own
-    dependency; else `via` is the sorted union of every app's parents. A Go
-    `// indirect` module is `transitive: true` with the parents `go mod
-    graph` names (`[]` without them).
 
-    Args:
-        detection: The stack detection result.
-        trees: The lockfile trees from `_trees`.
-        go_via: The Go `// indirect` parents from `_go_parents`.
-        private: Private registry keys per app and ecosystem (from `_trees`):
-            a private direct dependency is never sent, so it does not make a
-            public tree package with its name and version direct.
 
-    Returns:
-        `{"transitive": bool, "via": [names]}` per query.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     direct: set[Query] = set()
     via: dict[Query, set[str]] = {}
     for app in detection.apps:
@@ -1379,23 +1379,23 @@ def collect(
     named: Sequence[str] = (),
     go_all: bool = False,
 ) -> tuple[dict[Query, list[dict[str, Any]]], list[dict[str, Any]]]:
-    """Turns detected dependencies into OSV queries (AC01).
+    "."
 
-    Args:
-        detection: The stack detection result.
-        trees: The lockfile trees from `_trees`; their packages are queried
-            too, used at the lockfile with no line (AUDIT-TRANSITIVE-AC01).
-        private: Private registry keys per app and ecosystem (from `_trees`).
-        go_patterns: The `GOPRIVATE` patterns (`go_private`).
-        named: The `[audit] private_packages` entries; a match wins over
-            every other `not_checkable` reason (AUDIT-PRIVATE-AC01).
-        go_all: Withhold every Go module (`go env GOPRIVATE` failed,
-            AUDIT-PRIVATE-AC03).
 
-    Returns:
-        The queries, each mapped to where it is used (`app`, root-relative
-        `source`, `line`), and the dependencies without a resolved version.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     queries: dict[Query, list[dict[str, Any]]] = {}
     not_checkable: list[dict[str, Any]] = []
     for app in detection.apps:
@@ -1411,7 +1411,7 @@ def collect(
                 or named_private(dep.name, dep.ecosystem, named)
                 or (dep.name, dep.resolved or "") in keys
             ):
-                # Name only, never sent (PRIVATE-REGISTRY-AC01, AC02, AC04).
+
                 not_checkable.append(
                     {
                         "app": app.name,
@@ -1425,7 +1425,7 @@ def collect(
                 )
                 continue
             if dep.direct_url:
-                # Name only: never the URL (AUDIT-INPUTS-AC03).
+
                 not_checkable.append(
                     {
                         "app": app.name,
@@ -1439,7 +1439,7 @@ def collect(
                 )
                 continue
             if query is None and _private(dep):
-                # Name only: no URL, path or version text (FIX-DEPS-INIT-AC02).
+
                 not_checkable.append(
                     {
                         "app": app.name,
@@ -1480,22 +1480,22 @@ def collect(
     return queries, not_checkable
 
 
-# ---------------------------------------------------------------- pure logic
+
 
 
 def version_key(version: str) -> tuple[Any, ...] | None:
-    """Returns a sort key for a version, or None when it cannot be parsed.
+    "."
 
-    The leading release numbers compare as numbers (`1.2.10` > `1.2.9`,
-    trailing zeros ignored); a pre-release (`a`, `b`, `rc`, `-alpha`) sorts
-    before its release. Epochs, post, dev and local versions give None.
 
-    Args:
-        version: The version text.
 
-    Returns:
-        The key, or None.
-    """
+
+
+
+
+
+
+
+
     match = VERSION_RE.match(version.strip().lower())
     if match is None:
         return None
@@ -1524,7 +1524,7 @@ _CVSS_OPTIONAL = frozenset(
 
 
 def _roundup(value: float) -> float:
-    """CVSS v3.1 Roundup: the smallest one-decimal number >= value."""
+    "."
     scaled = round(value * 100_000)
     if scaled % 10_000 == 0:
         return scaled / 100_000.0
@@ -1532,14 +1532,14 @@ def _roundup(value: float) -> float:
 
 
 def cvss3_score(vector: str) -> float | None:
-    """Computes the CVSS 3.x base score of a vector (FIRST CVSS v3.1, section 7).
+    "."
 
-    Args:
-        vector: A vector such as `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`.
 
-    Returns:
-        The base score, or None for a malformed vector.
-    """
+
+
+
+
+
     parts = vector.strip().split("/")
     if parts[0] not in ("CVSS:3.0", "CVSS:3.1"):
         return None
@@ -1569,7 +1569,7 @@ def cvss3_score(vector: str) -> float | None:
 
 
 def _rating(score: float) -> str:
-    """Maps a CVSS 3.x base score to a level (0.0 has no rating)."""
+    "."
     if score >= 9.0:
         return "critical"
     if score >= 7.0:
@@ -1582,17 +1582,17 @@ def _rating(score: float) -> str:
 
 
 def _dict(value: object) -> dict[str, Any]:
-    """Returns the value when it is a dict, else an empty dict."""
+    "."
     return cast(dict[str, Any], value) if isinstance(value, dict) else {}
 
 
 def _list(value: object) -> list[Any]:
-    """Returns the value when it is a list, else an empty list."""
+    "."
     return value if isinstance(value, list) else []
 
 
 def _same_package(package: dict[str, Any], query: Query) -> bool:
-    """Tells whether an `affected[].package` is the queried package."""
+    "."
     if package.get("ecosystem") != query.ecosystem or not isinstance(package.get("name"), str):
         return False
     name = cast(str, package["name"])
@@ -1600,13 +1600,13 @@ def _same_package(package: dict[str, Any], query: Query) -> bool:
 
 
 def _sort_key(version: str) -> tuple[Any, ...]:
-    """Sort key for a list of versions: parsable ones by version, then by text."""
+    "."
     key = version_key(version)
     return (0, key, version) if key is not None else (1, (), version)
 
 
 def _fixed(record: dict[str, Any], query: Query) -> list[str]:
-    """Lists the `fixed` versions of the queried package's ECOSYSTEM/SEMVER ranges."""
+    "."
     found: set[str] = set()
     for affected in _list(record.get("affected")):
         if not _same_package(_dict(_dict(affected).get("package")), query):
@@ -1622,11 +1622,11 @@ def _fixed(record: dict[str, Any], query: Query) -> list[str]:
 
 
 def _upgrade_to(fixed: Sequence[str], version: str) -> str | None:
-    """Returns the lowest fixed version above the installed one, or None.
+    "."
 
-    None when there is no such fix or a version cannot be compared: a guess
-    is never made.
-    """
+
+
+
     current = version_key(version)
     keys = [version_key(f) for f in fixed]
     if current is None or any(k is None for k in keys):
@@ -1636,12 +1636,12 @@ def _upgrade_to(fixed: Sequence[str], version: str) -> str | None:
 
 
 def _upgrade_major(version: str, upgrade_to: str | None) -> bool | None:
-    """Tells whether `upgrade_to` is a major-version jump from `version`.
+    "."
 
-    Major when the first release number differs, or both are 0 and the second
-    differs; a missing number counts as 0. None when there is no upgrade or a
-    version cannot be compared.
-    """
+
+
+
+
     old = version_key(version)
     new = None if upgrade_to is None else version_key(upgrade_to)
     if old is None or new is None:
@@ -1652,7 +1652,7 @@ def _upgrade_major(version: str, upgrade_to: str | None) -> bool | None:
 
 
 def _severity(record: dict[str, Any]) -> dict[str, Any]:
-    """Finds the severity level, its source and every raw vector."""
+    "."
     vectors: list[str] = []
     cvss3: list[str] = []
     for item in _list(record.get("severity")):
@@ -1676,15 +1676,15 @@ def _severity(record: dict[str, Any]) -> dict[str, Any]:
 
 
 def advisory(record: dict[str, Any], query: Query) -> dict[str, Any]:
-    """Builds the advisory fields of one OSV record for one package version.
+    "."
 
-    Args:
-        record: The OSV record (`GET /v1/vulns/{id}`).
-        query: The package version it was found for.
 
-    Returns:
-        The advisory without `apps` (added by the caller).
-    """
+
+
+
+
+
+
     record_id = str(record.get("id", ""))
     fixed = _fixed(record, query)
     cwe = [
@@ -1696,11 +1696,11 @@ def advisory(record: dict[str, Any], query: Query) -> dict[str, Any]:
     aliases = sorted(a for a in _list(record.get("aliases")) if isinstance(a, str))
     severity = _severity(record)
     if any(ident.startswith(MALICIOUS_PREFIX) for ident in [record_id, *aliases]):
-        # SECURITY-CHECKS-AC06: a known malicious package version is always critical.
+
         severity = {"level": "critical", "source": "malicious", "vectors": severity["vectors"]}
     upgrade = _upgrade_to(fixed, query.version)
     if upgrade and query.ecosystem == "Go" and query.name != STDLIB and upgrade[0] != "v":
-        upgrade = "v" + upgrade  # `go get` needs the `v` (AUDIT-INPUTS-AC09)
+        upgrade = "v" + upgrade
     return {
         "id": record_id,
         "aliases": aliases,
@@ -1718,7 +1718,7 @@ def advisory(record: dict[str, Any], query: Query) -> dict[str, Any]:
 
 
 def _preference(item: dict[str, Any]) -> tuple[int, int, str]:
-    """Sort key choosing which advisory of an alias group is listed."""
+    "."
     return (
         0 if item["severity"]["level"] != "unknown" else 1,
         0 if item["id"].startswith("GHSA-") else 1,
@@ -1727,7 +1727,7 @@ def _preference(item: dict[str, Any]) -> tuple[int, int, str]:
 
 
 def _merge_aliases(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Lists each alias group of one package version once (AC01)."""
+    "."
     by_id = {item["id"]: item for item in items}
     parent = {key: key for key in by_id}
 
@@ -1753,45 +1753,45 @@ def _merge_aliases(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(merged, key=lambda a: a["id"])
 
 
-# ---------------------------------------------------------------- OSV calls
+
 
 
 def _http_fetch(method: str, path: str, body: object | None) -> object:
-    """Calls the OSV API; the only code in specone that opens a network connection.
+    "."
 
-    Args:
-        method: `GET` or `POST`.
-        path: The path below `OSV_API`, starting with `/`.
-        body: The JSON body, or None.
 
-    Returns:
-        The decoded JSON answer.
 
-    Raises:
-        ValueError: For a path that would leave `OSV_API`.
-        OsvError: When the API cannot be reached or answers badly.
-    """
+
+
+
+
+
+
+
+
+
+
     if not path.startswith("/") or "://" in path or ".." in path:
         raise ValueError(f"not an OSV API path: {path}")
-    import http.client  # lazy: only network runs need it (speed, Q1)
+    import http.client
     import urllib.error
     import urllib.request
 
     data = None if body is None else json.dumps(body).encode("utf-8")
-    request = urllib.request.Request(  # noqa: S310 (fixed https URL under OSV_API)
+    request = urllib.request.Request(
         OSV_API + path,
         data=data,
         method=method,
         headers={"User-Agent": f"specone/{__version__}", "Content-Type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as answer:  # noqa: S310
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as answer:
             status = getattr(answer, "status", 200)
             raw = answer.read(MAX_BODY + 1)
     except urllib.error.HTTPError as err:
         raise OsvError(f"HTTP {err.code}") from err
     except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as err:
-        # HTTPException: a cut-off reply or a bad status line (FIX-DEPS-INIT-AC04).
+
         raise OsvError(str(getattr(err, "reason", err)) or type(err).__name__) from err
     if status != 200:
         raise OsvError(f"HTTP {status}")
@@ -1807,12 +1807,12 @@ http_fetch: Fetch = _http_fetch
 
 
 def _unexpected() -> OsvError:
-    """The error for an answer of the wrong shape."""
+    "."
     return OsvError("unexpected answer")
 
 
 def _query_body(query: Query, token: str | None) -> dict[str, Any]:
-    """Builds one batch query item."""
+    "."
     item: dict[str, Any] = {
         "package": {"name": query.name, "ecosystem": query.ecosystem},
         "version": query.version,
@@ -1825,7 +1825,7 @@ def _query_body(query: Query, token: str | None) -> dict[str, Any]:
 def _batch(
     fetch: Fetch, pending: Sequence[tuple[Query, str | None]]
 ) -> Iterator[tuple[Query, list[str], str | None]]:
-    """Sends one `querybatch` call and yields the IDs and next token per query."""
+    "."
     answer = fetch("POST", "/querybatch", {"queries": [_query_body(q, t) for q, t in pending]})
     results = _dict(answer).get("results")
     if not isinstance(results, list) or len(results) != len(pending):
@@ -1849,19 +1849,19 @@ def _batch(
 def lookup(
     queries: Sequence[Query], fetch: Fetch | None = None
 ) -> dict[Query, list[dict[str, Any]]]:
-    """Finds the advisories of every package version in OSV (AC01).
+    "."
 
-    Args:
-        queries: The package versions.
-        fetch: The transport; default `http_fetch`.
 
-    Returns:
-        Each query mapped to its advisories (withdrawn records dropped, alias
-        pairs listed once), sorted by ID.
 
-    Raises:
-        OsvError: When OSV cannot be reached or answers badly.
-    """
+
+
+
+
+
+
+
+
+
     send = fetch if fetch is not None else http_fetch
     ids: dict[Query, list[str]] = {q: [] for q in queries}
     ordered = sorted(ids)
@@ -1878,7 +1878,7 @@ def lookup(
                 ids[query].extend(i for i in found if i not in ids[query])
                 if token is not None:
                     if pages >= MAX_PAGES or token in seen.setdefault(query, set()):
-                        raise _unexpected()  # endless or repeated page token
+                        raise _unexpected()
                     seen[query].add(token)
                     following.append((query, token))
             pending = following
@@ -1890,7 +1890,7 @@ def lookup(
             raise _unexpected()
         return cast(dict[str, Any], record)
 
-    from concurrent.futures import ThreadPoolExecutor  # lazy (speed, Q1)
+    from concurrent.futures import ThreadPoolExecutor
 
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         records = dict(zip(unique, pool.map(get, unique), strict=True))
@@ -1905,30 +1905,30 @@ def lookup(
     return out
 
 
-# ---------------------------------------------------------------- report
+
 
 
 def today_utc() -> str:
-    """Returns today's UTC date as `YYYY-MM-DD`."""
+    "."
     return datetime.now(UTC).strftime("%Y-%m-%d")
 
 
 @dataclass
 class WaiverStore:
-    """The stored advisory waivers (WAIVER-STORE).
+    "."
 
-    Attributes:
-        entries: The valid entries, expired ones included, in file order.
-        warnings: One `waiver_invalid` or `waiver_expired` warning per problem.
-        broken: True when the file or an entry cannot be used (AC04).
-    """
+
+
+
+
+
 
     entries: list[dict[str, str]]
     warnings: list[dict[str, Any]]
     broken: bool
 
     def active(self, today: str) -> dict[str, dict[str, str]]:
-        """The entries whose `until` is today or later, by ID."""
+        "."
         return {e["id"]: e for e in self.entries if e["until"] >= today}
 
 
@@ -1952,7 +1952,7 @@ def _date_ok(value: object) -> bool:
 
 
 def _entry_problem(item: object) -> str | None:
-    """Why one `[[waivers]]` table is broken, or None (AC04)."""
+    "."
     if not isinstance(item, dict):
         return "not a table"
     unknown = sorted(str(k) for k in item if k not in WAIVER_KEYS)
@@ -1969,14 +1969,14 @@ def _entry_problem(item: object) -> str | None:
 
 
 def load_waivers(root: Path, today: str) -> WaiverStore:
-    """Reads `.specone/audit-waivers.toml` (WAIVER-STORE-AC02, AC04).
+    "."
 
-    A missing file is no stored waiver. A folder, a symlink, an unreadable
-    or too large file and a file that is not valid TOML waive nothing and
-    give one warning; each broken entry waives nothing and gives a warning
-    naming its ID (or the line of its `[[waivers]]` header); each expired
-    entry gives `waiver for <ID> expired on <until>`.
-    """
+
+
+
+
+
+
     path = root / WAIVER_FILE
     if not path.is_symlink() and not path.exists():
         return WaiverStore([], [], False)
@@ -1984,7 +1984,7 @@ def load_waivers(root: Path, today: str) -> WaiverStore:
         if path.is_symlink() or not path.is_file():
             raise OSError("not a regular file")
         if not path.parent.resolve().is_relative_to(root.resolve()):
-            raise OSError("its folder is outside the project root")  # AC04, as write_waivers
+            raise OSError("its folder is outside the project root")
         raw = read_bounded(path, WAIVER_MAX)
         if len(raw) > WAIVER_MAX:
             raise OSError("too large")
@@ -2038,17 +2038,17 @@ def load_waivers(root: Path, today: str) -> WaiverStore:
 
 
 def mark_waived(advisories: Sequence[dict[str, Any]], active: Mapping[str, dict[str, str]]) -> None:
-    """Sets each advisory's `waiver` from the active stored entries (WAIVER-STORE-AC02).
+    "."
 
-    An entry under the advisory's own ID wins; else the first alias that has one.
-    """
+
+
     for item in advisories:
         found = next((active[key] for key in [item["id"], *item["aliases"]] if key in active), None)
         item["waiver"] = _shown_waiver(found)
 
 
 def _shown_waiver(found: Mapping[str, str] | None) -> dict[str, str] | None:
-    """A stored entry as an item's `waiver` (`by`, `at`, `reason`, `until`, masked), or None."""
+    "."
     if found is None:
         return None
     return {k: cast(str, _masked(found[k])) for k in ("by", "at", "reason", "until")}
@@ -2057,13 +2057,13 @@ def _shown_waiver(found: Mapping[str, str] | None) -> dict[str, str] | None:
 def mark_checks_waived(
     checks: Sequence[dict[str, Any]], active: Mapping[str, dict[str, str]]
 ) -> None:
-    """Sets each check finding's `waiver` from its check ID's entry (SECURITY-CHECKS-AC05)."""
+    "."
     for item in checks:
         item["waiver"] = _shown_waiver(active.get(item["id"]))
 
 
 def _toml_string(value: str) -> str:
-    """A TOML basic string: quotes, backslashes and control characters escaped."""
+    "."
     named = {
         "\\": "\\\\",
         '"': '\\"',
@@ -2085,7 +2085,7 @@ def _toml_string(value: str) -> str:
 
 
 def waivers_text(entries: Sequence[Mapping[str, str]]) -> str:
-    """The whole waiver file: the first line, then entries sorted by `id`."""
+    "."
     blocks = [WAIVER_HEADER + "\n"]
     for entry in sorted(entries, key=lambda e: e["id"]):
         lines = ["[[waivers]]", *(f"{k} = {_toml_string(entry[k])}" for k in WAIVER_KEYS)]
@@ -2096,11 +2096,11 @@ def waivers_text(entries: Sequence[Mapping[str, str]]) -> str:
 def new_store(
     store: WaiverStore, new: Sequence[Mapping[str, str]], today: str
 ) -> list[dict[str, str]] | None:
-    """The entries to write after `audit waive`, or None when nothing changes (WAIVER-HUMAN-AC01).
+    "."
 
-    New entries replace the entry of the same ID; expired entries are removed;
-    every other entry is kept as it was.
-    """
+
+
+
     kept = [e for e in store.entries if e["until"] >= today]
     if not new and len(kept) == len(store.entries):
         return None
@@ -2109,12 +2109,12 @@ def new_store(
 
 
 def write_waivers(root: Path, entries: Sequence[Mapping[str, str]]) -> None:
-    """Writes the waiver file atomically (WAIVER-STORE-AC01, WAIVER-HUMAN-AC01).
+    "."
 
-    Raises:
-        SpeconeError: For a folder or symlink at the path, a `.specone`
-            outside the root, or a failed write; nothing is changed.
-    """
+
+
+
+
     path = root / WAIVER_FILE
     problem: str | None = None
     if path.is_symlink():
@@ -2135,17 +2135,17 @@ def write_waivers(root: Path, entries: Sequence[Mapping[str, str]]) -> None:
 def check_waivers(
     raw: object, n_findings: int, advisory_ids: Mapping[str, str] | None
 ) -> list[FieldError]:
-    """Checks the waivers of the report input (AC02).
+    "."
 
-    Args:
-        raw: The `waivers` value.
-        n_findings: The number of code findings (`F1` .. `F<n>`).
-        advisory_ids: Advisory IDs and aliases mapped to the listed advisory
-            ID, or None before the lookup (advisory IDs are not checked yet).
 
-    Returns:
-        One error per failing field; `index` is the waiver's position.
-    """
+
+
+
+
+
+
+
+
     if not isinstance(raw, list):
         return [FieldError(None, "waivers", "must be a list")]
     errors: list[FieldError] = []
@@ -2176,11 +2176,11 @@ def check_waivers(
 def _waiver_target(
     value: object, n_findings: int, advisory_ids: Mapping[str, str] | None
 ) -> str | FieldError | None:
-    """Resolves a waiver ID to `F<n>` or a listed advisory ID.
+    "."
 
-    Returns:
-        The target ID, an error, or None for an advisory ID not checked yet.
-    """
+
+
+
     if not isinstance(value, str) or not value.strip():
         return FieldError(
             None, "waiver.id", "must be a finding ID such as F1, an advisory ID or a check ID"
@@ -2199,22 +2199,22 @@ def _waiver_target(
     return advisory_ids[value]
 
 
-# FLOW-SHIP-AC04: the statuses a code finding may have in the `--sarif` input.
+
 CODE_STATUSES = ("open", "fixed")
 
 
 def split_statuses(
     items: Sequence[object],
 ) -> tuple[list[object], list[str], list[FieldError]]:
-    """Takes the optional `status` (`open` or `fixed`, default `open`) off each code finding.
+    "."
 
-    Args:
-        items: The findings from the input.
 
-    Returns:
-        The findings without `status`, the status of each, and one error per
-        finding whose status is another value.
-    """
+
+
+
+
+
+
     rest: list[object] = []
     statuses: list[str] = []
     errors: list[FieldError] = []
@@ -2231,20 +2231,20 @@ def split_statuses(
 
 
 def _slug(advisory_id: str) -> str:
-    """Turns an advisory ID into a finding slug (lower-case, at most 64)."""
+    "."
     slug = re.sub(r"[^a-z0-9]+", "-", advisory_id.lower()).strip("-")[: findings.SLUG_MAX]
     return slug.strip("-") or "advisory"
 
 
 def advisory_findings(item: dict[str, Any]) -> list[dict[str, Any]]:
-    """Maps one advisory to stored findings, one per app manifest (AC02).
+    "."
 
-    Args:
-        item: An advisory with `apps`.
 
-    Returns:
-        The findings with lens `dependencies`.
-    """
+
+
+
+
+
     fixed = ", ".join(item["fixed"]) or "no fixed version"
     upgrade = item["upgrade_to"]
     label = f"{item['package']} {item['version']}"
@@ -2275,10 +2275,10 @@ def advisory_findings(item: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def check_finding(item: dict[str, Any]) -> dict[str, Any]:
-    """Maps a check finding to a stored finding, lens `checks` (SECURITY-CHECKS-AC05).
+    "."
 
-    Its SARIF `ruleId` is `checks/<rule>`; the severity maps as an advisory's.
-    """
+
+
     where = item["file"] + (f":{item['line']}" if item["line"] is not None else "")
     return {
         "id": item["id"],
@@ -2306,18 +2306,18 @@ def report(
     advisory_ids: Mapping[str, str] | None = None,
     checks: Sequence[dict[str, Any]] = (),
 ) -> dict[str, Any]:
-    """Builds the SARIF 2.1.0 report (AC02).
+    "."
 
-    Args:
-        code: The checked code findings, in input order (`F1` first).
-        advisories: The advisories with `apps`, in output order.
-        waivers: The checked waivers.
-        advisory_ids: Advisory IDs and aliases (and check IDs) mapped to the listed ID.
-        checks: The check findings (SECURITY-CHECKS-AC05), after the advisories.
 
-    Returns:
-        The SARIF log, built with the CLI-FINDINGS mapping.
-    """
+
+
+
+
+
+
+
+
+
     ids = dict(advisory_ids or {})
     today = today_utc()
     waived: dict[str, dict[str, str]] = {}
@@ -2330,14 +2330,14 @@ def report(
         }
     stored: list[dict[str, Any]] = []
     for number, item in enumerate(code, start=1):
-        status = item.get("status") or "open"  # FLOW-SHIP-AC04: `fixed` or `open`
+        status = item.get("status") or "open"
         stored.append({"id": f"F{number}", **item, "status": status, "waiver": None})
     for item in advisories:
         stored += advisory_findings(item)
     stored += [check_finding(item) for item in checks]
     for finding in stored:
-        # WAIVER-STORE-AC02: an advisory (or check finding) shows its stored waiver,
-        # else its input one, which stays in this report only (WAIVER-HUMAN-AC02).
+
+
         kept = (finding.get("advisory") or finding.get("check") or {}).get("waiver")
         if kept or finding["id"] in waived:
             finding["status"] = "waived"
@@ -2345,15 +2345,15 @@ def report(
     return findings.sarif_log(stored, run_properties={"source": "specone audit"})
 
 
-# ---------------------------------------------------------------- command
+
 
 
 def register(subparsers: Subparsers) -> None:
-    """Registers `specone audit`.
+    "."
 
-    Args:
-        subparsers: The top-level subparsers object.
-    """
+
+
+
     parser = add_command(
         subparsers,
         "audit",
@@ -2378,8 +2378,8 @@ def register(subparsers: Subparsers) -> None:
         help="print the advisories as Markdown for a GitHub issue (with --json: the `issue` field)",
     )
     parser.set_defaults(run=run)
-    # WAIVER-HUMAN-AC01: `waive` is a subcommand word, as in `findings waive`; plain
-    # `specone audit` keeps every flag.
+
+
     actions = parser.add_subparsers(dest="audit_action", metavar="<action>")
     waive = actions.add_parser(
         "waive",
@@ -2396,25 +2396,25 @@ def register(subparsers: Subparsers) -> None:
 
 
 def _osv_error(err: OsvError) -> SpeconeError:
-    """The user-facing error for an OSV failure (AC01)."""
+    "."
     return SpeconeError(
         f"cannot reach the OSV database at {OSV_HOST} ({err}); check the network and run again"
     )
 
 
 def _sarif_target(project: Project, raw: str) -> tuple[Path, str]:
-    """Checks the `--sarif` path: inside the root and not a secret name.
+    "."
 
-    Returns:
-        The absolute path and its root-relative POSIX form.
 
-    Also refuses `-`, a folder, a path under a file and an existing file
-    that is not a specone SARIF report (AUDIT-INPUTS-AC04, AC05), all
-    before detection and any OSV call.
 
-    Raises:
-        SpeconeError: When the path is refused.
-    """
+
+
+
+
+
+
+
+
     if raw == "-":
         raise UsageError("--sarif needs a file path; it does not write to stdout")
     path = Path(os.path.normpath(os.path.join(os.getcwd(), raw))).resolve()
@@ -2443,11 +2443,11 @@ SARIF_REPLACE_MAX = 1024 * 1024
 
 
 def _specone_report(path: Path) -> bool:
-    """Tells whether a file is a SARIF log specone wrote (AUDIT-INPUTS-AC05).
+    "."
 
-    True only for a regular file of at most 1 MB holding JSON whose
-    `runs[0].tool.driver.name` is `specone`; any read or parse error is False.
-    """
+
+
+
     try:
         raw = read_bounded(path, SARIF_REPLACE_MAX)
         data = json.loads(raw) if len(raw) <= SARIF_REPLACE_MAX else None
@@ -2461,13 +2461,13 @@ def _specone_report(path: Path) -> bool:
 
 
 def _specone_owned(project: Project, root: Path, path: Path) -> bool:
-    """Tells whether specone owns `path` (CLI-HARDENING-AC01).
+    "."
 
-    True for a spec file, a path under the specs folder or `.git/`, or under
-    `.specone/` outside `.specone/reports/`.
 
-    Parts compare case-folded, for case-insensitive file systems.
-    """
+
+
+
+
     parts = tuple(part.casefold() for part in path.relative_to(root).parts)
     if parts[0] == ".git":
         return True
@@ -2481,11 +2481,11 @@ def _specone_owned(project: Project, root: Path, path: Path) -> bool:
 
 
 def _read_report_input(source: str) -> tuple[list[object], object]:
-    """Reads the `--input` file: `{"findings", "waivers"}` or a bare list.
+    "."
 
-    Raises:
-        SpeconeError: For a secret file name, an unreadable file or bad JSON.
-    """
+
+
+
     text = findings.read_input(source)
     try:
         data = json.loads(text)
@@ -2499,22 +2499,22 @@ def _read_report_input(source: str) -> tuple[list[object], object]:
 
 
 def packages(advisories: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Groups advisories by package version with one upgrade each (AC03).
+    "."
 
-    `upgrade_to` is the lowest listed fixed version that fixes every advisory
-    of the package: the highest of their own `upgrade_to` values, compared by
-    `version_key`; null when one advisory has none. `upgrade_major` comes
-    from the row's own `version` and `upgrade_to` (AUDIT-MAJOR-AC01).
-    `transitive` and `via` are copied from the package's advisories when
-    they have them (AUDIT-TRANSITIVE-AC01); advisories without them give a
-    row without them.
 
-    Args:
-        advisories: The advisories.
 
-    Returns:
-        One row per package version, sorted by name, ecosystem and version.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
     groups: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for item in advisories:
         key = (str(item["package"]), str(item["ecosystem"]), str(item["version"]))
@@ -2551,12 +2551,12 @@ def _payload(
     app_warnings: Sequence[dict[str, Any]] = (),
     checks: Checks | None = None,
 ) -> dict[str, Any]:
-    """Builds the `specone.audit/1` data; `tree_warnings` follow the detection warnings.
+    "."
 
-    `stdlib` is the `go_stdlib` list (AUDIT-GO-STDLIB-AC01); `app_warnings`
-    (`app_missing`, AUDIT-INPUTS-AC07) come first; the `checks` findings and
-    their warnings come last (SECURITY-CHECKS-AC05).
-    """
+
+
+
+
     return {
         "checked": checked,
         "advisories": advisories,
@@ -2577,7 +2577,7 @@ def _payload(
 
 
 def _error_result(errors: Sequence[FieldError]) -> Result:
-    """The result for invalid report input: exit 1, nothing written."""
+    "."
     lines = []
     for error in errors:
         kind = "waiver" if error.field.startswith("waiver") else "finding"
@@ -2589,7 +2589,7 @@ def _error_result(errors: Sequence[FieldError]) -> Result:
 
 
 def _indirect_checked(detection: Detection) -> bool:
-    """Tells whether a Go `// indirect` module was queried (GO-AUDIT-AC01)."""
+    "."
     return any(
         dep.ecosystem == "go"
         and dep.group == "indirect"
@@ -2601,11 +2601,11 @@ def _indirect_checked(detection: Detection) -> bool:
 
 
 def _direct_only(detection: Detection, trees: Trees) -> bool:
-    """Tells whether to print "checked direct dependencies only".
+    "."
 
-    Not when a Go `// indirect` module was queried (GO-AUDIT-AC01), nor when
-    every npm and Python app has a lockfile tree (AUDIT-TRANSITIVE-AC01).
-    """
+
+
+
     if _indirect_checked(detection):
         return False
     needed = {
@@ -2617,32 +2617,32 @@ def _direct_only(detection: Detection, trees: Trees) -> bool:
     return not trees or not needed <= set(trees)
 
 
-# C0, DEL, C1, the line and paragraph separators and the Unicode bidi controls.
+
 _CONTROL_RE = re.compile(
     "[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]"
 )
 
 
 def one_line(value: object) -> str:
-    """Turns every line break and control character into a space (AUDIT-INPUTS-AC08)."""
+    "."
     return _CONTROL_RE.sub(" ", str(value))
 
 
 def label_of(item: Mapping[str, Any], key: str = "package") -> str:
-    """A package name as shown: `real (installed as alias)` for an npm alias (AUDIT-INPUTS-AC01)."""
+    "."
     alias = item.get("alias")
     return f"{item[key]} (installed as {alias})" if alias else str(item[key])
 
 
-SHOWN_ORDER = ("critical", "high", "unknown", "medium", "low")  # SECURITY-CLARITY-AC02
+SHOWN_ORDER = ("critical", "high", "unknown", "medium", "low")
 
 
 def levels_line() -> str:
-    """The one mapping line of shown word, stored level and SARIF level (SEVERITY-ONE-AC02).
+    "."
 
-    Built from `FINDING_SEVERITY` and `findings.LEVELS`, so it never states
-    a map of its own; shown words with the same stored level share a part.
-    """
+
+
+
     groups: list[tuple[list[str], str]] = []
     for word in SHOWN_ORDER:
         stored = FINDING_SEVERITY[word]
@@ -2658,7 +2658,7 @@ def levels_line() -> str:
 
 
 def _text(data: dict[str, Any], direct_only: bool) -> str:
-    """Builds the text report; `direct_only` adds the direct-dependencies line."""
+    "."
     lines = [
         f"{a['severity']['level']} {label_of(a)} {a['version']} {a['id']} "
         f"fixed: {', '.join(a['fixed']) or 'none'}"
@@ -2666,7 +2666,7 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
         + (f" waived until {a['waiver']['until']}" if a.get("waiver") else "")
         for a in data["advisories"]
     ]
-    lines += [  # SECURITY-CHECKS-AC05: one line per check finding, after the advisories
+    lines += [
         f"{c['severity']} {c['rule']} {c['file']}"
         + (f":{c['line']}" if c["line"] is not None else "")
         + (f" waived until {c['waiver']['until']}" if c.get("waiver") else "")
@@ -2711,20 +2711,20 @@ def _text(data: dict[str, Any], direct_only: bool) -> str:
             f"finding(s), {info['advisories']} advisory finding(s), {info.get('checks', 0)} check "
             f"finding(s), {info['waived']} waived)"
         )
-        lines.append(f"levels: {levels_line()}")  # SEVERITY-ONE-AC02
+        lines.append(f"levels: {levels_line()}")
     if data["next"]:
         lines.append(f"next: {data['next']}")
-    return "\n".join(one_line(line) for line in lines)  # AUDIT-INPUTS-AC08
+    return "\n".join(one_line(line) for line in lines)
 
 
 def fix_text(item: dict[str, Any]) -> str | None:
-    """The fix skill's bug text for an advisory, or None without a fixed version."""
+    "."
     version = item.get("upgrade_to")
     if not version:
         return None
     if item.get("ecosystem") == "Go" and item.get("package") == STDLIB:
-        # GO-VERSION-OVERRIDE-AC03 (every app from `[audit] go_version`, no line)
-        # and AUDIT-GO-STDLIB-AC04: the Go toolchain is the fix, never `stdlib`.
+
+
         apps = item.get("apps") or []
         if apps and all(app.get("line") is None for app in apps):
             fix = f"build with Go {version} or later, then set [audit] go_version to {version}"
@@ -2735,15 +2735,15 @@ def fix_text(item: dict[str, Any]) -> str | None:
 
 
 def next_step(project: Project, advisories: Sequence[dict[str, Any]]) -> str | None:
-    """The `next` text (SECURITY-NEXT-AC02), or None.
+    "."
 
-    Names the security skill and the fix command of the most severe advisory
-    with a fixed version (`advisories` come sorted by severity), the way
-    `specone next` names skills; with advisories but none with a fixed
-    version, names only the security skill; None with no advisory. The fix
-    command uses the package row's `upgrade_to` when it has one, else the
-    advisory's own fixed version (E2E-FIXES-AC05).
-    """
+
+
+
+
+
+
+
     if not advisories:
         return None
     rows = {
@@ -2768,29 +2768,29 @@ ISSUE_LIMIT = 60_000
 
 
 def _cell(value: object) -> str:
-    """One table cell: `|` escaped and line breaks replaced by spaces (SCHEDULED-AUDIT-AC03).
+    "."
 
-    Other control characters become spaces too, as in the text output (AUDIT-INPUTS-AC08).
-    """
+
+
     return one_line(" ".join(str(value).replace("|", "\\|").splitlines()))
 
 
 def issue_text(data: dict[str, Any]) -> str:
-    """Builds the Markdown for the audit issue (SCHEDULED-AUDIT-AC03).
+    "."
 
-    Args:
-        data: The `specone.audit/1` payload.
 
-    Returns:
-        The counts line, then one table row per advisory and a "How to fix"
-        section with one fix command per shown row with a fixed version
-        (SECURITY-NEXT-AC03; rows and commands cut above 60,000
-        characters), or `No known advisories.`.
-    """
+
+
+
+
+
+
+
+
     lines = [
         f"Checked {data['checked']} package(s); {len(data['not_checkable'])} could not be checked."
     ]
-    # WAIVER-STORE-AC02: waived advisories are left out and counted in one line.
+
     advisories = [a for a in data["advisories"] if not a.get("waiver")]
     n_waived = len(data["advisories"]) - len(advisories)
     note = [f"{n_waived} waived in {WAIVER_FILE} until their dates."] if n_waived else []
@@ -2817,7 +2817,7 @@ def issue_text(data: dict[str, Any]) -> str:
     def cut(left: int) -> str:
         return f"... and {left} more; run specone audit locally"
 
-    # Every part counts: the head, rows, cut line, "How to fix" and commands (AUDIT-INPUTS-AC06).
+
     used = size(lines) - 1 + size(how) + size(note)
     rows: list[str] = []
     commands: list[str] = []
@@ -2848,22 +2848,22 @@ def issue_text(data: dict[str, Any]) -> str:
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone audit`.
+    "."
 
-    Args:
-        args: The parsed arguments (`sarif`, `input`, `issue`).
-        project: The project.
 
-    Returns:
-        The `specone.audit/1` result (with `--issue`: the issue Markdown as
-        text and in `issue`): exit 0 with or without advisories; exit 1
-        for invalid report input (nothing written).
 
-    Raises:
-        UsageError: For `--sarif` without `--input` or the reverse, or
-            `--issue` with `--sarif`.
-        SpeconeError: When OSV cannot be reached, or for a refused path.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
     if getattr(args, "audit_action", None) == "waive":
         return run_waive(args, project)
     if (args.sarif is None) != (args.input is None):
@@ -2883,14 +2883,14 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         code, errors = findings.check_findings(items, lens="security", ac_ids=())
         errors = status_errors + errors
         code = [{**item, "status": status} for item, status in zip(code, statuses, strict=False)]
-        if not errors:  # findings name real files and lines (owner plan C.3)
+        if not errors:
             errors = findings.check_locations(project.root, code)
         errors += check_waivers(raw_waivers, len(items), None)
         if errors:
             return _error_result(errors)
-    public = public_hosts(project.config)  # checked before detection and any OSV call
+    public = public_hosts(project.config)
     named = private_packages(project.config)
-    go_version = go_version_override(project.config)  # GO-VERSION-OVERRIDE-AC02
+    go_version = go_version_override(project.config)
     go_patterns = go_private(os.environ)
     refs = apps_from_config(project.config) if project.has_config else None
     missing = [
@@ -2903,15 +2903,15 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         }
         for ref in refs or []
         if not (project.root / ref.path).is_dir()
-    ]  # AUDIT-INPUTS-AC07
+    ]
     files = list_files(project.root)
     detection = detect(project.root, refs, files=files)
     go_all = False
     env_warnings: list[dict[str, Any]] = []
-    secrets_warning = config_warning(current_rules())  # SECRET-LIST-AC05
+    secrets_warning = config_warning(current_rules())
     secrets_warnings = [secrets_warning] if secrets_warning else []
     go_mods = [root_rel(a.path, GO_MOD) for a in detection.apps if "go" in a.languages]
-    if go_mods and not os.environ.get("GOPRIVATE"):  # AUDIT-PRIVATE-AC03
+    if go_mods and not os.environ.get("GOPRIVATE"):
         value, problem = go_env_private()
         if value is not None:
             go_patterns = go_private({"GOPRIVATE": value}, "go env")
@@ -2926,11 +2926,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         project.root, detection, public, settings, named, unrecorded
     )
     tree_warnings = _lock_warnings(files, detection, tree_warnings)
-    # The tree walk finds an alias by its folder; queries use the real name.
+
     queried, alias_of = real_names(detection, npm_aliases(project.root, detection, private, named))
     queries, not_checkable = collect(queried, trees, private, go_patterns, named, go_all)
     stdlib_queries, stdlib_items, stdlib_rows = go_stdlib(project.root, detection, go_version)
-    for query, uses in stdlib_queries.items():  # AUDIT-GO-STDLIB-AC01
+    for query, uses in stdlib_queries.items():
         queries.setdefault(query, []).extend(uses)
     not_checkable = sorted([*not_checkable, *stdlib_rows], key=lambda d: (d["app"], d["name"]))
     go_via, go_warnings = _go_parents(project.root, detection)
@@ -2940,10 +2940,10 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     for query, alias in alias_of.items():
         if query in marks:
             marks[query]["alias"] = alias
-    from concurrent.futures import ThreadPoolExecutor  # lazy (speed, Q1)
+    from concurrent.futures import ThreadPoolExecutor
 
-    # SECURITY-CHECKS: the checks read local files while OSV answers; on an OSV
-    # error they are not shown (Constraints).
+
+
     with ThreadPoolExecutor(max_workers=1) as pool:
         pending = pool.submit(run_checks, project.root)
         try:
@@ -2951,7 +2951,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         except OsvError as err:
             raise _osv_error(err) from err
         checks = pending.result()
-    # SECURITY-CHECKS-AC05: severity (critical first), file, line (none first), rule.
+
     checks.findings.sort(
         key=lambda c: (LEVELS.index(c["severity"]), c["file"], c["line"] or 0, c["rule"])
     )
@@ -2962,7 +2962,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     advisories.sort(key=lambda a: (LEVELS.index(a["severity"]["level"]), a["package"], a["id"]))
     report_info: dict[str, Any] | None = None
     today = today_utc()
-    stored = load_waivers(project.root, today)  # WAIVER-STORE-AC02, AC04
+    stored = load_waivers(project.root, today)
     mark_waived(advisories, stored.active(today))
     mark_checks_waived(checks.findings, stored.active(today))
     if target is not None:
@@ -2974,12 +2974,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         errors = check_waivers(raw_waivers, len(code), ids)
         if errors:
             return _error_result(errors)
-        if stored.broken:  # WAIVER-STORE-AC04: a hand-edited file is fixed first
+        if stored.broken:
             raise SpeconeError(
                 f"{WAIVER_FILE} is not valid TOML or has a broken entry (see the warnings of "
                 "`specone audit`); fix or delete it by hand; no report was written"
             )
-        # WAIVER-HUMAN-AC02: input waivers go into this report only; the file is never written.
+
         waivers = cast(list[dict[str, Any]], raw_waivers)
         log = report(code, advisories, waivers, ids, checks.findings)
         path, rel = target
@@ -3023,24 +3023,24 @@ def run(args: argparse.Namespace, project: Project) -> Result:
 
 
 def run_waive(args: argparse.Namespace, project: Project) -> Result:
-    """Runs `specone audit waive <ID> --reason <reason> [--by <name>]` (WAIVER-HUMAN-AC01).
+    "."
 
-    Stores one advisory waiver in the waiver file for 30 days, as the report
-    run stored it before: the entry of the same ID is replaced, expired ones
-    are removed and every other entry is kept. No network is used.
 
-    Args:
-        args: The parsed arguments (`advisory`, `reason`, `by`).
-        project: The project.
 
-    Returns:
-        The `specone.audit-waive/1` result.
 
-    Raises:
-        UsageError: For an audit option before `waive`, an ID that is not an
-            advisory ID, a missing or placeholder reason, or no name.
-        SpeconeError: For a broken or unwritable waiver file.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
     used = [
         flag
         for flag, value in (
@@ -3067,7 +3067,7 @@ def run_waive(args: argparse.Namespace, project: Project) -> Result:
         raise UsageError("--reason must not be empty")
     if found := PLACEHOLDER_RE.search(reason):
         raise UsageError(f"replace the placeholder {found.group(0)!r} with your reason")
-    from specone.approve import git_identity  # approve imports state peers
+    from specone.approve import git_identity
 
     by = (args.by or "").strip() or (git_identity(project)["name"] or "").strip()
     if not by:
@@ -3076,19 +3076,22 @@ def run_waive(args: argparse.Namespace, project: Project) -> Result:
             f"`specone audit waive {ident} --reason <reason> --by <name>` in a terminal"
         )
     today = today_utc()
-    stored = load_waivers(project.root, today)
-    if stored.broken:  # WAIVER-STORE-AC04: a hand-edited file is never overwritten
-        raise SpeconeError(
-            f"{WAIVER_FILE} is not valid TOML or has a broken entry (see the warnings of "
-            "`specone audit`); fix or delete it by hand; nothing was written"
-        )
-    until = (date.fromisoformat(today) + timedelta(days=WAIVER_DAYS)).isoformat()
-    waiver = {
-        "id": ident,
-        "by": cast(str, _masked(by)),
-        "reason": cast(str, _masked(reason)),
-        "at": today,
-        "until": until,
-    }
-    write_waivers(project.root, new_store(stored, [waiver], today) or [waiver])
+
+
+    with locked(local_file(project, "audit-waivers.toml")):
+        stored = load_waivers(project.root, today)
+        if stored.broken:
+            raise SpeconeError(
+                f"{WAIVER_FILE} is not valid TOML or has a broken entry (see the warnings of "
+                "`specone audit`); fix or delete it by hand; nothing was written"
+            )
+        until = (date.fromisoformat(today) + timedelta(days=WAIVER_DAYS)).isoformat()
+        waiver = {
+            "id": ident,
+            "by": cast(str, _masked(by)),
+            "reason": cast(str, _masked(reason)),
+            "at": today,
+            "until": until,
+        }
+        write_waivers(project.root, new_store(stored, [waiver], today) or [waiver])
     return Result(WAIVE_SCHEMA, {"waiver": waiver}, 0, f"Waived {ident} until {until}.")

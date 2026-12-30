@@ -14,7 +14,7 @@ records (state, trace, done guard); you write prose. Never push and never
 open the PR.
 
 Work in one go: pause only to ask a question, put last, by
-[questions.md](questions.md) (AskUserQuestion tool when it is present).
+`${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` (AskUserQuestion tool when it is present).
 
 If this skill is named `specone-done`, write each `/specone:<name>` command as
 the skill `specone-<name>`.
@@ -38,7 +38,7 @@ Never open secret files (`.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
 `.pypirc`, `.yarnrc.yml`, `.git-credentials`, `pip.conf`, `pip.ini`,
 `*.tfvars`, `*.tfstate`, `.pgpass`, `.dockercfg`, `.docker/config.json`,
 `.kube/config`, `*.jks`, `*.keystore`, files under `.ssh/`, `.aws/` and
-`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, and the `[secrets] files` entries in `.specone/config.toml`;
+`secrets/`, `*.tfvars.json`, `*.tfstate.*`, `.terraformrc`, `terraform.rc`, `postgresql/pgpass.conf`, `.yarnrc`, `.s3cfg`, `id_ecdsa*`, `id_dsa*`, `*.ppk`, `*.p8`, `_netrc`, `.envrc`, `.vault-token`, `gh/hosts.yml`, `github cli/hosts.yml`, files under `.gnupg/` and `.azure/`, `*.env`, `.dev.vars`, `local.settings.json`, `application_default_credentials.json`, `.credentials.json`, `.codex/auth.json`, `composer/auth.json`, `.composer/auth.json`, `service-account*.json`, `*-service-account*.json`, and the `[secrets] files` entries in `.specone/config.toml`;
 `.env.example`, `.env.sample` and `.env.template` are allowed), not even to
 search inside them.
 Never name them in a command or a search, not even to leave them out.
@@ -79,6 +79,9 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 
 ## Steps
 
+Codex: when authorized, use `specone-knowledge-curator` for updates.
+If unavailable or unauthorized, use its checklist inline.
+
 0. **Preflight.**
    - Run `specone context <ID> --json` once and keep it (state, lane and
      `trace` come from it): the state must be `verifying`. Any other: write nothing, say
@@ -88,8 +91,8 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      must be fixed or waived in the review step, name `/specone:spec <ID>`,
      and return status `refused`.
    - Run `specone findings list <ID> --json` (no `review.sarif`: go on).
-     A finding with `severity` `major` and `status` `open` stops done;
-     waived ones do not. Then write nothing, name each open
+     An open `major` finding stops done; waived ones
+     do not. Then write nothing, name each open
      major's ID, say to fix it in the review step (`/specone:spec <ID>`) or
      that the owner closes it: with the plugin's waive command and a reason
      type, else `specone findings waive` with `--type` in a
@@ -97,14 +100,12 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 1. **Spec.** In the `spec.md` front matter set `status: active` and
    `last_reviewed: <today>` (`YYYY-MM-DD`). Add one History line
    `- <today>: Done (<lane> lane); change note changes/<file>.` These are
-   not AC lines, so the approval stays valid.
+   not AC lines: the approval stays valid.
    Then run `specone map --fill <ID> --json`. It adds each file the spec's
    own commits changed on its branch, or on the checked-out build branch, to
    the front matter `code:` or `tests:`;
-   never edit those two lists by hand. Show its `fill.added` list (or "no new files"). An approved spec's `tests:` is never changed (the approval
-   covers it): show each path in `fill.tests_left_out` and say it can be
-   added only with a new approval. If it exits 1 (outside git, no merge base with the main
-   branch, or an old branch), say its message and go on.
+   never edit those two lists by hand. Show its `fill.added` list (or "no new files"), then follow **Map fill** in
+   [change-note-rules.md](change-note-rules.md).
 2. **Change note.** First run `specone metrics record <ID> --json` (step
    5) and keep its `review_text`. Write `changes/<YYYY-MM-DD>-<slug>.md` next to
    `spec.md` (slug = the spec folder name) from the change-note template

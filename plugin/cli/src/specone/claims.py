@@ -16,10 +16,10 @@ from specone.state import locked, now_iso, write_json_atomic
 
 
 class Claims:
-    """Resolve the Git location once per command, including multi-spec status."""
+    "."
 
     def __init__(self, project: Project) -> None:
-        """Locate repository metadata and read the stall threshold."""
+        "."
         self.root = project.root
         common = git_text(self.root, "rev-parse", "--git-common-dir")
         self.directory = self.root / common / "specone" / "claims" if common else None
@@ -43,7 +43,7 @@ class Claims:
         return path
 
     def read(self, spec_id: str) -> dict[str, Any]:
-        """Read a snapshot and derive freshness without rewriting it."""
+        "."
         try:
             path = self._path(spec_id)
             if not path or not path.is_file() or path.stat().st_size > 1_000_000:
@@ -69,7 +69,7 @@ class Claims:
             return {}
 
     def elsewhere(self, claim: dict[str, Any]) -> bool:
-        """Compare both the working folder and the branch."""
+        "."
         if not self.branch:
             self.branch = git_text(self.root, "symbolic-ref", "--short", "HEAD") or "detached"
         return bool(claim and (claim["folder"] != str(self.root) or claim["branch"] != self.branch))
@@ -77,14 +77,14 @@ class Claims:
     def record(
         self, spec_id: str, tool: str, *, takeover: bool = False, finish: bool = False
     ) -> dict[str, Any]:
-        """Serialize competing writers and keep the previous owner's activity intact."""
+        "."
         try:
             path = self._path(spec_id)
             if not path or (finish and not path.exists()):
                 return {}
             with locked(path):
                 old = self.read(spec_id)
-                if finish:  # FIX-BATCH-FOUR-AC01: done or cancelled from any folder or branch
+                if finish:
                     if old:
                         write_json_atomic(path, {**old, "finished": True})
                     return {}
@@ -111,11 +111,11 @@ class Claims:
             return {}
 
     def move(self, spec_id: str) -> None:
-        """After `specone branch` switched this folder, the claim names its new branch.
+        "."
 
-        Only an open claim of this folder moves; with no claim none is made
-        (FIX-BATCH-FOUR-AC01).
-        """
+
+
+
         try:
             path = self._path(spec_id)
             if not path or not path.exists():
@@ -131,7 +131,7 @@ class Claims:
             return
 
     def describe(self, spec_id: str, data: dict[str, Any], claim: dict[str, Any]) -> str:
-        """Attach the optional structured fields and return a terminal-safe message."""
+        "."
         if not claim or claim.get("finished"):
             return ""
         data["claim"] = claim
@@ -140,7 +140,7 @@ class Claims:
             message = (
                 f"build_elsewhere: {message}. Wait or run specone handoff {spec_id} --takeover"
             )
-            # INPUT-ROBUST-AC02: keep the spec warnings next already holds.
+
             data["warnings"] = [
                 *data.get("warnings", []),
                 {"code": "build_elsewhere", "message": message},
@@ -149,7 +149,7 @@ class Claims:
 
 
 def describe_owner(claim: dict[str, Any]) -> str:
-    """Render owner information on one safe line."""
+    "."
     label = "stalled" if claim.get("stalled") else "active"
     message = f"{label}: {claim['tool']} in {claim['folder']} ({claim['branch']}), "
     message += f"last activity {claim['at']}"

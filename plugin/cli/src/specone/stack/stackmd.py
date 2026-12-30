@@ -6,34 +6,34 @@ import dataclasses
 import re
 from collections.abc import Mapping
 
-from specone.adopt import today as today  # the one `today()` (tests patch this)
+from specone.adopt import today as today
 from specone.stack.model import AppStack, Change
 
 SECTIONS = {"runtime": "runtime", "package manager": "package-manager", "dependencies": "deps"}
 
 
 class StackValues(dict[str, str | None]):
-    """Values read from a stack.md, keyed by change key, with their source cells.
+    "."
 
-    Attributes:
-        sources: Change key mapped to the row's Source cell (None for `-`).
-    """
+
+
+
 
     def __init__(self) -> None:
-        """Creates an empty mapping."""
+        "."
         super().__init__()
         self.sources: dict[str, str | None] = {}
 
 
 def cell(value: str | None) -> str:
-    """Formats a table cell: `-` when empty, `|` escaped."""
+    "."
     if value is None or value == "":
         return "-"
     return value.replace("|", "\\|")
 
 
 def framework_version(app: AppStack, name: str) -> str:
-    """Returns a framework's resolved version, else its declared constraint, else `unpinned`."""
+    "."
     for framework in app.frameworks:
         if framework.name == name and framework.resolved:
             return framework.resolved
@@ -44,27 +44,27 @@ def framework_version(app: AppStack, name: str) -> str:
 
 
 def dependency_count(count: int) -> str:
-    """Returns `1 dependency` or `<n> dependencies`."""
+    "."
     return f"{count} dependency" if count == 1 else f"{count} dependencies"
 
 
 def source_text(source: str, line: int | None) -> str:
-    """Formats a source as `file:line`, or `file` when the line is unknown."""
+    "."
     return source if line is None else f"{source}:{line}"
 
 
 def render_stack_md(app: AppStack, *, confirmed: bool, date: str, kept: str | None = None) -> str:
-    """Renders an app's stack.md (CLI-STACK-AC04).
+    "."
 
-    Args:
-        app: The detected app.
-        confirmed: End with `status: confirmed <date>` instead of `status: unconfirmed`.
-        date: The detection date.
-        kept: An old confirmed date to keep when not `confirmed` (STACK-DRIFT-AC06).
 
-    Returns:
-        The Markdown text, ending with a newline.
-    """
+
+
+
+
+
+
+
+
     frameworks = (
         ", ".join(f"{f.name} {cell(framework_version(app, f.name))}" for f in app.frameworks)
         or "none"
@@ -122,7 +122,7 @@ def render_stack_md(app: AppStack, *, confirmed: bool, date: str, kept: str | No
 
 
 def _status(confirmed: bool, date: str, kept: str | None) -> str:
-    """Returns the last line of stack.md and stack-deps.md."""
+    "."
     if confirmed:
         return f"status: confirmed {date}"
     return f"status: confirmed {kept}" if kept is not None else "status: unconfirmed"
@@ -131,20 +131,20 @@ def _status(confirmed: bool, date: str, kept: str | None) -> str:
 def render_stack_deps_md(
     app: AppStack, *, confirmed: bool, date: str, kept: str | None = None
 ) -> str:
-    """Renders an app's stack-deps.md: the full dependency list (CLI-STACK-AC04).
+    "."
 
-    `stack.md` stays short (it is loaded into every context); this file is
-    read only when the full list is needed.
 
-    Args:
-        app: The detected app.
-        confirmed: End with `status: confirmed <date>` instead of `status: unconfirmed`.
-        date: The detection date.
-        kept: An old confirmed date to keep when not `confirmed` (STACK-DRIFT-AC06).
 
-    Returns:
-        The Markdown text, ending with a newline.
-    """
+
+
+
+
+
+
+
+
+
+
     out = [
         f"# Dependencies: {app.name}",
         "",
@@ -173,21 +173,21 @@ def render_stack_deps_md(
 
 
 def split_row(line: str) -> list[str]:
-    """Splits a Markdown table row into unescaped cells."""
+    "."
     inner = line.strip().removeprefix("|").removesuffix("|")
     return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", inner)]
 
 
 def parse_stack_md(text: str) -> StackValues:
-    """Reads the values back from a stack.md (CLI-STACK-AC04).
+    "."
 
-    Args:
-        text: The stack.md text.
 
-    Returns:
-        Change keys (runtime name, `package-manager`, dependency name) mapped
-        to values (`-` reads as None); empty when no table is recognised.
-    """
+
+
+
+
+
+
     values = StackValues()
     section: str | None = None
     for line in text.splitlines():
@@ -216,14 +216,14 @@ def parse_stack_md(text: str) -> StackValues:
 
 
 def stack_values(app: AppStack) -> dict[str, tuple[str | None, str | None]]:
-    """Lists an app's change keys with their values and source texts.
+    "."
 
-    Args:
-        app: The detected app.
 
-    Returns:
-        Change key mapped to `(value, source text)`.
-    """
+
+
+
+
+
     found: dict[str, tuple[str | None, str | None]] = {}
     for runtime in app.runtimes:
         found.setdefault(runtime.name, (runtime.value, source_text(runtime.source, runtime.line)))
@@ -237,16 +237,16 @@ def stack_values(app: AppStack) -> dict[str, tuple[str | None, str | None]]:
 
 
 def diff_stack(old: Mapping[str, str | None], app: AppStack) -> list[Change]:
-    """Lists the values that changed since the previous stack.md (CLI-STACK-AC04).
+    "."
 
-    Args:
-        old: The previous values (from `parse_stack_md`).
-        app: The detected app.
 
-    Returns:
-        One change per differing key, sorted by key. Added keys have `old`
-        None, removed keys `new` None and the old row's source.
-    """
+
+
+
+
+
+
+
     new = stack_values(app)
     old_sources: dict[str, str | None] = getattr(old, "sources", {})
     changes: list[Change] = []
@@ -261,14 +261,14 @@ def diff_stack(old: Mapping[str, str | None], app: AppStack) -> list[Change]:
 
 
 def confirmed_date(text: str) -> str | None:
-    """Returns the date of a stack.md that ends with `status: confirmed <date>` (STACK-DRIFT-AC02).
+    "."
 
-    Args:
-        text: The stack.md text.
 
-    Returns:
-        The date, or None when the last non-empty line is not a confirmed status.
-    """
+
+
+
+
+
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines:
         return None
@@ -277,18 +277,18 @@ def confirmed_date(text: str) -> str | None:
 
 
 def stack_drift(text: str, app: AppStack) -> list[Change]:
-    """Lists the runtime and package-manager rows that differ from a detection (STACK-DRIFT-AC02).
+    "."
 
-    Dependencies (also an old stack.md's Dependencies table) and commands are
-    not compared.
 
-    Args:
-        text: The stack.md text.
-        app: The app as detected now.
 
-    Returns:
-        The changes from `diff_stack`, for runtime and package-manager keys only.
-    """
+
+
+
+
+
+
+
+
     kept: list[str] = []
     in_dependencies = False
     for line in text.splitlines():
@@ -298,6 +298,6 @@ def stack_drift(text: str, app: AppStack) -> list[Change]:
             kept.append(line)
     old = parse_stack_md("\n".join(kept))
     keys = set(old) | {runtime.name for runtime in app.runtimes} | {"package-manager"}
-    # A dependency named like a runtime or `package-manager` is no row (FIX-BATCH-THREE-AC08).
+
     detected = dataclasses.replace(app, dependencies=())
     return [change for change in diff_stack(old, detected) if change.name in keys]

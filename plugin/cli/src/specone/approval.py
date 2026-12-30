@@ -30,52 +30,52 @@ WRITE_ROLES = frozenset({"admin", "maintain", "write"})
 
 
 class PrRefusedError(SpeconeError):
-    """A refusal of `approve --pr` (APPROVE-PR-AC02).
+    "."
 
-    Attributes:
-        refusal: The refusal to report, never forceable.
-    """
+
+
+
 
     def __init__(self, code: str, why: str) -> None:
-        """Builds the refusal.
+        "."
 
-        Args:
-            code: The reason code.
-            why: A short explanation.
-        """
+
+
+
+
         super().__init__(f"{code}: {why}", exit_code=1)
         self.refusal = Refusal(code, why, False)
 
 
 def _refuse(code: str, why: str) -> PrRefusedError:
-    """Builds a refusal (SPEC-PR-SYNC-AC02, APPROVE-PR-AC02).
+    "."
 
-    Args:
-        code: The reason code.
-        why: A short explanation.
 
-    Returns:
-        The refusal to raise.
-    """
+
+
+
+
+
+
     return PrRefusedError(code, why)
 
 
 def pr_approver(project: Project, spec: Spec, pr: int) -> tuple[str, str]:
-    """Checks the pull request and finds its approver (SPEC-PR-SYNC-AC01, APPROVE-PR-AC05).
+    "."
 
-    Args:
-        project: The project.
-        spec: The spec to approve.
-        pr: The pull request number.
 
-    Returns:
-        The approver's login and the review URL.
 
-    Raises:
-        PrRefusedError: For every refusal, before anything is written.
-    """
+
+
+
+
+
+
+
+
+
     gh = _Gh(project)
-    # FIX-BATCH-FOUR-AC05: pull request paths start at the git root, not the project.
+
     path = (secrets.git_text(project.root, "rev-parse", "--show-prefix") or "") + spec.rel_path
     head, author = _pull(gh, pr)
     _check_spec_folder(gh, path, pr)
@@ -85,17 +85,17 @@ def pr_approver(project: Project, spec: Spec, pr: int) -> tuple[str, str]:
 
 
 class _Gh:
-    """Runs `gh` with an argv list, never a shell (SPEC-PR-SYNC-AC02)."""
+    "."
 
     def __init__(self, project: Project) -> None:
-        """Finds `gh` and checks that it is logged in.
+        "."
 
-        Args:
-            project: The project; `gh` runs in its root.
 
-        Raises:
-            PrRefusedError: `gh_missing` or `gh_not_logged_in`.
-        """
+
+
+
+
+
         program = secrets.find_program("gh")
         if program is None:
             raise _refuse("gh_missing", "install the GitHub CLI `gh` and run `gh auth login`")
@@ -106,21 +106,21 @@ class _Gh:
             raise _refuse("gh_not_logged_in", "run `gh auth login` first")
 
     def api(self, endpoint: str, *, paginate: bool = False) -> list[Any]:
-        """Calls `gh api` and parses its output as JSON.
+        "."
 
-        `--paginate` prints one JSON value per page, back to back, so every
-        value is read.
 
-        Args:
-            endpoint: The endpoint, starting with `repos/{owner}/{repo}/`.
-            paginate: Whether to read every page.
 
-        Returns:
-            The JSON values printed, at least one.
 
-        Raises:
-            PrRefusedError: `gh_bad_output` when the call fails or prints no JSON.
-        """
+
+
+
+
+
+
+
+
+
+
         argv = [self.program, "api", *(["--paginate"] if paginate else []), endpoint]
         result = secrets.run_quietly(argv, self.root)
         if result is None or result[0] != 0:
@@ -132,17 +132,17 @@ class _Gh:
 
 
 def _json_values(text: str) -> list[Any]:
-    """Parses one or more JSON values printed back to back.
+    "."
 
-    Args:
-        text: The output.
 
-    Returns:
-        The values, at least one.
 
-    Raises:
-        ValueError: When the text is empty or not JSON (JSONDecodeError is one).
-    """
+
+
+
+
+
+
+
     decoder = json.JSONDecoder()
     values: list[Any] = []
     index = 0
@@ -158,18 +158,18 @@ def _json_values(text: str) -> list[Any]:
 
 
 def _pull(gh: _Gh, pr: int) -> tuple[str, str]:
-    """Reads the pull request's head commit and author (SPEC-PR-SYNC-AC01).
+    "."
 
-    Args:
-        gh: The runner.
-        pr: The pull request number.
 
-    Returns:
-        The head sha and the author login.
 
-    Raises:
-        PrRefusedError: `gh_bad_output` for a bad shape, sha or login.
-    """
+
+
+
+
+
+
+
+
     values = gh.api(f"{REPO}/pulls/{pr}")
     data = values[0] if len(values) == 1 else None
     head = data.get("head") if isinstance(data, dict) else None
@@ -184,18 +184,18 @@ def _pull(gh: _Gh, pr: int) -> tuple[str, str]:
 
 
 def _reviews(gh: _Gh, pr: int) -> list[dict[str, Any]]:
-    """Reads every review of the pull request, oldest first.
+    "."
 
-    Args:
-        gh: The runner.
-        pr: The pull request number.
 
-    Returns:
-        The review objects.
 
-    Raises:
-        PrRefusedError: `gh_bad_output` when a page is not a list.
-    """
+
+
+
+
+
+
+
+
     reviews: list[dict[str, Any]] = []
     for page in gh.api(f"{REPO}/pulls/{pr}/reviews", paginate=True):
         if not isinstance(page, list):
@@ -205,15 +205,15 @@ def _reviews(gh: _Gh, pr: int) -> list[dict[str, Any]]:
 
 
 def _usable(review: dict[str, Any], pr: int) -> tuple[str, str, str, str] | None:
-    """Reads one review's login, state, commit and URL, if well formed.
+    "."
 
-    Args:
-        review: A review object from `gh`.
-        pr: The pull request number.
 
-    Returns:
-        `(login, state, commit, url)`, or None for a review never to use.
-    """
+
+
+
+
+
+
     user = review.get("user")
     login = user.get("login") if isinstance(user, dict) else None
     state, commit, url = review.get("state"), review.get("commit_id"), review.get("html_url")
@@ -228,15 +228,15 @@ def _usable(review: dict[str, Any], pr: int) -> tuple[str, str, str, str] | None
 
 
 def _latest_per_user(reviews: list[dict[str, Any]], pr: int) -> list[tuple[str, str, str, str]]:
-    """Keeps each user's latest review that is not `COMMENTED`, newest first.
+    "."
 
-    Args:
-        reviews: The review objects, oldest first.
-        pr: The pull request number.
 
-    Returns:
-        `(login, state, commit, url)` per user, newest first.
-    """
+
+
+
+
+
+
     ordered = sorted(
         enumerate(reviews),
         key=lambda pair: (str(pair[1].get("submitted_at") or ""), pair[0]),
@@ -248,27 +248,27 @@ def _latest_per_user(reviews: list[dict[str, Any]], pr: int) -> list[tuple[str, 
         login = user.get("login") if isinstance(user, dict) else None
         if not isinstance(login, str) or review.get("state") == "COMMENTED" or login in latest:
             continue
-        # A malformed latest review still takes the user's slot, so an older
-        # approval by the same user never comes back.
+
+
         latest[login] = _usable(review, pr)
     return [usable for usable in latest.values() if usable is not None]
 
 
 def _approver(gh: _Gh, pr: int, head: str, author: str) -> tuple[str, str]:
-    """Picks the latest approval of the head commit by a writer (SPEC-PR-SYNC-AC01).
+    "."
 
-    Args:
-        gh: The runner.
-        pr: The pull request number.
-        head: The head commit sha.
-        author: The pull request's author.
 
-    Returns:
-        The approver's login and the review URL.
 
-    Raises:
-        PrRefusedError: `no_approving_review` or `reviewer_not_allowed`.
-    """
+
+
+
+
+
+
+
+
+
+
     approvals = [
         (login, url)
         for login, state, commit, url in _latest_per_user(_reviews(gh, pr), pr)
@@ -286,17 +286,17 @@ def _approver(gh: _Gh, pr: int, head: str, author: str) -> tuple[str, str]:
 
 
 def _can_write(gh: _Gh, login: str) -> bool:
-    """Tells whether a user has write, maintain or admin access.
+    "."
 
-    Args:
-        gh: The runner.
-        login: A validated login.
 
-    Returns:
-        True for `role_name` (else `permission`) admin, maintain or write;
-        False when the lookup fails (GitHub answers 404 for a user who is
-        not a collaborator), so that user counts as one without write access.
-    """
+
+
+
+
+
+
+
+
     try:
         values = gh.api(f"{REPO}/collaborators/{login}/permission")
     except PrRefusedError:
@@ -309,19 +309,19 @@ def _can_write(gh: _Gh, login: str) -> bool:
 
 
 def _check_head_spec(gh: _Gh, project: Project, spec: Spec, path: str, head: str) -> None:
-    """Checks that the head commit's spec has the local AC hash (SPEC-PR-SYNC-AC01).
+    "."
 
-    Args:
-        gh: The runner.
-        project: The project.
-        spec: The local spec.
-        path: Its `spec.md` path from the git root.
-        head: The head commit sha.
 
-    Raises:
-        PrRefusedError: `gh_bad_output` for unreadable content, `head_differs`
-            when the AC hash differs.
-    """
+
+
+
+
+
+
+
+
+
+
     values = gh.api(f"{REPO}/contents/{quote(path, safe='/')}?ref={head}")
     data = values[0] if len(values) == 1 else None
     content = data.get("content") if isinstance(data, dict) else None
@@ -340,19 +340,19 @@ def _check_head_spec(gh: _Gh, project: Project, spec: Spec, path: str, head: str
 
 
 def _check_spec_folder(gh: _Gh, path: str, pr: int) -> None:
-    """Checks that the pull request changes a file in the spec's folder (APPROVE-PR-AC05).
+    "."
 
-    A renamed file counts by its old name too.
 
-    Args:
-        gh: The runner.
-        path: The spec's `spec.md` path from the git root.
-        pr: The pull request number.
 
-    Raises:
-        PrRefusedError: `gh_bad_output` for a page that is not a list of files,
-            `pr_not_for_spec` when no file is in the folder.
-    """
+
+
+
+
+
+
+
+
+
     folder = path.rsplit("/", 1)[0] + "/"
     found = False
     for page in gh.api(f"{REPO}/pulls/{pr}/files", paginate=True):

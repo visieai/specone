@@ -3,8 +3,10 @@
 Read by the implement skill at the point it names. Follow it as if it were
 written there.
 
-Ask every question as [questions.md](questions.md) says: with the
+Ask every question as `${CLAUDE_PLUGIN_ROOT}/skills/spec/questions.md` says: with the
 AskUserQuestion tool when it is present, else as lettered text.
+
+Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
 
 ## Test command
 
@@ -76,6 +78,19 @@ separate small pull request), so other branches get it.
   then a fresh agent for the same task. A second invalid envelope for
   the same task: stop and ask.
 
+## Lint and typecheck
+
+Before the green run (step 8, and after a fix in **Fix mode**): for each
+of `app.lint` and `app.typecheck` from `specone context <ID> --json`
+that is set, run it once from the app folder with the shell tool, not
+through `specone testrun` (no run is recorded). On a failure, a fresh
+implementer fixes a non-test file and a fresh test-writer fixes a test
+file without changing what a test checks; then both run again (one round
+is one run of each set command; a command that cannot start fails the
+round); after 3 failed rounds, stop in `implementing`, show the output
+tail and ask the user, as for green failures. An unset command is
+skipped without a message.
+
 ## Green run failures
 
 - Fail: give the output tail to a fresh implementer, then run green
@@ -84,15 +99,48 @@ separate small pull request), so other branches get it.
 
 ## Fix mode
 
+- In a new session, read the open findings from `open_findings` of
+  `specone findings scope <ID> --json`, and why the spec was sent back from
+  the `note` of its last `history` item (`specone state get <ID> --json`).
+- After each fix, run **Lint and typecheck** above before the green run.
 - A fix that changes behavior: a test that fails without it, red run, fix,
   green run, as in the skill's steps 6 to 8.
+- **Small-fix route** (a tool with subagents). Use it when the round has
+  exactly one finding to fix: a blocker or major with `file` and `ac` set,
+  whose fix changes behavior, and the branch step reported no user's paths.
+  Record HEAD as `<since>`. Start one fresh implementer in small-fix mode
+  with only the spec ID, the finding (`id`, `ac`, `file`, `line`,
+  `summary`) and `<since>`. Then run
+  `specone findings fixcheck <ID> --since <since> --json`.
+  - With `fix_ok` true, commit the fix (`fix(<ID>): ...`). Lint, typecheck
+    and the green run follow as today.
+  - With `fix_ok` true but no uncommitted fix (for example, the agent
+    stopped after a valid red run and wrote no fix), commit nothing. Keep the test
+    commit and its red run. A fresh implementer writes the fix, as with
+    `fix_ok` false.
+  - With `proof_ok` true and `fix_ok` false, undo the uncommitted fix
+    (never the user's paths). Keep the test commit and its red run. A fresh
+    implementer writes the fix, as today.
+  - With `proof_ok` false, undo the agent's commit and changes (never the
+    user's paths). Run today's fix: a fresh test-writer, the red run, then
+    a fresh implementer.
+  - Every undo keeps the spec folder's `state.json`, `metrics.json` and
+    `review.sarif`, so recorded runs and findings stay. For example, run `git reset --soft <since>`, then
+    restore only the agent's other paths. Never touch the user's paths.
+  - When the small-fix implementer returns `blocked`, still run fixcheck
+    and act on its result as above. Ask no question for it. A test that
+    passed on red then shows up in today's fix as "behavior may already
+    exist".
+- Any other round runs fix mode as today: user's paths present, more than
+  one finding, a minor or nit, no `ac`, a fix with no behavior change, a
+  verify fix or a task review fix. The fresh re-reviewer runs after every
+  fix.
 - A fix that changes no behavior (lint, types, a nit, removing unneeded
   code): commit the fix (a green run with uncommitted files does not
   count), then the green run
-  `specone testrun <ID> --phase green --skip-proven --json`
-  (never with `--cmd`; a result with `"skipped": "proven"` is a passing
-  green run: another spec's clean run of the full test at HEAD, or this
-  spec's own), then leave with
+  `specone testrun <ID> --phase green --json` with no `--cmd`, never
+  with one (the spec's own tests when the app has a spec-scoped command,
+  else the app's `test`), then leave with
   `specone state set <ID> <next> --by specone --no-behavior-change --note - --json`
   (stdin: `<review|verify> fix <name>, no behavior change`). It waives only
   the red/green check; a missing task review or an open major still stops

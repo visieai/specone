@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import fnmatch
 import functools
+import itertools
 import os
 import posixpath
 import re
@@ -22,6 +23,7 @@ import subprocess
 import threading
 import time
 import tomllib
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -57,7 +59,7 @@ DENYLIST: tuple[str, ...] = (
     ".ssh/",
     ".aws/",
     "secrets/",
-    # SECRET-LIST-MORE-AC01: token files the GitHub templates and tools' docs name.
+
     "*.tfvars.json",
     "*.tfstate.*",
     ".terraformrc",
@@ -65,7 +67,7 @@ DENYLIST: tuple[str, ...] = (
     "postgresql/pgpass.conf",
     ".yarnrc",
     ".s3cfg",
-    # SECURITY-HARDEN-AC03: more key and token files.
+
     "id_ecdsa*",
     "id_dsa*",
     "*.ppk",
@@ -77,6 +79,18 @@ DENYLIST: tuple[str, ...] = (
     "github cli/hosts.yml",
     ".gnupg/",
     ".azure/",
+
+    "*.env",
+    ".dev.vars",
+    "local.settings.json",
+    "application_default_credentials.json",
+    ".credentials.json",
+    ".codex/auth.json",
+    "composer/auth.json",
+    ".composer/auth.json",
+
+    "service-account*.json",
+    "*-service-account*.json",
 )
 """The built-in secret list (SECRET-LIST-AC01): name patterns (no `/`) match the
 file name, path patterns (an inner `/`) the path's last parts, folder patterns
@@ -108,7 +122,7 @@ GUARD_ONLY: tuple[str, ...] = ("github cli/hosts.yml",)
 CONFIG_FILE = ".specone/config.toml"
 MAX_CONFIG_BYTES = 1_000_000
 MAX_SECRET_ENTRIES = 200
-MAX_PATTERN_CHARS = 256  # one entry, as written (review F12)
+MAX_PATTERN_CHARS = 256
 PROTECTED_NAMES = ("spec.md", "design.md", "state.json", "review.sarif")
 GLOB_CHARS = "*?["
 _DRIVE = re.compile(r"[A-Za-z]:/")
@@ -155,10 +169,16 @@ READER_GRACE_SECONDS = 1.0
 MAX_TEXT_BYTES = 1_000_000
 
 
-# The known secret-value formats, each with its kind (SECURITY-CHECKS Glossary):
-# masking joins them into one pattern, `specone audit` reports a match by kind.
+
+
 SECRET_VALUE_KINDS: tuple[tuple[str, str], ...] = (
-    ("private-key", r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----.*?-----END [A-Z0-9 ]*-----"),
+
+
+    (
+        "private-key",
+        r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----(?:(?!-----BEGIN ).)*?"
+        r"-----END [A-Z0-9 ]*-----",
+    ),
     ("aws-access-key", r"\b(?:AKIA|ASIA|AGPA|AIDA|AROA|ANPA)[0-9A-Z]{16}\b"),
     ("github-token", r"\bgh[pousr]_[A-Za-z0-9]{30,}\b"),
     ("github-token", r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
@@ -166,27 +186,111 @@ SECRET_VALUE_KINDS: tuple[tuple[str, str], ...] = (
     ("slack-token", r"\bxox[abposr]-[A-Za-z0-9-]{10,}\b"),
     ("google-api-key", r"\bAIza[0-9A-Za-z_-]{35}\b"),
     ("stripe-key", r"\b[sr]k_(?:live|test)_[0-9A-Za-z]{16,}\b"),
-    ("ai-api-key", r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b"),  # Anthropic / OpenAI
+    ("ai-api-key", r"\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}\b"),
     ("npm-token", r"\bnpm_[A-Za-z0-9]{36}\b"),
     ("jwt", r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
 )
 SECRET_VALUE_RE = re.compile("|".join(pattern for _kind, pattern in SECRET_VALUE_KINDS), re.DOTALL)
 
 
-# A quoted value of 8+ characters assigned to a name (CLI-FINDINGS-AC04). The
-# name is bounded and has no inner alternation, so matching stays linear on long
-# text (for example `key-key-...`); `_SECRET_NAME_RE` then checks that the name
-# has key, secret, token or password in it. The name stays, the value becomes `***`.
-SECRET_ASSIGN_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3""")
+
+
+
+
+
+
+SECRET_ASSIGN_RE = re.compile(
+    r"""(?<![\w.-])([\w.-]{1,128})(["']?\s*[:=]\s*)(["'])[^"'\r\n]{8,}\3"""
+)
+
+
+
+
+_NAME = r"(?<![\w.-])(?=[\w.-]{0,128}?(?i:key|secret|token|password))[\w.-]{1,128}"
+SECRET_ASSIGN_WIDE_RE = re.compile(
+    rf"""({_NAME})(["']?\s*[:=]\s*)(["'])"""
+    r"""(?:(?:\\.|(?!\3)[^\\\r\n]){8,}|(?:(?!\3)[^\r\n]){8,})\3"""
+)
 _SECRET_NAME_RE = re.compile(r"(?i)key|secret|token|password")
-# An unquoted value of 8+ characters up to the next whitespace (CLI-FINDINGS-AC04):
-# `PASSWORD=<value>`, `password: <value>`. It never starts with a quote (the
-# quoted form above) or `*` (already masked). Bounded name, one greedy run: linear.
+
+
+
 SECRET_UNQUOTED_RE = re.compile(r"""(?<![\w.-])([\w.-]{1,128})(\s*[:=][ \t]*)([^\s"'*]\S{7,})""")
 
 
+BEARER_RE = re.compile(r"(?i)\b(bearer[ \t]+)[A-Za-z0-9._~+/-]{16,}=*")
+
+
+
+
+
+PRIVATE_KEY_OPEN_RE = re.compile(
+    r"(-----BEGIN [A-Z0-9 ]{0,64}PRIVATE KEY(?: BLOCK)?-----)(\r?\n)?[\s\S]+"
+)
+
+AUTH_HEADER_RE = re.compile(
+    r"""(?i)(\bauthorization["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic)[ \t]+)[^\s"']{8,}"""
+)
+
+
+URL_PASSWORD_RE = re.compile(
+    r"(?i)(\b[a-z][a-z0-9+.-]{0,31}://[^\s:/@]{0,256}:)[^\s/]{1,1024}?"
+    r"(?=@[^\s@/]{0,256}(?:[/\s?#]|$))"
+)
+
+
+
+SECRET_QUOTED_KEY_RE = re.compile(
+    rf"""(["'])({_NAME})\1([ \t]*(?:=>|[:=]|\][ \t]*=)[ \t]*)"""
+    r"""(["'])(?:\\.|(?!\4)[^\\\r\n]){8,}\4"""
+)
+
+
+_TYPE = (
+    r"""&?[\w.]{1,128}(?:\[[^"'\r\n]{0,64}\]|<[^"'\r\n]{0,64}>)?\??"""
+    r"(?: \| (?:None|null|undefined))?"
+)
+_VALUE = r"""(?P<q>["'])(?:\\.|(?!(?P=q))[^\\\r\n]){8,}(?P=q)"""
+
+SECRET_TYPED_RE = re.compile(
+    rf"(?P<head>(?:\bvar[ \t]+{_NAME}[ \t]+{_TYPE}|{_NAME}[ \t]*:(?:[ \t]*{_TYPE})?)[ \t]*=[ \t]*)"
+    rf"{_VALUE}"
+)
+
+SECRET_DEFAULT_RE = re.compile(
+    rf"""(?P<head>(?:{_NAME}[ \t]*(?::(?:[ \t]*{_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?"""
+    r"""(?:getenv|environ\.setdefault)\([ \t]*["'][\w.-]{1,128}|"""
+    rf"""\b(?:getenv|environ\.setdefault)\([ \t]*["']{_NAME})["'][ \t]*,[ \t]*){_VALUE}"""
+)
+
+SECRET_ESCAPED_RE = re.compile(
+    rf"""(?P<head>(?P<q>\\["']){_NAME}(?P=q)[ \t]*:[ \t]*)"""
+    r"(?P=q)(?:(?!(?P=q))[^\r\n]){8,}(?P=q)"
+)
+_MASK_CODE = r"\g<head>\g<q>***\g<q>"
+
+
+
+
+_ANY_TYPE = _TYPE.replace(r" \| ", r" ?\| ?")
+_CALL = r"(?:getenv|environ\.(?:get|setdefault))\([ \t]*"
+SECRET_ANY_RE = re.compile(
+    rf"""(?:(?:{_NAME}[ \t]*(?::(?:[ \t]*{_ANY_TYPE})?[ \t]*)?=[ \t]*(?:os\.)?{_CALL}"""
+    rf"""["'][\w.-]{{1,128}}|\b{_CALL}["']{_NAME})["'][ \t]*,[ \t]*"""
+    rf"""|(?:\b(?:var|const)[ \t]+{_NAME}[ \t]+{_ANY_TYPE}|{_NAME}[ \t]*:(?:[ \t]*{_ANY_TYPE})?)"""
+    rf"""[ \t]*=[ \t]*|(?P<k>["']){_NAME}(?P=k)[ \t]*(?:=>|\][ \t]*=)[ \t]*"""
+    rf"""|{_NAME}["']?\s*[:=]\s*)"""
+    r"""(?=(?P<q>["'])(?P<value>(?:\\.|(?!(?P=q))[^\\\r\n]){8,})(?P=q))"""
+)
+
+SECRET_XML_RE = re.compile(r"<([\w.-]{1,128})>[^<\r\n]{8,}</\1>")
+
+ENV_NOT_MASKED = frozenset({"PWD", "OLDPWD"})
+MIN_SECRET_CHARS = 8
+
+
 def _mask_assign(match: re.Match[str]) -> str:
-    """Masks one assignment's value when its name looks secret (CLI-FINDINGS-AC04)."""
+    "."
     name, sep, quote = match.group(1), match.group(2), match.group(3)
     if not _SECRET_NAME_RE.search(name):
         return match.group(0)
@@ -194,36 +298,160 @@ def _mask_assign(match: re.Match[str]) -> str:
 
 
 def _mask_unquoted(match: re.Match[str]) -> str:
-    """Masks one unquoted assignment's value when its name looks secret (AC04)."""
+    "."
     name, sep = match.group(1), match.group(2)
     if not _SECRET_NAME_RE.search(name):
         return match.group(0)
     return f"{name}{sep}***"
 
 
+def _mask_xml(match: re.Match[str]) -> str:
+    "."
+    name = match.group(1)
+    if not _SECRET_NAME_RE.search(name):
+        return match.group(0)
+    return f"<{name}>***</{name}>"
+
+
+def _mask_open_key(match: re.Match[str]) -> str:
+    "."
+    return f"{match.group(1)}{match.group(2) or ''}***"
+
+
+def _secret_env_values() -> list[str]:
+    "."
+    values = {
+        value
+        for name, value in os.environ.items()
+        if name not in ENV_NOT_MASKED
+        and len(value) >= MIN_SECRET_CHARS
+        and _SECRET_NAME_RE.search(name)
+    }
+    return sorted(values, key=len, reverse=True)
+
+
+_Span = tuple[int, int]
+
+
+def _shown(text: str, masks: list[_Span]) -> str:
+    "."
+    out: list[str] = []
+    end = 0
+    for start, stop in masks:
+        out += [text[end:start], "***"]
+        end = stop
+    return "".join([*out, text[end:]])
+
+
+def _merged(spans: list[_Span]) -> list[_Span]:
+    "."
+    out: list[_Span] = []
+    for start, stop in sorted(spans):
+        if out and start < out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], stop))
+        else:
+            out.append((start, stop))
+    return out
+
+
+def _in_text(spans: list[_Span], masks: list[_Span]) -> list[_Span]:
+    "."
+    at: list[int] = []
+    cut = 0
+    for start, stop in masks:
+        at.append(start - cut)
+        cut += stop - start - 3
+
+    def place(pos: int, before: int, side: int) -> int:
+        "."
+        if before < 0:
+            return pos
+        past = pos - at[before] - 3
+        return masks[before][side] if past < 0 else masks[before][1] + past
+
+    return [
+        (place(a, bisect_right(at, a) - 1, 0), place(b, bisect_left(at, b) - 1, 1))
+        for a, b in spans
+    ]
+
+
+def _any_values(text: str) -> list[_Span]:
+    "."
+
+
+
+
+
+    spans = [match.span("value") for match in SECRET_ANY_RE.finditer(text)]
+    for match in SECRET_ESCAPED_RE.finditer(text):
+        spans.append((match.end("head") + 2, match.end() - 2))
+    return spans
+
+
+
+
+_MASK_PASSES: tuple[tuple[re.Pattern[str], Callable[[re.Match[str]], str] | str], ...] = (
+    (SECRET_VALUE_RE, "***"),
+    (PRIVATE_KEY_OPEN_RE, _mask_open_key),
+    (AUTH_HEADER_RE, r"\1***"),
+    (BEARER_RE, r"\1***"),
+    (URL_PASSWORD_RE, r"\1***"),
+    (SECRET_QUOTED_KEY_RE, r"\1\2\1\3\4***\4"),
+    (SECRET_XML_RE, _mask_xml),
+    (SECRET_ASSIGN_RE, _mask_assign),
+    (SECRET_TYPED_RE, _MASK_CODE),
+    (SECRET_DEFAULT_RE, _MASK_CODE),
+    (SECRET_ESCAPED_RE, _MASK_CODE),
+    (SECRET_UNQUOTED_RE, _mask_unquoted),
+    (SECRET_ASSIGN_WIDE_RE, r"\1\2\3***\3"),
+)
+
+
+def _mask_text(text: str) -> str:
+    "."
+    masked = text
+    for value in _secret_env_values():
+        masked = masked.replace(value, "***")
+
+
+    text, masks = masked, list[_Span]()
+    for pattern, substitute in _MASK_PASSES:
+        spans: list[_Span] = []
+        for match in pattern.finditer(masked):
+            new = match.expand(substitute) if isinstance(substitute, str) else substitute(match)
+            if new != match[0]:
+                head = new.rindex("***")
+                spans.append((match.start() + head, match.end() - (len(new) - head - 3)))
+        if spans:
+            masks = _merged(masks + _in_text(spans, masks))
+            masked = _shown(text, masks)
+    return _shown(text, _merged(masks + _any_values(text)))
+
+
 def mask_secret_values(text: object) -> object:
-    """Replaces secret values with `***` (CLI-FINDINGS-AC01, AC04).
+    "."
 
-    Covers private key blocks, common access key and token formats, and
-    quoted values of 8 or more characters, and unquoted values of 8 or more
-    characters up to the next whitespace, assigned to a name that contains
-    `key`, `secret`, `token` or `password` (any case).
 
-    Args:
-        text: The text; any other value is returned unchanged.
 
-    Returns:
-        The text with every match replaced by `***`.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
     if not isinstance(text, str):
         return text
-    masked = SECRET_VALUE_RE.sub("***", text)
-    masked = SECRET_ASSIGN_RE.sub(_mask_assign, masked)
-    return SECRET_UNQUOTED_RE.sub(_mask_unquoted, masked)
+    return _mask_text(text)
 
 
 def _path_forms(path: Path) -> list[str]:
-    """Returns the text forms of an absolute path: as given, resolved, and with `/`."""
+    "."
     forms = {str(path), path.as_posix()}
     try:
         resolved = path.resolve()
@@ -234,24 +462,24 @@ def _path_forms(path: Path) -> list[str]:
 
 
 _PATH_SEPS = "/\\"
-# One separator in a path form: `\\` (escaped, as in JSON output), `/` or `\`.
+
 _SEP_PATTERN = r"(?:\\\\|[/\\])"
 
 
 def _is_name_char(char: str) -> bool:
-    """Tells whether `char` can be part of a file or folder name."""
+    "."
     return char.isalnum() or char in "_.-~"
 
 
 def _in_longer_path(text: str, start: int) -> bool:
-    """Tells whether the match at `start` is the tail of a longer path.
+    "."
 
-    A match that starts with a separator is a tail when a name that itself
-    follows a separator comes right before it (`/srv` + `/work/proj`); any
-    other text before it, such as `/`, `file://`, `-I`, `-L` or `@`, keeps
-    it a path of its own. A match that starts with a name (a drive such as
-    `C:`) is a tail when a name character or separator comes before it.
-    """
+
+
+
+
+
+
     if text[start] not in _PATH_SEPS:
         return start > 0 and (_is_name_char(text[start - 1]) or text[start - 1] in _PATH_SEPS)
     i = start
@@ -261,13 +489,13 @@ def _in_longer_path(text: str, start: int) -> bool:
 
 
 def _mask_prefix(text: str, path: Path, mark: str) -> str:
-    r"""Writes `mark` for every whole `path` prefix in `text`.
+    "."
 
-    Each form matches with any mix of `/`, `\` and escaped `\\` separators.
-    A prefix matches only when it is not the tail of a longer path and a
-    path separator or the end of the name comes after it, so `<path>2` and
-    `/srv<path>` are kept.
-    """
+
+
+
+
+
     for form in _path_forms(path):
         parts = re.split(r"[/\\]+", form)
         pattern = re.compile(_SEP_PATTERN.join(map(re.escape, parts)) + r"(?![\w.\-~])")
@@ -280,25 +508,25 @@ def _mask_prefix(text: str, path: Path, mark: str) -> str:
 def mask_local_paths(
     text: str, root: Path, also: Path | None = None, also_top: Path | None = None
 ) -> str:
-    """Masks local folders in text that is committed (CLI-HARDENING-AC08).
+    "."
 
-    The project root becomes `<project>` first, then the user's home folder
-    `~`. Only a whole path prefix matches: one followed by a path separator
-    or the end of the name, so `<root>2` is not changed.
 
-    Args:
-        text: The text, such as a test run's full output.
-        root: The project root.
-        also: Another folder that stands for the project root, such as the
-            project inside a clean checkout (CLEAN-RUN-AC01), masked first.
-        also_top: The folder above `also` that stands for the git top level
-            (the clean checkout's own folder when the project root is below
-            the top level); it is written as the real top level, then masked
-            like any other path, so a checkout path never shows.
 
-    Returns:
-        The masked text.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if also is not None:
         text = _mask_prefix(text, also, "<project>")
         if also_top is not None and also_top != also:
@@ -312,26 +540,26 @@ def mask_local_paths(
     text = _mask_prefix(text, root, "<project>")
     try:
         home = Path.home()
-    except (RuntimeError, KeyError):  # no home folder known
+    except (RuntimeError, KeyError):
         return text
-    if home.parent == home:  # never mask a bare `/` or drive root
+    if home.parent == home:
         return text
     return _mask_prefix(text, home, "~")
 
 
 @dataclass(frozen=True)
 class SecretEntry:
-    """One `[secrets] files` entry (SECRET-LIST-AC04).
+    "."
 
-    Attributes:
-        text: The entry as written.
-        allow: Whether it starts with `!` (allows one exact file).
-        path: For a `!` entry, the lower-case root-relative path it allows.
-        steps: For an adding entry, the gitignore pattern as `_glob` steps
-            over lower-case text (empty for a `!` entry).
-        folder: Whether the entry ends in `/` (a folder).
-        anchored: Whether a leading or inner `/` anchors it to the root.
-    """
+
+
+
+
+
+
+
+
+
 
     text: str
     allow: bool
@@ -343,22 +571,22 @@ class SecretEntry:
 
 @dataclass(frozen=True)
 class SecretRules:
-    """The secret list of one project: the built-in list plus `[secrets] files`.
+    "."
 
-    Attributes:
-        roots: The project root as given and resolved, POSIX forms; empty
-            means the current folder (SECRET-LIST-AC03).
-        entries: The entries in config order; no `!` entry while any
-            entry is bad (SECRET-LIST-AC05).
-        specs_dir: The project's `specs_dir`, for the files specone keeps.
-        error: The `secrets_config_invalid` message for the first bad
-            entry, or None.
-        ignored: Adding entries that match specone's own files there
-            (`secrets_entry_ignored`).
-        declared: Whether the config has a `secrets` key.
-        text: The config file's text as read by `load_rules` ("" when it
-            was not read), for the hook's `[secrets]` write check.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     roots: tuple[str, ...] = ()
     entries: tuple[SecretEntry, ...] = ()
@@ -370,7 +598,7 @@ class SecretRules:
 
     @property
     def adding(self) -> tuple[str, ...]:
-        """The adding entries as written, in config order."""
+        "."
         return tuple(entry.text for entry in self.entries if not entry.allow)
 
 
@@ -384,35 +612,39 @@ _MAX_MATCHES = 8192
 
 @contextlib.contextmanager
 def active(rules: SecretRules) -> Iterator[SecretRules]:
-    """Makes `rules` the default of every check while the block runs.
+    "."
 
-    `cli.main` wraps each command in it with the project's rules, so the
-    walker, the readers and every caller apply `[secrets] files`.
 
-    Args:
-        rules: The rules.
 
-    Yields:
-        The rules.
-    """
+
+
+
+
+
+
+
     _ACTIVE.append(rules)
-    _FOLDER_REAL.clear()
-    _MATCHES.clear()
+    _clear_caches()
     try:
         yield rules
     finally:
         _ACTIVE.pop()
-        _FOLDER_REAL.clear()
-        _MATCHES.clear()
+        _clear_caches()
+
+
+def _clear_caches() -> None:
+    "."
+    for cache in (_FOLDER_REAL, _MATCHES, _SHIELDS):
+        cache.clear()
 
 
 def current_rules() -> SecretRules:
-    """The active rules, or the built-in list with the current folder as root."""
+    "."
     return _ACTIVE[-1] if _ACTIVE else BUILT_IN
 
 
 def _root_forms(root: str | os.PathLike[str] | None) -> tuple[str, ...]:
-    """The POSIX forms of a root: as given (absolute) and resolved."""
+    "."
     if root is None:
         return ()
     given = os.path.abspath(os.fspath(root))
@@ -422,33 +654,33 @@ def _root_forms(root: str | os.PathLike[str] | None) -> tuple[str, ...]:
 
 @functools.lru_cache(maxsize=8)
 def _cwd_forms(cwd: str) -> tuple[str, ...]:
-    """The POSIX forms of the current folder (cached per folder)."""
+    "."
     return _root_forms(cwd)
 
 
 def _here() -> tuple[str, ...]:
-    """The current folder's forms, the root when no project is known (AC03)."""
+    "."
     try:
         return _cwd_forms(os.getcwd())
-    except OSError:  # the current folder was removed
+    except OSError:
         return ()
 
 
 def _glob(pattern: str) -> tuple[tuple[str, str], ...]:
-    """Turns a gitignore glob into steps for `_glob_ends` (`*`, `?`, `[...]`, `**`).
+    "."
 
-    Raises:
-        re.error: A `[...]` class that is not valid.
-    """
+
+
+
     steps: list[tuple[str, str]] = []
     index, size = 0, len(pattern)
     while index < size:
         if pattern.startswith("**/", index):
-            steps.append(("dirs", ""))  # (?:[^/]*/)*: any text ending in `/`, or none
+            steps.append(("dirs", ""))
             index += 3
             continue
         if pattern.startswith("/**", index) and index + 3 == size:
-            steps.append(("tail", ""))  # (?:/.*)?
+            steps.append(("tail", ""))
             index += 3
             continue
         if pattern.startswith("**", index):
@@ -487,12 +719,12 @@ def _glob(pattern: str) -> tuple[tuple[str, str], ...]:
 
 
 def _glob_ends(steps: tuple[tuple[str, str], ...], text: str) -> list[int]:
-    """The lengths of the prefixes of `text` that the steps match, ending at `/` or the end.
+    "."
 
-    A set-of-states walk, so the time is linear in the text times the steps,
-    never exponential like a backtracking regular expression (review F12).
-    State `2 * p` is at step `p`; `2 * p + 1` is inside a `**` step.
-    """
+
+
+
+
     last = len(steps)
     head = 0
     while head < last and steps[head][0] == "char":
@@ -549,11 +781,11 @@ def _glob_ends(steps: tuple[tuple[str, str], ...], text: str) -> list[int]:
 
 
 def _glob_match(steps: tuple[tuple[str, str], ...], text: str) -> bool:
-    """Whether the steps match all of `text` (linear time, review F12).
+    "."
 
-    The plain text after the last wildcard (and, in `_glob_ends`, before
-    the first) is checked first, so most names are decided without the walk.
-    """
+
+
+
     wild = [index for index, (kind, _value) in enumerate(steps) if kind != "char"]
     if not wild:
         return text == "".join(value for _kind, value in steps)
@@ -564,7 +796,7 @@ def _glob_match(steps: tuple[tuple[str, str], ...], text: str) -> bool:
 
 
 def _key_file(parts: list[str]) -> bool:
-    """Whether a lower-case path names a key-type file (SECRET-LIST-AC04)."""
+    "."
     folders, name = parts[:-1], parts[-1]
     return any(folder in folders for folder in KEY_FOLDERS) or any(
         fnmatch.fnmatchcase(name, p) for p in KEY_PATTERNS
@@ -572,7 +804,7 @@ def _key_file(parts: list[str]) -> bool:
 
 
 def _entry_problem(item: str) -> str | None:
-    """The `secrets_config_invalid` message for one entry, or None (SECRET-LIST-AC05)."""
+    "."
     shown = f"[secrets] files: `{item}` is not allowed: "
     if not item.strip():
         return "[secrets] files: an entry is empty"
@@ -606,7 +838,7 @@ def _entry_problem(item: str) -> str | None:
 
 
 def _entry(item: str) -> SecretEntry:
-    """Parses one valid entry."""
+    "."
     if item.startswith("!"):
         return SecretEntry(item, True, path=item[1:].lower())
     folder = item.endswith("/")
@@ -617,7 +849,7 @@ def _entry(item: str) -> SecretEntry:
 
 
 def _specone_samples(specs_dir: str) -> list[list[str]]:
-    """Paths of files specone keeps, to find entries that would hide them."""
+    "."
     samples = [".specone/config.toml", ".specone/state/example.json"]
     samples += [f"{specs_dir}/example/{name}" for name in PROTECTED_NAMES]
     return [sample.lower().split("/") for sample in samples]
@@ -626,19 +858,19 @@ def _specone_samples(specs_dir: str) -> list[list[str]]:
 def parse_rules(
     config: Mapping[str, Any] | None, root: str | os.PathLike[str] | None
 ) -> SecretRules:
-    """Builds a project's secret rules from its loaded config (SECRET-LIST-AC04, AC05).
+    "."
 
-    Any bad entry, or a `[secrets]` or `files` value of the wrong type, gives
-    the first problem as `error` and turns off every `!` entry; valid adding
-    entries still apply.
 
-    Args:
-        config: The loaded `.specone/config.toml` (None: none).
-        root: The project root (None: the current folder).
 
-    Returns:
-        The rules.
-    """
+
+
+
+
+
+
+
+
+
     config = config or {}
     raw_specs = config.get("specs_dir")
     specs_dir = raw_specs.strip("/") if isinstance(raw_specs, str) else "specs/features"
@@ -673,28 +905,42 @@ def parse_rules(
     )
 
 
-def find_project(start: str | os.PathLike[str]) -> Path | None:
-    """The nearest folder, from `start` upward, that holds `.specone/config.toml`."""
+def find_project(
+    start: str | os.PathLike[str], known: dict[Path, Path | None] | None = None
+) -> Path | None:
+    "."
+
+
+
+
+    known = {} if known is None else known
     folder = Path(os.path.abspath(os.fspath(start)))
-    for candidate in (folder, *folder.parents):
+    found, passed = None, []
+    for candidate in itertools.chain((folder,), folder.parents):
+        if candidate in known:
+            found = known[candidate]
+            break
+        passed.append(candidate)
         if (candidate / CONFIG_FILE).is_file():
-            return candidate
-    return None
+            found = candidate
+            break
+    known.update(dict.fromkeys(passed, found))
+    return found
 
 
 def load_rules(start: str | os.PathLike[str]) -> SecretRules:
-    """Reads the rules of the project around `start`, failing safe (SECRET-LIST-AC05).
+    "."
 
-    The config is read only when it is a regular file (no link) of at most
-    1 MB that is valid TOML; otherwise the built-in list applies. Without a
-    project, `start` is the root (SECRET-LIST-AC03).
 
-    Args:
-        start: The folder to start from, such as a hook call's `cwd`.
 
-    Returns:
-        The rules.
-    """
+
+
+
+
+
+
+
+
     root = find_project(start)
     if root is None:
         return SecretRules(_root_forms(start))
@@ -711,7 +957,7 @@ def load_rules(start: str | os.PathLike[str]) -> SecretRules:
 
 
 def _split(path: str | os.PathLike[str], rules: SecretRules) -> tuple[list[str], bool]:
-    """A path's parts below the project root, and whether it is inside the project."""
+    "."
     text = os.fspath(path).replace("\\", "/")
     if text.startswith("~"):
         return [part for part in text.split("/") if part not in ("", ".")], False
@@ -747,17 +993,17 @@ _FOLDER_RE = re.compile("|".join(re.escape(folder) for folder in sorted(_FOLDERS
 
 
 def _name_hit(name: str) -> bool:
-    """Whether a lower-case file name matches a built-in name pattern (SECRET-LIST-AC01, AC02)."""
+    "."
     return bool(_NAME_RE.match(name)) or (name.startswith(".env.") and name not in ENV_EXAMPLES)
 
 
 def _built_in(low: list[str], parts: list[str]) -> str | None:
-    """The file or path the built-in list matches, or None (SECRET-LIST-AC01..AC03).
+    "."
 
-    Most paths have no built-in folder and no path pattern's last part, so
-    only the name decides: one compiled matcher for all name patterns. The
-    rest go through the list in order, so the result is the same.
-    """
+
+
+
+
     name, folders = low[-1], low[:-1]
     if name not in _PATH_ENDS and _FOLDERS.isdisjoint(folders):
         return parts[-1] if _name_hit(name) else None
@@ -778,7 +1024,7 @@ def _built_in(low: list[str], parts: list[str]) -> str | None:
 
 
 def _entry_hit(entry: SecretEntry, low: list[str], inside: bool) -> bool:
-    """Whether an adding entry matches a lower-case path (gitignore rules)."""
+    "."
     if entry.allow:
         return False
     if entry.anchored:
@@ -792,50 +1038,62 @@ def _entry_hit(entry: SecretEntry, low: list[str], inside: bool) -> bool:
 
 
 def _specone_file(low: list[str], specs_dir: str) -> bool:
-    """Whether a root-relative path is one of specone's own files (SECRET-LIST-AC05)."""
+    "."
     if low[0] == ".specone":
         return True
     folder = specs_dir.lower().split("/")
     return low[-1] in PROTECTED_NAMES and low[: len(folder)] == folder and len(low) > len(folder)
 
 
-def _plain_name(text: str) -> bool:
-    """Whether the built-in list surely misses a path, decided from its text.
+def windows_name(part: str) -> str:
+    "."
 
-    True only when the last part is a real name that no name pattern matches
-    and is no path pattern's last part, and no built-in folder name appears
-    anywhere in the text; anything else takes the full match.
-    """
+
+
+
+    return part.split(":", 1)[0].rstrip(". ") or part
+
+
+def _plain_name(text: str) -> bool:
+    "."
+
+
+
+
+
     low = text.lower()
-    name = low.replace("\\", "/").rsplit("/", 1)[-1]
-    if name in ("", ".", "..") or name in _PATH_ENDS or _FOLDER_RE.search(low):
+    if _FOLDER_RE.search(low):
         return False
-    return not _name_hit(name)
+    name = low.replace("\\", "/").rsplit("/", 1)[-1]
+    for form in {name, windows_name(name)}:
+        if form in ("", ".", "..") or form in _PATH_ENDS or _name_hit(form):
+            return False
+    return True
 
 
 def secret_match(
     path: str | os.PathLike[str], rules: SecretRules | None = None, *, allow: bool = True
 ) -> str | None:
-    """The secret file or path a path names, or None (the one matcher, SECRET-LIST).
+    "."
 
-    The built-in list applies first (with the example env file exception),
-    then each `[secrets] files` entry in order; the last entry that matches
-    decides. An adding entry never applies to specone's own files.
 
-    Args:
-        path: A path, root-relative or absolute, with either slash.
-        rules: The rules (default: the active rules).
-        allow: Whether `!` entries apply (False for a search glob).
 
-    Returns:
-        What matched, for a message (`.kube/config`, `.ssh/config`,
-        `certs/a.crt`), or None when the file is not secret.
-    """
+
+
+
+
+
+
+
+
+
+
+
     if rules is not None:
         return _secret_match(path, rules, allow)
     rules = current_rules()
     text = os.fspath(path)
-    if not rules.roots or not os.path.isabs(text):  # depends on the current folder
+    if not rules.roots or not os.path.isabs(text):
         return _secret_match(text, rules, allow)
     key = (id(rules), allow, text)
     if key in _MATCHES:
@@ -847,17 +1105,34 @@ def secret_match(
 
 
 def _secret_match(path: str | os.PathLike[str], rules: SecretRules, allow: bool) -> str | None:
-    """`secret_match` with the rules given, never cached."""
+    "."
     if not rules.entries and _plain_name(os.fspath(path)):
         return None
     parts, inside = _split(path, rules)
     if not parts:
         return None
+
+
+    own = (
+        bool(rules.entries)
+        and inside
+        and _specone_file([p.lower() for p in parts], rules.specs_dir)
+    )
+    hit = _parts_match(parts, inside, own, rules, allow)
+    windows = [windows_name(part) for part in parts]
+    if hit is None and windows != parts:
+        hit = _parts_match(windows, inside, own, rules, allow)
+    return hit
+
+
+def _parts_match(
+    parts: list[str], inside: bool, own: bool, rules: SecretRules, allow: bool
+) -> str | None:
+    "."
     low = [part.lower() for part in parts]
     hit = _built_in(low, parts)
     if not rules.entries:
         return hit
-    own = inside and _specone_file(low, rules.specs_dir)
     joined = "/".join(low)
     for entry in rules.entries:
         if entry.allow:
@@ -869,26 +1144,26 @@ def _secret_match(path: str | os.PathLike[str], rules: SecretRules, allow: bool)
 
 
 def is_secret(path: str | os.PathLike[str], rules: SecretRules | None = None) -> bool:
-    """Tells whether a file is on the secret list (CLI-PROJECT-AC03, SECRET-LIST).
+    "."
 
-    Args:
-        path: The file's path (root-relative or absolute) or name. Matching
-            ignores case.
-        rules: The rules (default: the active rules).
 
-    Returns:
-        True when the file must never be opened.
-    """
+
+
+
+
+
+
+
     return secret_match(path, rules) is not None
 
 
 def deny_forms(rules: SecretRules | None = None) -> list[str]:
-    """The Claude Code deny rule patterns for the list and the adding entries (AC08).
+    "."
 
-    A name pattern as it is; a path pattern as `**/<pattern>`; a folder as
-    `**/<folder>/**`; an anchored entry as `/<path>` (relative to the
-    project). Entries that would hide specone's own files are left out.
-    """
+
+
+
+
     rules = rules if rules is not None else current_rules()
     forms = [_deny_form(p, built_in=True) for p in DENYLIST if p not in GUARD_ONLY]
     forms += [_deny_form(text) for text in rules.adding if text not in rules.ignored]
@@ -896,10 +1171,10 @@ def deny_forms(rules: SecretRules | None = None) -> list[str]:
 
 
 def _deny_form(pattern: str, *, built_in: bool = False) -> str:
-    """One pattern in Claude Code's permission rule syntax."""
+    "."
     folder = pattern.endswith("/")
     body = pattern[:-1] if folder else pattern
-    if "/" in body and not built_in:  # anchored user entry
+    if "/" in body and not built_in:
         return "/" + body.lstrip("/") + ("/**" if folder else "")
     if folder:
         return f"**/{body}/**"
@@ -907,12 +1182,12 @@ def _deny_form(pattern: str, *, built_in: bool = False) -> str:
 
 
 def deny_rule_matches(rule: str, rel: str) -> bool:
-    """Whether a `Read(...)` or `Edit(...)` deny rule matches a root-relative file.
+    "."
 
-    Rules follow gitignore syntax as in Claude Code: a bare name matches at
-    any depth, `/path` is relative to the project, `**/` reaches any folder.
-    Absolute (`//`) and home (`~/`) rules never match a project file here.
-    """
+
+
+
+
     found = re.fullmatch(r"(?:Read|Edit)\((.+)\)", rule)
     if found is None:
         return False
@@ -924,7 +1199,7 @@ def deny_rule_matches(rule: str, rel: str) -> bool:
 
 
 def config_warning(rules: SecretRules) -> dict[str, Any] | None:
-    """The `secrets_config_invalid` warning of init, findings scope and audit (AC05)."""
+    "."
     if rules.error is None:
         return None
     return {
@@ -936,7 +1211,7 @@ def config_warning(rules: SecretRules) -> dict[str, Any] | None:
 
 
 def ignored_message(entry: str) -> str:
-    """The `secrets_entry_ignored` message for one entry (SECRET-LIST-AC05, AC08)."""
+    "."
     return (
         f"[secrets] files: `{entry}` matches specone's own files (`.specone/`, or "
         "spec.md, design.md, state.json or review.sarif under specs_dir); it never "
@@ -945,7 +1220,7 @@ def ignored_message(entry: str) -> str:
 
 
 def ignored_warnings(rules: SecretRules) -> list[dict[str, Any]]:
-    """The `secrets_entry_ignored` warnings of init, one per ignored entry (AC08)."""
+    "."
     return [
         {
             "code": "secrets_entry_ignored",
@@ -958,26 +1233,26 @@ def ignored_warnings(rules: SecretRules) -> list[dict[str, Any]]:
 
 
 def walk_files(root: Path) -> Iterator[Path]:
-    """Lists the project's files, skipping secrets and ignored files.
+    "."
 
-    Inside a git repository the list is git's own view of `root`: tracked
-    files plus untracked files that are not ignored (`git ls-files --cached
-    --others --exclude-standard`), so `.gitignore` is followed and nested
-    worktrees or repositories are skipped. When git is not installed or
-    `root` is not in a git repository, the folder is walked instead,
-    skipping hidden folders and `IGNORED_DIRS`.
 
-    Only regular files are listed: symlinks (to files or folders), FIFOs,
-    sockets and devices are skipped, so a link named like a test file can
-    never lead to a secret file or outside the project. Secret names are
-    always dropped. No file is ever opened.
 
-    Args:
-        root: The folder to walk.
 
-    Yields:
-        Absolute paths of non-secret regular files, sorted.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     top = Path(os.path.abspath(root))
     listed = git_files(top)
     paths = walk_folder(top) if listed is None else listed
@@ -987,20 +1262,20 @@ def walk_files(root: Path) -> Iterator[Path]:
 
 
 def find_program(name: str, *, path: str | None = None, windows: bool | None = None) -> str | None:
-    """Finds a program on PATH, never in the current folder (FORK-SECURITY-AC05).
+    "."
 
-    On Windows `shutil.which` searches the current folder before PATH, so a
-    `git.bat` in a cloned repository would run. This lookup reads only the
-    absolute PATH entries; relative ones (`""`, `.`) are skipped everywhere.
 
-    Args:
-        name: The program name, such as `git`.
-        path: The PATH to search (None: the process PATH).
-        windows: Whether to try the PATHEXT suffixes (None: this OS).
 
-    Returns:
-        The absolute path of the first match, or None.
-    """
+
+
+
+
+
+
+
+
+
+
     if windows is None:
         windows = os.name == "nt"
     suffixes = [""]
@@ -1019,17 +1294,17 @@ def find_program(name: str, *, path: str | None = None, windows: bool | None = N
 
 
 def git_files(top: Path) -> list[Path] | None:
-    """Lists a folder's files as git sees them.
+    "."
 
-    Args:
-        top: The absolute folder to list; git runs with it as the current
-            folder, so only files under it are listed.
 
-    Returns:
-        Sorted absolute paths of tracked and untracked, not ignored entries
-        (folder entries such as nested worktrees are dropped), or None when
-        git is missing, fails, or `top` is not in a git repository.
-    """
+
+
+
+
+
+
+
+
     stdout = git(top, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
     if stdout is None:
         return None
@@ -1038,14 +1313,14 @@ def git_files(top: Path) -> list[Path] | None:
 
 
 def in_git_tree(root: Path) -> bool:
-    """Tells whether a folder or one of its parents holds a `.git` entry.
+    "."
 
-    Args:
-        root: The folder to check.
 
-    Returns:
-        True when `root` or a parent has `.git` (FIX-BATCH-THREE-AC02).
-    """
+
+
+
+
+
     return any((folder / ".git").exists() for folder in (root, *root.parents))
 
 
@@ -1055,15 +1330,15 @@ _READ_ONLY: list[dict[tuple[Any, ...], Any]] = []
 
 @contextlib.contextmanager
 def read_only() -> Iterator[None]:
-    """Caches git output and `memo` results while a read-only command runs (QA-MASS-AC05).
+    "."
 
-    `specone next` asks the same git questions for every spec (the review
-    diff, the rename list, the commit log); in this block each is asked once.
-    Only a command that changes no file and no git data may use it.
 
-    Yields:
-        None.
-    """
+
+
+
+
+
+
     _READ_ONLY.append({})
     try:
         yield
@@ -1072,15 +1347,15 @@ def read_only() -> Iterator[None]:
 
 
 def memo(key: tuple[Any, ...], compute: Callable[[], T]) -> T:
-    """Returns `compute()`, cached by `key` inside a `read_only` block.
+    "."
 
-    Args:
-        key: The cache key (hashable); name the caller in it.
-        compute: Makes the value.
 
-    Returns:
-        The value; outside `read_only`, always a fresh one.
-    """
+
+
+
+
+
+
     if not _READ_ONLY:
         return compute()
     cache = _READ_ONLY[-1]
@@ -1090,42 +1365,157 @@ def memo(key: tuple[Any, ...], compute: Callable[[], T]) -> T:
 
 
 def git(root: Path, *args: str) -> bytes | None:
-    """Runs git and returns its raw stdout (the one git runner of the CLI).
+    "."
 
-    Inside `read_only` the same call in the same folder runs once.
 
-    Args:
-        root: The folder to run in.
-        *args: The git arguments.
 
-    Returns:
-        The stdout, or None when git is missing, fails or times out.
-    """
+
+
+
+
+
+
+
     return memo(("git", str(root), args), lambda: _git(root, *args))
 
 
 def _git(root: Path, *args: str) -> bytes | None:
-    """Runs git once (see `git`)."""
+    "."
     program = find_program("git")
     if program is None:
         return None
-    result = run_quietly([program, "-c", "core.quotepath=off", *args], root)
+    argv = [program, "-c", "core.quotepath=off"]
+    checkout = args[:1] == ("switch",) or args[:2] == ("worktree", "add")
+    if checkout:
+        argv += args
+        _SHIELDS.clear()
+    else:
+        shield = _git_shield(program, root)
+        if shield is None:
+            return None
+        argv += [*GIT_READ, *shield, *args]
+        verb = next((arg for arg in args if not arg.startswith("-")), "")
+        if shield and verb in ("status", "diff"):
+            argv.insert(argv.index(verb, len(argv) - len(args)) + 1, "--ignore-submodules=dirty")
+    result = run_quietly(argv, root)
     if result is None or result[0] != 0:
         return None
     return result[1]
 
 
+
+GIT_READ: tuple[str, ...] = (
+    "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+    "-c", "log.showSignature=false",
+)
+_LFS_FILTER = {
+    "clean": ("git-lfs clean -- %f",),
+    "smudge": ("git-lfs smudge -- %f", "git-lfs smudge --skip -- %f"),
+    "process": ("git-lfs filter-process", "git-lfs filter-process --skip"),
+}
+"""What `git lfs install --local` writes; these run from a repository's own config too."""
+_LFS_COMMAND_RE = re.compile(r"\bgit\S*[- ]+lfs\b", re.IGNORECASE)
+_SHIELDS: dict[str, tuple[str, ...]] = {}
+"""The `-c` settings per folder, for one command: cleared by `active`."""
+
+
+def _git_shield(program: str, root: Path) -> tuple[str, ...] | None:
+    "."
+
+
+
+
+
+
+
+    if str(root) in _SHIELDS:
+        return _SHIELDS[str(root)]
+    entries = _git_config(program, root)
+    if entries is None:
+        return None
+    filters: dict[str, tuple[bool, str]] = {}
+    users: dict[str, str] = {}
+    settings: dict[str, str] = {}
+    for own, key, value in entries:
+        section, _dot, rest = key.partition(".")
+        name, _dot, variable = rest.rpartition(".")
+        if section == "filter" and variable in _LFS_FILTER:
+            filters[key] = (own, value)
+            if not own:
+                users[key] = value
+        elif own and section == "hook":
+            settings[f"hook.{name}.enabled"] = "false"
+        elif own and key.startswith("lfs.extension.") and variable in ("clean", "smudge"):
+            settings[key] = ""
+
+    extension = any(own and key.startswith("lfs.extension.") for own, key, _value in entries)
+    for key, (own, value) in filters.items():
+        name, _dot, variable = key.rpartition(".")
+        standard = name == "filter.lfs" and value in _LFS_FILTER[variable]
+        safe = users.get(key, "") if own and not standard else value
+        if extension and (name == "filter.lfs" or _LFS_COMMAND_RE.search(safe)):
+            safe = ""
+        elif own and variable == "process" and not safe and users.get(f"{name}.clean"):
+            return None
+        if safe != value:
+            settings[key] = safe
+            if not safe:
+                settings[f"{name}.required"] = "false"
+    if extension:
+        settings |= {f"filter.lfs.{variable}": "" for variable in _LFS_FILTER}
+        settings["filter.lfs.required"] = "false"
+    if any("=" in key for key in settings):
+        return None
+    shield = tuple(part for key, value in settings.items() for part in ("-c", f"{key}={value}"))
+    _SHIELDS[str(root)] = shield
+    return shield
+
+
+def _git_config(program: str, root: Path) -> list[tuple[bool, str, str]] | None:
+    "."
+
+
+
+
+    if "GIT_CONFIG" in os.environ:
+        return None
+    listing = [program, "config", "--list", "-z", "--includes"]
+    result = run_quietly([*listing, "--show-scope"], root)
+    scoped = result is not None and result[0] == 0
+    if not scoped:
+        result = run_quietly([*listing, "--local"], root)
+    if result is None or result[0] != 0:
+        return None
+    raw = result[1]
+    if not scoped:
+        extra = run_quietly([*listing, "--worktree"], root)
+        raw += extra[1] if extra is not None and extra[0] == 0 else b""
+    try:
+        parts = [os.fsdecode(part) for part in raw.split(b"\0")[:-1]]
+    except UnicodeDecodeError:
+        return None
+    scopes = parts[::2] if scoped else ["local"] * len(parts)
+    items = parts[1::2] if scoped else parts
+    if len(scopes) != len(items):
+        return None
+    pairs = [item.partition("\n") for item in items]
+    return [
+        (scope not in ("system", "global", "command"), key, value)
+        for scope, (key, _sep, value) in zip(scopes, pairs, strict=True)
+    ]
+
+
 def git_text(root: Path | None, *args: str) -> str | None:
-    """Runs git and returns its whole output, decoded and stripped.
+    "."
 
-    Args:
-        root: The folder to run in (None: no git).
-        *args: The git arguments.
 
-    Returns:
-        The text, or None when `root` is None, git is missing, fails or
-        times out, or the output is empty.
-    """
+
+
+
+
+
+
+
     if root is None:
         return None
     out = git(root, *args)
@@ -1133,42 +1523,42 @@ def git_text(root: Path | None, *args: str) -> str | None:
 
 
 def _drain(fd: int, chunks: list[bytes] | None) -> None:
-    """Reads a raw pipe until it closes, keeping the data when `chunks` is a list."""
+    "."
     while data := os.read(fd, 1 << 16):
         if chunks is not None:
             chunks.append(data)
 
 
 def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
-    """Runs a program and returns its exit code and stdout.
+    "."
 
-    Uses raw pipes read with `os.read` and no `open` call at all (not even
-    on `os.devnull`), so the walker provably opens no file. stdin is an
-    empty pipe; stderr is read and dropped. Each pipe is read in its own
-    thread, which works on every OS: `selectors` cannot wait on pipes on
-    Windows (CLI-WINDOWS-AC01). Both pipes are drained, so large output
-    never blocks the program (CLI-WINDOWS-AC04).
 
-    Args:
-        argv: The program (an absolute path) and its arguments.
-        cwd: The folder to run in.
 
-    Returns:
-        `(exit code, stdout)`, or None when the program cannot start (also
-        for an argument with a NUL byte), runs longer than
-        `GIT_TIMEOUT_SECONDS` (it is then killed and has ended before this
-        returns), or when a process the program started still holds a pipe
-        open after that deadline plus `READER_GRACE_SECONDS`.
-    """
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     in_read, in_write = os.pipe()
     out_read, out_write = os.pipe()
     err_read, err_write = os.pipe()
     os.close(in_write)
     try:
-        process = subprocess.Popen(  # noqa: S603 - fixed argv, no shell
+        process = subprocess.Popen(
             argv, cwd=cwd, stdin=in_read, stdout=out_write, stderr=err_write
         )
-    except (OSError, ValueError):  # ValueError: a NUL byte in an argument (FIX-BATCH-THREE-AC06)
+    except (OSError, ValueError):
         for fd in (in_read, out_read, out_write, err_read, err_write):
             os.close(fd)
         return None
@@ -1190,27 +1580,27 @@ def run_quietly(argv: list[str], cwd: Path) -> tuple[int, bytes] | None:
         code = process.wait()
         timed_out = True
     for reader in readers:
-        # A process the program started may keep a pipe open after it ends;
-        # wait for the output only until the deadline (plus a short grace).
+
+
         reader.join(max(0.0, deadline - time.monotonic()) + READER_GRACE_SECONDS)
     if any(reader.is_alive() for reader in readers):
-        return None  # the readers keep their pipe ends; they close at exit
+        return None
     os.close(out_read)
     os.close(err_read)
     return None if timed_out else (code, b"".join(chunks))
 
 
 def walk_folder(top: Path) -> Iterator[Path]:
-    """Walks a folder without git, pruning hidden and ignored folders.
+    "."
 
-    Args:
-        top: The absolute folder to walk. Symlinked folders are not followed
-            and unreadable folders are skipped.
 
-    Yields:
-        Absolute paths of every file name found, sorted by name within each
-        folder.
-    """
+
+
+
+
+
+
+
     for dirpath, dirnames, filenames in os.walk(top, followlinks=False):
         dirnames[:] = sorted(
             name for name in dirnames if name not in IGNORED_DIRS and not name.startswith(".")
@@ -1221,15 +1611,15 @@ def walk_folder(top: Path) -> Iterator[Path]:
 
 
 def is_regular_file(path: Path) -> bool:
-    """Tells whether a path is a regular file and not a symlink.
+    "."
 
-    Args:
-        path: The path to check; it is never opened.
 
-    Returns:
-        True for a regular file; False for a symlink, FIFO, socket, device,
-        folder or a path that cannot be checked.
-    """
+
+
+
+
+
+
     try:
         mode = os.lstat(path).st_mode
     except OSError:
@@ -1238,26 +1628,26 @@ def is_regular_file(path: Path) -> bool:
 
 
 class TooLargeError(OSError):
-    """A file is larger than the limit it is read with (STATE-SIZE-AC06)."""
+    "."
 
 
 def read_text_bounded(path: Path, limit: int = MAX_TEXT_BYTES) -> str:
-    """Reads a small UTF-8 file that specone itself owns (design.md, review.sarif).
+    "."
 
-    Same protections as `read_bounded`: no symlink, FIFO or secret name.
 
-    Args:
-        path: The file to read.
-        limit: The largest size accepted, in bytes.
 
-    Returns:
-        The decoded text.
 
-    Raises:
-        OSError: When `read_bounded` refuses the file; `TooLargeError` when
-            it is too large.
-        UnicodeDecodeError: When the file is not valid UTF-8.
-    """
+
+
+
+
+
+
+
+
+
+
+
     data = read_bounded(path, limit)
     if len(data) > limit:
         raise TooLargeError(f"larger than {limit} bytes: {path.name}")
@@ -1270,11 +1660,11 @@ of many files in a few folders resolves each folder once."""
 
 
 def _resolved(path: Path, link: bool) -> str:
-    """A path with its links resolved, as `os.path.realpath` gives it (review F13).
+    "."
 
-    A file that is not itself a link resolves to its resolved folder plus its
-    name, and folders are resolved once per command; a link is resolved in full.
-    """
+
+
+
     absolute = os.path.abspath(path)
     if link:
         return os.path.realpath(absolute)
@@ -1283,12 +1673,12 @@ def _resolved(path: Path, link: bool) -> str:
 
 
 def _real_folder(folder: str) -> str:
-    """`os.path.realpath` of an absolute, normalized folder, cached per command.
+    "."
 
-    On POSIX a folder that is not a link resolves to its resolved parent plus
-    its name, so a scan over many sibling folders resolves the shared parents
-    once; a link, or any folder on Windows (junctions), is resolved in full.
-    """
+
+
+
+
     real = _FOLDER_REAL.get(folder)
     if real is None:
         parent, name = os.path.split(folder)
@@ -1301,46 +1691,46 @@ def _real_folder(folder: str) -> str:
 
 
 def real_path(path: Path) -> Path:
-    """`path.resolve()`, with folders resolved once per command (STATE speed).
+    "."
 
-    Args:
-        path: The path.
 
-    Returns:
-        The absolute path with its links resolved.
-    """
+
+
+
+
+
     return Path(_resolved(path, os.path.islink(path)))
 
 
 def read_bounded(path: Path, limit: int) -> bytes:
-    """Reads at most `limit + 1` bytes of a regular, non-secret file.
+    "."
 
-    A symlink is refused before opening (also where O_NOFOLLOW is missing),
-    and the file is opened without following a final symlink and without
-    blocking, then checked to be a regular file, so a FIFO, device or link
-    swapped in after the walk is refused instead of read.
 
-    Args:
-        path: The file to read.
-        limit: The largest size the caller accepts. A result longer than
-            this means the file is too large.
 
-    Returns:
-        The first `limit + 1` bytes (or fewer) of the file.
 
-    Raises:
-        OSError: When the name is on the denylist, the path is a symlink or
-            not a regular file, or the file cannot be read.
-    """
-    # The path as given and with its links resolved, so a link to a secret
-    # folder (`public -> certs/`) never reaches a secret file (review F13).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     if is_secret(path):
         raise PermissionError(f"refusing to open a secret file: {path.name}")
     link = os.path.islink(path)
     real = _resolved(path, link)
     if real != os.fspath(path) and is_secret(real):
         raise PermissionError(f"refusing to open a secret file: {path.name}")
-    if link:  # also where O_NOFOLLOW is missing, such as Windows
+    if link:
         raise OSError(f"{path.name} is a symlink")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     flags |= getattr(os, "O_BINARY", 0)
