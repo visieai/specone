@@ -95,17 +95,17 @@ Separate observed facts from inference. Back non-obvious repository claims with 
    - Exit 1, or `base` is `null`: follow **Scope** in
      [findings.md](findings.md).
    - `reuse` is true: say "nothing changed since the last review; reusing
-     its result". Run no reviewer and record nothing; go to step 4 with
-     `open_findings`.
+     its result". Run no reviewer and record no findings. Follow
+     **Spec sync** (below), then go to step 4 with `open_findings`.
    - `changed_files` is empty and `last_review` is `null`: run no reviewer,
      say "nothing to review", record `[]` for each lens (step 3) so zero
-     findings are recorded, and go to step 5.
+     findings are recorded, follow **Spec sync** (below), then
+     go to step 5.
    - Otherwise the reviewers read `diff_file` (the CLI wrote it without the
      secret files).
    - `left_out` above 0: say in one line how many files were left out
      (only other specs' commits changed them).
-   - Then, also with `reuse` true, follow **Spec sync** in
-     [findings.md](findings.md).
+   - Then follow **Spec sync** in [findings.md](findings.md).
 2. **Review.** Two lenses: spec-compliance and security.
    - Codex: for each reviewer call below, including sync and second passes,
      use the matching read-only `specone-reviewer-spec-compliance` or

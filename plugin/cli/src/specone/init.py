@@ -2196,6 +2196,69 @@ def _app_lines(apps: Sequence[AppStack], plan: InitPlan) -> list[str]:
     return lines
 
 
+def _specone_files(root: Path) -> list[str]:
+    "."
+
+
+
+
+
+
+    planned = [claude_md_file(root, True, skills) for skills in (True, False)]
+    planned.append(claude_settings_file(root, True, current_rules()))
+    planned += [_audit_workflow_file(root), _check_workflow_file(root)]
+    found = [f.path for f, warning in planned if f and f.action == "skip" and not warning]
+    found += [a.path for a in codex_agents.plan(root) if not a.conflict]
+    for tool, rel in GUARD_HOOK_FILES.items():
+        with contextlib.suppress(ReadError):
+            text = read_text(root / rel)
+            if f"guard --host {tool}" in text and "/specone" in text:
+                found.append(rel)
+    with contextlib.suppress(ReadError):
+        lines = read_text(root / GITATTRIBUTES_PATH).splitlines()
+        if any(line.strip().endswith(f"merge={MERGE_DRIVER}") for line in lines):
+            found.append(GITATTRIBUTES_PATH)
+    top = root.resolve()
+    return [p for p in found if (root / p).exists() and (root / p).resolve() == top / p]
+
+
+def _placed_skills(root: Path, launcher: Launcher) -> list[str]:
+    "."
+    try:
+        folders = {target.folder: target.name for target in tools.TOOLS}
+        names = [name for folder, name in folders.items() if (root / folder).is_dir()]
+        items = tools.plan_tools(root, names, skills_source(root, launcher), False)
+    except (OSError, ValueError):
+        return []
+    return [i.path for i in items if i.method in ("unchanged", "update")]
+
+
+def _skill_words(root: Path, placed: Sequence[str], listed: Sequence[str]) -> list[str]:
+    "."
+
+
+
+
+    new = {s for s in placed if any(p == s or p.startswith(f"{s}/") for p in listed)}
+    words = []
+    for folder in sorted({s.rsplit("/", 1)[0] for s in new}):
+        mine = {s for s in placed if s.startswith(f"{folder}/")}
+        matched = {p.relative_to(root).as_posix() for p in (root / folder).glob("specone-*")}
+        if matched == mine and git(root, "check-ignore", "--", *sorted(mine)) is None:
+            words.append(f"{folder}/{tools.PREFIX}*")
+        else:
+            words += sorted(new & mine)
+    return words
+
+
+def _uncommitted(root: Path, paths: Sequence[str]) -> list[str]:
+    "."
+    out = git(root, "status", "--porcelain", "-z", "-uall", "--no-renames", "--", *paths)
+    prefix = os.fsdecode(git(root, "rev-parse", "--show-prefix") or b"").rstrip("\n")
+    listed = [entry[3:] for entry in os.fsdecode(out or b"").split("\0") if entry]
+    return [path.removeprefix(prefix) for path in listed]
+
+
 def _commit_command(plan: InitPlan, root: Path) -> str | None:
     "."
 
@@ -2203,19 +2266,21 @@ def _commit_command(plan: InitPlan, root: Path) -> str | None:
 
 
 
-    folders = sorted(
-        {f"{i.path.rsplit('/', 1)[0]}/specone-*" for i in plan.tools if i.method != "conflict"}
-    )
-    add = [".specone"]
+
+    skills = _placed_skills(root, plan.launcher)
+    files = {f.path for f in plan.files if f.action != "skip"}.union(_specone_files(root))
+    listed = _uncommitted(root, [*sorted(files), *skills])
+    ignored = os.fsdecode(git(root, "check-ignore", "--", ".specone", AGENTS_PATH) or b"")
+    add = [p for p in (".specone", AGENTS_PATH) if p not in ignored.splitlines()]
     excludes: list[str] = []
-    if plan.launcher.mode == "absolute":
+    if plan.launcher.mode == "absolute" and ".specone" in add:
 
         excludes = [f":(exclude){LAUNCHER_PATH}", f":(exclude){WINDOWS_LAUNCHER_PATH}"]
-    add += [AGENTS_PATH]
-    written = {f.path for f in plan.files if f.action != "skip"}
+    written = files.intersection(listed)
 
     add += [p for p in (CLAUDE_MD_PATH, DOT_CLAUDE_MD_PATH, CLAUDE_SETTINGS_PATH) if p in written]
-    add += folders
+
+    add += _skill_words(root, skills, listed)
 
     add += [p for p in (AUDIT_WORKFLOW_PATH, CHECK_WORKFLOW_PATH) if p in written]
     add += [GITATTRIBUTES_PATH] if GITATTRIBUTES_PATH in written else []
@@ -2223,13 +2288,15 @@ def _commit_command(plan: InitPlan, root: Path) -> str | None:
     add += sorted(p for p in written if p.startswith(f"{codex_agents.DIRECTORY}/"))
     if (root / ".gitmodules").is_file():
         add.append(".gitmodules")
-    if not git(root, "status", "--porcelain", "--", *add, *excludes):
+    if not add or not git(root, "status", "--porcelain", "--", *add, *excludes):
         return None
     shown = [add[0], *(f"'{e}'" for e in excludes), *add[1:]]
     return f"git add {' '.join(shown)}"
 
 
-def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[str]:
+def _next_lines(
+    apps: Sequence[AppStack], plan: InitPlan, root: Path, commit: str | None
+) -> list[str]:
     "."
 
 
@@ -2266,7 +2333,6 @@ def _next_lines(apps: Sequence[AppStack], plan: InitPlan, root: Path) -> list[st
         "fill the TODO notes in .specone/knowledge/ "
         f"({hint.format(skill='specone-init', plugin='init')})",
     ]
-    commit = _commit_command(plan, root)
     if commit is not None:
         steps.append(f"commit: {commit}")
     if any(w.get("code") == "speckit_found" for w in plan.warnings):
@@ -2326,6 +2392,7 @@ def _report(
     replace_skills: bool = False,
     driver_action: str | None = None,
     hook_lines: Sequence[str] = (),
+    commit: str | None = None,
 ) -> str:
     "."
 
@@ -2391,7 +2458,7 @@ def _report(
     elif any(f.path == AGENTS_PATH and f.action == "skip" for f in plan.files):
         lines.append("AGENTS.md already has the specone section")
     if not dry_run:
-        lines += _next_lines(apps, plan, root)
+        lines += _next_lines(apps, plan, root, commit)
     return "\n".join(lines).rstrip("\n")
 
 
@@ -2690,6 +2757,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         for name in tools.order_tools(names)
         if name in ("codex", "copilot")
     ]
+    commit = None if dry_run else _commit_command(plan, root)
     data = {
         "prompt_guidance": prompts,
         "completion_guidance": completions,
@@ -2726,7 +2794,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         "knowledge_templates": knowledge_templates(root, detection.apps, plan),
 
 
-        "commit": None if dry_run else _commit_command(plan, root),
+        "commit": commit,
     }
     report = _report(
         plan,
@@ -2740,6 +2808,7 @@ def run(args: argparse.Namespace, project: Project) -> Result:
         replace_skills=bool(args.replace_skills),
         driver_action=driver["action"],
         hook_lines=_guard_hook_lines(guard_hooks, dry_run),
+        commit=commit,
     )
     if no_tools:
         report = NO_TOOLS
