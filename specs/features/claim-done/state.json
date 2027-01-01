@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "id": "CLAIM-DONE",
-  "state": "verifying",
-  "lane": "quick",
+  "state": "implementing",
+  "lane": "full",
   "approval": {
     "by": "akmamun",
     "at": "2027-01-01T12:30:07Z",
@@ -112,6 +112,33 @@
       "at": "2027-01-01T12:35:14Z",
       "by": "specone",
       "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "approved",
+      "at": "2027-01-01T12:38:49Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2027-01-01T12:39:29Z",
+      "by": "specone",
+      "note": "full lane",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2027-01-01T12:39:29Z",
+      "by": "specone",
+      "note": "full lane",
       "rework": false,
       "forced": false
     }
