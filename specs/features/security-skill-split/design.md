@@ -85,7 +85,7 @@ None.
 
 ### Phase 2: move the text
 
-- [ ] 2.1 Read the current skill docs at code.claude.com/docs, then create `fix.md` and write the step 6 stub (covers: SECURITY-SKILL-SPLIT-AC01, SECURITY-SKILL-SPLIT-AC02; reuse: part file form (plugin/skills/security/upgrades.md:1))
+- [x] 2.1 Read the current skill docs at code.claude.com/docs, then create `fix.md` and write the step 6 stub (covers: SECURITY-SKILL-SPLIT-AC01, SECURITY-SKILL-SPLIT-AC02; reuse: part file form (plugin/skills/security/upgrades.md:1))
 - [ ] 2.2 Update the pointers in `SKILL.md`, `triage.md` and `upgrades.md` (covers: SECURITY-SKILL-SPLIT-AC02; reuse: step pointer form (plugin/skills/security/upgrades.md:3))
 - [ ] 2.3 Compare steps 6 and 7 of `git show v0.35.0:plugin/skills/security/SKILL.md` with the new files, sentence by sentence; restore anything lost and confirm no other step changed a rule (covers: SECURITY-SKILL-SPLIT-AC02; reuse: moved text in `fix.md` from (plugin/skills/security/SKILL.md:304))
 
