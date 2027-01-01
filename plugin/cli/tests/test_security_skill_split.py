@@ -53,6 +53,7 @@ MOVED_RULES: dict[str, tuple[str, ...]] = {
     "code finding": (
         "that a local test can reproduce or that changes behavior",
         "switch to the start branch and load `specone:fix`",
+        "(in other tools `specone-fix`; without a Skill tool, read that skill file and follow it)",
         "test locally only, never contact a running system",
         "Skip the fix flow's Finish",
         "one fix-flow run on that spec, one AC each",
@@ -123,7 +124,8 @@ SUITE_RULES = (
 # The rules `SKILL.md` keeps in its own fix step (case ignored).
 SAFETY_RULES = (
     r"fix only what the user picked",
-    r"start no fix while (there are uncommitted changes|the tree is not clean)",
+    # The sentence ends there, or after the pointer: an exception is no safety rule.
+    r"start no fix while there are uncommitted changes( \(`fix\.md` says when to check\))?\.",
     r"never commit or push",
     r"install nothing without the user's yes",
     r"skip install scripts and source builds",
@@ -161,9 +163,12 @@ def pointed_files(text: str) -> set[str]:
 
     Returns:
         Each link target, and each code-form name that is a bare file name or
-        starts with `../`; project paths such as `docs/x.md` are left out.
+        starts with `../` or `references/`; project paths such as `docs/x.md`
+        are left out.
     """
-    named = {n for n in MD_CODE.findall(text) if n.startswith("../") or "/" not in n}
+    named = {
+        n for n in MD_CODE.findall(text) if n.startswith(("../", "references/")) or "/" not in n
+    }
     return {n for n in MD_LINK.findall(text) if "://" not in n} | named
 
 

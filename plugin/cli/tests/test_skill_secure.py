@@ -683,7 +683,7 @@ class SkillTextAC04Test(unittest.TestCase):
         text = flat()
         self.assertNotIn("temp JSON file", text)
         self.assertNotIn("--input <file>", text)
-        self.assertLess(text.index("**Fix**,"), text.index(REPORT_CALL))
+        self.assertLess(text.index("6. **Fix**,"), text.index(REPORT_CALL))
 
     def test_SKILL_SECURE_AC04_report_path_pattern_matches_eval(self) -> None:
         # SKILL-SECURE-AC04: the timestamp command gives the path eval 05 expects.
