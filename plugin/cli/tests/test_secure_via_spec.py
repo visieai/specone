@@ -61,9 +61,10 @@ class SecureViaSpecTest(unittest.TestCase):
 
     def test_SECURE_VIA_SPEC_AC01_testable_code_findings_use_fix_flow(self) -> None:
         for name, path in COPIES.items():
-            fix = step(flat(path), 6)
+            # Only this bullet: the joined upgrades.md holds some of the same words.
+            fix = step(flat(path), 6).split("**Code finding", 1)[1]
             self.assert_all(
-                fix,
+                fix.split("**No fixed version", 1)[0],
                 (
                     "that a local test can reproduce or that changes behavior",
                     "switch to the start branch and load `specone:fix`",
