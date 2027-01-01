@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.35.0",
+          "rules": [
+            {
+              "id": "task/stub-always-rules-broader-than-fix-md"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/stub-always-rules-broader-than-fix-md",
+          "level": "note",
+          "message": {
+            "text": "The stub's rules 'Start no fix while there are uncommitted changes' and 'Never commit or push on the fix branch' drop the scope fix.md gives them, so a literal reader could stop after the first audit-branch fix or refuse the fix flow's own commits."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 311
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "stub-always-rules-broader-than-fix-md",
+            "file": "plugin/skills/security/SKILL.md",
+            "line": 311,
+            "ac": "SECURITY-SKILL-SPLIT-AC02",
+            "summary": "The stub's rules 'Start no fix while there are uncommitted changes' and 'Never commit or push on the fix branch' drop the scope fix.md gives them, so a literal reader could stop after the first audit-branch fix or refuse the fix flow's own commits.",
+            "evidence": "fix.md checks the tree before the fixes and then leaves its own changes uncommitted on the audit branch; it limits 'never commit or push' to that branch, while code findings go through specone:fix, which commits.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Keep the required words and add the scope: changes this run did not make; the fix branch of the audit.",
+            "status": "open",
+            "first_seen": "2027-01-01T13:03:00Z",
+            "seen_commit": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "1d7024834008020da62305d40d627e2053cd2c7244799187205310d36ffdaa59"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECURITY-SKILL-SPLIT",
+        "last_review": {
+          "task_reviews": {
+            "2.1": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781"
+          },
+          "task_rounds": {
+            "2.1": [
+              {
+                "commit": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781",
+                "at": "2027-01-01T13:02:59Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -80,7 +80,7 @@ anywhere: not in messages, prompts, findings, tests or the report.
 
 Outside the fix flow of step 6, this skill never runs `specone new`,
 `specone state`, `specone approve`, `specone findings`, `specone testrun` or
-`specone handoff`: they need a spec. Inside it, `specone:fix` handles them.
+`specone handoff`: they need a spec. Inside it (`fix.md`), `specone:fix` handles them.
 
 ## Set up on first use
 
@@ -264,7 +264,7 @@ If unavailable or unauthorized, use its checklist inline.
      (stdlib)" and its fix is "use Go <upgrade_to> or later"; when its
      `go_stdlib` items have directive `config`, the fix is "build with Go
      <upgrade_to> or later, then set [audit] go_version to <upgrade_to>"
-     (step 6); with `upgrade_to: null` (any directive, `config` too), "No
+     (step 6, `fix.md`); with `upgrade_to: null` (any directive, `config` too), "No
      fixed version published".
 
    `not_checkable[]` items, `warnings` and the project-wide note for a path
@@ -330,7 +330,7 @@ If unavailable or unauthorized, use its checklist inline.
    applies the stored one. Send every waiver confirmed in this run: the
    report-only waivers of a confirmed triage plan (its reason label and
    justification, or the owner's typed reason word for word), a typed
-   single-item reason and the `waive` choice of step 6: each input waiver is kept in this report only. A Later item gets no
+   single-item reason and (`fix.md`) the `waive` choice of step 6: each input waiver is kept in this report only. A Later item gets no
    waiver and stays open. Only the owner keeps an advisory waiver for 30 days, with
    the command step 9 shows; never run `specone audit waive` or `specone owner`.
    Pipe it on stdin to
