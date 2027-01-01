@@ -1,0 +1,14 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "CLAIM-DONE",
+  "entries": [
+    {
+      "kind": "question",
+      "value": "F1: SPEC-CLAIM-AC04 no longer matches. Amend SPEC-CLAIM-AC04, or revert the change? Recommended: amend",
+      "step": "review",
+      "at": "2027-01-01T12:36:45Z"
+    }
+  ],
+  "summary": null
+}

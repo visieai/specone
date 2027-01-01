@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLAIM-DONE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -105,7 +105,25 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2027-01-01T12:35:14Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "072ebf3c9ef801202a3f40ecb82c39c3f61e465b"
+  "branch_base": "072ebf3c9ef801202a3f40ecb82c39c3f61e465b",
+  "last_sync": {
+    "commit": "1a01d05f3b3739c02e4f3d41f57c56fa02eb7375",
+    "ac_sha256": "33b287ca69fbee96cf9cee19ebeeb828af2cbce751c49d350cb77e7c4e13a59b",
+    "at": "2027-01-01T12:36:05Z"
+  },
+  "last_review": {
+    "commit": "1a01d05f3b3739c02e4f3d41f57c56fa02eb7375",
+    "at": "2027-01-01T12:36:45Z"
+  }
 }

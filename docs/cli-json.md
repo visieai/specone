@@ -1203,7 +1203,8 @@ or `files` entry when one file is to blame.
 ## Shared worktree activity
 
 In Git, a successful move to planned or implementing and each executed
-`testrun` record local activity. Use `--by` to identify the tool on a test
+`testrun` record local activity. A test run or takeover of a spec that is
+done or cancelled in the current folder records none. Use `--by` to identify the tool on a test
 run or takeover. The default is `unknown`. The optional `claim` on move,
 testrun, next, takeover and each status row contains `folder`, `branch`,
 `tool`, UTC time `at`, `stalled` and `history`. Each history entry includes
