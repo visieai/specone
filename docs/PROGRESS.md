@@ -33,7 +33,9 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   deployed.
 - **Health (2027-01-01):** `main` clean; 0 open Dependabot and 0 open CodeQL
   alerts; 0 open issues.
-- **Next:** the owner picks the next batch; NPX-SKILLS is in it.
+- **Next:** batch v0.36, planned in
+  [2027-01-01-v036-plan.md](proposals/2027-01-01-v036-plan.md); accepted
+  2027-01-01. Specs are being drafted; nothing is built yet.
 
 ## Decisions made 2027-01-01
 
@@ -43,10 +45,11 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   because no wrong result is known; the review Action keeps its copy of the
   secret rules (REVIEW-HARDEN-AC08, D0011), because tests fail when the
   copies differ.
-- **NPX-SKILLS goes into the next batch:** approved 2026-12-28, state
-  `implementing`, not in `main`. Rebase `fix/npx-skills-integration` (tests and
-  fix) onto `main` and finish it; `fix/npx-skills` and its worktree
-  `~/specone-wt/npx-skills` belong to another session.
+- **NPX-SKILLS dropped** (replaces the same-day choice to finish it): it
+  would add a second install route next to `visieai/specone#dist`
+  (INSTALL-DIST). It was never in `main`. Its branches `fix/npx-skills`
+  (worktree `~/specone-wt/npx-skills`, another session) and
+  `fix/npx-skills-integration` still exist locally.
 - **`feat/codex-agents` deleted:** its work is in `main` in a newer form
   (CODEX-AGENTS `done`, CODEX-ROLE-UPGRADE).
 - **`SPECONE_REVIEW_SMOKE` set to `true`:** the review Action smoke job runs

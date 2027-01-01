@@ -1,0 +1,32 @@
+{
+  "schema": "specone.metrics/1",
+  "schema_version": 1,
+  "id": "SECURITY-SKILL-SPLIT",
+  "entries": [
+    {
+      "kind": "spec_finding",
+      "value": "scope: the benchmark never loads fix.md",
+      "step": null,
+      "at": "2027-01-01T12:12:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "contradiction: a stop on an unreadable fix.md loses the report and summary",
+      "step": null,
+      "at": "2027-01-01T12:12:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "edge-case: upgrades.md points at rules that move",
+      "step": null,
+      "at": "2027-01-01T12:12:51Z"
+    },
+    {
+      "kind": "spec_finding",
+      "value": "readability: no Glossary",
+      "step": null,
+      "at": "2027-01-01T12:12:51Z"
+    }
+  ],
+  "summary": null
+}
