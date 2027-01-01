@@ -309,9 +309,10 @@ If unavailable or unauthorized, use its checklist inline.
      item open, and go to steps 8 and 9.
 
    These rules always hold: fix only what the user picked. Start no fix while
-   there are uncommitted changes. Never commit or push on the fix branch.
-   Install nothing without the user's yes. Skip install scripts and source
-   builds (`fix.md` names the package managers that cannot).
+   there are uncommitted changes that this run did not make. Never commit or
+   push on the fix branch of the audit. Install nothing without the user's
+   yes. Skip install scripts and source builds (`fix.md` names the package
+   managers that cannot).
 7. **Full test suite** on `fix/secure-<YYYYMMDD>`, after its fixes. Run the
    `test` of each changed app from `.specone/config.toml` (`[[apps]] test`;
    asked for in step 1 when missing). Still missing: say so and run nothing.

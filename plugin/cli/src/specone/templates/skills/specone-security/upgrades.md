@@ -1,6 +1,6 @@
 # Upgrades and no-fix choices
 
-Read by `specone-security` step 6 only for a row named here. Ask by
+Read by `specone-security` step 6 (`fix.md`) only for a row named here. Ask by
 [../specone-spec/questions.md](../specone-spec/questions.md): the AskUserQuestion tool when it is present,
 else lettered text.
 
@@ -23,7 +23,7 @@ else lettered text.
   mitigation is made. A mitigated
   advisory stays `open` in the report (the vulnerable version is still
   installed) and gets no waiver question.
-- `replace` and `mitigate` keep the code-finding rules of step 6 (test locally only, change
+- `replace` and `mitigate` keep the code-finding rules of step 6 in `fix.md` (test locally only, change
   only what this item needs, skip the fix flow's Finish) and show
   `<advisory ID>: <status>` after each row. They run after the picked
   code findings and before the audit branch; rows of the same package
@@ -94,7 +94,7 @@ else lettered text.
   second choice only. The 14-day release-age exception applies to every
   choice. Recommended: the first choice (yes for the yes/no question); the
   last line follows ../specone-spec/questions.md. With
-  `upgrade_major: true`, the major rules of step 6 apply: its own message, no
+  `upgrade_major: true`, the major rules of step 6 (`fix.md`) apply: its own message, no
   recommended answer. After the owner's choice, change only that and run
   only that command.
 

@@ -10,7 +10,7 @@ Move the body of step 6 (`plugin/skills/security/SKILL.md:304-419`) to `fix.md`,
 
 **Step 6 stub in `SKILL.md`** (at most 25 lines). It keeps the heading `6. **Fix**, only when something was picked.` and says:
 
-- Something picked: read [fix.md](fix.md) and follow it before any change.
+- Something picked: read `fix.md` and follow it before any change.
 - Nothing picked: do not read it; go to step 8 (report) or step 9 (summary), as step 5 says.
 - `fix.md` cannot be read: tell the user, fix nothing, keep every picked item open, go to steps 8 and 9.
 - Always: fix only what the user picked; start no fix while there are uncommitted changes; never commit or push on the fix branch; install nothing without the user's yes; skip install scripts and source builds (`fix.md` has the managers that cannot).
@@ -87,10 +87,10 @@ None.
 
 - [x] 2.1 Read the current skill docs at code.claude.com/docs, then create `fix.md` and write the step 6 stub (covers: SECURITY-SKILL-SPLIT-AC01, SECURITY-SKILL-SPLIT-AC02; reuse: part file form (plugin/skills/security/upgrades.md:1))
 - [x] 2.2 Update the pointers in `SKILL.md`, `triage.md` and `upgrades.md` (covers: SECURITY-SKILL-SPLIT-AC02; reuse: step pointer form (plugin/skills/security/upgrades.md:3))
-- [ ] 2.3 Compare steps 6 and 7 of `git show v0.35.0:plugin/skills/security/SKILL.md` with the new files, sentence by sentence; restore anything lost and confirm no other step changed a rule (covers: SECURITY-SKILL-SPLIT-AC02; reuse: moved text in `fix.md` from (plugin/skills/security/SKILL.md:304))
+- [x] 2.3 Compare steps 6 and 7 of `git show v0.35.0:plugin/skills/security/SKILL.md` with the new files, sentence by sentence; restore anything lost and confirm no other step changed a rule (covers: SECURITY-SKILL-SPLIT-AC02; reuse: moved text in `fix.md` from (plugin/skills/security/SKILL.md:304))
 
 ### Phase 3: copies and release list
 
-- [ ] 3.1 Run `make skills` and `make skill-releases` (needs the local `v0.35.0` tag), add the CHANGELOG entry, then run this spec's tests and every test file that uses `with_linked_parts` or is listed above (covers: SECURITY-SKILL-SPLIT-AC01, SECURITY-SKILL-SPLIT-AC03; reuse: `render_portable` (plugin/cli/src/specone/tools.py:510), `releases_main` (scripts/dist.py:1216))
+- [x] 3.1 Run `make skills` and `make skill-releases` (needs the local `v0.35.0` tag), add the CHANGELOG entry, then run this spec's tests and every test file that uses `with_linked_parts` or is listed above (covers: SECURITY-SKILL-SPLIT-AC01, SECURITY-SKILL-SPLIT-AC03; reuse: `render_portable` (plugin/cli/src/specone/tools.py:510), `releases_main` (scripts/dist.py:1216))
 
 Before the release, the owner runs `make security-bench` and the evals `secure/06-fix-and-waive` and `secure/07-dependency-upgrade` once each (paid).

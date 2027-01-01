@@ -63,13 +63,20 @@
         "spec_id": "SECURITY-SKILL-SPLIT",
         "last_review": {
           "task_reviews": {
-            "2.1": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781"
+            "2.1": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781",
+            "2.2": "9c8d9c15003b6036c21102b25cbc21229a59ef2a"
           },
           "task_rounds": {
             "2.1": [
               {
                 "commit": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781",
                 "at": "2027-01-01T13:02:59Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "9c8d9c15003b6036c21102b25cbc21229a59ef2a",
+                "at": "2027-01-01T13:10:34Z"
               }
             ]
           }

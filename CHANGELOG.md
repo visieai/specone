@@ -9,6 +9,12 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Changed
+
+- The security skill reads its fix instructions from a separate file, and
+  only when you pick something to fix. A scan that fixes nothing loads less
+  text (SECURITY-SKILL-SPLIT).
+
 ## [0.35.0] - 2026-12-30
 
 ### Fixed
