@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.35.0",
+          "rules": [
+            {
+              "id": "spec-compliance/cli-json-testrun-activity-outdated"
+            },
+            {
+              "id": "spec-compliance/drift-spec-claim-ac04"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "spec-compliance/drift-spec-claim-ac04",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "SPEC-CLAIM-AC04 says a takeover moves the record to the current folder, but the code records nothing when the spec is done or cancelled in the current folder, even while another folder builds the reopened spec."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/claims.py"
+                },
+                "region": {
+                  "startLine": 119
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "drift-spec-claim-ac04",
+            "file": "plugin/cli/src/specone/claims.py",
+            "line": 119,
+            "ac": null,
+            "summary": "SPEC-CLAIM-AC04 says a takeover moves the record to the current folder, but the code records nothing when the spec is done or cancelled in the current folder, even while another folder builds the reopened spec.",
+            "evidence": "claims.py:119-120 returns before the existing record is read, also with takeover=True; context.py:2089-2095 then writes 'No shared build record available.' The spec's constraints amend only SPEC-CLAIM-AC01.",
+            "verified": false,
+            "cwe": null,
+            "fix": null,
+            "drift_ac": "SPEC-CLAIM-AC04",
+            "drift_ac_sha256": "4eef9b8fd151e72de56f3190bbfa28234d714a66fb823d6ff19d57491209e9ca",
+            "status": "fixed",
+            "first_seen": "2027-01-01T12:36:45Z",
+            "seen_commit": "1a01d05f3b3739c02e4f3d41f57c56fa02eb7375",
+            "fixed_at": "2027-01-01T12:40:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
+              "at": "2027-01-01T12:40:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "90aa81ee26d226ac412ea0b8a9294eaf9cc045634a068426c53d0c7d09182ab6"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/cli-json-testrun-activity-outdated",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The CLI JSON reference still says each executed testrun records local activity, which is no longer true for a done or cancelled spec."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 1205
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "cli-json-testrun-activity-outdated",
+            "file": "docs/cli-json.md",
+            "line": 1205,
+            "ac": "CLAIM-DONE-AC01",
+            "summary": "The CLI JSON reference still says each executed testrun records local activity, which is no longer true for a done or cancelled spec.",
+            "evidence": "docs/cli-json.md:1205-1206 against claims.py:119-120.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add the exception: a test run or takeover of a done or cancelled spec records no activity.",
+            "status": "fixed",
+            "first_seen": "2027-01-01T12:36:45Z",
+            "seen_commit": "1a01d05f3b3739c02e4f3d41f57c56fa02eb7375",
+            "fixed_at": "2027-01-01T12:40:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
+              "at": "2027-01-01T12:40:19Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c03808ac9fca99465925faf24ef01d8aa8de0ecf6e5c9b398d846883d5ca6eca"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "CLAIM-DONE",
+        "last_review": {
+          "commit": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
+          "spec_sha256": "b228e1ef266f3f1d8392bb48a3cfa159184690f5fe2d6fa23702d3df4effff4c",
+          "ac_sha256": "33b287ca69fbee96cf9cee19ebeeb828af2cbce751c49d350cb77e7c4e13a59b",
+          "at": "2027-01-01T12:40:27Z",
+          "lenses": {
+            "spec-compliance": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
+            "security": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

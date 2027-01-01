@@ -86,20 +86,20 @@
 
 ## How runs are matched to a command
 
-- Use: `plugin/cli/src/specone/workflow.py:3003` (`command_sha256` of the raw command, stored beside the masked text)
+- Use: `plugin/cli/src/specone/workflow.py:3007` (`command_sha256` of the raw command, stored beside the masked text)
 - Helper: `same_command`, `same_run`, `run_key`, `green_runs`, `configured_tests`; a bad hash never matches; `masked_mismatch` only adds a hint. Never compare `run["command"]` strings
 - Paths: `plugin/cli/src/specone/workflow.py`
 
 ## How a test run is recorded and counted
 
-- Use: `plugin/cli/src/specone/workflow.py:2848` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
+- Use: `plugin/cli/src/specone/workflow.py:2916` (`_run_lock_path`: one OS lock per commit, command and folder via `locked`, held until the run record is written)
 - Helper: a shell "not found" counts only with a non-zero exit and no `RUNNER_SUMMARY_RE` line; `failed_verify_stays` counts verify rounds; `ignored_loaders` lists git-ignored files a runner loads
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/state.py`, `plugin/cli/src/specone/claims.py`
 
 ## How testrun times out and stops a whole run
 
-- Use: `plugin/cli/src/specone/workflow.py:2188` (`_execute` starts a session marked `SPECONE_TESTRUN_<hex>`; at the timeout `_kill_group` kills it and what `_run_processes` finds)
-- Helper: time runs with `_run_clock` (counts sleep), never `time.monotonic`; keep `KILL_BUDGET_S` plus `OUTPUT_GRACE_S` under 10 s
+- Use: `plugin/cli/src/specone/workflow.py:2310` (`_execute` marks its session `SPECONE_TESTRUN_<hex>`; `_kill_group` kills it and all `_run_processes` finds)
+- Helper: time with `_run_clock` (counts sleep), not `time.monotonic`; keep `KILL_BUDGET_S` + `OUTPUT_GRACE_S` under 10 s. Failed `ps` must not skip `_marked_linux`
 - Paths: `plugin/cli/src/specone/workflow.py`
 
 ## How findings close and review rounds count
@@ -358,7 +358,7 @@
 
 ## How a test drives a red or green run
 
-- Use: `plugin/cli/src/specone/workflow.py:2675` (`testrun --phase red|green` refuses outside `implementing`, E2E-FIXES-AC07; the payload then has no `run`)
+- Use: `plugin/cli/src/specone/workflow.py:2804` (`testrun --phase red|green` refuses outside `implementing`, E2E-FIXES-AC07; the payload then has no `run`)
 - Helper: put the sample spec in `implementing` first: `write_state` (`plugin/cli/tests/flow_support.py:157`)
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/tests/flow_support.py`, `evals/mass/tests/test_go_fixture.py`
 

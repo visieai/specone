@@ -2152,10 +2152,10 @@ def _lane_result(data: dict[str, Any], code: int, text: str, size_lines: list[st
 def _kill_group(proc: subprocess.Popen[bytes], mark: str) -> None:
     """Kills a process and every process it started.
 
-    POSIX stops the process group, kills every process of the run that `ps`
-    finds (a descendant, or one that carries the run's `mark` in its
-    environment after its parent exited, also in its own group or session),
-    then kills the group (CLI-WORKFLOW-AC10); Windows kills the process tree
+    POSIX stops the process group, kills every process of the run that
+    `_run_processes` finds (a descendant, or one that carries the run's `mark`
+    in its environment after its parent exited, also in its own group or
+    session), then kills the group (CLI-WORKFLOW-AC10); Windows kills the process tree
     with `taskkill /T`, since killing `cmd.exe` alone would leave the test
     command running (CLI-WINDOWS-AC03).
 
@@ -2199,15 +2199,19 @@ def _run_processes(root: int, mark: str, limit: float) -> set[int]:
     A process counts when it is below `root` in one `ps` snapshot, or when
     its environment has `mark` (read with `ps -E` on macOS, from
     `/proc/<pid>/environ` on Linux), which also finds a process whose
-    parent exited.
+    parent exited. A `ps` that cannot run or takes too long counts as an
+    empty listing, so Linux still finds the marked processes
+    (TIMEOUT-SWEEP-AC01).
 
     Args:
         root: The ID of the process `_execute` started.
         mark: The run's `NAME=1` environment entry.
-        limit: Seconds `ps` may take.
+        limit: Seconds left for the sweeps. On Linux `ps` gets half of them, so
+            that a hanging `ps` leaves time for the search by mark, the kill
+            and another sweep; elsewhere `ps` is the only source and gets all.
 
     Returns:
-        The process IDs, without specone's own; empty when `ps` cannot run.
+        The process IDs, without specone's own.
     """
     ps = shutil.which("ps") or "/bin/ps"
     argv = [ps, "-A", "-o", "pid=", "-o", "ppid="]
@@ -2220,11 +2224,11 @@ def _run_processes(root: int, mark: str, limit: float) -> set[int]:
             capture_output=True,
             text=True,
             errors="replace",
-            timeout=limit,
+            timeout=limit / 2 if sys.platform == "linux" else limit,
             check=False,
         ).stdout
     except (OSError, subprocess.SubprocessError):
-        return set()
+        listing = ""
     children: dict[int, list[int]] = {}
     found: set[int] = set()
     for line in listing.splitlines():
