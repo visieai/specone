@@ -33,9 +33,17 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   deployed.
 - **Health (2027-01-01):** `main` clean; 0 open Dependabot and 0 open CodeQL
   alerts; 0 open issues.
-- **Next:** batch v0.36, planned in
-  [2027-01-01-v036-plan.md](proposals/2027-01-01-v036-plan.md); accepted
-  2027-01-01. Specs are being drafted; nothing is built yet.
+- **Batch v0.36** ([plan](proposals/2027-01-01-v036-plan.md), accepted
+  2027-01-01), on the local branch `feat/security-skill-split` (worktree
+  `~/specone-wt/security-split`), not pushed. All three specs are `done`:
+  CLAIM-DONE, TIMEOUT-SWEEP and SECURITY-SKILL-SPLIT; `make check` passed on
+  all three together. The Linux end-to-end test of TIMEOUT-SWEEP runs first
+  in CI.
+- **Next:** `make mass`; the owner waives CLI-WORKFLOW F4 and F5 (macOS
+  part); one push and pull request (owner approval); the paid runs on the
+  release candidate: `make release-eval`, `make security-bench`, and the
+  evals `secure/06-fix-and-waive` and `secure/07-dependency-upgrade` once
+  each; then release v0.36.0.
 
 ## Decisions made 2027-01-01
 
@@ -74,9 +82,6 @@ used by users). Dismiss alerts in test-only code (`evals/seeds/`,
 
 ## Open follow-ups (owner)
 
-- **Paid `make security-bench SET=more`** (SECURITY-HARDEN): record the
-  score. CodeQL may flag the planted bugs in
-  `evals/seeds/security-bench-more/`; they are on purpose.
 - **Live prompt-suggestion check (NEXT-SUGGEST-AC06):** five replies in
   Claude Code, each ending in a `Next:` command that shows as the grey
   suggestion; note the Claude Code version (the mod needs 2.1.287 or later;
@@ -93,17 +98,12 @@ used by users). Dismiss alerts in test-only code (`evals/seeds/`,
   slowest Windows shard on the next 3 queue runs (baseline 456 to 472 s;
   target 300 s or less).
 - **Pilots:** merge backend #427 and website #264, then close #426 and #263.
-- **Windows shard times on pull requests** (CI-WINDOWS-PR): check the next
-  10 PR runs (`gh run view <id> --json jobs`).
 - **Owner setting:** restrict updates of `dist` to the release workflow.
 - **Comparison page facts** (DOCS-SITE-MORE) were read 2026-12-25; recheck
   when a tool changes.
 - **Live rows** for Copilot (second account), Gemini CLI, OpenCode and
   Antigravity: `make tool-live` when installed.
-- **INSTALL-ANY-TOOL** stays draft; its `tests:` line named the deleted
-  `evals/install-any-tool/` (`build/v033-iat` updates it; needs approval).
-- **Open review nits (left open by choice):** REMOVE-UNUSED F7; CI-QUEUE-LINUX's
-  open minor (closed by the end review at HEAD, confirm).
+- **Open review nit (left open by choice):** REMOVE-UNUSED F7.
 - Trademark search (name research done: specone.io uses "SpecOne(TM)").
 - Other AI tools (D0055): verified (Claude Code), integration files
   verified (Codex, Copilot), compatible (the rest); the

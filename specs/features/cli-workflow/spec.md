@@ -98,6 +98,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 ## Constraints and non-goals
 
 - `testrun` never installs anything. It runs only the configured command or the one given with `--cmd`.
+- The command runs with one extra environment variable, `SPECONE_TESTRUN_<hex>=1` (a random name for each run), so that a timeout finds every process of the run (AC10). Test code can see it and should not use it.
 - The CLI checks the AC and app limits of the quick lane, and with `--check` also the changed-file count (AC08). The new-dependency limit (D0017) is checked by the skills, which then run `specone lane <id> full`.
 - `waiting_for` is one value, the first that applies in this order: `blocked_question` (state `blocked`), `developer_review` (state `spec_review` and `review-request.md` exists), `approval` (state `spec_review`), `open_blockers` (the spec has open blocker findings in `review.sarif`, CLI-FINDINGS-AC03), `build` (state `approved`), `none`. Open blockers count as zero while that file does not exist.
 - A review fix that changes no behavior cannot get a failing test first. It leaves `implementing` through the forced override (CLI-APPROVE-AC04) with a note naming the finding, as SKILL-REVIEW-AC04 describes. A verify fix that changes no behavior does the same (SKILL-VERIFY-AC03).
@@ -169,3 +170,4 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 - 2026-12-27: Amended by DONE-LEAN-AC03: a run's "counts as at HEAD" rule also allows the spec's own `spec.md` when its AC and test-field hashes are unchanged since the run's commit and its `code` list keeps every entry it had then (owner approval of DONE-LEAN, D0034). No AC changed.
 - 2026-12-27: Amended by SECRET-MASK-AC02: CLI-WORKFLOW-AC04: secret values are masked in the whole output before the last 4,000 characters are kept. AC text unchanged.
 - 2026-12-27: Amended by SHARED-TREE: CLI-WORKFLOW-AC03: other specs' uncommitted record files (`review.sarif`, `pr.md`, `changes/<name>.md`, `spec.md` with unchanged AC and test-field hashes) no longer make a run or review dirty or block done; the Glossary "Dirty" changes the same way (SHARED-TREE-AC01). AC text unchanged.
+- 2027-01-01: Constraints name the `SPECONE_TESTRUN_<hex>` variable (review F3); TIMEOUT-SWEEP closes the Linux part of F5. No AC changed.
