@@ -33,31 +33,34 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   deployed.
 - **Health (2027-01-01):** `main` clean; 0 open Dependabot and 0 open CodeQL
   alerts; 0 open issues.
-- **Next:** the owner picks the next batch.
+- **Next:** the owner picks the next batch; NPX-SKILLS is in it.
+
+## Decisions made 2027-01-01
+
+- **PR #165 points, all "no change" (accepted):** the guard stays open when
+  one of its checks crashes (SECRET-GUARD-AC03), because one bug could block
+  a whole session; the security skill keeps its counting and ordering,
+  because no wrong result is known; the review Action keeps its copy of the
+  secret rules (REVIEW-HARDEN-AC08, D0011), because tests fail when the
+  copies differ.
+- **NPX-SKILLS goes into the next batch:** approved 2026-12-28, state
+  `implementing`, not in `main`. Rebase `fix/npx-skills-integration` (tests and
+  fix) onto `main` and finish it; `fix/npx-skills` and its worktree
+  `~/specone-wt/npx-skills` belong to another session.
+- **`feat/codex-agents` deleted:** its work is in `main` in a newer form
+  (CODEX-AGENTS `done`, CODEX-ROLE-UPGRADE).
+- **`SPECONE_REVIEW_SMOKE` set to `true`:** the review Action smoke job runs
+  again (Linux only, REVIEW-SMOKE-MAC).
 
 ## Waiting for the owner
 
-- **Three recommendations from PR #165 (2026-12-29), all "no change":** the
-  guard stays open when one of its checks crashes (SECRET-GUARD-AC03),
-  because one bug could block a whole session; the security skill keeps its
-  counting and ordering, because no wrong result is known; the review Action
-  keeps its copy of the secret rules (REVIEW-HARDEN-AC08, D0011), because
-  tests fail when the copies differ.
-- **Skills-directory rescan request:** still a draft in
+- **Skills-directory rescan request (optional):** a draft in
   [2026-12-27-skills-directory-rescan.md](proposals/2026-12-27-skills-directory-rescan.md);
-  only the owner sends it.
-- **Item 27 of [2026-12-01-step-1-4-review-followups](proposals/2026-12-01-step-1-4-review-followups.md):**
-  still marked "needs one owner answer".
-- **Local branches not in `main` (checked 2027-01-01):**
-  - `feat/codex-agents` (7 commits): superseded. CODEX-AGENTS is `done` in
-    `main` in a newer form (CODEX-ROLE-UPGRADE), including its own handling of
-    missing role references. Safe to delete with `git branch -D`.
-  - `fix/npx-skills` (worktree `~/specone-wt/npx-skills`, another session)
-    and `fix/npx-skills-integration`: spec NPX-SKILLS (approved 2026-12-28,
-    state `implementing`) is not in `main` and in no batch table. The owner
-    decides: finish it in the next batch, or drop it.
-  - Local `dist` is behind `origin/dist`; installs use the remote, so
-    `git branch -f dist origin/dist` is enough.
+  only the owner sends it, with `v<version>` set to the current release. Its
+  claims still hold on 2027-01-01. It only changes the public listing
+  (a "critical" false positive), not specone itself.
+- Local `dist` is behind `origin/dist`; installs use the remote, so
+  `git branch -f dist origin/dist` is enough.
 
 ### Standing rule: security alerts before every tag
 
@@ -114,9 +117,9 @@ used by users). Dismiss alerts in test-only code (`evals/seeds/`,
 Rulesets: `release-tags` (`v*` and `dist-v*` tags cannot be deleted, moved
 or force-pushed), `dist-branch` (`dist` cannot be deleted or force-pushed)
 and `merge-queue-main` (`main` merges through the queue); admins can
-bypass. Variable `SPECONE_REVIEW_SMOKE=false`: the review Action smoke job
-is off (its macOS job got no runner). REVIEW-SMOKE-MAC makes it Linux-only;
-turn the variable on again (due since v0.33.0 shipped; still `false` on 2027-01-01).
+bypass. Variable `SPECONE_REVIEW_SMOKE=true`: the review Action smoke job
+was off while its macOS job got no runner; REVIEW-SMOKE-MAC made it
+Linux-only, and the variable is `true` again since 2027-01-01.
 
 ## How to resume
 
