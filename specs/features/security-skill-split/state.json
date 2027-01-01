@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-SKILL-SPLIT",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -183,6 +183,25 @@
       "by": "specone",
       "note": "review fixes F3",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-01T13:24:20Z",
+      "by": "specone",
+      "note": "review fix F3, test only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2027-01-01T13:24:22Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
       "forced": false
     }
   ],
