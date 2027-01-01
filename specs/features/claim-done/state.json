@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLAIM-DONE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -24,7 +24,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CLAIM-DONE",
+      "command_sha256": "2f51f09241002c9d5f0b39ba59cf890785d8dd92e5ca75d35b18a8a6e448d27d",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "072ebf3c9ef801202a3f40ecb82c39c3f61e465b",
+      "dirty": true,
+      "duration_s": 8.04,
+      "started_at": "2027-01-01T12:33:09Z",
+      "output_tail": "rt_quiet()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 110, in assert_quiet\n    self.assertNotIn(\"claim\", row)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'claim' unexpectedly found in {'id': 'DEMO', 'title': 'A test spec', 'status': 'draft', 'state': 'done', 'lane': 'full', 'acs': 2, 'tested_acs': 0, 'open_questions': 0, 'tasks_done': 0, 'tasks_total': 2, 'waiting_for': 'none', 'adopted': False, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/removed-worktree', 'branch': 'main', 'tool': 'Alice', 'at': '2026-12-01T09:00:00Z', 'history': [], 'stalled': True}, 'warnings': [{'code': 'build_elsewhere', 'message': 'build_elsewhere: stalled: Alice in /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/removed-worktree (main), last activity 2026-12-01T09:00:00Z. Wait or run specone handoff DEMO --takeover'}]}\n\n======================================================================\nFAIL: test_open_record_of_an_older_version_is_not_shown (tests.test_claims.ClaimTests.test_open_record_of_an_older_version_is_not_shown) (state='cancelled', folder='/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp7tz4mp4m')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 161, in test_open_record_of_an_older_version_is_not_shown\n    self.assert_quiet()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 110, in assert_quiet\n    self.assertNotIn(\"claim\", row)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'claim' unexpectedly found in {'id': 'DEMO', 'title': 'A test spec', 'status': 'draft', 'state': 'cancelled', 'lane': 'full', 'acs': 2, 'tested_acs': 0, 'open_questions': 0, 'tasks_done': 0, 'tasks_total': 2, 'waiting_for': 'none', 'adopted': False, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp7tz4mp4m', 'branch': 'main', 'tool': 'Alice', 'at': '2026-12-01T09:00:00Z', 'history': [], 'stalled': True}, 'warnings': [{'code': 'build_elsewhere', 'message': 'build_elsewhere: stalled: Alice in /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp7tz4mp4m (main), last activity 2026-12-01T09:00:00Z. Wait or run specone handoff DEMO --takeover'}]}\n\n======================================================================\nFAIL: test_open_record_of_an_older_version_is_not_shown (tests.test_claims.ClaimTests.test_open_record_of_an_older_version_is_not_shown) (state='cancelled', folder='/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/removed-worktree')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 161, in test_open_record_of_an_older_version_is_not_shown\n    self.assert_quiet()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 110, in assert_quiet\n    self.assertNotIn(\"claim\", row)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'claim' unexpectedly found in {'id': 'DEMO', 'title': 'A test spec', 'status': 'draft', 'state': 'cancelled', 'lane': 'full', 'acs': 2, 'tested_acs': 0, 'open_questions': 0, 'tasks_done': 0, 'tasks_total': 2, 'waiting_for': 'none', 'adopted': False, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/removed-worktree', 'branch': 'main', 'tool': 'Alice', 'at': '2026-12-01T09:00:00Z', 'history': [], 'stalled': True}, 'warnings': [{'code': 'build_elsewhere', 'message': 'build_elsewhere: stalled: Alice in /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/removed-worktree (main), last activity 2026-12-01T09:00:00Z. Wait or run specone handoff DEMO --takeover'}]}\n\n----------------------------------------------------------------------\nRan 11 tests in 7.145s\n\nFAILED (failures=10)\nFAILED: 1 of 1 modules failed (1 modules, 11 tests, 5 workers (load 5.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -61,6 +79,16 @@
       "note": "approved",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2027-01-01T12:30:24Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "072ebf3c9ef801202a3f40ecb82c39c3f61e465b"
 }
