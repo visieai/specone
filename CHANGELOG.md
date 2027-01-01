@@ -9,6 +9,11 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Fixed
+
+- `specone status` and `specone next` no longer show a build, or a stalled one,
+  for a finished spec (CLAIM-DONE).
+
 ## [0.35.0] - 2026-12-30
 
 ### Fixed
