@@ -189,6 +189,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Rare PID reuse; macOS has only ps; Linux part fixed by TIMEOUT-SWEEP",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F4",
             "lens": "security",
@@ -202,12 +212,17 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-25T09:11:09Z",
             "seen_commit": "2bb36875e55d05f4649149130437429482064d17",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Rare PID reuse; macOS has only ps; Linux part fixed by TIMEOUT-SWEEP",
+              "type": "accepted-risk",
+              "at": "2027-01-01T13:56:06Z"
+            },
             "baseline": {
               "file_sha256": "d0ef8ef00beadce8b6d263632452d6b32a2ce0580f54ece2a90db192355d05de"
             }
@@ -231,6 +246,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Rare PID reuse; macOS has only ps; Linux part fixed by TIMEOUT-SWEEP",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F5",
             "lens": "spec-compliance",
@@ -244,12 +269,17 @@
             "verified": false,
             "cwe": null,
             "fix": "None known: macOS has no other source for another process's environment.",
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-25T09:15:19Z",
             "seen_commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Rare PID reuse; macOS has only ps; Linux part fixed by TIMEOUT-SWEEP",
+              "type": "accepted-risk",
+              "at": "2027-01-01T13:56:06Z"
+            },
             "baseline": {
               "file_sha256": "902c74e8465867db6ade16ffe87a360a2521508bc2b888923051ede52869d6d5"
             }

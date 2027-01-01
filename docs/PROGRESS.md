@@ -39,8 +39,10 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   CLAIM-DONE, TIMEOUT-SWEEP and SECURITY-SKILL-SPLIT; `make check` passed on
   all three together. The Linux end-to-end test of TIMEOUT-SWEEP runs first
   in CI.
-- **Next:** `make mass`; the owner waives CLI-WORKFLOW F4 and F5 (macOS
-  part); one push and pull request (owner approval); the paid runs on the
+- **Checks:** `make check` and `make mass` passed on the whole batch. All 11
+  old review findings are closed: 9 fixed, CLI-WORKFLOW F4 and F5 (macOS
+  part) waived by the owner.
+- **Next:** one push and pull request (owner approval); the paid runs on the
   release candidate: `make release-eval`, `make security-bench`, and the
   evals `secure/06-fix-and-waive` and `secure/07-dependency-upgrade` once
   each; then release v0.36.0.
