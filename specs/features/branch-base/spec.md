@@ -106,4 +106,4 @@ records where the spec's branch started and measures from there.
 - 2026-12-09: Constraints (end review F5, security): a valid `branch_base` must also come before the spec's first matched red run.
 - 2026-12-09: Done (full lane); change note changes/2026-12-09-branch-base.md.
 - 2026-12-20: BRANCH-BASE-AC01 amended by FIX-BATCH-FOUR-AC06 (owner approval of FIX-BATCH-FOUR, D0034).
-- 2027-01-01: Amended by CLI-MAP: BRANCH-BASE-AC03: without a valid start, `map --fill` still measures from the merge base with `main`, but it returns only the files that the spec's own commits changed, which can be fewer than before (closes CLI-MAP F3). AC text unchanged.
+- 2027-01-01: Amended by CLI-MAP: BRANCH-BASE-AC03: without a valid start, `map --fill` still measures from the merge base with `main`, but it returns only the files that the spec's own commits changed (and, with the branch checked out, uncommitted changes to tracked files), which can be fewer than before (closes CLI-MAP F3). AC text unchanged.

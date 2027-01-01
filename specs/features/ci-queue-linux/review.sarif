@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.32.0",
+          "version": "0.35.0",
           "rules": [
             {
               "id": "spec-compliance/amend-deferral-not-in-spec-constraints"
@@ -127,7 +127,8 @@
         },
         {
           "ruleId": "spec-compliance/amend-deferral-not-in-spec-constraints",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Design task 3.1 and the change note move the approved-AC amends to CI-WINDOWS-PR's build (once per spec, combined wording) and add a CI-FAST-AC01 History line; the spec's Constraints still say each amend runs with --source CI-QUEUE-LINUX after approval and name only CI-CACHE-AC02 for a History line."
           },
@@ -156,11 +157,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-24T20:16:06Z",
             "seen_commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:33:06Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+              "at": "2027-01-01T13:33:06Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "4a505a4dd09dd3d9a24c521e0e7a1a5319732f1e346d63295648d2c63b6326f0"
@@ -171,13 +177,13 @@
       "properties": {
         "spec_id": "CI-QUEUE-LINUX",
         "last_review": {
-          "commit": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
-          "spec_sha256": "4a505a4dd09dd3d9a24c521e0e7a1a5319732f1e346d63295648d2c63b6326f0",
+          "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+          "spec_sha256": "581de48c297e8b47e1bc261191591b71a94c2b5c07414ea4230cc4d80259ac06",
           "ac_sha256": "45270b8e35027ebdc541d7937cdce1d8879e0e9e5b7d3b1f9db64ae5ff5f2402",
-          "at": "2026-12-24T20:16:07Z",
+          "at": "2027-01-01T13:33:06Z",
           "lenses": {
             "security": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1",
-            "spec-compliance": "ba42f05729d5d1a756c6d9d8af7fcd59013a54e1"
+            "spec-compliance": "138d6d6cfca1b865165c4e739a028f5c25163c22"
           },
           "base_from": "last_review",
           "dirty_lenses": [],

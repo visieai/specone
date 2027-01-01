@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.32.0",
+          "version": "0.35.0",
           "rules": [
             {
               "id": "spec-compliance/drift-release-eval-ac01"
@@ -78,7 +78,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-release-eval-ac01",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "RELEASE-EVAL-AC01 says the target runs the runner once on the six scenarios; the code now makes a second runner call on the failed scenarios."
           },
@@ -109,11 +110,16 @@
             "fix": null,
             "drift_ac": "RELEASE-EVAL-AC01",
             "drift_ac_sha256": "68d75cba0eafac426efb5887a67f4626bf6c54f0fe98b4618124c37891f263b4",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:45:42Z",
             "seen_commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:33:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+              "at": "2027-01-01T13:33:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "10b2961d136c5e5d9a470c70ea8ce0e6031cafeb66c5f0e1ed8fae845528813c"
@@ -122,7 +128,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-release-eval-ac02",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "RELEASE-EVAL-AC02 gives the old header line and the results pass, FAIL or skipped; the code now writes ', a failed scenario run once more,' and can write `flaky`."
           },
@@ -153,11 +160,16 @@
             "fix": null,
             "drift_ac": "RELEASE-EVAL-AC02",
             "drift_ac_sha256": "feea8210b2018d2b28e6fa156997a4b65ac5f39845c0c8d31db5563aad1a3da8",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:45:42Z",
             "seen_commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:33:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+              "at": "2027-01-01T13:33:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "10b2961d136c5e5d9a470c70ea8ce0e6031cafeb66c5f0e1ed8fae845528813c"
@@ -166,7 +178,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-release-eval-debug-ac01",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "RELEASE-EVAL-DEBUG-AC01 names one runner call with --keep-failed build/release-eval; the second call uses build/release-eval/rerun, the wall time sums both calls and the transcript message names the rerun folder."
           },
@@ -197,11 +210,16 @@
             "fix": null,
             "drift_ac": "RELEASE-EVAL-DEBUG-AC01",
             "drift_ac_sha256": "5027c4946db2792be8b9032c773d3c24dae923503137f16f2a5b7af192015267",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:45:42Z",
             "seen_commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:33:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+              "at": "2027-01-01T13:33:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "10b2961d136c5e5d9a470c70ea8ce0e6031cafeb66c5f0e1ed8fae845528813c"
@@ -210,7 +228,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-release-eval-debug-ac02",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "RELEASE-EVAL-DEBUG-AC02 says a FAIL row gives its failed_checks labels; a FAIL row now gives both runs' labels and a flaky row its first run's labels."
           },
@@ -241,11 +260,16 @@
             "fix": null,
             "drift_ac": "RELEASE-EVAL-DEBUG-AC02",
             "drift_ac_sha256": "6c46a29b1720710c7b95ab9fad5079295aa65830ce503a23c68e2b58dd047c86",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T00:45:42Z",
             "seen_commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:33:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+              "at": "2027-01-01T13:33:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "10b2961d136c5e5d9a470c70ea8ce0e6031cafeb66c5f0e1ed8fae845528813c"
@@ -256,15 +280,15 @@
       "properties": {
         "spec_id": "EVAL-FLAKY",
         "last_review": {
-          "commit": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
-          "spec_sha256": "c41d2d4e359cd92db158ceeaf450384d2abf37370116a739c8057154d1a6d987",
+          "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+          "spec_sha256": "3b512ccbe64ecb08aafb735712889ee3dd31449d332a1140fa0e56527b52e32d",
           "ac_sha256": "8c744a4967ccc64e4bb5b9ad01e78aa6a35bd455acae54afd30d55538eb0ca00",
-          "at": "2026-12-25T00:45:42Z",
+          "at": "2027-01-01T13:33:04Z",
           "lenses": {
             "security": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",
-            "spec-compliance": "3efe0cddee0b9f4edfc22dc342f40be947949a5f"
+            "spec-compliance": "138d6d6cfca1b865165c4e739a028f5c25163c22"
           },
-          "base_from": "merge_base:origin/main",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "3efe0cddee0b9f4edfc22dc342f40be947949a5f",

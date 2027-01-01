@@ -98,7 +98,7 @@ specone's skills are the AI steps (write a spec, plan, implement and so on). The
 ## Constraints and non-goals
 
 - `testrun` never installs anything. It runs only the configured command or the one given with `--cmd`.
-- The command runs with one extra environment variable, `SPECONE_TESTRUN_<hex>=1` (a random name for each run), so that a timeout finds every process of the run (AC10). Test code can see it and should not use it.
+- The command runs with one extra environment variable, `SPECONE_TESTRUN_<hex>=1` (a random name for each run), so that on macOS and Linux a timeout also finds processes of the run that left its process tree (AC10). Test code can see it and should not use it.
 - The CLI checks the AC and app limits of the quick lane, and with `--check` also the changed-file count (AC08). The new-dependency limit (D0017) is checked by the skills, which then run `specone lane <id> full`.
 - `waiting_for` is one value, the first that applies in this order: `blocked_question` (state `blocked`), `developer_review` (state `spec_review` and `review-request.md` exists), `approval` (state `spec_review`), `open_blockers` (the spec has open blocker findings in `review.sarif`, CLI-FINDINGS-AC03), `build` (state `approved`), `none`. Open blockers count as zero while that file does not exist.
 - A review fix that changes no behavior cannot get a failing test first. It leaves `implementing` through the forced override (CLI-APPROVE-AC04) with a note naming the finding, as SKILL-REVIEW-AC04 describes. A verify fix that changes no behavior does the same (SKILL-VERIFY-AC03).
