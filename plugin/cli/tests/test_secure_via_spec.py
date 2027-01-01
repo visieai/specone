@@ -6,6 +6,8 @@ import re
 import unittest
 from pathlib import Path
 
+from tests.flow_support import with_linked_parts
+
 CLI_DIR = Path(__file__).resolve().parents[1]
 REPO = CLI_DIR.parents[1]
 COPIES = {
@@ -21,8 +23,8 @@ COPIES = {
 
 
 def flat(path: Path) -> str:
-    """Returns the skill text with all whitespace runs made one space."""
-    return " ".join(path.read_text("utf-8").split())
+    """Returns the skill text, linked parts included, with all whitespace runs made one space."""
+    return " ".join(with_linked_parts(path).split())
 
 
 def step(text: str, number: int) -> str:

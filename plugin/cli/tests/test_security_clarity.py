@@ -12,7 +12,7 @@ import re
 import unittest
 from pathlib import Path
 
-from tests.flow_support import portable_skill_text
+from tests.flow_support import portable_skill_text, with_linked_parts
 from tests.test_skill_wording import copies as skill_copies
 
 
@@ -22,9 +22,9 @@ def norm(text: str) -> str:
 
 
 def texts() -> dict[str, str]:
-    """Both copies of the security skill, whitespace joined."""
+    """Both copies of the security skill with their linked parts, whitespace joined."""
     return {
-        label: norm(Path(path).read_text(encoding="utf-8"))
+        label: norm(with_linked_parts(Path(path)))
         for label, path in skill_copies("security").items()
     }
 

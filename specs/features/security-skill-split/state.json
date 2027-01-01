@@ -25,7 +25,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-SKILL-SPLIT",
+      "command_sha256": "fa165898adab9eace4d09699d8e603d420dbc5599b982f298f69d191011fe10e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f1f37a93222d2c28de4973d695d2a034d9dfb960",
+      "dirty": true,
+      "duration_s": 2.958,
+      "started_at": "2027-01-01T12:56:04Z",
+      "output_tail": "ll (Recommended: the most severe one\\'s), asked after the plan. Say once, above the table, that these may skip the 14-day release-age rule only because they fix the listed advisories. Ask one question, \"Install this upgrade plan?\", with the replies `yes` (recommended), `no` and `yes except <package> ...`, ending with `Recommended: yes`. In Claude Code the picker offers \"Install all (Recommended)\", \"Skip some\" (followed by one text question listing the packages) and \"None\". A stdlib row is one row of the upgrade plan per app, with the package \"Go standard library (stdlib)\" and the command `go get toolchain@go<upgrade_to>`; the 14-day release-age note does not apply to it (see [upgrades.md](upgrades.md) \"Go standard library\"). A stdlib row whose `go_stdlib` items have directive `config` is not in the upgrade plan and no command is run for it. An excepted name not in the plan gets the CLEAR-QUESTIONS-AC03 re-ask; excepting every row counts as `no`. On `no`, or for an excepted package, nothing is installed and its advisory stays an open item with its fix command (step 9). Run the plan\\'s installs one by one in table order; when one fails, its error is shown and the remaining rows still run, and its advisory stays an open item with \"Not fixed: install failed\" and its fix command. A transitive row keeps its own question (**Transitive package**, below) in the CLEAR-QUESTIONS format and is not in the plan. **Major upgrade:** each upgrade with `upgrade_major` `true` is asked after the plan and after all other upgrade questions (every transitive question), in its own message, never in a batch: \"Upgrade <package> to <upgrade_to>? It may skip the 14-day release-age rule only because it fixes <advisory ID>. This is a major-version upgrade that may break the project. Check its release notes or changelog first.\" End it with \"No recommended answer\". After a yes only: Node, the Node install (below) with `<v>` the `upgrade_to`, for example `npm install --ignore-scripts <pkg>@<v>`; Python, change the pin on the manifest line the CLI names (`advisories[].apps[].source`, `line`), then run the detected manager\\'s install; Go, `go get <module>@<upgrade_to>`, then `go mod tidy`. Install nothing else. - **Transitive package:** a row with `transitive: true` is pulled in by the names in `via`; it is never installed as a new direct dependency. Ask and fix it as [upgrades.md](upgrades.md) \"Transitive package\" says. - **Node install:** every npm, pnpm or yarn command of this step skips install scripts; take the commands, the yarn version check and the rebuild line from [upgrades.md](upgrades.md) \"Node install\". - **Python install:** every pip or uv command of this step refuses source builds; take the commands, the build-code line for Poetry, PDM and Pipenv, and the failure text from [upgrades.md](upgrades.md) \"Python install\".'\n\n======================================================================\nFAIL: test_SECURITY_SKILL_SPLIT_AC03_unedited_old_copy_is_updated (tests.test_security_skill_split.UpgradedProjectAC03.test_SECURITY_SKILL_SPLIT_AC03_unedited_old_copy_is_updated)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_skill_split.py\", line 342, in test_SECURITY_SKILL_SPLIT_AC03_unedited_old_copy_is_updated\n    self.assert_whole_skill()\n    ~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_security_skill_split.py\", line 307, in assert_whole_skill\n    self.assertLessEqual({\"SKILL.md\", \"fix.md\"}, set(files))\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'fix.md', 'SKILL.md'} not less than or equal to {'triage.md', 'upgrades.md', 'references/reviewer-security.md', 'SKILL.md'}\n\n----------------------------------------------------------------------\nRan 9 tests in 2.316s\n\nFAILED (failures=36)\nFAILED: 1 of 3 modules failed (3 modules, 54 tests, 5 workers (load 12.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,

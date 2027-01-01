@@ -100,12 +100,12 @@ def read(path: Path) -> str:
 
 
 def flat() -> str:
-    """Returns the secure skill's text with whitespace collapsed.
+    """Returns the secure skill's text, linked parts included, with whitespace collapsed.
 
     Returns:
         The normalized skill text.
     """
-    return normalize(read(SKILL))
+    return normalize(with_linked_parts(SKILL))
 
 
 def part(heading: str) -> str:

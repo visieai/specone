@@ -79,9 +79,9 @@ None.
 
 ### Phase 1: tests
 
-- [ ] 1.1 Write failing tests on both copies: at most 480 lines, the three stub branches, the five safety rules in `SKILL.md` itself, key phrases of each moved bullet in `fix.md`, and each pointer names `fix.md` (covers: SECURITY-SKILL-SPLIT-AC01, SECURITY-SKILL-SPLIT-AC02)
-- [ ] 1.2 Write failing tests: `init --tools codex` writes `SKILL.md` and `fix.md`, and every part file they name exists; an unedited copy from the previous release is updated; an edited one is a conflict and keeps its bytes (covers: SECURITY-SKILL-SPLIT-AC03; reuse: `previous_release` (plugin/cli/tests/test_upgrade_release.py:79), `extract_old_cli` (plugin/cli/tests/test_upgrade_release.py:132))
-- [ ] 1.3 Extend `with_linked_parts`, then change the text source in the six existing test files (covers: SECURITY-SKILL-SPLIT-AC02; reuse: `with_linked_parts` (plugin/cli/tests/flow_support.py:329))
+- [x] 1.1 Write failing tests on both copies: at most 480 lines, the three stub branches, the five safety rules in `SKILL.md` itself, key phrases of each moved bullet in `fix.md`, and each pointer names `fix.md` (covers: SECURITY-SKILL-SPLIT-AC01, SECURITY-SKILL-SPLIT-AC02)
+- [x] 1.2 Write failing tests: `init --tools codex` writes `SKILL.md` and `fix.md`, and every part file they name exists; an unedited copy from the previous release is updated; an edited one is a conflict and keeps its bytes (covers: SECURITY-SKILL-SPLIT-AC03; reuse: `previous_release` (plugin/cli/tests/test_upgrade_release.py:79), `extract_old_cli` (plugin/cli/tests/test_upgrade_release.py:132))
+- [x] 1.3 Extend `with_linked_parts`, then change the text source in the six existing test files (covers: SECURITY-SKILL-SPLIT-AC02; reuse: `with_linked_parts` (plugin/cli/tests/flow_support.py:329))
 
 ### Phase 2: move the text
 
