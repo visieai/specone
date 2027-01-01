@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TIMEOUT-SWEEP",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -74,6 +74,23 @@
       "move_index": 6,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=TIMEOUT-SWEEP",
+      "command_sha256": "439d72955bcb0570f42617778d4cfb9da1c2d14f791ef56ab4963aec2d9bf5c5",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "bd010b36b07660a020f76e4e8aa8e898dd4707b5",
+      "dirty": false,
+      "duration_s": 0.683,
+      "started_at": "2027-01-01T13:08:27Z",
+      "output_tail": "python3 scripts/test_spec.py \"TIMEOUT-SWEEP\"\nOK: 1 modules, 5 tests, 5 workers (load 6.0 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -139,6 +156,16 @@
       "note": "verify failed: check",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2027-01-01T13:08:29Z",
+      "by": "specone",
+      "note": "verify fix check, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
     }
   ],
   "branch_base": "674bf545eab07ba69fd78efdc95367921904d0b1",

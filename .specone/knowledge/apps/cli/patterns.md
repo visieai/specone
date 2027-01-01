@@ -98,8 +98,8 @@
 
 ## How testrun times out and stops a whole run
 
-- Use: `plugin/cli/src/specone/workflow.py:2310` (`_execute` marks its session `SPECONE_TESTRUN_<hex>`; `_kill_group` kills it and what `_run_processes` finds)
-- Helper: time with `_run_clock` (counts sleep), never `time.monotonic`; keep `KILL_BUDGET_S` + `OUTPUT_GRACE_S` under 10 s. A failed `ps` must not skip `_marked_linux`
+- Use: `plugin/cli/src/specone/workflow.py:2310` (`_execute` marks its session `SPECONE_TESTRUN_<hex>`; `_kill_group` kills it and all `_run_processes` finds)
+- Helper: time with `_run_clock` (counts sleep), not `time.monotonic`; keep `KILL_BUDGET_S` + `OUTPUT_GRACE_S` under 10 s. Failed `ps` must not skip `_marked_linux`
 - Paths: `plugin/cli/src/specone/workflow.py`
 
 ## How findings close and review rounds count
