@@ -20,7 +20,8 @@
       "results": [
         {
           "ruleId": "spec-compliance/drift-spec-claim-ac04",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "SPEC-CLAIM-AC04 says a takeover moves the record to the current folder, but the code records nothing when the spec is done or cancelled in the current folder, even while another folder builds the reopened spec."
           },
@@ -51,11 +52,16 @@
             "fix": null,
             "drift_ac": "SPEC-CLAIM-AC04",
             "drift_ac_sha256": "4eef9b8fd151e72de56f3190bbfa28234d714a66fb823d6ff19d57491209e9ca",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-01T12:36:45Z",
             "seen_commit": "1a01d05f3b3739c02e4f3d41f57c56fa02eb7375",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T12:40:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
+              "at": "2027-01-01T12:40:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "90aa81ee26d226ac412ea0b8a9294eaf9cc045634a068426c53d0c7d09182ab6"
@@ -64,7 +70,8 @@
         },
         {
           "ruleId": "spec-compliance/cli-json-testrun-activity-outdated",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The CLI JSON reference still says each executed testrun records local activity, which is no longer true for a done or cancelled spec."
           },
@@ -93,11 +100,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Add the exception: a test run or takeover of a done or cancelled spec records no activity.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-01T12:36:45Z",
             "seen_commit": "1a01d05f3b3739c02e4f3d41f57c56fa02eb7375",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T12:40:19Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
+              "at": "2027-01-01T12:40:19Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "c03808ac9fca99465925faf24ef01d8aa8de0ecf6e5c9b398d846883d5ca6eca"
@@ -108,15 +120,15 @@
       "properties": {
         "spec_id": "CLAIM-DONE",
         "last_review": {
-          "commit": "1a01d05f3b3739c02e4f3d41f57c56fa02eb7375",
+          "commit": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
           "spec_sha256": "b228e1ef266f3f1d8392bb48a3cfa159184690f5fe2d6fa23702d3df4effff4c",
           "ac_sha256": "33b287ca69fbee96cf9cee19ebeeb828af2cbce751c49d350cb77e7c4e13a59b",
-          "at": "2027-01-01T12:36:45Z",
+          "at": "2027-01-01T12:40:27Z",
           "lenses": {
-            "spec-compliance": "1a01d05f3b3739c02e4f3d41f57c56fa02eb7375",
-            "security": "1a01d05f3b3739c02e4f3d41f57c56fa02eb7375"
+            "spec-compliance": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
+            "security": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726"
           },
-          "base_from": "branch_base",
+          "base_from": "last_review",
           "dirty_lenses": []
         }
       }
