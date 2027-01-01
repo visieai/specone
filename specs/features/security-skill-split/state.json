@@ -59,6 +59,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-SKILL-SPLIT",
+      "command_sha256": "fa165898adab9eace4d09699d8e603d420dbc5599b982f298f69d191011fe10e",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "88d8be9763d631c3099539c66d5495d4cf9d60b9",
+      "dirty": false,
+      "duration_s": 2.707,
+      "started_at": "2027-01-01T13:21:38Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-SKILL-SPLIT\"\n==== FAILED cli: tests.test_security_skill_split (exit 1) ====\n......FF..\n======================================================================\nFAIL: test_SECURITY_SKILL_SPLIT_AC02_skill_md_keeps_the_safety_rules (tests.test_security_skill_split.NoRuleIsLostAC02.test_SECURITY_SKILL_SPLIT_AC02_skill_md_keeps_the_safety_rules) (copy='plugin', rule='start no fix while there are uncommitted changes( \\\\(`fix\\\\.md` says when to check\\\\))?\\\\.')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_skill_split.py\", line 265, in test_SECURITY_SKILL_SPLIT_AC02_skill_md_keeps_the_safety_rules\n    self.assertRegex(step, re.compile(rule, re.I))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'start no fix while there are uncommitted changes( \\\\(`fix\\\\.md` says when to check\\\\))?\\\\.' not found in \"**Fix**, only when something was picked. - Something picked: read [fix.md](fix.md) and follow it before any change. - Nothing picked: do not read it. Go to step 8 (report) or step 9 (summary), as step 5 says. - `fix.md` cannot be read: tell the user, fix nothing, keep every picked item open, and go to steps 8 and 9. These rules always hold: fix only what the user picked. Start no fix while there are uncommitted changes that this run did not make. Never commit or push on the fix branch of the audit. Install nothing without the user's yes. Skip install scripts and source builds (`fix.md` names the package managers that cannot).\"\n\n======================================================================\nFAIL: test_SECURITY_SKILL_SPLIT_AC02_skill_md_keeps_the_safety_rules (tests.test_security_skill_split.NoRuleIsLostAC02.test_SECURITY_SKILL_SPLIT_AC02_skill_md_keeps_the_safety_rules) (copy='portable', rule='start no fix while there are uncommitted changes( \\\\(`fix\\\\.md` says when to check\\\\))?\\\\.')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_security_skill_split.py\", line 265, in test_SECURITY_SKILL_SPLIT_AC02_skill_md_keeps_the_safety_rules\n    self.assertRegex(step, re.compile(rule, re.I))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Regex didn't match: 'start no fix while there are uncommitted changes( \\\\(`fix\\\\.md` says when to check\\\\))?\\\\.' not found in \"**Fix**, only when something was picked. - Something picked: read [fix.md](fix.md) and follow it before any change. - Nothing picked: do not read it. Go to step 8 (report) or step 9 (summary), as step 5 says. - `fix.md` cannot be read: tell the user, fix nothing, keep every picked item open, and go to steps 8 and 9. These rules always hold: fix only what the user picked. Start no fix while there are uncommitted changes that this run did not make. Never commit or push on the fix branch of the audit. Install nothing without the user's yes. Skip install scripts and source builds (`fix.md` names the package managers that cannot).\"\n\n----------------------------------------------------------------------\nRan 9 tests in 2.112s\n\nFAILED (failures=2)\nFAILED: 1 of 3 modules failed (3 modules, 54 tests, 8 workers (load 2.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

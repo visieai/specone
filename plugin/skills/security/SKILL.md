@@ -309,7 +309,7 @@ If unavailable or unauthorized, use its checklist inline.
      item open, and go to steps 8 and 9.
 
    These rules always hold: fix only what the user picked. Start no fix while
-   there are uncommitted changes that this run did not make. Never commit or
+   there are uncommitted changes (`fix.md` says when to check). Never commit or
    push on the fix branch of the audit. Install nothing without the user's
    yes. Skip install scripts and source builds (`fix.md` names the package
    managers that cannot).
