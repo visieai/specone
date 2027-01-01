@@ -42,6 +42,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=SECURITY-SKILL-SPLIT",
+      "command_sha256": "fa165898adab9eace4d09699d8e603d420dbc5599b982f298f69d191011fe10e",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6b4b878194c97ee27a09485749234c359410e274",
+      "dirty": false,
+      "duration_s": 2.972,
+      "started_at": "2027-01-01T13:16:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"SECURITY-SKILL-SPLIT\"\nOK: 3 modules, 54 tests, 5 workers (load 9.0 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
