@@ -26,7 +26,8 @@
       "results": [
         {
           "ruleId": "task/stub-always-rules-broader-than-fix-md",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The stub's rules 'Start no fix while there are uncommitted changes' and 'Never commit or push on the fix branch' drop the scope fix.md gives them, so a literal reader could stop after the first audit-branch fix or refuse the fix flow's own commits."
           },
@@ -55,11 +56,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Keep the required words and add the scope: changes this run did not make; the fix branch of the audit.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-01T13:03:00Z",
             "seen_commit": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:22:46Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1",
+              "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+              "at": "2027-01-01T13:22:46Z"
+            },
             "waiver": null,
             "task": "2.1",
             "baseline": {
@@ -69,7 +75,8 @@
         },
         {
           "ruleId": "task/fix-before-report-order-check-weakened",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The order check 'step 6 Fix comes before the report call' passes for the wrong reason: flat() now joins triage.md into step 5, and its '**Fix**, with how' is the first '**Fix**,' in the text."
           },
@@ -98,11 +105,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Tie the check to the step heading '6. **Fix**,'.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-01T13:19:38Z",
             "seen_commit": "169f0b2a4d794bd13af57e2cedb456732d8fe52e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:22:46Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.3",
+              "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+              "at": "2027-01-01T13:22:46Z"
+            },
             "waiver": null,
             "task": "1.3",
             "baseline": {
@@ -155,7 +167,8 @@
         },
         {
           "ruleId": "task/pointed-files-skips-references",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The check 'every file they point to exists' leaves out references/reviewer-security.md, which the portable SKILL.md points to."
           },
@@ -184,11 +197,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Also keep names that start with 'references/'.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-01T13:19:38Z",
             "seen_commit": "169f0b2a4d794bd13af57e2cedb456732d8fe52e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:22:46Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.3",
+              "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+              "at": "2027-01-01T13:22:46Z"
+            },
             "waiver": null,
             "task": "1.3",
             "baseline": {
@@ -200,16 +218,30 @@
       "properties": {
         "spec_id": "SECURITY-SKILL-SPLIT",
         "last_review": {
+          "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+          "spec_sha256": "562b1e3967802645c48c3f23120f8ad2667fe02b6f732e91b44d10786e85d899",
+          "ac_sha256": "7061d6cf6f6bf516f56858576cb6d42c368b46e75e4bba659689bab5ec984edf",
+          "at": "2027-01-01T13:22:47Z",
+          "lenses": {
+            "spec-compliance": "ffa2e30c210a77313a8f331414267f450785009c",
+            "security": "ffa2e30c210a77313a8f331414267f450785009c"
+          },
+          "base_from": "branch_base",
+          "dirty_lenses": [],
           "task_reviews": {
-            "2.1": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781",
+            "2.1": "ffa2e30c210a77313a8f331414267f450785009c",
             "2.2": "9c8d9c15003b6036c21102b25cbc21229a59ef2a",
-            "1.3": "169f0b2a4d794bd13af57e2cedb456732d8fe52e"
+            "1.3": "ffa2e30c210a77313a8f331414267f450785009c"
           },
           "task_rounds": {
             "2.1": [
               {
                 "commit": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781",
                 "at": "2027-01-01T13:02:59Z"
+              },
+              {
+                "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+                "at": "2027-01-01T13:22:46Z"
               }
             ],
             "2.2": [
@@ -222,6 +254,10 @@
               {
                 "commit": "169f0b2a4d794bd13af57e2cedb456732d8fe52e",
                 "at": "2027-01-01T13:19:38Z"
+              },
+              {
+                "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+                "at": "2027-01-01T13:22:46Z"
               }
             ]
           }

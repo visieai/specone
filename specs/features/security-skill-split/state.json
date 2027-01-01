@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "SECURITY-SKILL-SPLIT",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -140,7 +140,34 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-01T13:22:46Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2027-01-01T13:22:58Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
-  "branch_base": "d31ff3c74d10b96c0f859b95ed7969ee22bfaa8f"
+  "branch_base": "d31ff3c74d10b96c0f859b95ed7969ee22bfaa8f",
+  "last_review": {
+    "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+    "at": "2027-01-01T13:22:47Z"
+  },
+  "last_sync": {
+    "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+    "ac_sha256": "7061d6cf6f6bf516f56858576cb6d42c368b46e75e4bba659689bab5ec984edf",
+    "at": "2027-01-01T13:22:58Z"
+  }
 }
