@@ -1,7 +1,7 @@
 ---
 id: TIMEOUT-SWEEP
 title: The Linux timeout finds marked processes without ps
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/cli/src/specone/workflow.py, CHANGELOG.md]
@@ -64,3 +64,4 @@ processes without `ps`, but today it does so only after `ps` has answered.
 ## History
 
 - 2027-01-01: Created.
+- 2027-01-01: Done (quick lane); change note changes/2027-01-01-timeout-sweep.md.
