@@ -124,7 +124,8 @@
         },
         {
           "ruleId": "task/fix-flow-needle-also-in-upgrades",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The needle for loading the fix skill in other tools no longer proves the code-finding rule, because the joined upgrades.md holds the same words."
           },
@@ -153,11 +154,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Add the phrase to MOVED_RULES['code finding'], which is checked in fix.md alone.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-01T13:19:38Z",
             "seen_commit": "169f0b2a4d794bd13af57e2cedb456732d8fe52e",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:24:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.3",
+              "commit": "83d76951caf2bce994b9d3f6e127f3eeb894ad84",
+              "at": "2027-01-01T13:24:08Z"
+            },
             "waiver": null,
             "task": "1.3",
             "baseline": {
@@ -218,20 +224,20 @@
       "properties": {
         "spec_id": "SECURITY-SKILL-SPLIT",
         "last_review": {
-          "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+          "commit": "83d76951caf2bce994b9d3f6e127f3eeb894ad84",
           "spec_sha256": "562b1e3967802645c48c3f23120f8ad2667fe02b6f732e91b44d10786e85d899",
           "ac_sha256": "7061d6cf6f6bf516f56858576cb6d42c368b46e75e4bba659689bab5ec984edf",
-          "at": "2027-01-01T13:22:47Z",
+          "at": "2027-01-01T13:24:09Z",
           "lenses": {
-            "spec-compliance": "ffa2e30c210a77313a8f331414267f450785009c",
-            "security": "ffa2e30c210a77313a8f331414267f450785009c"
+            "spec-compliance": "83d76951caf2bce994b9d3f6e127f3eeb894ad84",
+            "security": "83d76951caf2bce994b9d3f6e127f3eeb894ad84"
           },
-          "base_from": "branch_base",
+          "base_from": "last_review",
           "dirty_lenses": [],
           "task_reviews": {
             "2.1": "ffa2e30c210a77313a8f331414267f450785009c",
             "2.2": "9c8d9c15003b6036c21102b25cbc21229a59ef2a",
-            "1.3": "ffa2e30c210a77313a8f331414267f450785009c"
+            "1.3": "83d76951caf2bce994b9d3f6e127f3eeb894ad84"
           },
           "task_rounds": {
             "2.1": [
@@ -258,6 +264,10 @@
               {
                 "commit": "ffa2e30c210a77313a8f331414267f450785009c",
                 "at": "2027-01-01T13:22:46Z"
+              },
+              {
+                "commit": "83d76951caf2bce994b9d3f6e127f3eeb894ad84",
+                "at": "2027-01-01T13:24:08Z"
               }
             ]
           }
