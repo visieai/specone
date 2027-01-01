@@ -1,7 +1,7 @@
 ---
 id: SECURITY-SKILL-SPLIT
 title: The security skill loads fix details only for a fix
-status: draft
+status: active
 owner: akmamun
 app: cli
 code: [plugin/skills/security/SKILL.md, plugin/skills/security/fix.md, plugin/skills/security/triage.md, plugin/skills/security/upgrades.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/fix.md, plugin/cli/src/specone/templates/skills/specone-security/triage.md, plugin/cli/src/specone/templates/skills/specone-security/upgrades.md, plugin/cli/src/specone/templates/skill-releases.json, CHANGELOG.md]
@@ -102,3 +102,4 @@ instructions to their own file, which loads only for a fix.
 ## History
 
 - 2027-01-01: Created.
+- 2027-01-01: Done (full lane); change note changes/2027-01-01-security-skill-split.md.

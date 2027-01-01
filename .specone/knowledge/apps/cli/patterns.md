@@ -99,7 +99,7 @@
 ## How testrun times out and stops a whole run
 
 - Use: `plugin/cli/src/specone/workflow.py:2310` (`_execute` marks its session `SPECONE_TESTRUN_<hex>`; `_kill_group` kills it and all `_run_processes` finds)
-- Helper: time with `_run_clock` (counts sleep), not `time.monotonic`; keep `KILL_BUDGET_S` + `OUTPUT_GRACE_S` under 10 s. Failed `ps` must not skip `_marked_linux`
+- Helper: time with `_run_clock` (counts sleep), not `monotonic`; keep `KILL_BUDGET_S` + `OUTPUT_GRACE_S` under 10 s. Failed `ps` must not skip `_marked_linux`
 - Paths: `plugin/cli/src/specone/workflow.py`
 
 ## How findings close and review rounds count
@@ -256,8 +256,8 @@
 
 ## How we test a text rule in every skill copy
 
-- Use: `plugin/cli/tests/test_skill_review.py:1252` (`SKILL_COPIES` and `REVIEWER_COPIES`; one subTest per copy)
-- Helper: `review_step` takes the step text
+- Use: `plugin/cli/tests/test_skill_review.py:1252` (`SKILL_COPIES`, `REVIEWER_COPIES`)
+- Helper: `review_step` takes one step (joined parts repeat words)
 - Paths: `plugin/cli/tests/test_skill_review.py`
 
 ## How a step gets only its knowledge and patterns

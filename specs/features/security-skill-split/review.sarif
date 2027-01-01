@@ -224,13 +224,13 @@
       "properties": {
         "spec_id": "SECURITY-SKILL-SPLIT",
         "last_review": {
-          "commit": "83d76951caf2bce994b9d3f6e127f3eeb894ad84",
-          "spec_sha256": "562b1e3967802645c48c3f23120f8ad2667fe02b6f732e91b44d10786e85d899",
+          "commit": "2775fcd6947ff5642f7840c1de893d1b9cffa2f6",
+          "spec_sha256": "7ed70fd4578cd16106ce049725189ac4def5a58a1712e1bf460fe61f8d83bcea",
           "ac_sha256": "7061d6cf6f6bf516f56858576cb6d42c368b46e75e4bba659689bab5ec984edf",
-          "at": "2027-01-01T13:24:09Z",
+          "at": "2027-01-01T13:31:22Z",
           "lenses": {
-            "spec-compliance": "83d76951caf2bce994b9d3f6e127f3eeb894ad84",
-            "security": "83d76951caf2bce994b9d3f6e127f3eeb894ad84"
+            "spec-compliance": "2775fcd6947ff5642f7840c1de893d1b9cffa2f6",
+            "security": "2775fcd6947ff5642f7840c1de893d1b9cffa2f6"
           },
           "base_from": "last_review",
           "dirty_lenses": [],
