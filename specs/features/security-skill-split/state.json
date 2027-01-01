@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "SECURITY-SKILL-SPLIT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2027-01-01T12:33:51Z",
+    "hash": "030374d9d42fec13b2a43e2a3bc78f800c6a38ed759cf318e3256d620307b4eb",
+    "ac_hashes": {
+      "SECURITY-SKILL-SPLIT-AC01": "a90c32b90f2638559513859685b984f225ef33908ccad9a6eae767ab3beb1a5a",
+      "SECURITY-SKILL-SPLIT-AC02": "2f76c65fb8dc774e9ac049ac45138044c89c2756e8b6c912defe5c3c4d49f180",
+      "SECURITY-SKILL-SPLIT-AC03": "521670fbcb42107b80ae510a0bdbe866e49024225aba1401284bcc31a0a3d305"
+    },
+    "hash_version": 2,
+    "test_hash": "d355497d85ea14d24e78e12c2d4fcc563c9a94f43e90035f7806f0c8168e8354",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "9bcfdc7fd1a2ac161aaf32df55ded1dfe5e72b8670f74c1490236c994340d746"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2027-01-01T12:12:52Z",
       "by": "specone",
       "note": "draft written, spec review applied",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-01T12:33:51Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
