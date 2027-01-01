@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TIMEOUT-SWEEP",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -102,6 +102,15 @@
       "at": "2027-01-01T12:56:30Z",
       "by": "specone",
       "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2027-01-01T12:59:45Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
