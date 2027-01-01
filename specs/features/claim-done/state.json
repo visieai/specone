@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLAIM-DONE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -56,6 +56,23 @@
       "started_at": "2027-01-01T12:35:01Z",
       "output_tail": "python3 scripts/test_spec.py \"CLAIM-DONE\"\nOK: 1 modules, 11 tests, 6 workers (load 4.4 on 10 CPUs)\n",
       "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLAIM-DONE",
+      "command_sha256": "2f51f09241002c9d5f0b39ba59cf890785d8dd92e5ca75d35b18a8a6e448d27d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1036a543c5f9cb8518c079492512bcd7dcbf13ea",
+      "dirty": false,
+      "duration_s": 6.607,
+      "started_at": "2027-01-01T12:39:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLAIM-DONE\"\nOK: 1 modules, 11 tests, 5 workers (load 9.8 on 10 CPUs)\n",
+      "move_index": 9,
       "collection_error": false,
       "scope": "spec"
     }
@@ -139,6 +156,15 @@
       "at": "2027-01-01T12:39:29Z",
       "by": "specone",
       "note": "full lane",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-01T12:39:37Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
