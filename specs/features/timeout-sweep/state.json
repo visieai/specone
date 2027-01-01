@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "TIMEOUT-SWEEP",
-  "state": "verifying",
+  "state": "implementing",
   "lane": "quick",
   "approval": {
     "by": "akmamun",
@@ -57,6 +57,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": false,
+      "commit": "38ed237e8e6841dedd0c518fa6dd2516766f49bd",
+      "dirty": false,
+      "duration_s": 444.635,
+      "started_at": "2027-01-01T13:00:01Z",
+      "output_tail": "ures/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-skill-split/spec.md:39: warning untested_ac: SECURITY-SKILL-SPLIT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-SKILL-SPLIT-AC01.\nspecs/features/security-skill-split/spec.md:51: warning untested_ac: SECURITY-SKILL-SPLIT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-SKILL-SPLIT-AC02.\nspecs/features/security-skill-split/spec.md:64: warning untested_ac: SECURITY-SKILL-SPLIT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-SKILL-SPLIT-AC03.\nspecs/features/security-skill-split/spec.md:97: warning open_question: open question: - [ ] Does the owner also pay for one run each of the two fix evals\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 18 warning(s) in 269 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 78 tests, 6 workers (load 4.7 on 10 CPUs)\n== coverage ==\n==== FAILED cli: tests.test_minor_cleanup (exit 1) ====\n..........F...............\n======================================================================\nFAIL: test_MINOR_CLEANUP_AC12_patterns_citation_current (tests.test_minor_cleanup.KnowledgeAC12Test.test_MINOR_CLEANUP_AC12_patterns_citation_current)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_minor_cleanup.py\", line 476, in test_MINOR_CLEANUP_AC12_patterns_citation_current\n    self.assertEqual(moved, [])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^\nAssertionError: Lists differ: [{'severity': 'warning', 'code': 'knowledg[793 chars]y.'}] != []\n\nFirst list contains 2 additional elements.\nFirst extra element 0:\n{'severity': 'warning', 'code': 'knowledge_source_moved', 'spec_id': None, 'file': '.specone/knowledge/apps/cli/patterns.md', 'line': 89, 'message': \".specone/knowledge/apps/cli/patterns.md cites `plugin/cli/src/specone/workflow.py:3003`, but none of the entry's terms is near that line; the nearest line that holds one is line 3007\", 'hint': 'Check the fact, then cite the line that holds it now, or drop the entry.'}\n\nDiff is 1037 characters long. Set self.maxDiff to None to see it.\n\n----------------------------------------------------------------------\nRan 26 tests in 4.724s\n\nFAILED (failures=1)\nFAILED: 1 of 299 modules failed (299 modules, 6873 tests, 5 workers (load 5.4 on 10 CPUs))\nmake[1]: *** [coverage] Error 1\nFAILED: coverage\nmake: *** [check] Error 1\n",
+      "move_index": 6,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -113,7 +130,25 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "implementing",
+      "at": "2027-01-01T13:08:27Z",
+      "by": "specone",
+      "note": "verify failed: check",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "674bf545eab07ba69fd78efdc95367921904d0b1"
+  "branch_base": "674bf545eab07ba69fd78efdc95367921904d0b1",
+  "last_sync": {
+    "commit": "38ed237e8e6841dedd0c518fa6dd2516766f49bd",
+    "ac_sha256": "009489a2df5e1776a62a5a3355216a06c44458bab8ad6e1655acb83415487460",
+    "at": "2027-01-01T13:00:19Z"
+  },
+  "last_review": {
+    "commit": "38ed237e8e6841dedd0c518fa6dd2516766f49bd",
+    "at": "2027-01-01T13:00:53Z"
+  }
 }

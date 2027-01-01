@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.35.0",
+          "rules": []
+        }
+      },
+      "results": [],
+      "properties": {
+        "spec_id": "TIMEOUT-SWEEP",
+        "last_review": {
+          "commit": "38ed237e8e6841dedd0c518fa6dd2516766f49bd",
+          "spec_sha256": "09ae106126e5e36815209ff95504598cd7c0239147922d79c788a84bf9fade4b",
+          "ac_sha256": "009489a2df5e1776a62a5a3355216a06c44458bab8ad6e1655acb83415487460",
+          "at": "2027-01-01T13:00:53Z",
+          "lenses": {
+            "spec-compliance": "38ed237e8e6841dedd0c518fa6dd2516766f49bd",
+            "security": "38ed237e8e6841dedd0c518fa6dd2516766f49bd"
+          },
+          "base_from": "branch_base",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}
