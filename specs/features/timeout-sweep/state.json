@@ -23,7 +23,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=TIMEOUT-SWEEP",
+      "command_sha256": "439d72955bcb0570f42617778d4cfb9da1c2d14f791ef56ab4963aec2d9bf5c5",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ba092054cbab079af12cc8828e08cf620fa28bb1",
+      "dirty": true,
+      "duration_s": 0.686,
+      "started_at": "2027-01-01T12:58:50Z",
+      "output_tail": "python3 scripts/test_spec.py \"TIMEOUT-SWEEP\"\n==== FAILED cli: tests.test_timeout_sweep (exit 1) ====\ns.FF.\n======================================================================\nFAIL: test_TIMEOUT_SWEEP_AC01_hanging_ps_leaves_time_for_the_marked_process (tests.test_timeout_sweep.TimeoutSweepTest.test_TIMEOUT_SWEEP_AC01_hanging_ps_leaves_time_for_the_marked_process)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_timeout_sweep.py\", line 162, in test_TIMEOUT_SWEEP_AC01_hanging_ps_leaves_time_for_the_marked_process\n    self.assertEqual(set(linux.killed), {MARKED})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n7003\n\n======================================================================\nFAIL: test_TIMEOUT_SWEEP_AC01_missing_ps_still_stops_only_the_marked_process (tests.test_timeout_sweep.TimeoutSweepTest.test_TIMEOUT_SWEEP_AC01_missing_ps_still_stops_only_the_marked_process)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_timeout_sweep.py\", line 149, in test_TIMEOUT_SWEEP_AC01_missing_ps_still_stops_only_the_marked_process\n    self.assertEqual(set(linux.killed), {MARKED})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Items in the second set but not the first:\n7003\n\n----------------------------------------------------------------------\nRan 5 tests in 0.025s\n\nFAILED (failures=2, skipped=1)\nFAILED: 1 of 1 modules failed (1 modules, 5 tests, 5 workers (load 5.3 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
