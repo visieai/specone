@@ -13,6 +13,8 @@ The detailed log of how 0.1.0 was built is in
 
 - `specone status` and `specone next` no longer show a build, or a stalled one,
   for a finished spec (CLAIM-DONE).
+- On Linux, a test run that times out no longer leaves processes in their own
+  session running when `ps` is missing, fails or hangs (TIMEOUT-SWEEP).
 
 ## [0.35.0] - 2026-12-30
 
