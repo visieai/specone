@@ -1,9 +1,26 @@
 {
   "schema_version": 1,
   "id": "TIMEOUT-SWEEP",
-  "state": "spec_review",
+  "state": "implementing",
   "lane": "quick",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2027-01-01T12:56:23Z",
+    "hash": "313959dd6edc418d6d2544d0266bdeddd7d516855fe4e2b978966ee39bc62d94",
+    "ac_hashes": {
+      "TIMEOUT-SWEEP-AC01": "313959dd6edc418d6d2544d0266bdeddd7d516855fe4e2b978966ee39bc62d94"
+    },
+    "hash_version": 2,
+    "test_hash": "5b4474895cd41f9fc384adf3c788f47b1216258bdbbedc84eb1dc6a74a04a087",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "425016e2c0f1baa0a074d674df6cdc1a3464fad1e686a980bc6c8513d8b30f0a"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -34,6 +51,25 @@
       "note": "draft written",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-01T12:56:23Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2027-01-01T12:56:30Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
     }
-  ]
+  ],
+  "branch_base": "674bf545eab07ba69fd78efdc95367921904d0b1"
 }
