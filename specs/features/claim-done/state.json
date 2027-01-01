@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "CLAIM-DONE",
-  "state": "verifying",
+  "state": "done",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -75,6 +75,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "90fbba7f4e65d38b75842516feee3751a812bb3e",
+      "dirty": false,
+      "duration_s": 558.197,
+      "started_at": "2027-01-01T12:40:41Z",
+      "output_tail": "roval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-skill-split/spec.md:39: warning untested_ac: SECURITY-SKILL-SPLIT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-SKILL-SPLIT-AC01.\nspecs/features/security-skill-split/spec.md:51: warning untested_ac: SECURITY-SKILL-SPLIT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-SKILL-SPLIT-AC02.\nspecs/features/security-skill-split/spec.md:64: warning untested_ac: SECURITY-SKILL-SPLIT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-SKILL-SPLIT-AC03.\nspecs/features/security-skill-split/spec.md:97: warning open_question: open question: - [ ] Does the owner also pay for one run each of the two fix evals\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/timeout-sweep/spec.md:35: warning untested_ac: TIMEOUT-SWEEP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains TIMEOUT-SWEEP-AC01.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 15 warning(s) in 269 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 78 tests, 5 workers (load 5.9 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -176,6 +193,15 @@
       "note": "review clean",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-01T12:50:52Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "branch_base": "072ebf3c9ef801202a3f40ecb82c39c3f61e465b",
@@ -187,5 +213,13 @@
   "last_review": {
     "commit": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
     "at": "2027-01-01T12:40:27Z"
+  },
+  "knowledge": {
+    "at": "2027-01-01T12:50:49Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "No existing knowledge entry describes build claims, so none is stale, and the new rule is enforced and documented in the shared Claims.record and Claims.read, so a separate entry would only repeat the code and the spec.",
+    "move_index": 11
   }
 }

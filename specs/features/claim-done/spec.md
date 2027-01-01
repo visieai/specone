@@ -1,10 +1,10 @@
 ---
 id: CLAIM-DONE
 title: A finished spec shows no stalled build
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/claims.py, CHANGELOG.md]
+code: [plugin/cli/src/specone/claims.py, CHANGELOG.md, docs/cli-json.md]
 tests: [plugin/cli/tests/test_claims.py]
 depends_on: [SPEC-CLAIM, FIX-BATCH-FOUR]
 last_reviewed: 2027-01-01
@@ -64,7 +64,8 @@ false warning teaches people to ignore the real ones.
 
 - No new command, flag, setting or dependency.
 - The build record only informs; it still blocks nothing.
-- Amends SPEC-CLAIM-AC01: a test run of a finished spec records no build.
+- Amends SPEC-CLAIM-AC01 (a test run of a finished spec records no build) and
+  SPEC-CLAIM-AC04 (a takeover of one does not either).
 - Non-goal: deleting old record files.
 
 ## Glossary
@@ -78,3 +79,4 @@ false warning teaches people to ignore the real ones.
 ## History
 
 - 2027-01-01: Created.
+- 2027-01-01: Done (full lane); change note changes/2027-01-01-claim-done.md.
