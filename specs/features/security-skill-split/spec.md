@@ -78,7 +78,9 @@ instructions to their own file, which loads only for a fix.
   made weaker.
 - Before the release the owner runs `make security-bench` once (paid). The
   targets in `docs/security.md` must still be met. The benchmark fixes nothing,
-  so it does not test `fix.md`.
+  so it does not test `fix.md`. The owner therefore also runs
+  `evals/secure/06-fix-and-waive.toml` and
+  `evals/secure/07-dependency-upgrade.toml` once each (paid); both must pass.
 - Rejected option: move the report and summary steps too (every run with a
   finding needs them, so nothing is saved).
 - No new dependency.
@@ -94,9 +96,8 @@ instructions to their own file, which loads only for a fix.
 
 ## Open questions
 
-- [ ] Does the owner also pay for one run each of the two fix evals
-  (`evals/secure/06-fix-and-waive.toml` and
-  `evals/secure/07-dependency-upgrade.toml`) before the release? Recommended: yes.
+- [x] Does the owner also pay for one run each of the two fix evals before the
+  release? Yes (owner, 2027-01-01).
 
 ## History
 
