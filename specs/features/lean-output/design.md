@@ -51,5 +51,5 @@ None.
 ## Tasks
 
 - [ ] 1.1 Tests for the layout, the passed-run rule, `status --open` and the skill text (covers: LEAN-OUTPUT-AC01, LEAN-OUTPUT-AC02, LEAN-OUTPUT-AC03)
-- [ ] 2.1 Printing and passed runs (covers: LEAN-OUTPUT-AC01, LEAN-OUTPUT-AC02)
-- [ ] 2.2 `status --open`, the skill, schemas, docs and History lines (covers: LEAN-OUTPUT-AC03)
+- [ ] 2.1 Printing and passed runs; new pattern: one printer for all JSON answers, because three places print them today (covers: LEAN-OUTPUT-AC01, LEAN-OUTPUT-AC02)
+- [ ] 2.2 `status --open`, the skill, schemas, docs and History lines; reuse: `plugin/cli/src/specone/status.py:108` (covers: LEAN-OUTPUT-AC03)
