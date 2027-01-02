@@ -97,3 +97,4 @@ None.
 - 2027-01-02: Spec review applied: rows that wait for the user are always listed, line breaks kept for paging, all commands that repeat the record, exact "passed" rule, text output, warnings and adopted specs, correct amended ACs.
 - 2027-01-02: Review fix: the second Requirement names the commands of AC02 (proof fields of `testrun`, `amend` and `approve` keep the log). AC text unchanged.
 - 2027-01-02: AC02 changed (owner, 2027-01-02): `output_tail` stays and is empty for a passed run, because the public contract keeps JSON fields; AC01 names the same exception.
+- 2027-01-02: LEAN-OUTPUT-AC01, LEAN-OUTPUT-AC02 amended: AC02: output_tail stays and is empty for a passed run, because the public contract keeps JSON fields (owner, 2027-01-02)
