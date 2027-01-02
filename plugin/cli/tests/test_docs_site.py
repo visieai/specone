@@ -394,7 +394,10 @@ class RequirementsTest(unittest.TestCase):
             self.assertIn(word, header)
         entries = re.split(r"(?m)^(?=[A-Za-z0-9])", re.sub(r"(?m)^#.*\n", "", text))
         entries = [e for e in entries if e.strip()]
-        self.assertIn("mkdocs-material==9.8.2", [e.split()[0] for e in entries])
+        # One exact version, not a named one: a Dependabot update needs no new approval.
+        material = [e.split()[0] for e in entries if re.match(r"mkdocs-material(?![\w.-])", e)]
+        self.assertEqual(len(material), 1, material)
+        self.assertRegex(material[0], r"^mkdocs-material==\d+(\.\d+)+$")
         for entry in entries:
             with self.subTest(entry=entry.split()[0]):
                 self.assertRegex(entry.split()[0], r"^[A-Za-z0-9._-]+==[\w.]+$")
