@@ -14,9 +14,14 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 - **Release:** v0.36.0 (2027-01-02, PR #174, tag on `8eb329bf9`), details
   below under "Released".
-- **Now (local, not pushed):** branch `feat/v037`, on top of
-  `fix/upgrade-cmd`. UPGRADE-CMD-AC06 (pip installs) is `done`. Its test in
-  real PowerShell and `cmd` runs only on Windows CI and has not run yet.
+- **Now:** branch `feat/v037`, on top of `fix/upgrade-cmd`, one pull request.
+  Two fixes are `done`: UPGRADE-CMD-AC06 (`specone upgrade` for pip installs)
+  and GUARD-PROSE-AC08 (a star before a name in Python code or arithmetic is
+  not a secret file). `make check` passed. The test of the pip command in real
+  PowerShell and `cmd` runs only on Windows CI.
+- **Next:** the owner asked on 2027-01-02 to push and open the pull request, to
+  merge it when CI passes, and to release v0.37.0 after the merge. The three
+  paid runs of the release are the owner's.
 - **Overall review (Fable, two reviewers, 2027-01-02):** each finding was
   checked again in the code or the official pages before a fix. Fixed: new
   model prices in the review Action, the long-number "internal error", three
@@ -25,12 +30,9 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   typo in the spec-reviewer agent: a changed agent text also changes
   `.codex/agents/` on upgrade, which UPGRADE-TEST-AC01 does not list. The next
   real change of an agent needs that AC amended first.
-- **Open question:** the guard refuses ordinary code words such as `*s` or
-  `**k` in a command as secret files. A: allow them only in text that no shell
-  reads and in arithmetic (recommended); B: everywhere; C: no change. A and B
-  need a spec and the owner's approval.
-- **Owner:** send the
-  [rescan request](proposals/2026-12-27-skills-directory-rescan.md).
+- **Rescan request:** the owner sent it to Skills Directory on 2027-01-02, by
+  the form. The [text](proposals/2026-12-27-skills-directory-rescan.md) keeps
+  its "DRAFT, not sent" mark, because SECURITY-CLAIMS-AC06 pins it.
 - **Previous release:** v0.35.0 (2026-12-30, PR #168, tag on `9675ceee`; `dist` and
   `dist-v0.35.0` pushed by the release workflow; `make install-check` 8 of 8).
   One spec, FIX-BATCH-SEVEN: findings 1 to 4 of an external review of
