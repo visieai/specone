@@ -56,7 +56,7 @@ def _migrated(path: Path, name: str, rel: str) -> dict[str, Any] | None:
     """
     try:
         data = json.loads(read_text_bounded(path))
-    except (UnicodeDecodeError, json.JSONDecodeError):
+    except ValueError:  # bad UTF-8, bad JSON or a number of over 4,300 digits
         return None
     except RecursionError as err:
         raise SpeconeError(f"{rel}: not valid JSON: nested too deeply") from err
@@ -110,7 +110,7 @@ def migrate(
         if spec.id is None:
             continue
         try:
-            folder = spec_folder(project, spec.id)
+            folder = spec_folder(project, spec.id, spec=spec)
         except SpeconeError:
             continue
         for name in (STATE_FILE, METRICS_FILE):

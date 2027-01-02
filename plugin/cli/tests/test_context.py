@@ -1270,6 +1270,29 @@ class OneReadPerSpecTest(ContextCase):
                 self.assertEqual(len(reads), 3, reads)
                 self.assertEqual(max(reads.values()), 1, reads)
 
+    def test_QA_MASS_AC05_next_parses_each_spec_once(self) -> None:
+        # The test above counts only the loader's reads; the state folder
+        # lookup parsed each spec.md again.
+        import specone.spec as spec_module
+        import specone.state as state_module
+
+        files: dict[str, str | bytes] = {spec_rel(f"S{n}"): spec_md(f"S{n}") for n in range(1, 4)}
+        root = make_project(self.tmp(), files)
+        real = spec_module.parse_spec
+        parsed: list[str] = []
+
+        def counted(text: str, path: Path, project_root: Path) -> spec_module.Spec:
+            parsed.append(path.parent.name)
+            return real(text, path, project_root)
+
+        with (
+            mock.patch.object(spec_module, "parse_spec", counted),
+            mock.patch.object(state_module, "parse_spec", counted),
+        ):
+            code, payload = self.cli(root, "next")
+        self.assertEqual(code, 0, payload)
+        self.assertEqual(sorted(parsed), ["s1", "s2", "s3"])
+
 
 class HandoffAndBudgetTest(ContextCase):
     """CLI-CONTEXT-AC04: handoff note and the per-task context budget."""

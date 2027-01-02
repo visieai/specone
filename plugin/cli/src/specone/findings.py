@@ -150,7 +150,7 @@ def parse_input(text: str) -> list[object]:
     """
     try:
         data = json.loads(text)
-    except (json.JSONDecodeError, RecursionError) as err:
+    except (ValueError, RecursionError) as err:  # also a number of over 4,300 digits
         raise SpeconeError(f"findings input: not valid JSON: {err}") from err
     if isinstance(data, list):
         return list(data)
@@ -524,7 +524,7 @@ def load_findings(spec: Spec) -> list[dict[str, Any]]:
         raise SpeconeError(f"{rel}: cannot read it: {err}") from err
     try:
         data = json.loads(text)
-    except (json.JSONDecodeError, RecursionError) as err:
+    except (ValueError, RecursionError) as err:  # also a number of over 4,300 digits
         raise SpeconeError(f"{rel}: not valid JSON: {err}") from err
     bad = SpeconeError(f"{rel}: not a SARIF file written by specone")
     if not isinstance(data, dict) or not isinstance(data.get("runs"), list):

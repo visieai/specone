@@ -1799,7 +1799,7 @@ def _http_fetch(method: str, path: str, body: object | None) -> object:
         raise OsvError("answer too large")
     try:
         return json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as err:
+    except (ValueError, RecursionError) as err:
         raise OsvError("unexpected answer") from err
 
 
@@ -2489,7 +2489,7 @@ def _read_report_input(source: str) -> tuple[list[object], object]:
     text = findings.read_input(source)
     try:
         data = json.loads(text)
-    except (json.JSONDecodeError, RecursionError) as err:
+    except (ValueError, RecursionError) as err:  # also a number of over 4,300 digits
         raise SpeconeError(f"audit input: not valid JSON: {err}") from err
     if isinstance(data, list):
         return list(data), []
