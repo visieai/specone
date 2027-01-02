@@ -272,6 +272,17 @@ class SpeedHelperTest(unittest.TestCase):
             return str(err)
         return ""
 
+    def test_TEST_HYGIENE_AC02_a_slow_spell_does_not_fail_it(self) -> None:
+        # TEST-HYGIENE-AC02: a busy CI machine slowed the large input in the first 4 tries.
+        large_calls = 0
+
+        def seconds(size: int) -> float:
+            nonlocal large_calls
+            large_calls += size > 1000
+            return size * 1e-4 * (3 if size > 1000 and large_calls <= 4 else 1)
+
+        self.assertEqual(self.check(seconds), "")
+
     def test_TEST_HYGIENE_AC02_growth_and_10_s_floor_decide(self) -> None:
         for machine in (1, 30):  # a fast machine and one 30 times slower
             with self.subTest(machine=machine):

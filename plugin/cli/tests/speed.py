@@ -18,11 +18,13 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from tests.timing import MIN_TIME, RATIO_LIMIT, RUNS, SIZE_FACTOR
+from tests.timing import MIN_TIME, RATIO_LIMIT, SIZE_FACTOR
 
 # The CPU clock of Windows moves in steps of 1/64 s, so a short call reads 0 or one step.
 CLOCK_NEEDS = 0.1 if sys.platform == "win32" else 0.0
 MAX_CALLS = 1000
+# A slow spell of a shared CI machine can outlast 3 tries; quadratic code fails every try.
+TRIES = 9
 
 
 @contextmanager
@@ -59,7 +61,7 @@ def assert_same_cost(
 ) -> None:
     """Fails when `func(large)` takes 10 s (60 s on Windows), or 8 times as long as `func(small)`.
 
-    TEST-HYGIENE-AC02: a pair over the ratio is timed up to 3 times and the
+    TEST-HYGIENE-AC02: a pair over the ratio is timed up to 9 times and the
     fastest run of each counts, so load that came and went does not fail it.
 
     Args:
@@ -72,7 +74,7 @@ def assert_same_cost(
     from tests.test_human_only import MAX_SECONDS  # here: that module imports many others
 
     small_s = large_s = float("inf")
-    for _ in range(RUNS):
+    for _ in range(TRIES):
         small_s = min(small_s, _seconds(func, small, timer))
         large_s = min(large_s, _seconds(func, large, timer))
         if large_s >= MAX_SECONDS or large_s < RATIO_LIMIT * small_s:
