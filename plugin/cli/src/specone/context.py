@@ -1140,9 +1140,9 @@ def _project_step(project: Project, specs: list[Spec]) -> dict[str, Any]:
     steps = [
         step
         for s in own
-        if (step := next_for_spec(project, s, state := load_state(project, cast(str, s.id))))[
-            "action"
-        ]
+        if (
+            step := next_for_spec(project, s, state := load_state(project, cast(str, s.id), spec=s))
+        )["action"]
         == "fix blockers"
         or (
             state_path(project, cast(str, s.id), spec=s).exists()

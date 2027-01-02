@@ -543,6 +543,64 @@ YQ_UNSURE = re.compile(r"['\"$@]")
 NOT_THROUGH_SHELL = re.compile(r"[\"$`%^&|<>!\\\n]")
 
 
+# GUARD-PROSE-AC08: a `*` or `**` before a plain name, with no path or wildcard around it.
+STAR = re.compile(r"(?<![./*?\\])\*{1,2}(?=[A-Za-z_][A-Za-z0-9_]*(?![\w./*?{\\]))")
+# One whole call: `python3 - <<'EOF'`, a body, and a last line equal to the delimiter.
+PYTHON_CALL = re.compile(
+    r"(?P<head>[ \t]*python3?(?:[ \t]+-)?[ \t]*<<[ \t]*"
+    r"(?P<quote>['\"])(?P<end>[A-Za-z0-9_]+)(?P=quote)[ \t]*\n)(?P<body>.*\n)(?P<tail>(?P=end)\n*)",
+    re.DOTALL,
+)
+ARITHMETIC = re.compile(r"\$\(\([A-Za-z0-9_ +*/%-]*\)\)")
+# With one of these beside the arithmetic, the place of a quote is not sure.
+UNSURE = re.compile(r"\$[({'\"]|[`\\#]|<<")
+
+
+def without_stars(call: str, most: int) -> str:
+    """A Bash call without the star of each star word in code (GUARD-PROSE-AC08).
+
+    `*args` in a Python heredoc that is the whole call, and `*x` in a plain
+    `$((...))`, are no file wildcards: no shell expands them. The name after the
+    star stays, so `*credentials` is still checked as `credentials`. A call that
+    is not surely one of these comes back as it is.
+    """
+    if "*" not in call or len(call) > most or "\r" in call:
+        return call
+    python = PYTHON_CALL.fullmatch(call)
+    if python:
+        return python["head"] + _python_body(python["body"], python["end"]) + python["tail"]
+    if "$((" not in call or UNSURE.search(ARITHMETIC.sub("", call)):
+        return call
+    kept: list[str] = []
+    quote = ""
+    index = 0
+    while index < len(call):
+        char = call[index]
+        sums = ARITHMETIC.match(call, index) if char == "$" and quote != "'" else None
+        if sums:
+            kept.append(STAR.sub("", sums[0]))
+            index = sums.end()
+            continue
+        if char in "'\"" and quote in ("", char):
+            quote = "" if quote else char
+        kept.append(char)
+        index += 1
+    return "".join(kept)
+
+
+def _python_body(body: str, end: str) -> str:
+    """The body without stars on its lines with no quote; whole when a text may span lines."""
+    lines = body.split("\n")
+    if '"""' in body or "'''" in body or end in lines:
+        return body
+    if any(x.endswith("\\") or x.count("'") % 2 or x.count('"') % 2 for x in lines):
+        return body
+    plain = [x if any(c in x for c in "'\"`\\") else STAR.sub("", x) for x in lines]
+    if any(x.strip() == end for x in plain):  # `*EOF` would end the heredoc for the guard
+        return body
+    return "\n".join(plain)
+
+
 def without_text(call: str, cwd: str, most: int) -> str | None:
     """The call with each word AC01 to AC04 exempt replaced by a plain one, or None.
 

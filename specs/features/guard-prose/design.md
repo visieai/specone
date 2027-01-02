@@ -20,10 +20,10 @@ None.
 
 | File | Change | ACs |
 |---|---|---|
-| plugin/cli/tests/test_guard_prose.py | New table tests | AC01-AC07 |
-| plugin/cli/src/specone/guard_text.py | New parser and option tables | AC01-AC06 |
-| plugin/cli/src/specone/guard.py | Second check without text words; heredoc forms; `touch` | AC01-AC07 |
-| docs/security.md | What is text, what stays refused and the workaround; `touch` | AC01-AC07 |
+| plugin/cli/tests/test_guard_prose.py | New table tests | AC01-AC08 |
+| plugin/cli/src/specone/guard_text.py | New parser and option tables; `without_stars` | AC01-AC06, AC08 |
+| plugin/cli/src/specone/guard.py | Second check without text words; heredoc forms; `touch`; a check without star words | AC01-AC08 |
+| docs/security.md | What is text, what stays refused and the workaround; `touch`; star words | AC01-AC08 |
 | plugin/cli/ARCHITECTURE.md | The new module | AC06 |
 | .specone/knowledge/apps/cli/patterns.md | Moved citations | AC06 |
 | .specone/knowledge/apps/cli/architecture.md | Moved citations | AC06 |
@@ -45,5 +45,7 @@ None.
 - [x] 1.1 Write failing table tests for every AC, all refused examples, the differential and the speed test (covers: GUARD-PROSE-AC01, GUARD-PROSE-AC02, GUARD-PROSE-AC03, GUARD-PROSE-AC04, GUARD-PROSE-AC05, GUARD-PROSE-AC06, GUARD-PROSE-AC07)
 - [x] 1.2 `guard_text.py` and the second check in `named_secret` (covers: GUARD-PROSE-AC01, GUARD-PROSE-AC02, GUARD-PROSE-AC03, GUARD-PROSE-AC04, GUARD-PROSE-AC06; new pattern: a parser that proves or gives None)
 - [x] 1.3 The wider heredoc forms (covers: GUARD-PROSE-AC05; reuse: `_text_heredocs` (plugin/cli/src/specone/guard.py:635))
-- [x] 1.4 `touch` as a write form (covers: GUARD-PROSE-AC07; reuse: `_self_targets` (plugin/cli/src/specone/guard.py:2613))
+- [x] 1.4 `touch` as a write form (covers: GUARD-PROSE-AC07; reuse: `_self_targets` (plugin/cli/src/specone/guard.py:2618))
 - [x] 1.5 `docs/security.md`, `ARCHITECTURE.md` and the moved citations (covers: GUARD-PROSE-AC06, GUARD-PROSE-AC07; new pattern: docs only)
+- [x] 2.1 Failing table tests for both places and every refused example (covers: GUARD-PROSE-AC08)
+- [x] 2.2 `without_stars` in `guard_text.py`, used by `named_secret`, and `docs/security.md` (covers: GUARD-PROSE-AC08; reuse: `without_text` (plugin/cli/src/specone/guard_text.py:604))

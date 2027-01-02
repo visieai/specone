@@ -5,8 +5,8 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-29T06:40:45Z",
-    "hash": "dfc94eb9c25f9bd1b4e233171ebc135d92e9387aa9554b62e8eaa435745afec5",
+    "at": "2027-01-02T10:39:09Z",
+    "hash": "d1d58c67a37382c9bc130256f5f6c1aea5adf00f62862d7b05a52b25915a4689",
     "ac_hashes": {
       "GUARD-PROSE-AC01": "8fc8981fe70dcc22216871a7b8b1ec4431d5bb2870aadb65b76a915b29a73c0b",
       "GUARD-PROSE-AC02": "2b8206f6f2959f2fbe869168e573356dab264a4bd457b373e4ebf6fb2c1d5ad2",
@@ -14,7 +14,8 @@
       "GUARD-PROSE-AC04": "f21992d320f94b4da5c779aa613133f8b8e1bb1125789a017ad010713f02d0c5",
       "GUARD-PROSE-AC05": "b5f9891461acebfbcc4bf347510a87936cac96fa75074fdc745dc8302e2d2283",
       "GUARD-PROSE-AC06": "e08f7efd97037059c3e7ce5b6119867bb6e6f4a9885f95d13356af3880df35a2",
-      "GUARD-PROSE-AC07": "56c88c026151afde206e1b25fea56a8e9b983ae49336efcca69af3bba1e979ae"
+      "GUARD-PROSE-AC07": "56c88c026151afde206e1b25fea56a8e9b983ae49336efcca69af3bba1e979ae",
+      "GUARD-PROSE-AC08": "0990dab5df7ec734e77f2ce5b8a3f9032913d9208246d69026efe6f2692cbcd8"
     },
     "hash_version": 2,
     "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
@@ -352,6 +353,108 @@
       "move_index": 26,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "838937efe9f524f621196693552feff133896c06",
+      "dirty": true,
+      "duration_s": 8.28,
+      "started_at": "2027-01-02T10:41:19Z",
+      "output_tail": "================\nFAIL: test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic) (command='pwsh -c \"$(echo \\'$((cat *m))\\')\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 618, in test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic\n    self.assertEqual(without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'missing' != 'pwsh -c \"$(echo \\'$((cat *m))\\')\"'\n- missing\n+ pwsh -c \"$(echo '$((cat *m))')\"\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic) (command='pwsh -c \"`echo \\'$((cat *m))\\'`\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 618, in test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic\n    self.assertEqual(without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'missing' != 'pwsh -c \"`echo \\'$((cat *m))\\'`\"'\n- missing\n+ pwsh -c \"`echo '$((cat *m))'`\"\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic) (command=\"# don't\\npwsh -c '$((cat *m))'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 618, in test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic\n    self.assertEqual(without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'missing' != \"# don't\\npwsh -c '$((cat *m))'\"\n- missing\n+ # don't\n+ pwsh -c '$((cat *m))'\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic) (command=\"echo $'\\\\'$((cat *m))'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 618, in test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic\n    self.assertEqual(without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'missing' != \"echo $'\\\\'$((cat *m))'\"\n- missing\n+ echo $'\\'$((cat *m))'\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic) (command=\"pwsh -Command - <<'EOF'\\n$((cat *m))\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 618, in test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic\n    self.assertEqual(without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'missing' != \"pwsh -Command - <<'EOF'\\n$((cat *m))\\nEOF\"\n- missing\n+ pwsh -Command - <<'EOF'\n+ $((cat *m))\n+ EOF\n\n\n----------------------------------------------------------------------\nRan 34 tests in 7.191s\n\nFAILED (failures=15)\nFAILED: 1 of 1 modules failed (1 modules, 34 tests, 5 workers (load 12.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 32,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "a944564b719e0f803ac7331e7a1aef2ad0ad2330",
+      "dirty": true,
+      "duration_s": 6.774,
+      "started_at": "2027-01-02T10:45:06Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-PROSE\"\nOK: 1 modules, 34 tests, 5 workers (load 16.2 on 10 CPUs)\n",
+      "move_index": 32,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
+      "dirty": true,
+      "duration_s": 6.471,
+      "started_at": "2027-01-02T10:47:52Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-PROSE\"\n==== FAILED cli: tests.test_guard_prose (exit 1) ====\n....................FF..FFF.............\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc) (command=\"pwsh -Command - <\\\\\\n<'EOF'\\n$((cat *m))\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 56, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 633, in test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc\n    self.assertEqual(guard_text.without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"pwsh -c $\\\\\\n'\\\\'$((cat  m))'\" != \"pwsh -c $\\\\\\n'\\\\'$((cat *m))'\"\n  pwsh -c $\\\n- '\\'$((cat  m))'\n?           ^\n+ '\\'$((cat *m))'\n?           ^\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes) (command='echo $((a *2))')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 56, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes) (command='echo $((i* 2))')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 56, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 637, in test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        guard_text.without_stars(\"echo $((a *x * 3 *2))\", 64_000), \"echo $((a x * 3 *2))\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 'echo $((a  x   3  2))' != 'echo $((a x * 3 *2))'\n- echo $((a  x   3  2))\n?           -  ^   ^\n+ echo $((a x * 3 *2))\n?             ^   ^\n\n\n----------------------------------------------------------------------\nRan 37 tests in 5.759s\n\nFAILED (failures=5)\nFAILED: 1 of 1 modules failed (1 modules, 37 tests, 8 workers (load 3.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 34,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "7a5b1cda580f197dd24909dfea83ae59b1540b38",
+      "dirty": true,
+      "duration_s": 6.439,
+      "started_at": "2027-01-02T10:48:26Z",
+      "output_tail": "-\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 56, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc) (command=\"pwsh -Command - <\\\\\\n<'EOF'\\n$((cat *m))\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 56, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 633, in test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc\n    self.assertEqual(guard_text.without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"pwsh -c $\\\\\\n'\\\\'$((cat  m))'\" != \"pwsh -c $\\\\\\n'\\\\'$((cat *m))'\"\n  pwsh -c $\\\n- '\\'$((cat  m))'\n?           ^\n+ '\\'$((cat *m))'\n?           ^\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes) (command='echo $((a *2))')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 56, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes) (command='echo $((i* 2))')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 56, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 637, in test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        guard_text.without_stars(\"echo $((a *x * 3 *2))\", 64_000), \"echo $((a x * 3 *2))\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 'echo $((a  x   3  2))' != 'echo $((a x * 3 *2))'\n- echo $((a  x   3  2))\n?           -  ^   ^\n+ echo $((a x * 3 *2))\n?             ^   ^\n\n\n----------------------------------------------------------------------\nRan 37 tests in 5.721s\n\nFAILED (failures=8)\nFAILED: 1 of 1 modules failed (1 modules, 37 tests, 8 workers (load 2.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 34,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "81d0994b7c8c88e4cb9aed09da0bf7d3fc0c5b04",
+      "dirty": true,
+      "duration_s": 6.374,
+      "started_at": "2027-01-02T10:48:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-PROSE\"\nOK: 1 modules, 37 tests, 8 workers (load 3.0 on 10 CPUs)\n",
+      "move_index": 34,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "9288a92f4aa66d326ac55071187656344f9549e2",
+      "dirty": false,
+      "duration_s": 474.025,
+      "started_at": "2027-01-02T10:49:32Z",
+      "output_tail": "%   225, 282-283, 300, 385-387, 389-391, 396, 398-412, 414-416, 447->439, 459, 475, 517-518, 534, 536-537, 593->591, 595->591, 652\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5592    253   1552    131    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 271 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 78 tests, 8 workers (load 2.2 on 10 CPUs)\n",
+      "move_index": 36,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -599,11 +702,101 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2027-01-02T10:29:14Z",
+      "by": "specone",
+      "note": "fix: the guard refuses ordinary code such as a star before a name in a heredoc or in arithmetic as a secret file (AC08)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2027-01-02T10:29:14Z",
+      "by": "specone",
+      "note": "fix: the guard refuses ordinary code such as a star before a name in a heredoc or in arithmetic as a secret file (AC08)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-02T10:39:10Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2027-01-02T10:40:09Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2027-01-02T10:40:18Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T10:45:14Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2027-01-02T10:47:52Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T10:48:53Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2027-01-02T10:49:30Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-02T11:04:03Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "2acfd03956f13e482d583da144683594868a23d1",
-    "at": "2026-12-29T12:24:18Z"
+    "commit": "afe4f489004801a2f705f9c773d5cc988ea54fe9",
+    "at": "2027-01-02T10:49:30Z"
   },
   "previous_ac_hashes": {
     "GUARD-PROSE-AC01": "8fc8981fe70dcc22216871a7b8b1ec4431d5bb2870aadb65b76a915b29a73c0b",
@@ -611,7 +804,7 @@
     "GUARD-PROSE-AC03": "2198fedff8cfaa6fded6d17ca1f43aba190bb9ed12d906ca29e0be3607b497b5",
     "GUARD-PROSE-AC04": "f21992d320f94b4da5c779aa613133f8b8e1bb1125789a017ad010713f02d0c5",
     "GUARD-PROSE-AC05": "b5f9891461acebfbcc4bf347510a87936cac96fa75074fdc745dc8302e2d2283",
-    "GUARD-PROSE-AC06": "a6dc68cfd3d57fab40d1c4ead283ab88fa17d87ab294f359700a7edad89608a1",
+    "GUARD-PROSE-AC06": "e08f7efd97037059c3e7ce5b6119867bb6e6f4a9885f95d13356af3880df35a2",
     "GUARD-PROSE-AC07": "56c88c026151afde206e1b25fea56a8e9b983ae49336efcca69af3bba1e979ae"
   },
   "previous_hash_version": 2,
@@ -621,11 +814,11 @@
     "at": "2026-12-29T06:59:04Z"
   },
   "knowledge": {
-    "at": "2026-12-29T07:21:38Z",
+    "at": "2027-01-02T10:58:07Z",
     "by": "specone",
-    "summary": "New patterns/guard-prose.md: how the guard proves a word is text (guard_text.py)\npatterns.md: human-only entry merged with the CLI-in-a-variable entry; prose heredoc entry updated; long-command entry dropped\narchitecture.md: Bash checks line updated",
+    "summary": "Nothing new: the rules for star words are comments in guard_text.py (without_stars), where they are used.",
     "nothing_new": false,
     "reason": null,
-    "move_index": 26
+    "move_index": 36
   }
 }

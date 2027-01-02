@@ -96,10 +96,10 @@ Separate observed facts from inference. Back non-obvious repository claims with 
      [findings.md](findings.md).
    - `reuse` is true: say "nothing changed since the last review; reusing
      its result". Run no reviewer and record no findings. Follow
-     **Spec sync** (below), then go to step 4 with `open_findings`.
+     **Spec sync** (findings.md), then go to step 4 with `open_findings`.
    - `changed_files` is empty and `last_review` is `null`: run no reviewer,
      say "nothing to review", record `[]` for each lens (step 3) so zero
-     findings are recorded, follow **Spec sync** (below), then
+     findings are recorded, follow **Spec sync** (findings.md), then
      go to step 5.
    - Otherwise the reviewers read `diff_file` (the CLI wrote it without the
      secret files).

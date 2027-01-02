@@ -199,8 +199,8 @@ shows the commands below, runs them and says what is left to do.
 `specone upgrade --dry-run` only shows them. Only a person runs it; an agent
 is refused. When it is not sure (a pinned plugin, an unknown install, a
 changed submodule, no answer from GitHub), it changes nothing and shows the
-commands. On Windows, run the uv or pipx command yourself: Windows cannot
-replace a program while it runs.
+commands. On Windows, run the uv, pipx or pip command yourself, in
+PowerShell or cmd: Windows cannot replace a program while it runs.
 
 By hand:
 
@@ -216,6 +216,9 @@ By hand:
 - **uv or pipx:** run the `uv tool install` (or `pipx install`) line again
   with the new tag and `--force`; with `@dist`, run `uv tool upgrade specone`
   (or `pipx upgrade specone`). Then `specone init` once in each project.
+- **pip in a virtual environment:** with that environment's Python, run
+  `python -m pip install --upgrade "git+https://github.com/visieai/specone.git@v0.36.0#subdirectory=plugin/cli"`
+  with the new tag. Then `specone init` once in each project.
 - **Submodule:** `git submodule update --remote tools/specone`, then commit
   and run `.specone/bin/specone init` once
   ([Team: git submodule](#team-git-submodule)).
@@ -495,6 +498,6 @@ from `go env`) ([details](security.md#what-the-audit-checks)).
 `specone approve --pr` reads the spec pull request from GitHub through `gh`,
 with your login. `specone next` asks GitHub's releases API at most once a
 day (4 hours after a failure) and sends no project data. `specone upgrade` asks it too, then starts
-`claude`, `uv`, `pipx` or `git`, which download the release. `specone pr`, only after your yes, pushes the
+`claude`, `uv`, `pipx`, `pip` or `git`, which download the release. `specone pr`, only after your yes, pushes the
 spec branch and opens a pull request through `gh`. More:
 [SECURITY.md](https://github.com/visieai/specone/blob/main/SECURITY.md).

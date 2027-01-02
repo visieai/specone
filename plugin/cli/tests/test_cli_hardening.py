@@ -342,6 +342,30 @@ class DamagedFilesAC02Test(HardeningCase):
                 code, output = self.cli(root, "state", "get", SPEC)
                 self.assert_clean_error(code, output, self.METRICS)
 
+    def test_CLI_HARDENING_AC02_a_very_long_number_is_a_clean_error(self) -> None:
+        # CLI-HARDENING-AC02: Python refuses an integer of more than 4,300
+        # digits with a plain ValueError, not a JSONDecodeError.
+        long = "9" * 5000
+        for rel, argv in (
+            (self.STATE, ["next"]),
+            (self.STATE, ["next", SPEC]),
+            (self.SARIF, ["findings", "list", SPEC]),
+        ):
+            with self.subTest(file=rel, command=argv):
+                root = self.project()
+                write_state(root, SPEC)
+                (root / rel).write_text('{"schema_version": ' + long + "}", encoding="utf-8")
+                code, output = self.cli(root, *argv)
+                self.assert_clean_error(code, output, rel)
+        for command in (["findings", "add", SPEC, "--lens", "security"],):
+            with self.subTest(command=command):
+                root = self.project()
+                write_state(root, SPEC)
+                text = io.StringIO('[{"line": ' + long + "}]")
+                with mock.patch("sys.stdin", text):
+                    code, output = self.cli(root, *command)
+                self.assert_clean_error(code, output, "not valid JSON")
+
     def test_CLI_HARDENING_AC02_deep_nesting_in_init_and_next(self) -> None:
         # CLI-HARDENING-AC02: init and next on a metrics.json or state.json
         # nested deeper than Python can parse give the same clean error.

@@ -43,7 +43,7 @@ specone is at 0.x, and every documented part is stable
   project data, only the header `User-Agent: specone/<version>`. It reports
   a failure only after failing on 3 or more days. Turn it off with `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; it
   is off in CI. `specone upgrade`, which only a person runs, asks the same
-  API, then starts `claude`, `uv`, `pipx` or `git` with fixed arguments to
+  API, then starts `claude`, `uv`, `pipx`, `pip` or `git` with fixed arguments to
   download the release. `specone pr`, only after your yes, pushes the spec branch
   with `git` and opens a pull request with the spec's `pr.md` through `gh`.
   No other CLI command uses the network. The optional weekly

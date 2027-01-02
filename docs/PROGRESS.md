@@ -12,7 +12,28 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2027-01-02)
 
-- **Release:** v0.35.0 (2026-12-30, PR #168, tag on `9675ceee`; `dist` and
+- **Release:** v0.36.0 (2027-01-02, PR #174, tag on `8eb329bf9`), details
+  below under "Released".
+- **Now:** branch `feat/v037`, on top of `fix/upgrade-cmd`, one pull request.
+  Two fixes are `done`: UPGRADE-CMD-AC06 (`specone upgrade` for pip installs)
+  and GUARD-PROSE-AC08 (a star before a name in Python code or arithmetic is
+  not a secret file). `make check` passed. The test of the pip command in real
+  PowerShell and `cmd` runs only on Windows CI.
+- **Next:** the owner asked on 2027-01-02 to push and open the pull request, to
+  merge it when CI passes, and to release v0.37.0 after the merge. The three
+  paid runs of the release are the owner's.
+- **Overall review (Fable, two reviewers, 2027-01-02):** each finding was
+  checked again in the code or the official pages before a fix. Fixed: new
+  model prices in the review Action, the long-number "internal error", three
+  reads of each spec in `specone next`, slow imports at start, two text
+  corrections. Dropped: the "Opus 5.5" cost label (not wrong) and a harmless
+  typo in the spec-reviewer agent: a changed agent text also changes
+  `.codex/agents/` on upgrade, which UPGRADE-TEST-AC01 does not list. The next
+  real change of an agent needs that AC amended first.
+- **Rescan request:** the owner sent it to Skills Directory on 2027-01-02, by
+  the form. The [text](proposals/2026-12-27-skills-directory-rescan.md) keeps
+  its "DRAFT, not sent" mark, because SECURITY-CLAIMS-AC06 pins it.
+- **Previous release:** v0.35.0 (2026-12-30, PR #168, tag on `9675ceee`; `dist` and
   `dist-v0.35.0` pushed by the release workflow; `make install-check` 8 of 8).
   One spec, FIX-BATCH-SEVEN: findings 1 to 4 of an external review of
   v0.34.0. `make release-check` 10 of 10, `make release-eval` 5 of 5 (Go
@@ -29,13 +50,12 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   no PyPI (D0049); installs only from the self-hosted marketplace, from one
   source, `visieai/specone#dist` (INSTALL-DIST).
 - **Installs:** the user plugin scope, the project installs and the terminal
-  CLI run v0.35.0 (from `#dist`). Pilot update PRs to 0.35.0 are merged and
+  CLI run v0.36.0 (from `#dist`). Pilot update PRs to 0.36.0 are merged and
   deployed.
-- **Health (2027-01-01):** `main` clean; 0 open Dependabot and 0 open CodeQL
+- **Health (2027-01-02):** `main` clean; 0 open Dependabot and 0 open CodeQL
   alerts; 0 open issues.
 - **Batch v0.36** ([plan](proposals/2027-01-01-v036-plan.md), accepted
-  2027-01-01), branch `feat/security-skill-split` (worktree
-  `~/specone-wt/security-split`), pull request #172. Five specs are `done`:
+  2027-01-01), pull request #172. Five specs are `done`:
   the three of the plan (CLAIM-DONE, TIMEOUT-SWEEP, SECURITY-SKILL-SPLIT) and
   two the owner added on 2027-01-02, LEAN-OUTPUT (shorter JSON answers,
   `status --open`) and DEPRECATED-UPGRADE (the security skill shows npm's
@@ -70,9 +90,15 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Paid release runs (2027-01-02, `e463be204`):** release eval 5 of 6
   passed, Go skipped (no Go on the Mac, as in v0.35.0); security benchmark
   12 of 12 found, 0 of 9 decoys flagged; clean app 0 false alarms.
-- **Next:** `make release-check`, push and merge the release branch, tag
-  v0.36.0 after `main`'s CI passed, `make install-check`, clean up the merged
-  branches; then the owner sends the rescan request.
+- **Released:** v0.36.0, 2027-01-02. #174 merged (`8eb329bf9`), `main`'s CI
+  and the release workflow passed, `dist-v0.36.0` published.
+  `make install-check` on it: 8 of 8 paths passed (not covered: Windows, uv,
+  pipx). It ran after the release, not before `make release`. #173
+  (Dependabot, a test sample) closed unmerged. Merged local branches and the
+  worktree removed.
+- **Next:** the owner sends the rescan request
+  (`docs/proposals/2026-12-27-skills-directory-rescan.md`). No batch is
+  planned.
 
 ## Decisions made 2027-01-01
 

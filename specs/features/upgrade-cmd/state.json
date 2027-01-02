@@ -5,14 +5,15 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-29T10:24:56Z",
-    "hash": "21d9c6b2ddd8c30c4e34ec846507707d532819db0b991cc423d3a5cf6e23ef7d",
+    "at": "2027-01-02T08:54:49Z",
+    "hash": "07be67cb69260eb13b8757b94ed5fe5207e169ad26ebae055d4f75a80e482ab6",
     "ac_hashes": {
       "UPGRADE-CMD-AC01": "a574ddf6170dd0a4d63d35ed0ef8a74c770d69a2a911e116c7f1737c4b2b44d3",
       "UPGRADE-CMD-AC02": "64db50dd68b48efa48e641625139ba1b8c8017a4ee6270790152abf76aa01eae",
       "UPGRADE-CMD-AC03": "a788e351a08edf7488199f08dadbc229e5306f256bcf81834669b69cbdda2c5d",
       "UPGRADE-CMD-AC04": "f7ffc65e1d9a7af377d6bda391f93134c39477c09fa769103381f2b794dca597",
-      "UPGRADE-CMD-AC05": "2a5408787807188c9b191fa9abb5ea088abea3399a76c9981610e46174be17fb"
+      "UPGRADE-CMD-AC05": "2a5408787807188c9b191fa9abb5ea088abea3399a76c9981610e46174be17fb",
+      "UPGRADE-CMD-AC06": "8ba5b090b0c589cd3ea760286ed7caf40d7dd2a9b98a6a7e70fccd58de037bab"
     },
     "hash_version": 2,
     "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
@@ -248,6 +249,125 @@
       "dirty": false,
       "move_index": 16,
       "proven_by": "GUARD-CLOSE"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4b460bc2ef95d5f2fab6c752dace9d7020d7e3a8",
+      "dirty": true,
+      "duration_s": 39.992,
+      "started_at": "2027-01-02T08:56:55Z",
+      "output_tail": "ows_the_command_when_it_is_not_sure (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure) (reason='inside this project')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 647, in test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure\n    payload = self.refused(reason)\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 394, in refused\n    self.assertIn(word, payload[\"reason\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'inside this project' not found in 'how specone was installed is not known'\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure) (reason='no `pip`')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 647, in test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure\n    payload = self.refused(reason)\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 394, in refused\n    self.assertIn(word, payload[\"reason\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'no `pip`' not found in 'how specone was installed is not known'\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure) (reason='release tag')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 647, in test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure\n    payload = self.refused(reason)\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 394, in refused\n    self.assertIn(word, payload[\"reason\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'release tag' not found in 'how specone was installed is not known'\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure) (reason='`dist`')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 647, in test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure\n    payload = self.refused(reason)\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 394, in refused\n    self.assertIn(word, payload[\"reason\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`dist`' not found in 'how specone was installed is not known'\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_windows_shows_the_command (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_windows_shows_the_command)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 657, in test_UPGRADE_CMD_AC06_windows_shows_the_command\n    self.assertEqual((code, payload[\"status\"], dry), (1, \"refused\", 0))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (1, 'refused', 1) != (1, 'refused', 0)\n\nFirst differing element 2:\n1\n0\n\n- (1, 'refused', 1)\n?                ^\n\n+ (1, 'refused', 0)\n?                ^\n\n\n----------------------------------------------------------------------\nRan 37 tests in 39.377s\n\nFAILED (failures=8)\nFAILED: 1 of 1 modules failed (1 modules, 37 tests, 8 workers (load 2.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cf538b3bfaba4d9290920824500c387897e76649",
+      "dirty": true,
+      "duration_s": 43.556,
+      "started_at": "2027-01-02T08:58:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 37 tests, 8 workers (load 2.0 on 10 CPUs)\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f7df542645d4a99e5b5e14c80ff4f1915b0eb3a9",
+      "dirty": true,
+      "duration_s": 41.612,
+      "started_at": "2027-01-02T09:00:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\n==== FAILED cli: tests.test_upgrade_cmd (exit 1) ====\n..................................sFF...\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote) (path='C:\\\\envs\\\\tools\\\\python.exe')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 673, in test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote\n    self.assertEqual(self.mod.shown((path, *rest)), line)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '\"C:\\\\envs\\\\tools\\\\python.exe\" -I -m pip' != 'C:\\\\envs\\\\tools\\\\python.exe -I -m pip'\n- \"C:\\envs\\tools\\python.exe\" -I -m pip\n? -                        -\n+ C:\\envs\\tools\\python.exe -I -m pip\n\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote) (path='C:\\\\my envs\\\\python.exe')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 673, in test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote\n    self.assertEqual(self.mod.shown((path, *rest)), line)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '\"C:\\\\my envs\\\\python.exe\" -I -m pip' != 'C:\\\\\"my envs\\\\python.exe\" -I -m pip'\n- \"C:\\my envs\\python.exe\" -I -m pip\n? -\n+ C:\\\"my envs\\python.exe\" -I -m pip\n?    +\n\n\n----------------------------------------------------------------------\nRan 39 tests in 41.011s\n\nFAILED (failures=2, skipped=1)\nFAILED: 1 of 1 modules failed (1 modules, 39 tests, 8 workers (load 2.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0bb91ceed3a1d847292270d7ff5239700faf9685",
+      "dirty": true,
+      "duration_s": 41.393,
+      "started_at": "2027-01-02T09:01:55Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 39 tests, 8 workers (load 2.5 on 10 CPUs)\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "80b2d1e369f046b3b831bc5b97ea33e2031f96c7",
+      "dirty": true,
+      "duration_s": 43.068,
+      "started_at": "2027-01-02T09:04:14Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\n==== FAILED cli: tests.test_upgrade_cmd (exit 1) ====\n..................................sF...\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote) (path='\\\\\\\\server\\\\my envs\\\\python.exe')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 674, in test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote\n    self.assertEqual(self.mod.shown((path, *rest)), line)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '\"\\\\\\\\server\\\\my envs\\\\python.exe\" -I -m pip' != '\\\\\\\\\"server\\\\my envs\\\\python.exe\" -I -m pip'\n- \"\\\\server\\my envs\\python.exe\" -I -m pip\n? -\n+ \\\\\"server\\my envs\\python.exe\" -I -m pip\n?   +\n\n\n----------------------------------------------------------------------\nRan 39 tests in 42.424s\n\nFAILED (failures=1, skipped=1)\nFAILED: 1 of 1 modules failed (1 modules, 39 tests, 9 workers (load 1.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 26,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "996d5ee375f679d70d0ff9e856fdafa72f83e4a3",
+      "dirty": true,
+      "duration_s": 42.802,
+      "started_at": "2027-01-02T09:04:59Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 39 tests, 8 workers (load 2.9 on 10 CPUs)\n",
+      "move_index": 26,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "0593bd6f3d132aa8b5a0af3301f150f2d557696c",
+      "dirty": false,
+      "duration_s": 305.672,
+      "started_at": "2027-01-02T09:06:34Z",
+      "output_tail": "%   225, 282-283, 300, 385-387, 389-391, 396, 398-412, 414-416, 447->439, 459, 475, 517-518, 534, 536-537, 593->591, 595->591, 652\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5592    253   1552    131    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 271 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 78 tests, 9 workers (load 1.8 on 10 CPUs)\n",
+      "move_index": 28,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -403,18 +523,135 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2027-01-02T08:54:19Z",
+      "by": "specone",
+      "note": "fix: specone upgrade does not update a plain pip install, although the update notice names it",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2027-01-02T08:54:20Z",
+      "by": "specone",
+      "note": "fix: specone upgrade does not update a plain pip install, although the update notice names it",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-02T08:54:49Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2027-01-02T08:55:44Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2027-01-02T08:55:44Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T08:59:39Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2027-01-02T09:00:58Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T09:02:37Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2027-01-02T09:04:14Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T09:05:42Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2027-01-02T09:06:32Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-02T10:17:16Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
-    "at": "2026-12-29T15:21:16Z"
+    "commit": "ec9d978389a7198cc51443b6a03dcdf5bc069bdf",
+    "at": "2027-01-02T09:06:32Z"
   },
   "knowledge": {
-    "at": "2026-12-29T14:18:32Z",
+    "at": "2027-01-02T10:17:14Z",
     "by": "specone",
-    "summary": "patterns.md: only next and upgrade ask GitHub, never cached or off",
+    "summary": "Nothing new: the PowerShell rule is a comment in self_upgrade.py (shown), where it is used.",
     "nothing_new": false,
     "reason": null,
-    "move_index": 16
-  }
+    "move_index": 28
+  },
+  "previous_ac_hashes": {
+    "UPGRADE-CMD-AC01": "a574ddf6170dd0a4d63d35ed0ef8a74c770d69a2a911e116c7f1737c4b2b44d3",
+    "UPGRADE-CMD-AC02": "64db50dd68b48efa48e641625139ba1b8c8017a4ee6270790152abf76aa01eae",
+    "UPGRADE-CMD-AC03": "a788e351a08edf7488199f08dadbc229e5306f256bcf81834669b69cbdda2c5d",
+    "UPGRADE-CMD-AC04": "f7ffc65e1d9a7af377d6bda391f93134c39477c09fa769103381f2b794dca597",
+    "UPGRADE-CMD-AC05": "2a5408787807188c9b191fa9abb5ea088abea3399a76c9981610e46174be17fb"
+  },
+  "previous_hash_version": 2,
+  "branch_base": "23de80a1f2d3f09025a7f57c6dfb71674009d8c7"
 }

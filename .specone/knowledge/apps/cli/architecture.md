@@ -23,8 +23,8 @@
 - A portable copy ships an agent or template in `references/` only when `SKILL.md` names its `${CLAUDE_PLUGIN_ROOT}/` path (`PLUGIN_FILE_RE`) (SKILL-WORDING-AC01). <!-- source: plugin/cli/src/specone/tools.py:57, updated: 2026-12-12 -->
 - A full-lane implementer `blocked` on an outside `file` returns `replan`; a repeat goes to the user (D0027). <!-- source: plugin/skills/implement/when-stuck.md:49, updated: 2026-12-12 -->
 - Free-text options take `-` and read a quoted heredoc on stdin; only fixed literals stay on the command line (SKILL-WORDING-AC02). <!-- source: plugin/skills/fix/SKILL.md:59, updated: 2026-12-12 -->
-- Bash checks cover every `COMMAND_TOOLS` tool; only text or code names skip the secret check. `_decide_nested` rechecks strings (`sh -c`, `iex`) up to `MAX_INNER`, failing closed. <!-- source: plugin/cli/src/specone/guard.py:5701, updated: 2026-12-29 -->
-- `powershell_command` reads `\` as `/` and backtick escapes as PowerShell does (GUARD-WINDOWS). <!-- source: plugin/cli/src/specone/guard.py:4186, updated: 2026-12-29 -->
+- Bash checks cover every `COMMAND_TOOLS` tool; only text or code names skip the secret check. `_decide_nested` rechecks strings (`sh -c`, `iex`) up to `MAX_INNER`, failing closed. <!-- source: plugin/cli/src/specone/guard.py:5706, updated: 2026-12-29 -->
+- `powershell_command` reads `\` as `/` and backtick escapes as PowerShell does (GUARD-WINDOWS). <!-- source: plugin/cli/src/specone/guard.py:4191, updated: 2026-12-29 -->
 - The 55-pattern `DENYLIST` must match all its copies (GUARD-GAPS-THREE-AC05). <!-- source: plugin/cli/src/specone/secrets.py:34, updated: 2026-12-28 -->
 - `testrun` masks all output (`mask_secret_values`, twin in the review copy) before it cuts the tail (SECRET-MASK-AC01/AC02). <!-- source: plugin/cli/src/specone/workflow.py:3003, updated: 2027-01-01 -->
 - Evals never expect a `HUMAN_ONLY` command run; they check the shown owner's command and `max = 0` (REMOVE-UNUSED-AC02/AC05). <!-- source: plugin/cli/tests/test_remove_unused.py:608, updated: 2026-12-27 -->

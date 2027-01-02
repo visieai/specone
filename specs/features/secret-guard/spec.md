@@ -107,3 +107,4 @@ adds the same deny rules to the project's Claude Code settings.
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-secret-guard.md.
 - 2026-12-25: Amended by SECURITY-HARDEN-AC01: SECRET-GUARD-AC05: the hooks.json matcher adds Monitor and PowerShell, so the guard checks those commands too. AC text unchanged.
 - 2026-12-29: Amended by GUARD-PROSE-AC01/AC02/AC03/AC04: SECRET-GUARD-AC02: in a clear Bash call, the pattern of a search, the filter of `jq` or `yq`, a test name selector and the message, title or body text of `git commit`, `git tag -m` and `gh pr|issue|release` are text, not a file argument. AC text unchanged.
+- 2027-01-02: Amended by GUARD-PROSE: GUARD-PROSE-AC08 amends SECRET-GUARD-AC02: a star before a name in Python heredoc code or arithmetic is not a wildcard (no AC text change).

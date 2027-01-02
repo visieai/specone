@@ -993,13 +993,18 @@ def named_secret(
     a harmless name that points at a secret file is refused too.
 
     A Bash call that names one is read once more without its text words, when
-    the call is clear (GUARD-PROSE-AC06). A nested string (it has ICASE_KEY)
+    the call is clear (GUARD-PROSE-AC06), and once without the stars of Python
+    code and arithmetic (GUARD-PROSE-AC08). A nested string (it has ICASE_KEY)
     and a PowerShell call are not.
     """
     rules = _rules(rules)
     command = tool_input.get("command")
     direct = tool in COMMAND_TOOLS and tool != "PowerShell" and ICASE_KEY not in tool_input
     found = _named_secret(tool, tool_input, cwd, rules, cwd if direct else None)
+    if found and direct and isinstance(command, str):
+        plain = guard_text.without_stars(command, MAX_COMMAND)
+        if plain != command:  # GUARD-PROSE-AC08
+            found = _named_secret(tool, {"command": plain}, cwd, rules, cwd)
     if found and direct and isinstance(command, str):
         rest = guard_text.without_text(command, cwd, MAX_COMMAND)
         if rest is not None:

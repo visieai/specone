@@ -11,12 +11,9 @@ import datetime
 import json
 import os
 import re
-import ssl
 import tempfile
 import threading
 import time
-import urllib.error
-import urllib.request
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -141,6 +138,9 @@ def _write_cache(path: Path, cache: _Cache) -> bool:
 
 def _cause(error: BaseException) -> str:
     """The fixed cause of a failed request, by the error's type only (AC05)."""
+    import ssl
+    import urllib.error
+
     if isinstance(error, urllib.error.HTTPError):
         return "github-limit" if error.code in (403, 429) else "other"
     if isinstance(error, urllib.error.URLError) and isinstance(error.reason, BaseException):
@@ -154,6 +154,8 @@ def _cause(error: BaseException) -> str:
 
 def _fetch(timeout: float) -> tuple[str | None, str]:
     """Asks GitHub for the latest release: (tag, "") or (None, cause)."""
+    import urllib.request  # slow to load, and most runs use the day's cache
+
     request = urllib.request.Request(URL, headers={"User-Agent": f"specone/{__version__}"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 (fixed https URL)
