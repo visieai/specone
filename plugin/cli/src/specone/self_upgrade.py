@@ -84,12 +84,13 @@ def register(subparsers: Subparsers) -> None:
 
 
 def shown(command: Sequence[str]) -> str:
-    """A command line that the shells of this OS read the same way."""
+    """A command line for sh; on Windows for PowerShell and cmd.exe (not Git Bash)."""
     words = [w if PLAIN_RE.fullmatch(w) else f'"{w}"' for w in command]
-    drive, path = command[0][:3], command[0][3:]
-    if WINDOWS and drive[1:] == ":\\":  # PowerShell reads a quote at the start as text
+    start = re.match(r"[A-Za-z]:\\|\\\\", command[0]) if WINDOWS else None
+    if start:  # PowerShell reads a quote at the start of the line as text
+        path = command[0][start.end() :]
         plain = PLAIN_RE.fullmatch(path.replace("\\", "/"))
-        words[0] = drive + (path if plain else f'"{path}"')
+        words[0] = start.group() + (path if plain else f'"{path}"')
     return " ".join(words)
 
 

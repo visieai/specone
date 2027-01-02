@@ -199,8 +199,8 @@ shows the commands below, runs them and says what is left to do.
 `specone upgrade --dry-run` only shows them. Only a person runs it; an agent
 is refused. When it is not sure (a pinned plugin, an unknown install, a
 changed submodule, no answer from GitHub), it changes nothing and shows the
-commands. On Windows, run the uv, pipx or pip command yourself: Windows cannot
-replace a program while it runs.
+commands. On Windows, run the uv, pipx or pip command yourself, in
+PowerShell or cmd: Windows cannot replace a program while it runs.
 
 By hand:
 
