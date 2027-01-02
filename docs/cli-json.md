@@ -107,9 +107,9 @@ A role also leaves out what it does not read (CONTEXT-TRIM-AC03): `plan`,
 schema. Without `--role` the bundle is unchanged, except for the log of a
 passed run.
 
-The log of a run that passed (`exit_code` 0, `matched` true, not timed out) is
-left out of `context`, `handoff`, `state get`, `state set` and `state list`:
-the run has no `output_tail`. Every other run keeps it, `state.json` stores
+In `context`, `handoff`, `state get`, `state set` and `state list`, a run that
+passed (`exit_code` 0, `matched` true, not timed out) has an empty text in
+`output_tail`. Every other run keeps its log, `state.json` stores
 every log, and `specone testrun` prints the log of the run it made
 (LEAN-OUTPUT-AC02).
 

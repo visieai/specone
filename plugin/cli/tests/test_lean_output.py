@@ -140,14 +140,14 @@ class LeanOutputTest(unittest.TestCase):
         self.assertIn('\n  "', (folder / "state.json").read_text(encoding="utf-8"))
 
     def test_LEAN_OUTPUT_AC02_last_run(self) -> None:
-        # LEAN-OUTPUT-AC02: `context` and `handoff` leave out only a passed run's log.
+        # LEAN-OUTPUT-AC02: `context` and `handoff` empty only a passed run's log.
         base = ["--root", str(self.root)]
         for number, name in enumerate(RUNS):
             spec_id = f"SPEC{number}"
             self.spec(spec_id, runs=[make_run(name)])
             expected = make_run(name)
             if name.endswith(" passed"):
-                del expected["output_tail"]
+                expected["output_tail"] = ""
             for argv, schema in (
                 (["context", spec_id], "context-1"),
                 (["context", spec_id, "--role", "implement"], "context-1"),
@@ -166,7 +166,7 @@ class LeanOutputTest(unittest.TestCase):
     def test_LEAN_OUTPUT_AC02_state_commands(self) -> None:
         # LEAN-OUTPUT-AC02: the three `state` commands too; the file keeps every log.
         self.spec("AAA", state="spec_review", runs=[make_run(name) for name in RUNS])
-        kept = [not name.endswith(" passed") for name in RUNS]
+        shown = ["" if name.endswith(" passed") else LOG for name in RUNS]
         for argv, schema in (
             (["state", "get", "AAA"], "state-1"),
             (["state", "list"], "state-list-1"),
@@ -180,7 +180,7 @@ class LeanOutputTest(unittest.TestCase):
                     record = payload["specs"][0]
                 elif argv[1] == "set":
                     record = payload["state"]
-                self.assertEqual(["output_tail" in run for run in record["runs"]], kept)
+                self.assertEqual([run["output_tail"] for run in record["runs"]], shown)
                 self.assertEqual(check(payload, load_schema(schema)), [])
         stored = read_state(self.root, "AAA")["runs"]
         self.assertEqual([run["output_tail"] for run in stored], [LOG] * len(RUNS))
