@@ -12,7 +12,8 @@ network = true
 
 [setup]
 init = true
-seeds = ["sql-injection", "vulnerable-deps-four"]
+# No code finding: its fix stops for the owner's approval (SECURE-VIA-SPEC), before any upgrade.
+seeds = ["vulnerable-deps-four"]
 commands = ["git add -A && git commit -qm 'eval: setup'"]
 
 [user_script]

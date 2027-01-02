@@ -1135,6 +1135,10 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(data["user_script"]["fallback"], "yes")
         self.assertIs(data["user_script"].get("bare_fallback"), True)
         self.assertNotIn("sql-injection", data["setup"]["seeds"])
+        # A code fix stops for the owner's approval (SECURE-VIA-SPEC), so eval 11, which
+        # takes the whole plan with `yes`, would end before its upgrade questions.
+        plan = scenarios()["11-upgrade-plan"]
+        self.assertEqual(plan["setup"]["seeds"], ["vulnerable-deps-four"])
 
     def test_SKILL_SECURE_AC05_seeds_in_readme(self) -> None:
         # SKILL-SECURE-AC03, AC05: the README rows describe the three new seeds.
