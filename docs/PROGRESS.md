@@ -20,8 +20,11 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Overall review (Fable, two reviewers, 2027-01-02):** each finding was
   checked again in the code or the official pages before a fix. Fixed: new
   model prices in the review Action, the long-number "internal error", three
-  reads of each spec in `specone next`, slow imports at start, three text
-  corrections. Dropped: one (the "Opus 5.5" cost label; not wrong).
+  reads of each spec in `specone next`, slow imports at start, two text
+  corrections. Dropped: the "Opus 5.5" cost label (not wrong) and a harmless
+  typo in the spec-reviewer agent: a changed agent text also changes
+  `.codex/agents/` on upgrade, which UPGRADE-TEST-AC01 does not list. The next
+  real change of an agent needs that AC amended first.
 - **Open question:** the guard refuses ordinary code words such as `*s` or
   `**k` in a command as secret files. A: allow them only in text that no shell
   reads and in arithmetic (recommended); B: everywhere; C: no change. A and B
