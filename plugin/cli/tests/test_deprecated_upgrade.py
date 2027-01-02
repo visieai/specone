@@ -68,6 +68,7 @@ class DeprecatedUpgradeTest(unittest.TestCase):
             '`npm marks <pkg> <v> as deprecated: "<message>"`',
             "the message on one line, cut at 200 characters",
             "as plain text: no control or text-direction characters, no links or formatting",
+            'As lettered text it starts with its letter: "A. Install <pkg> <v> anyway?"',
             "A bare `yes` never answers it: say that the reply is `A: yes` or `A: no`, and end "
             "with `` Next: `A: ` ``",
             "leaves the plan",
@@ -96,6 +97,10 @@ class DeprecatedUpgradeTest(unittest.TestCase):
             folder = path.parent
             with self.subTest(skill=folder.name):
                 self.assertIn(order, flat((folder / "fix.md").read_text(encoding="utf-8")))
+                self.assertIn(
+                    'As lettered text it starts with its letter: "A. Upgrade <package> to',
+                    flat((folder / "fix.md").read_text(encoding="utf-8")),
+                )
                 self.assertIn(
                     "(Recommended: the most severe one's, unless a choice is deprecated)",
                     flat((folder / "fix.md").read_text(encoding="utf-8")),
@@ -166,6 +171,12 @@ class DeprecatedUpgradeTest(unittest.TestCase):
             )
             with self.subTest(eval=name):
                 self.assertEqual(reply[0], "A: yes")
+                # The revised triage plan quotes the waiver reason; it asks for none.
+                plan = "Your reason, word for word. Go ahead with this plan?\n\nNext: `yes`"
+                used = {0}  # the plan rule was used for the first plan
+                self.assertEqual(
+                    pick_reply(plan, script["answers"], used, "other", False, None)[0], "yes"
+                )
 
 
 if __name__ == "__main__":

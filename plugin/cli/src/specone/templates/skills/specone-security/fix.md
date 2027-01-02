@@ -109,7 +109,9 @@ Record the start branch (`git branch --show-current`).
   "Upgrade <package> to <upgrade_to>? It may skip the 14-day release-age
   rule only because it fixes <advisory ID>. This is a major-version upgrade
   that may break the project. Check its release notes or changelog first."
-  End it with "No recommended answer". After a yes only: Node, the Node
+  End it with "No recommended answer". As lettered text it starts with its
+  letter: "A. Upgrade <package> to <upgrade_to>?", with the replies `A: yes`
+  and `A: no`. After a yes only: Node, the Node
   install (below) with `<v>` the `upgrade_to`, for example
   `npm install --ignore-scripts <pkg>@<v>`; Python, change the pin on the
   manifest line the CLI names (`advisories[].apps[].source`, `line`), then

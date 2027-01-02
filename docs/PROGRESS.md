@@ -44,8 +44,8 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   findings are closed: 9 fixed, CLI-WORKFLOW F4 and F5 (macOS part) waived
   by the owner.
 - **Checks:** `make check` and `make mass` passed on all five specs
-  (2027-01-02). CI of #172 passed on the first three specs, the Linux timeout
-  test included; the last two are not pushed yet.
+  (2027-01-02). All five are pushed to #172; its CI must
+  pass on the last commit.
 - **Final review (Fable, 2027-01-02):** ready, no blocker or major. Its
   findings are fixed: `status --open` lists a finished spec that is still being
   built, docs, and old test logs left out of `state get`.
@@ -57,9 +57,10 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   lockfile checksums, which npm refuses. Repaired; the waiver check moved
   from 06 to 07. Run 2 (2027-01-02): 2 of 2, one run each.
 - **Evals changed after run 2:** `secure/07`, `10` and `11` follow the
-  deprecated-version question; 07 needs one more paid run before the release.
-- **Next:** push the last two specs to #172 and wait for CI; the paid run of
-  `secure/07`; merge #172; release commit; `make security-bench` and
+  deprecated-version question. Run 3 of 07 (2027-01-02) failed: the question
+  had no letter but asked for `A: yes`. Fixed in the skill (also for the major
+  question) and the eval; 07 needs one more paid run before the release.
+- **Next:** CI of #172 on its last commit; the paid run of `secure/07`; merge #172; release commit; `make security-bench` and
   `make release-eval` (paid); tag after `main`'s CI passed; v0.36.0.
 
 ## Decisions made 2027-01-01

@@ -119,9 +119,11 @@ Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
   never pick another version because of it. Then, by the kind of question:
   - A non-major direct upgrade leaves the plan. Ask it in its own message,
     "Install <pkg> <v> anyway?", with the replies `yes` and `no`, ending "No
-    recommended answer". A bare `yes` never answers it: say that the reply is
-    `A: yes` or `A: no`, and end with `` Next: `A: ` ``. It keeps the plan's release-age and install-scripts
-    lines and names every app it is for. On `no`, install nothing; the
+    recommended answer". As lettered text it starts with its letter:
+    "A. Install <pkg> <v> anyway?". A bare `yes` never answers it: say that
+    the reply is `A: yes` or `A: no`, and end with `` Next: `A: ` ``. It keeps
+    the plan's release-age and install-scripts lines and names every app it is
+    for. On `no`, install nothing; the
     advisory stays an open item with its fix command. When every plan row is
     deprecated, there is no plan question.
   - A "which advisory" question shows the line beside the deprecated choice

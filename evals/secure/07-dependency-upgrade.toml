@@ -30,7 +30,7 @@ when = '(?i)install (this upgrade plan|lodash \S+ anyway)'
 answer = "yes"
 
 [[user_script.answers]]
-when = '(?i)(why not|reason)'
+when = '(?i)why not fix'
 answer = "Tracked in our backlog."
 
 # Any 4.17.2x at or above 4.17.21, or a later minor: live OSV data can move

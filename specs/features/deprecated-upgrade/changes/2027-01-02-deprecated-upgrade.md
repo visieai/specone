@@ -25,6 +25,7 @@
 - The rule is in the skill, not in `specone audit`, which talks to OSV only.
 - The spec sync found three details from the review fixes that the spec did not name (plain-text message, a disallowed name or version counts as a failed check, the example in `questions.md`). They are in Constraints now; no AC changed.
 - Eval 10 uses a new sample (`vulnerable-minimist`), because a bare `yes` does not answer the deprecated question.
+- After done, a paid run of eval 07 failed: the skill warned and installed nothing, but its question had no letter while it asked for `A: yes`. The deprecated and the major question now start with their letter, and the eval's waiver rule no longer answers the triage plan.
 
 ## Follow-ups
 

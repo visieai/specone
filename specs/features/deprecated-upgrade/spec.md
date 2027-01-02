@@ -95,3 +95,4 @@ None.
 - 2027-01-02: Spec review applied: yarn is not checked, question wording and replies, full order, "which advisory" and transitive cases, output and timeout rules, command quoting, amended clauses named.
 - 2027-01-02: Spec sync: Constraints name what the review fixes added (plain-text message, disallowed name or version, `questions.md`, evals 10 and 11). AC text unchanged.
 - 2027-01-02: Done (full lane); change note changes/2027-01-02-deprecated-upgrade.md.
+- 2027-01-02: Fix after a paid run of eval 07: the deprecated and the major question start with their letter, so the reply `A: yes` is clear. AC text unchanged.
