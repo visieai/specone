@@ -31,7 +31,7 @@ from the project root (Windows `.specone/bin/specone.cmd`).
 ### You use
 
 - `specone init`: set up specone in this project.
-- `specone status`: show what each spec needs next. With `--open`, list only the specs that are open or wait for you.
+- `specone status`: show what each spec needs next.
 - `specone validate`: check specs, plans and knowledge sources. It can also check that every AC has a test.
 - `specone audit`: check your dependency versions against OSV and write the security report.
 
