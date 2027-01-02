@@ -137,7 +137,7 @@ there counts as a false alarm. Earlier runs used 5 decoys per app; the line
 under each table says how many its run had.
 
 <!-- security-bench:start -->
-Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit 0d131900e148, 1 run.
+Measured on 2027-01-02 with model main (Claude Code default), specone 0.36.0, commit e463be204f45, 1 run.
 
 | Class | Planted | Found | Recall | Reported | Precision |
 |---|---|---|---|---|---|
@@ -197,7 +197,7 @@ Targets met.
 The clean app:
 
 <!-- security-bench-clean:start -->
-Measured on 2026-12-29 with model main (Claude Code default), specone 0.34.0, commit 0d131900e148, 1 run.
+Measured on 2027-01-02 with model main (Claude Code default), specone 0.36.0, commit e463be204f45, 1 run.
 
 - pytest 9.0.1 (GHSA-6w46-j5rx-g56g): not planted
 

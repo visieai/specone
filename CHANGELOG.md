@@ -38,6 +38,19 @@ The detailed log of how 0.1.0 was built is in
 - On Linux, a test run that times out no longer leaves processes in their own
   session running when `ps` is missing, fails or hangs (TIMEOUT-SWEEP).
 
+### Evals
+
+Built dist from e463be204f45, 1 run per scenario, a failed scenario run once more, model main.
+
+| Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |
+|---|---|---|---|---|---|
+| init/01-confirm-stack | pass | 3 | pass | 3 | - |
+| spec/05-valid-draft | pass | 3 | pass | 3 | - |
+| spec-review/01-po-review | pass | 3 | pass | 3 | - |
+| fix/01-new-owning-spec | pass | 2 | pass | 2 | - |
+| secure/01-no-spec-needed | pass | 2 | pass | 2 | - |
+| build/13-go-quick-lane | skipped | 0 | skipped | 0 | - |
+
 ## [0.35.0] - 2026-12-30
 
 ### Fixed

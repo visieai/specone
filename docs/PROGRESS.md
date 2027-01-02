@@ -65,11 +65,14 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   `secure/10` passed; `secure/11` failed on its sample (the SQL injection
   stops for the owner's approval), fixed. Its second run did everything
   right; one check failed because its rule did not allow "in app `proj`" in
-  the major question. Rule fixed, and the question now carries its `A.`.
-- **Next:** paid runs: `secure/11`, `make release-eval`,
-  `make security-bench` and its `SET=clean`; then `make release-check`,
-  push and merge the release branch, tag after `main`'s CI passed,
-  `make install-check`.
+  the major question. Rule fixed, and the question now carries its `A.`. Run 3
+  passed.
+- **Paid release runs (2027-01-02, `e463be204`):** release eval 5 of 6
+  passed, Go skipped (no Go on the Mac, as in v0.35.0); security benchmark
+  12 of 12 found, 0 of 9 decoys flagged; clean app 0 false alarms.
+- **Next:** `make release-check`, push and merge the release branch, tag
+  v0.36.0 after `main`'s CI passed, `make install-check`, clean up the merged
+  branches; then the owner sends the rescan request.
 
 ## Decisions made 2027-01-01
 
