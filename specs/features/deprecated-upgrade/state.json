@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEPRECATED-UPGRADE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -161,6 +161,23 @@
       "move_index": 9,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEPRECATED-UPGRADE",
+      "command_sha256": "726ec4312abe39910b80b5de23b7343c61e6e258a6b8562de0b956cc046472ad",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4e59116f2d0875e29551584bcc3efa3e3d6079fc",
+      "dirty": false,
+      "duration_s": 0.79,
+      "started_at": "2027-01-02T02:01:54Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEPRECATED-UPGRADE\"\nOK: 1 modules, 8 tests, 8 workers (load 2.6 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -243,6 +260,15 @@
       "by": "specone",
       "note": "review fixes F9-F12",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T02:01:55Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
