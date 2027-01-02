@@ -71,7 +71,7 @@ class CloseCase(GuardHelpers):
         path.write_text(json.dumps(sarif), encoding="utf-8")
 
     def status(self, payload: dict[str, Any], finding_id: str = "F1") -> dict[str, Any]:
-        return next(f for f in payload["findings"] if f["id"] == finding_id)
+        return dict(next(f for f in payload["findings"] if f["id"] == finding_id))
 
 
 class UnchangedAC01Test(CloseCase):
