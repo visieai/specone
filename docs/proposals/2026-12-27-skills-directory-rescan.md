@@ -1,8 +1,11 @@
 # Skills directory rescan request
 
 **DRAFT, not sent.** Only the owner sends this text (SECURITY-CLAIMS-AC06).
-Send it through the directory's own contact or rescan form, after the v0.36.0
-release is tagged.
+Send it to Skills Directory: the report form
+<https://www.skillsdirectory.com/report?skill=visieai-specone-security>, which
+also takes "a grade you believe is incorrect", or support@skillsdirectory.com.
+Their listings were last scanned on 2026-12-22 (read 2027-01-02). v0.36.0 is
+tagged, so it can be sent now.
 
 ---
 
