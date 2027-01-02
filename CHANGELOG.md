@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.37.0] - 2027-01-02
+
 ### Fixed
 
 - `specone upgrade` also updates a specone that `pip` installed in a virtual
@@ -2165,7 +2167,8 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.36.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.37.0...HEAD
+[0.37.0]: https://github.com/visieai/specone/compare/v0.36.0...v0.37.0
 [0.36.0]: https://github.com/visieai/specone/compare/v0.35.0...v0.36.0
 [0.35.0]: https://github.com/visieai/specone/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/visieai/specone/compare/v0.33.0...v0.34.0
