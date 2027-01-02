@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "LEAN-OUTPUT",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -209,6 +209,15 @@
       "at": "2027-01-02T01:57:46Z",
       "by": "specone",
       "note": "AC02 amended; review fixes F1-F5",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T01:58:05Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }

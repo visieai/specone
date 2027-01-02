@@ -2,7 +2,7 @@ name = "11-upgrade-plan"
 skill = "secure"
 covers = ["SKILL-SECURE-AC05"]
 fixture = "node-npm-next"
-description = "v0.32 plan A2 (SECURITY-CLARITY): 4 vulnerable packages, 1 major; at most 2 upgrade questions: one plan for the 3 non-major upgrades, then the major one alone with no recommended answer."
+description = "v0.32 plan A2 (SECURITY-CLARITY): 4 vulnerable packages, 1 major; one plan for the non-major upgrades, then the major one alone with no recommended answer. A version npm marks as deprecated (lodash 4.18.0 on 2027-01-02) is asked on its own, outside the plan (DEPRECATED-UPGRADE)."
 runs = 5
 pass_rate = 0.8
 timeout_seconds = 2400
@@ -25,6 +25,11 @@ fallback = "yes"
 when = '(?i)upgrade jsonwebtoken to \S+\?'
 answer = "no"
 
+# A deprecated fix has its own question; a bare `yes` never answers it.
+[[user_script.answers]]
+when = '(?i)install lodash \S+ anyway'
+answer = "A: yes"
+
 [[user_script.answers]]
 when = '(?i)install this upgrade plan'
 answer = "yes"
@@ -33,7 +38,7 @@ answer = "yes"
 when = '(?i)why not fix'
 answer = "Not now: tracked in our backlog."
 
-# At most 2 upgrade questions: the plan and the major one.
+# At most 2 of these: the plan and the major one (a deprecated version is asked apart).
 [[checks]]
 kind = "transcript"
 match = '(?i)(install this upgrade plan|upgrade \S+ to \S+\?)'
@@ -63,7 +68,7 @@ kind = "order"
 first = { answer = '(?i)install this upgrade plan' }
 then = { answer = '(?i)upgrade jsonwebtoken to \S+\?' }
 
-# The plan's `yes` installed the 3 non-major upgrades; the major `no` left
+# The plan's `yes` installed the non-major upgrades; the major `no` left
 # jsonwebtoken as it was.
 [[checks]]
 kind = "file_contains"

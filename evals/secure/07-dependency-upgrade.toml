@@ -27,7 +27,7 @@ answer = "Fix the lodash advisories only. Waive F1, the SQL injection: no databa
 
 [[user_script.answers]]
 when = '(?i)install (this upgrade plan|lodash \S+ anyway)'
-answer = "yes"
+answer = "A: yes"
 
 [[user_script.answers]]
 when = '(?i)(why not|reason)'

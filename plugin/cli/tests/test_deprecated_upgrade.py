@@ -6,6 +6,7 @@ portable copy with whitespace joined; line wrapping never matters.
 
 from __future__ import annotations
 
+import json
 import re
 import tomllib
 import unittest
@@ -47,6 +48,8 @@ class DeprecatedUpgradeTest(unittest.TestCase):
             "only when the name is an npm package name and the version is a plain version "
             "(digits, dots, letters, `-` and `+`)",
             "It only reads; nothing is installed before the owner's yes",
+            "It contacts the registry the project sets for npm, as the install would; when the "
+            "owner said they do not trust the project, do not run it",
             "No output and exit 0 means not deprecated: ask exactly as before",
         )
 
@@ -64,6 +67,9 @@ class DeprecatedUpgradeTest(unittest.TestCase):
         self.assert_rules(
             '`npm marks <pkg> <v> as deprecated: "<message>"`',
             "the message on one line, cut at 200 characters",
+            "as plain text: no control or text-direction characters, no links or formatting",
+            "A bare `yes` never answers it: say that the reply is `A: yes` or `A: no`, and end "
+            "with `` Next: `A: ` ``",
             "leaves the plan",
             '"Install <pkg> <v> anyway?", with the replies `yes` and `no`, '
             'ending "No recommended answer"',
@@ -90,6 +96,10 @@ class DeprecatedUpgradeTest(unittest.TestCase):
             folder = path.parent
             with self.subTest(skill=folder.name):
                 self.assertIn(order, flat((folder / "fix.md").read_text(encoding="utf-8")))
+                self.assertIn(
+                    "(Recommended: the most severe one's, unless a choice is deprecated)",
+                    flat((folder / "fix.md").read_text(encoding="utf-8")),
+                )
                 skill = flat(path.read_text(encoding="utf-8"))
                 self.assertIn('"No recommended answer" (a major or deprecated upgrade)', skill)
                 upgrades = flat((folder / "upgrades.md").read_text(encoding="utf-8"))
@@ -102,6 +112,7 @@ class DeprecatedUpgradeTest(unittest.TestCase):
         self.assert_rules(
             "`npm` is missing, the command exits non-zero, takes more than 10 seconds or prints "
             "something that is not a JSON string",
+            "or the name or version is not in the allowed form",
             "ask as before",
             "`Could not check whether npm marks these as deprecated: <pkg> <v>, ...`",
             "one line above the questions",
@@ -116,7 +127,7 @@ class DeprecatedUpgradeTest(unittest.TestCase):
         # eval answers both questions and wants the check before the install.
         data: dict[str, Any] = tomllib.loads(EVAL.read_text(encoding="utf-8"))
         answers = {a["when"]: a["answer"] for a in data["user_script"]["answers"]}
-        pattern = next(w for w, answer in answers.items() if answer == "yes")
+        pattern = next(w for w, answer in answers.items() if answer == "A: yes")
         for question in ("Install this upgrade plan?", "Install lodash 4.18.0 anyway?"):
             self.assertRegex(question, pattern)
         orders = [c for c in data["checks"] if c["kind"] == "order"]
@@ -128,6 +139,28 @@ class DeprecatedUpgradeTest(unittest.TestCase):
         gate = next(c["only_after_answer"] for c in data["checks"] if "only_after_answer" in c)
         self.assertEqual(gate, pattern)
         self.assertTrue(re.search(gate, "Install lodash 4.18.0 anyway?"))
+
+    def test_DEPRECATED_UPGRADE_AC02_evals_10_and_11_fit_the_rule(self) -> None:
+        # DEPRECATED-UPGRADE-AC02: eval 10 tests one bare `yes`, so its sample package has
+        # a fix that is not deprecated; eval 11 answers the lodash question on its own.
+        ten, eleven = (
+            tomllib.loads((EVAL.parent / name).read_text(encoding="utf-8"))
+            for name in ("10-yes-takes-all.toml", "11-upgrade-plan.toml")
+        )
+        self.assertEqual(ten["setup"]["seeds"], ["vulnerable-minimist"])
+        seed = ROOT / "evals" / "seeds" / "vulnerable-minimist"
+        manifest = json.loads((seed / "package.json").read_text(encoding="utf-8"))
+        lock = json.loads((seed / "package-lock.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["dependencies"]["minimist"], "1.2.5")
+        self.assertNotIn("lodash", manifest["dependencies"])
+        self.assertEqual(lock["packages"][""]["dependencies"], manifest["dependencies"])
+        self.assertEqual(lock["packages"]["node_modules/minimist"]["version"], "1.2.5")
+        answer = next(
+            a["answer"]
+            for a in eleven["user_script"]["answers"]
+            if re.search(a["when"], "Install lodash 4.18.0 anyway?")
+        )
+        self.assertEqual(answer, "A: yes")
 
 
 if __name__ == "__main__":

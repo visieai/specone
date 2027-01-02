@@ -122,7 +122,8 @@ class PickerAC01(RuleTest):
             r"recommended option first,? with \"\(Recommended\)\" at the end of its label",
             r"at most 4 questions per call; the rest go in the next call",
             r"open questions \(what the feature should do, a version the owner types\) stay text",
-            r"no recommended answer \(a major upgrade\) marks no option \"\(Recommended\)\"",
+            r"no recommended answer \(a major or deprecated upgrade\) marks no option "
+            r"\"\(Recommended\)\"",
         )
 
     def test_CLEAR_QUESTIONS_AC01_picks_by_item_count(self) -> None:

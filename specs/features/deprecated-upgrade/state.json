@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEPRECATED-UPGRADE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -115,7 +115,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2027-01-02T01:58:28Z",
+      "by": "specone",
+      "note": "review fixes F1-F8",
+      "rework": true,
+      "forced": false
     }
   ],
-  "branch_base": "ba5d2fa84a12d956ee2f2a2e58c168e15c14b469"
+  "branch_base": "ba5d2fa84a12d956ee2f2a2e58c168e15c14b469",
+  "last_review": {
+    "commit": "0d346b70e92f8be960baebe4ca5d27aefeb835ac",
+    "at": "2027-01-02T01:58:28Z"
+  }
 }

@@ -25,6 +25,14 @@ Rejected: a check in `specone audit` (it talks to OSV only); yarn's own lookup c
 | `specs/features/security-clarity/spec.md` | History line | AC02 |
 | `specs/features/audit-transitive/spec.md` | History line | AC02 |
 | `evals/secure/07-dependency-upgrade.toml` | Accepts either question; the check runs before the install | AC01 |
+| `evals/secure/10-yes-takes-all.toml` | Its sample has a fix that is not deprecated | AC02 |
+| `evals/secure/11-upgrade-plan.toml` | Answers the lodash question on its own | AC02 |
+| `evals/seeds/vulnerable-minimist/package.json` | New sample for eval 10 | AC02 |
+| `evals/seeds/vulnerable-minimist/package-lock.json` | New sample for eval 10 | AC02 |
+| `evals/README.md` | Row for the new sample | AC02 |
+| `plugin/skills/spec/questions.md` | The example names both kinds | AC02 |
+| `plugin/cli/src/specone/templates/skills/specone-spec/questions.md` | Generated | AC02 |
+| `plugin/cli/tests/test_clear_questions.py` | The same example | AC02 |
 | `plugin/cli/tests/test_deprecated_upgrade.py` | New: tests of this spec | AC01, AC02, AC03 |
 
 ## Stack check

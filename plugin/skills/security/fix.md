@@ -85,7 +85,7 @@ Record the start branch (`git branch --show-current`).
   (**No fixed version**, above). A package whose `packages[].upgrade_to` is
   null is not in the plan: say that no listed version fixes all of its
   advisories and ask which advisory's `upgrade_to` to install (Recommended:
-  the most severe one's), asked after the plan. Say once, above the table,
+  the most severe one's, unless a choice is deprecated), asked after the plan. Say once, above the table,
   that these may skip the 14-day release-age rule only because they fix the
   listed advisories. Ask one question, "Install this upgrade plan?", with
   the replies `yes` (recommended), `no` and `yes except <package> ...`,
