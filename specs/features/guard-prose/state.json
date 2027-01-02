@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "done",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-29T06:40:45Z",
-    "hash": "dfc94eb9c25f9bd1b4e233171ebc135d92e9387aa9554b62e8eaa435745afec5",
+    "at": "2027-01-02T10:39:09Z",
+    "hash": "d1d58c67a37382c9bc130256f5f6c1aea5adf00f62862d7b05a52b25915a4689",
     "ac_hashes": {
       "GUARD-PROSE-AC01": "8fc8981fe70dcc22216871a7b8b1ec4431d5bb2870aadb65b76a915b29a73c0b",
       "GUARD-PROSE-AC02": "2b8206f6f2959f2fbe869168e573356dab264a4bd457b373e4ebf6fb2c1d5ad2",
@@ -14,7 +14,8 @@
       "GUARD-PROSE-AC04": "f21992d320f94b4da5c779aa613133f8b8e1bb1125789a017ad010713f02d0c5",
       "GUARD-PROSE-AC05": "b5f9891461acebfbcc4bf347510a87936cac96fa75074fdc745dc8302e2d2283",
       "GUARD-PROSE-AC06": "e08f7efd97037059c3e7ce5b6119867bb6e6f4a9885f95d13356af3880df35a2",
-      "GUARD-PROSE-AC07": "56c88c026151afde206e1b25fea56a8e9b983ae49336efcca69af3bba1e979ae"
+      "GUARD-PROSE-AC07": "56c88c026151afde206e1b25fea56a8e9b983ae49336efcca69af3bba1e979ae",
+      "GUARD-PROSE-AC08": "0990dab5df7ec734e77f2ce5b8a3f9032913d9208246d69026efe6f2692cbcd8"
     },
     "hash_version": 2,
     "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
@@ -352,6 +353,23 @@
       "move_index": 26,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "838937efe9f524f621196693552feff133896c06",
+      "dirty": true,
+      "duration_s": 8.28,
+      "started_at": "2027-01-02T10:41:19Z",
+      "output_tail": "================\nFAIL: test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic) (command='pwsh -c \"$(echo \\'$((cat *m))\\')\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 618, in test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic\n    self.assertEqual(without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'missing' != 'pwsh -c \"$(echo \\'$((cat *m))\\')\"'\n- missing\n+ pwsh -c \"$(echo '$((cat *m))')\"\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic) (command='pwsh -c \"`echo \\'$((cat *m))\\'`\"')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 618, in test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic\n    self.assertEqual(without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'missing' != 'pwsh -c \"`echo \\'$((cat *m))\\'`\"'\n- missing\n+ pwsh -c \"`echo '$((cat *m))'`\"\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic) (command=\"# don't\\npwsh -c '$((cat *m))'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 618, in test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic\n    self.assertEqual(without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'missing' != \"# don't\\npwsh -c '$((cat *m))'\"\n- missing\n+ # don't\n+ pwsh -c '$((cat *m))'\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic) (command=\"echo $'\\\\'$((cat *m))'\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 618, in test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic\n    self.assertEqual(without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'missing' != \"echo $'\\\\'$((cat *m))'\"\n- missing\n+ echo $'\\'$((cat *m))'\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic) (command=\"pwsh -Command - <<'EOF'\\n$((cat *m))\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 618, in test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic\n    self.assertEqual(without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'missing' != \"pwsh -Command - <<'EOF'\\n$((cat *m))\\nEOF\"\n- missing\n+ pwsh -Command - <<'EOF'\n+ $((cat *m))\n+ EOF\n\n\n----------------------------------------------------------------------\nRan 34 tests in 7.191s\n\nFAILED (failures=15)\nFAILED: 1 of 1 modules failed (1 modules, 34 tests, 5 workers (load 12.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 32,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -599,6 +617,51 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2027-01-02T10:29:14Z",
+      "by": "specone",
+      "note": "fix: the guard refuses ordinary code such as a star before a name in a heredoc or in arithmetic as a secret file (AC08)",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2027-01-02T10:29:14Z",
+      "by": "specone",
+      "note": "fix: the guard refuses ordinary code such as a star before a name in a heredoc or in arithmetic as a secret file (AC08)",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-02T10:39:10Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2027-01-02T10:40:09Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2027-01-02T10:40:18Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -611,7 +674,7 @@
     "GUARD-PROSE-AC03": "2198fedff8cfaa6fded6d17ca1f43aba190bb9ed12d906ca29e0be3607b497b5",
     "GUARD-PROSE-AC04": "f21992d320f94b4da5c779aa613133f8b8e1bb1125789a017ad010713f02d0c5",
     "GUARD-PROSE-AC05": "b5f9891461acebfbcc4bf347510a87936cac96fa75074fdc745dc8302e2d2283",
-    "GUARD-PROSE-AC06": "a6dc68cfd3d57fab40d1c4ead283ab88fa17d87ab294f359700a7edad89608a1",
+    "GUARD-PROSE-AC06": "e08f7efd97037059c3e7ce5b6119867bb6e6f4a9885f95d13356af3880df35a2",
     "GUARD-PROSE-AC07": "56c88c026151afde206e1b25fea56a8e9b983ae49336efcca69af3bba1e979ae"
   },
   "previous_hash_version": 2,

@@ -52,6 +52,8 @@ the launcher ignore such files.
   shall check it as today.
 - When an agent runs `touch` on a file the guard protects, the system shall
   refuse it.
+- When a star stands before a name in Python code or arithmetic, the system
+  shall not read it as a file wildcard (AC08).
 
 ## Acceptance criteria
 
@@ -306,6 +308,43 @@ The guard reads options as the program does:
   are allowed; so is `touch` on a folder above a guarded file, such as
   `.specone`, because it changes no file
 
+### GUARD-PROSE-AC08: A star before a name in Python code or arithmetic is not a file
+
+A "star word" is `*` or `**` directly before a plain name: letters, digits and
+`_`, not starting with a digit, with no dot or slash (`*s`, `**k`, `*args`).
+Today the guard reads it as a wildcard and refuses it, because `*s` could mean
+a file that ends in `.jks`.
+
+- **Given** a call of the Bash tool
+- **When** a star word stands in Python code in a heredoc or in arithmetic, as
+  the next two clauses define them
+- **Then** the guard does not read the star word as a wildcard:
+  `python3 - <<'EOF'` with the line `def f(*args, **k):`, and
+  `echo $((a *x))` are allowed
+- **And** Python code in a heredoc needs all of these:
+  - the whole call is one command: `python3` or `python`, then nothing or `-`,
+    then one heredoc, with no other redirect and nothing after the body;
+  - the delimiter is a plain word (`[A-Za-z0-9_]+`) in quotes, and a line equal
+    to it closes the body; the call has no CR;
+  - the line with the star word has no quote, backtick or backslash;
+  - the body has no triple quote, no line that ends in a backslash, and no line
+    with an odd number of `'` or of `"`
+- **And** arithmetic is `$((...))` in the command text, outside single quotes
+  and heredoc bodies and with no backslash before the `$`, that holds only
+  letters, digits, `_`, spaces and `+`, `-`, `*`, `/`, `%` between `$((` and
+  the first `))`
+- **And** these stay refused: `cat *m`, `ls src/*s`, `find . -name '*s'`,
+  `bash -c 'cat *m'`, `echo $((a)) *m`, `echo $((cat *m) )`; with the body line
+  `cat *m`, the heredocs of `bash`, `pwsh -Command -`, `cat <<'EOF' | sh`,
+  `python3 -c 'import os,sys; os.system(sys.stdin.read())'` and
+  `cat > /tmp/t.c` followed by `sh /tmp/t.c`; and the bodies of
+  `python3 - <<'EOF'` with `glob.glob('*m')`, `os.system('cat *m')`,
+  `os.system(f'{'cat *m'}')`, or a triple-quoted text with the line `cat *m`
+- **And** every other rule still reads the whole call: the same heredoc with
+  `def f(*args):` and `open('.env')` stays refused
+- **And** when the guard cannot tell one of these places for sure, it checks
+  the word as today
+
 ## Constraints and non-goals
 
 - Amends these approved ACs, each by an `Amended by GUARD-PROSE` History line
@@ -367,6 +406,17 @@ The guard reads options as the program does:
   secret rules to such a path.
 - AC05's absolute target opens nothing new, because the file tool `Write`
   already accepts any body text.
+- AC08 amends, for a star word only: SECRET-GUARD-AC02 in effect (its
+  constraint on wildcards) and the E2E-FIXES-AC01 clause "every word still
+  counts ... read by any other program".
+- No shell expands a star inside AC08's arithmetic: seen 2027-01-02 in bash,
+  zsh, dash, sh and ksh; with a parenthesis inside, some shells do. A Python
+  program can still build a file name, or hand its own text to a shell, in
+  other ways; the guard is best effort there, as it is for Python today.
+- Left out of AC08 on purpose, so checked as today: a body with a docstring or
+  an apostrophe such as `don't`, a line with both a quote and a star word, and
+  a call with a second command. A C or other code file with a star word can
+  already be written when `cat > <file>` is the only command of the call.
 - Two calls in a row are not tied together: a first call can write names to a
   file, and a second one can read them. That gap exists today with the file
   tools; the guard is best effort (`docs/security.md`).
@@ -422,3 +472,4 @@ The guard reads options as the program does:
 - 2026-12-29: Amended by GUARD-PROSE: GUARD-PROSE-AC06 amended: AC06: the guard may refuse more unclear calls than listed; the build is stricter in rare forms (spec sync)
 - 2026-12-29: Done (full lane); change note changes/2026-12-29-guard-prose.md.
 - 2026-12-29: Constraints: "in under 1 second of CPU time" is now tested as growth, not as a fixed time: `plugin/cli/tests/speed.py` compares a call of about 64,000 characters with one a quarter as long, because a fixed limit measured the CI machine. Constraints and AC text unchanged.
+- 2027-01-02: GUARD-PROSE-AC08 amended: fix: the guard refuses ordinary code such as a star before a name in a heredoc or in arithmetic as a secret file (AC08)

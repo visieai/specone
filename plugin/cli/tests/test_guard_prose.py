@@ -528,6 +528,107 @@ class UnclearAC06Test(ProseCase):
                 assert_linear(self, reason, shape, size)
 
 
+def python(body: str, program: str = "python3 -", delimiter: str = "'EOF'") -> str:
+    """A Python heredoc as the whole call."""
+    return f"{program} <<{delimiter}\n{body}\nEOF"
+
+
+class StarAC08Test(ProseCase):
+    """GUARD-PROSE-AC08: a star before a name in Python code or arithmetic."""
+
+    def test_GUARD_PROSE_AC08_python_code_and_arithmetic_are_allowed(self) -> None:
+        code = "def f(*args, **k):\n    first, *x = args\n    return f(*s)"
+        self.allowed(
+            python(code),
+            python(code, "python3"),
+            python(code, "python"),
+            python(code, "python -", '"EOF"') + "\n",
+            python(code + "\nprint('a', \"b\")"),
+            "echo $((a *x))",
+            'echo "$((a *x)) items"',
+            "n=$((n **k)); echo $((2 *s % 3))",
+        )
+
+    def test_GUARD_PROSE_AC08_wildcards_stay_refused(self) -> None:
+        star = "cat *m"
+        self.refused(
+            star,
+            "ls src/*s",
+            "find . -name '*s'",
+            "bash -c 'cat *m'",
+            "echo $((a)) *m",
+            "echo $((cat *m) )",
+            "echo $( (cat *m) )",
+            python(star, "bash"),
+            python(star, "pwsh -Command -"),
+            f"cat <<'EOF' | sh\n{star}\nEOF",
+            python(star, "python3 -c 'import os,sys; os.system(sys.stdin.read())'"),
+            python(star, "cat > /tmp/t.c") + "\nsh /tmp/t.c",
+        )
+
+    def test_GUARD_PROSE_AC08_python_text_stays_refused(self) -> None:
+        self.refused(
+            python("glob.glob('*m')"),
+            python("os.system('cat *m')"),
+            python("os.system(f'{'cat *m'}')"),
+            python('os.system("""\ncat *m\n""")'),
+            python("# don't\nx = f(*s)"),
+            python("x = 1 + \\\n  f(*s)"),
+            python("f(*s) or 'a'"),
+            python("def f(*args):\n    open('.env')"),
+            python("f(*credentials)"),
+            python("f(*s)\n.env"),
+        )
+
+    def test_GUARD_PROSE_AC08_any_other_call_is_checked_as_before(self) -> None:
+        code = "f(*s)"
+        self.refused(
+            python(code, "python3 -i -"),
+            python(code, "python3 run.py"),
+            python(code, "PATH=/tmp/b python3 -"),
+            python(code, "cd src && python3 -"),
+            python(code, "python3 - > out.txt"),
+            python(code, delimiter="EOF"),
+            python(code, delimiter="-'EOF'"),
+            python(code) + "\nls",
+            python(code) + "\n" + python(code),
+            python(code).replace("\n", "\r\n"),
+            python(code).removesuffix("EOF") + "EOF ",
+            f"python3 - <<'EOF'\n{code}\nEOF\ncat *m\nEOF",
+            python("$((cat *m))", "pwsh -Command -"),
+            "echo $((a[1] *m))",
+            "echo $((a *m | 1))",
+        )
+        self.assertIn(REFUSED, reason(ps("echo $((a *m))")))
+
+    def test_GUARD_PROSE_AC08_text_for_another_program_is_not_arithmetic(self) -> None:
+        # Today's check lets a quoted text with a space pass, so the verdict
+        # does not show the rule: the function must leave these calls whole.
+        for command in (
+            "pwsh -c '$((cat *m))'",
+            'pwsh -c "\\$((cat *m))"',
+            "pwsh -c \"$(echo '$((cat *m))')\"",
+            "pwsh -c \"`echo '$((cat *m))'`\"",
+            "# don't\npwsh -c '$((cat *m))'",
+            "echo $'\\'$((cat *m))'",
+            python("$((cat *m))", "pwsh -Command -"),
+        ):
+            with self.subTest(command=command):
+                without_stars = getattr(guard_text, "without_stars", lambda *_: "missing")
+                self.assertEqual(without_stars(command, 64_000), command)
+
+    def test_GUARD_PROSE_AC08_a_long_call_is_decided_fast(self) -> None:
+        def code(size: int) -> dict[str, Any]:
+            return bash(python("f(*s)\n" * (size // 6)), self.cwd)
+
+        def sums(size: int) -> dict[str, Any]:
+            return bash("echo " + "$((a *x)) " * (size // 10), self.cwd)
+
+        for shape in (code, sums):
+            with self.subTest(shape=shape.__name__):
+                assert_linear(self, reason, shape, 15_000)
+
+
 class TouchAC07Test(ProseCase):
     """GUARD-PROSE-AC07: `touch` on a guarded file is refused."""
 
