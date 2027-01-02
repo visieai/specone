@@ -110,8 +110,9 @@ Record the start branch (`git branch --show-current`).
   rule only because it fixes <advisory ID>. This is a major-version upgrade
   that may break the project. Check its release notes or changelog first."
   End it with "No recommended answer". As lettered text it starts with its
-  letter: "A. Upgrade <package> to <upgrade_to>?", with the replies `A: yes`
-  and `A: no`. After a yes only: Node, the Node
+  letter: "A. Upgrade <package> to <upgrade_to>?". A bare `yes` never
+  answers it: say that the reply is `A: yes` or `A: no`, and end with
+  `` Next: `A: ` ``. After a yes only: Node, the Node
   install (below) with `<v>` the `upgrade_to`, for example
   `npm install --ignore-scripts <pkg>@<v>`; Python, change the pin on the
   manifest line the CLI names (`advisories[].apps[].source`, `line`), then

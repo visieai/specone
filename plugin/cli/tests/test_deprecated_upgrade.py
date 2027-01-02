@@ -98,7 +98,9 @@ class DeprecatedUpgradeTest(unittest.TestCase):
             with self.subTest(skill=folder.name):
                 self.assertIn(order, flat((folder / "fix.md").read_text(encoding="utf-8")))
                 self.assertIn(
-                    'As lettered text it starts with its letter: "A. Upgrade <package> to',
+                    'As lettered text it starts with its letter: "A. Upgrade <package> to '
+                    '<upgrade_to>?". A bare `yes` never answers it: say that the reply is '
+                    "`A: yes` or `A: no`, and end with `` Next: `A: ` ``.",
                     flat((folder / "fix.md").read_text(encoding="utf-8")),
                 )
                 self.assertIn(
