@@ -59,6 +59,40 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEPRECATED-UPGRADE",
+      "command_sha256": "726ec4312abe39910b80b5de23b7343c61e6e258a6b8562de0b956cc046472ad",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": false,
+      "commit": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe",
+      "dirty": false,
+      "duration_s": 0.631,
+      "started_at": "2027-01-02T01:59:25Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEPRECATED-UPGRADE\"\nOK: 1 modules, 7 tests, 5 workers (load 5.8 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEPRECATED-UPGRADE",
+      "command_sha256": "726ec4312abe39910b80b5de23b7343c61e6e258a6b8562de0b956cc046472ad",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe",
+      "dirty": false,
+      "duration_s": 0.579,
+      "started_at": "2027-01-02T01:59:26Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEPRECATED-UPGRADE\"\nOK: 1 modules, 7 tests, 5 workers (load 6.0 on 10 CPUs)\n",
+      "move_index": 7,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
