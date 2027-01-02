@@ -8,7 +8,6 @@ error, 2 usage error.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 from collections.abc import Callable, Collection, Sequence
@@ -27,6 +26,7 @@ from specone.command import (
     registered_commands,
 )
 from specone.command import SpeconeError as SpeconeError
+from specone.command import compact_json as compact_json
 from specone.command import error_payload as error_payload
 from specone.project import DEFAULT_CONFIG, Project, load_project
 
@@ -271,7 +271,7 @@ def _report_error(message: str, want_json: bool) -> None:
 
 
     if want_json:
-        print(json.dumps(error_payload(message), indent=2))
+        print(compact_json(error_payload(message)))
     else:
         print(f"specone: error: {message}", file=sys.stderr)
 
@@ -421,7 +421,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 version = Result(
                     "specone.version/1", {"version": __version__, "commands": commands}, 0, ""
                 )
-                print(json.dumps(version.payload(), indent=2))
+                print(compact_json(version.payload()))
                 return 0
             parser.print_help()
             return 0
@@ -442,7 +442,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except Exception as err:
         _report_error(f"internal error: {type(err).__name__}: {err}", want_json)
         return 1
-    output = json.dumps(result.payload(), indent=2) if want_json else result.text
+    output = compact_json(result.payload()) if want_json else result.text
     if not want_json and result.exit_code == 0:
         output += _continue_line(args, result)
     if not output:

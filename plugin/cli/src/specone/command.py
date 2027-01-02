@@ -7,6 +7,7 @@ command modules; that keeps the imports free of cycles.
 from __future__ import annotations
 
 import argparse
+import json
 import pkgutil
 import re
 from dataclasses import dataclass
@@ -85,6 +86,31 @@ def error_payload(message: str) -> dict[str, object]:
 
 
     return {"schema": "specone.error/1", "ok": False, "error": message}
+
+
+def compact_json(payload: dict[str, object]) -> str:
+    "."
+
+
+
+
+
+
+
+
+
+
+
+    def dump(value: object) -> str:
+        return json.dumps(value, separators=(",", ":"))
+
+    fields = []
+    for key, value in payload.items():
+        text = dump(value)
+        if isinstance(value, list) and value:
+            text = "[\n" + ",\n".join(dump(item) for item in value) + "\n]"
+        fields.append(f"{dump(key)}:{text}")
+    return "{\n" + ",\n".join(fields) + "\n}"
 
 
 def global_flags() -> argparse.ArgumentParser:

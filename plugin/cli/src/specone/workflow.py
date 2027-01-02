@@ -2209,6 +2209,10 @@ def _run_processes(root: int, mark: str, limit: float) -> set[int]:
 
 
 
+
+
+
+
     ps = shutil.which("ps") or "/bin/ps"
     argv = [ps, "-A", "-o", "pid=", "-o", "ppid="]
     if sys.platform == "darwin":
@@ -2220,11 +2224,11 @@ def _run_processes(root: int, mark: str, limit: float) -> set[int]:
             capture_output=True,
             text=True,
             errors="replace",
-            timeout=limit,
+            timeout=limit / 2 if sys.platform == "linux" else limit,
             check=False,
         ).stdout
     except (OSError, subprocess.SubprocessError):
-        return set()
+        listing = ""
     children: dict[int, list[int]] = {}
     found: set[int] = set()
     for line in listing.splitlines():

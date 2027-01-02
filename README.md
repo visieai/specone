@@ -22,7 +22,7 @@ you asked. specone checks it by code and asks only for decisions ([why spec-driv
 
 **Agents:** Claude Code (plugin), plus Codex, Copilot, Cursor and seven more ([what works where](#supported-ai-tools)).
 
-**Status:** version 0.35.0, see [Versions](#versions).
+**Status:** version 0.36.0, see [Versions](#versions).
 
 **Contents:** [Quick start](#quick-start) · [Example](#example-one-feature-from-idea-to-pull-request) · [Commands](#commands) ·
 [Security](#security-check) · [CI](#check-every-pull-request) · [Learn more](#learn-more)
@@ -60,7 +60,7 @@ The first run sets up the project, with at most one question.
    (or [pipx](https://github.com/visieai/specone/blob/main/docs/install.md#one-person-uv-or-pipx)):
 
    ```sh
-   uv tool install "git+https://github.com/visieai/specone.git@v0.35.0#subdirectory=plugin/cli"
+   uv tool install "git+https://github.com/visieai/specone.git@v0.36.0#subdirectory=plugin/cli"
    ```
 
 2. Set up the project once, naming your agents:
@@ -200,7 +200,7 @@ asks OSV and the review Action sends the diff to your LLM provider.
 
 ## Versions
 
-v0.35.0 is the latest stable. Nothing stable breaks without notice one
+v0.36.0 is the latest stable. Nothing stable breaks without notice one
 release ahead
 ([what is stable](https://github.com/visieai/specone/blob/main/docs/contract.md)).
 

@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import json
 import math
+import os
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from specone.command import SpeconeError
 from specone.project import Project
-from specone.secrets import git_text, mask_secret_values
+from specone.secrets import git_text, mask_secret_values, real_path
 from specone.spec import SPEC_ID_RE
-from specone.state import locked, now_iso, write_json_atomic
+from specone.state import load_state, locked, now_iso, state_path, write_json_atomic
 
 
 class Claims:
@@ -20,6 +22,7 @@ class Claims:
 
     def __init__(self, project: Project) -> None:
         "."
+        self.project = project
         self.root = project.root
         common = git_text(self.root, "rev-parse", "--git-common-dir")
         self.directory = self.root / common / "specone" / "claims" if common else None
@@ -41,6 +44,35 @@ class Claims:
         if any(p.is_symlink() for p in (path.parent.parent, path.parent, path)):
             return None
         return path
+
+    def _finished(self, spec_id: str, folder: str) -> bool:
+        "."
+
+
+
+
+
+
+
+
+
+
+
+        try:
+            project, path = self.project, state_path(self.project, spec_id)
+            root = Path(folder)
+            there = root / path.relative_to(self.root)
+            try:
+                os.lstat(there)
+            except (FileNotFoundError, NotADirectoryError):
+                pass
+            else:
+                if not real_path(there).is_relative_to(real_path(root)):
+                    return False
+                project, path = replace(project, root=root), there
+            return load_state(project, spec_id, path=path)["state"] in ("done", "cancelled")
+        except (OSError, SpeconeError, ValueError, RecursionError):
+            return False
 
     def read(self, spec_id: str) -> dict[str, Any]:
         "."
@@ -64,6 +96,8 @@ class Claims:
                 return {}
             age = datetime.now(UTC) - datetime.fromisoformat(data["at"])
             data["stalled"] = age.total_seconds() / 3600 > self.hours
+            if not data.get("finished") and self._finished(spec_id, data["folder"]):
+                data["finished"] = True
             return data
         except (OSError, ValueError, TypeError, OverflowError, RecursionError):
             return {}
@@ -81,6 +115,8 @@ class Claims:
         try:
             path = self._path(spec_id)
             if not path or (finish and not path.exists()):
+                return {}
+            if not finish and self._finished(spec_id, str(self.root)):
                 return {}
             with locked(path):
                 old = self.read(spec_id)

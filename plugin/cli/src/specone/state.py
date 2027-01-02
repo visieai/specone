@@ -1234,6 +1234,23 @@ def _review_round_guard(move: Move) -> list[Refusal]:
     ]
 
 
+def shown_run(run: Any) -> Any:
+    "."
+
+
+
+
+
+
+
+    if not isinstance(run, dict):
+        return run
+    passed = run.get("exit_code") == 0 and run.get("matched") is True
+    if not passed or run.get("timed_out"):
+        return run
+    return {**run, "output_tail": ""}
+
+
 def state_payload(state: StateData) -> dict[str, Any]:
     "."
 
@@ -1243,7 +1260,11 @@ def state_payload(state: StateData) -> dict[str, Any]:
 
 
 
-    return {key: value for key, value in state.items() if key != "schema_version"}
+
+    shown = {key: value for key, value in state.items() if key != "schema_version"}
+    runs = state["runs"]
+    earlier = [{**run, "output_tail": ""} for run in runs[:-1]]
+    return {**shown, "runs": [*earlier, *(shown_run(run) for run in runs[-1:])]}
 
 
 def register(subparsers: Subparsers) -> None:

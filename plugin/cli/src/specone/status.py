@@ -28,6 +28,9 @@ SCHEMA = "specone.status/1"
 WAITING = ("blocked_question", "developer_review", "approval", "open_blockers", "build", "none")
 
 
+FINISHED = ("done", "cancelled", "legacy")
+
+
 def waiting_for(spec: Spec, state: StateData) -> str:
     "."
 
@@ -126,6 +129,11 @@ def register(subparsers: Subparsers) -> None:
 
 
     parser = add_command(subparsers, "status", "show what each spec needs next")
+    parser.add_argument(
+        "--open",
+        action="store_true",
+        help="list only the specs that are open or wait for you, and count the rest",
+    )
     parser.set_defaults(run=run)
 
 
@@ -144,6 +152,20 @@ def run(args: argparse.Namespace, project: Project) -> Result:
 
     rows, warnings = status_rows(project)
     claims = Claims(project)
+    counts: dict[str, int] = {}
+    no_spec = not rows
+    if args.open:
+        rest = [
+            r
+            for r in rows
+            if r["state"] in FINISHED
+            and r["waiting_for"] == "none"
+            and not r["adopted"]
+
+            and (not (claim := claims.read(r["id"])) or claim.get("finished"))
+        ]
+        rows = [r for r in rows if r not in rest]
+        counts = {s: n for s in FINISHED if (n := sum(r["state"] == s for r in rest))}
 
     table = [("ID", "STATE", "LANE", "TESTED", "WAITING FOR")]
     table += [
@@ -162,18 +184,28 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     lines = [
         "  ".join(c.ljust(w) for c, w in zip(row, widths, strict=True)).rstrip() for row in table
     ]
-    if not rows:
+    if no_spec:
         text = (
             f"no specs; write the first one: {skill_ref(project, 'spec')} "
             f'(or {cli_launcher(project)} new <ID> --title "<title>")'
         )
+    elif not rows:
+        text = "No open specs."
     else:
         for row in rows:
             sid = row["id"]
             if message := claims.describe(sid, row, claims.read(sid)):
                 lines.append(f"{sid}: {message}")
         text = "\n".join(lines)
+    if counts:
+        listed = ", ".join(f"{n} {state}" for state, n in counts.items())
+        text += f"\nNot listed: {listed}. To see them: {cli_launcher(project)} status"
     text = "\n".join([text, *warning_lines(warnings)])
 
 
-    return Result(SCHEMA, {"specs": rows, **({"warnings": warnings} if warnings else {})}, 0, text)
+    data: dict[str, Any] = {"specs": rows}
+    if args.open:
+        data["counts"] = counts
+    if warnings:
+        data["warnings"] = warnings
+    return Result(SCHEMA, data, 0, text)
