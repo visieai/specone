@@ -1,10 +1,10 @@
 ---
 id: DEPRECATED-UPGRADE
 title: The security skill warns before an upgrade to a deprecated version
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/skills/security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/skills/security/fix.md, plugin/skills/security/upgrades.md, plugin/cli/src/specone/templates/skills/specone-security/fix.md, plugin/cli/src/specone/templates/skills/specone-security/upgrades.md, CHANGELOG.md]
+code: [plugin/skills/security/SKILL.md, plugin/cli/src/specone/templates/skills/specone-security/SKILL.md, plugin/skills/security/fix.md, plugin/skills/security/upgrades.md, plugin/cli/src/specone/templates/skills/specone-security/fix.md, plugin/cli/src/specone/templates/skills/specone-security/upgrades.md, CHANGELOG.md, docs/PROGRESS.md, evals/README.md, evals/seeds/vulnerable-minimist/package-lock.json, evals/seeds/vulnerable-minimist/package.json, plugin/cli/src/specone/templates/skills/specone-spec/questions.md, plugin/skills/spec/questions.md]
 tests: [plugin/cli/tests/test_deprecated_upgrade.py, evals/secure/07-dependency-upgrade.toml]
 depends_on: [SECURITY-CLARITY, AUDIT-TRANSITIVE]
 last_reviewed: 2027-01-02
@@ -75,6 +75,8 @@ install. The user should see it before they decide.
 - The full rule goes into `upgrades.md`; `fix.md` points to it where the upgrade questions start. In `SKILL.md` only the example "(a major upgrade)" becomes "(a major or deprecated upgrade)".
 - Amends SECURITY-CLARITY-AC04 (a deprecated upgrade leaves the plan, has no recommended answer and does not count in "at most 2 upgrade questions") and AUDIT-TRANSITIVE-AC03 (a deprecated `via: []` row has no suggested answer); each gets a History line.
 - The eval `evals/secure/07-dependency-upgrade.toml` uses live data, so it accepts the plan question or the deprecated-version question, and checks that `npm view` runs before the install.
+- From the end review: npm's message is shown as plain text, without control or text-direction characters, links or formatting. A name or version that is not in the allowed form counts as a failed check (AC03's line names it). The example in the shared `questions.md` also becomes "(a major or deprecated upgrade)". A bare `yes` does not answer the deprecated question (CLEAR-QUESTIONS-AC03).
+- The evals `10-yes-takes-all` and `11-upgrade-plan` follow the rule too: 10 uses a sample whose fix is not deprecated, 11 answers the lodash question on its own.
 - Checked with npm 11.21.3 on 2027-01-02: a deprecated version prints a JSON string and exits 0, a version that is not deprecated prints nothing and exits 0, and an unknown version exits non-zero.
 - Non-goals: a parent version the owner types, yanked PyPI releases, retracted Go versions, a warning in `specone audit` itself, and proposing another version.
 
@@ -91,3 +93,5 @@ None.
 
 - 2027-01-02: Created (owner, 2027-01-02: fix every gap found in the v0.36 check).
 - 2027-01-02: Spec review applied: yarn is not checked, question wording and replies, full order, "which advisory" and transitive cases, output and timeout rules, command quoting, amended clauses named.
+- 2027-01-02: Spec sync: Constraints name what the review fixes added (plain-text message, disallowed name or version, `questions.md`, evals 10 and 11). AC text unchanged.
+- 2027-01-02: Done (full lane); change note changes/2027-01-02-deprecated-upgrade.md.

@@ -278,16 +278,19 @@
       "properties": {
         "spec_id": "LEAN-OUTPUT",
         "last_review": {
-          "commit": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe",
-          "spec_sha256": "1f3eac47c369f94106080c830d623a17fafd80c1f3dbd572380a6f27c002eac9",
-          "ac_sha256": "4fa7116322abe957bf314f90f75904ae22ee281bb6d6d95e994842150cf396a6",
-          "at": "2027-01-02T01:59:24Z",
+          "commit": "550f890ae71433c2b5e42dda740c18be92635932",
+          "spec_sha256": "a1ae4d2e84d02b81d7571afa2b0bac73eed70480b84a17b79b5f56be97484a1d",
+          "ac_sha256": "7126505d429dbd59f7b9a2085bb2b59a8664f2caf965aa1d1549631b2271f98d",
+          "at": "2027-01-02T02:39:02Z",
           "lenses": {
-            "security": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe",
-            "spec-compliance": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe"
+            "security": "550f890ae71433c2b5e42dda740c18be92635932",
+            "spec-compliance": "550f890ae71433c2b5e42dda740c18be92635932"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

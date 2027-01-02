@@ -1,10 +1,10 @@
 ---
 id: LEAN-OUTPUT
 title: Specone's JSON answers use fewer tokens with no fact lost
-status: draft
+status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/cli.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/status.py, plugin/skills/status/SKILL.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md, docs/cli-json.md, docs/schemas/, CHANGELOG.md]
+code: [plugin/cli/src/specone/cli.py, plugin/cli/src/specone/context.py, plugin/cli/src/specone/state.py, plugin/cli/src/specone/status.py, plugin/skills/status/SKILL.md, plugin/cli/src/specone/templates/skills/specone-status/SKILL.md, docs/cli-json.md, docs/schemas/, CHANGELOG.md, docs/PROGRESS.md, docs/commands.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/command.py]
 tests: [plugin/cli/tests/test_lean_output.py]
 depends_on: [CONTEXT-TRIM, PLUGIN-BASE, VERIFY-ONCE, JSON-CONTRACT, LEGACY-SPECS]
 last_reviewed: 2027-01-02
@@ -100,3 +100,4 @@ None.
 - 2027-01-02: AC02 changed (owner, 2027-01-02): `output_tail` stays and is empty for a passed run, because the public contract keeps JSON fields; AC01 names the same exception.
 - 2027-01-02: LEAN-OUTPUT-AC01, LEAN-OUTPUT-AC02 amended: AC02: output_tail stays and is empty for a passed run, because the public contract keeps JSON fields (owner, 2027-01-02)
 - 2027-01-02: Final batch review (Fable): AC02 also empties the logs of the runs before the last one (`state get` still repeated old red logs, up to 60% of its text), and AC03 also lists a finished spec that another folder builds.
+- 2027-01-02: Done (full lane); change note changes/2027-01-02-lean-output.md.

@@ -35,21 +35,31 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   alerts; 0 open issues.
 - **Batch v0.36** ([plan](proposals/2027-01-01-v036-plan.md), accepted
   2027-01-01), branch `feat/security-skill-split` (worktree
-  `~/specone-wt/security-split`), pull request #172. Three specs are `done`:
-  CLAIM-DONE, TIMEOUT-SWEEP and SECURITY-SKILL-SPLIT. All 11 old review
+  `~/specone-wt/security-split`), pull request #172. Five specs are `done`:
+  the three of the plan (CLAIM-DONE, TIMEOUT-SWEEP, SECURITY-SKILL-SPLIT) and
+  two the owner added on 2027-01-02, LEAN-OUTPUT (shorter JSON answers,
+  `status --open`) and DEPRECATED-UPGRADE (the security skill shows npm's
+  message before an upgrade to a deprecated version). They were built on the
+  local branch `feat/deprecated-upgrade`, on top of the batch branch. All 11 old review
   findings are closed: 9 fixed, CLI-WORKFLOW F4 and F5 (macOS part) waived
   by the owner.
-- **Checks:** `make check` and `make mass` passed; the first CI run of #172
-  passed, the Linux timeout test included.
+- **Checks:** `make check` and `make mass` passed on all five specs
+  (2027-01-02). CI of #172 passed on the first three specs, the Linux timeout
+  test included; the last two are not pushed yet.
+- **Final review (Fable, 2027-01-02):** ready, no blocker or major. Its
+  findings are fixed: `status --open` lists a finished spec that is still being
+  built, docs, and old test logs left out of `state get`.
+- **Dist (2027-01-02):** 162 files, 1,930 KB (limit 185 files, 2,400 KB); two
+  files more than v0.35.0, both needed; nothing unneeded ships.
 - **Paid fix evals:** run 1 (2027-01-01) 0 of 2, because both tests were out
   of date: `secure/06` expected a direct code fix (SECURE-VIA-SPEC stops for
   the owner's approval), and `secure/07` (also 10 and 11) used made-up
   lockfile checksums, which npm refuses. Repaired; the waiver check moved
   from 06 to 07. Run 2 (2027-01-02): 2 of 2, one run each.
-- **Added by the owner (2027-01-02):** warn when npm marks the version of an
-  upgrade as deprecated (lodash 4.18.0, "Bad release", is the only version
-  that fixes all four advisories). Needs a spec and the owner's approval.
-- **Next:** that spec; merge #172; release commit; `make security-bench` and
+- **Evals changed after run 2:** `secure/07`, `10` and `11` follow the
+  deprecated-version question; 07 needs one more paid run before the release.
+- **Next:** push the last two specs to #172 and wait for CI; the paid run of
+  `secure/07`; merge #172; release commit; `make security-bench` and
   `make release-eval` (paid); tag after `main`'s CI passed; v0.36.0.
 
 ## Decisions made 2027-01-01
