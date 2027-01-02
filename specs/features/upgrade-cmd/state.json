@@ -1,18 +1,19 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-CMD",
-  "state": "done",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-29T10:24:56Z",
-    "hash": "21d9c6b2ddd8c30c4e34ec846507707d532819db0b991cc423d3a5cf6e23ef7d",
+    "at": "2027-01-02T08:54:49Z",
+    "hash": "07be67cb69260eb13b8757b94ed5fe5207e169ad26ebae055d4f75a80e482ab6",
     "ac_hashes": {
       "UPGRADE-CMD-AC01": "a574ddf6170dd0a4d63d35ed0ef8a74c770d69a2a911e116c7f1737c4b2b44d3",
       "UPGRADE-CMD-AC02": "64db50dd68b48efa48e641625139ba1b8c8017a4ee6270790152abf76aa01eae",
       "UPGRADE-CMD-AC03": "a788e351a08edf7488199f08dadbc229e5306f256bcf81834669b69cbdda2c5d",
       "UPGRADE-CMD-AC04": "f7ffc65e1d9a7af377d6bda391f93134c39477c09fa769103381f2b794dca597",
-      "UPGRADE-CMD-AC05": "2a5408787807188c9b191fa9abb5ea088abea3399a76c9981610e46174be17fb"
+      "UPGRADE-CMD-AC05": "2a5408787807188c9b191fa9abb5ea088abea3399a76c9981610e46174be17fb",
+      "UPGRADE-CMD-AC06": "8ba5b090b0c589cd3ea760286ed7caf40d7dd2a9b98a6a7e70fccd58de037bab"
     },
     "hash_version": 2,
     "test_hash": "4648ad8e0641cce7eff1dc19befd7c67c15822b99b3f8770299100367d24602d",
@@ -403,6 +404,42 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2027-01-02T08:54:19Z",
+      "by": "specone",
+      "note": "fix: specone upgrade does not update a plain pip install, although the update notice names it",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2027-01-02T08:54:20Z",
+      "by": "specone",
+      "note": "fix: specone upgrade does not update a plain pip install, although the update notice names it",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-02T08:54:49Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2027-01-02T08:55:44Z",
+      "by": "specone",
+      "note": "plan written",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -416,5 +453,14 @@
     "nothing_new": false,
     "reason": null,
     "move_index": 16
-  }
+  },
+  "previous_ac_hashes": {
+    "UPGRADE-CMD-AC01": "a574ddf6170dd0a4d63d35ed0ef8a74c770d69a2a911e116c7f1737c4b2b44d3",
+    "UPGRADE-CMD-AC02": "64db50dd68b48efa48e641625139ba1b8c8017a4ee6270790152abf76aa01eae",
+    "UPGRADE-CMD-AC03": "a788e351a08edf7488199f08dadbc229e5306f256bcf81834669b69cbdda2c5d",
+    "UPGRADE-CMD-AC04": "f7ffc65e1d9a7af377d6bda391f93134c39477c09fa769103381f2b794dca597",
+    "UPGRADE-CMD-AC05": "2a5408787807188c9b191fa9abb5ea088abea3399a76c9981610e46174be17fb"
+  },
+  "previous_hash_version": 2,
+  "branch_base": "23de80a1f2d3f09025a7f57c6dfb71674009d8c7"
 }

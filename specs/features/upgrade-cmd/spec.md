@@ -122,6 +122,25 @@ changes nothing and shows the command to run by hand.
 - **And** `specone upgrade --help`, `uv tool upgrade specone` and
   `pipx upgrade specone` are not refused by this rule
 
+### UPGRADE-CMD-AC06: A pip install in its own environment is updated too
+
+- **Given** a newer release, and a specone that `pip` installed in a Python
+  virtual environment outside this project, from a release tag or `dist` of
+  the specone repo
+- **When** a person runs `specone upgrade`
+- **Then** it does the same as AC01 does for uv, with the install type `pip`
+  and this one command, run with that environment's own Python:
+  `<python> -I -m pip install --upgrade
+  "git+https://github.com/visieai/specone.git@v<latest>#subdirectory=plugin/cli"`;
+  from `dist`, `@dist` takes the place of `@v<latest>`
+- **And** it changes nothing, names the case, shows this command to run by
+  hand and exits 1 when the environment is inside this project or has no
+  `pip`, or when specone was installed from anything else than a release tag
+  or `dist` of the specone repo
+- **And** on Windows it does what AC04 says for uv and pipx
+- **And** a `pip` install outside a virtual environment stays an unknown
+  install (AC03)
+
 ## Constraints and non-goals
 
 - Commands are fixed argument lists, never a shell line. The only parts that
@@ -135,7 +154,8 @@ changes nothing and shows the command to run by hand.
   asks no question either: typing it is the yes.
 - How the type is found: plugin and submodule as UPDATE-NOTICE does today; uv
   or pipx by the file each tool keeps in its environment (`uv-receipt.toml`,
-  `pipx_metadata.json`); tag or `dist` from the package's `direct_url.json`;
+  `pipx_metadata.json`); pip by the installer name in the package's metadata
+  and a running Python that belongs to a virtual environment; tag or `dist` from the package's `direct_url.json`;
   scopes and the pin from `claude plugin list --json` and
   `claude plugin marketplace list --json`. These calls only read.
 - The GitHub request is the one of UPDATE-NOTICE, with 10 seconds in all. It
@@ -147,7 +167,7 @@ changes nothing and shows the command to run by hand.
 - `--json` prints one `specone.upgrade/1` object with `install`, `current`,
   `latest`, `commands`, `status` (`upgraded`, `newest`, `dry_run`, `refused`
   or `failed`), `reason` and `left`. `install` is `plugin`, `uv`, `pipx`,
-  `submodule` or `unknown`. `commands` holds the commands to run by hand when
+  `pip`, `submodule` or `unknown`. `commands` holds the commands to run by hand when
   `refused`. Output of the tools never goes to stdout as such; on a failure it
   is part of `reason`. The schema and docs/cli-json.md describe the object.
 - SECURITY.md, docs/security.md and docs/install.md "Network use" name
@@ -169,8 +189,10 @@ changes nothing and shows the command to run by hand.
 
 ## Glossary
 
-- **Install type**: how the running specone was installed: plugin, uv, pipx or
-  submodule.
+- **Install type**: how the running specone was installed: plugin, uv, pipx,
+  pip or submodule.
+- **Virtual environment**: a folder with its own Python and packages, made
+  with `python -m venv`.
 - **Scope**: where Claude Code records a plugin: for the user, for a project
   (shared) or locally (this person, this project).
 - **`dist`**: the branch that holds the latest published release.
@@ -184,3 +206,4 @@ changes nothing and shows the command to run by hand.
 - 2026-12-29: Created (owner: one command that updates specone the way it was
   installed, for v0.34).
 - 2026-12-29: Done (full lane); change note changes/2026-12-29-upgrade-cmd.md.
+- 2027-01-02: UPGRADE-CMD-AC06 amended: fix: specone upgrade does not update a plain pip install, although the update notice names it
