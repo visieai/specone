@@ -123,11 +123,12 @@ class LeanOutputTest(unittest.TestCase):
         # LEAN-OUTPUT-AC01: every kind of value parses back to the same value.
         from specone.command import compact_json
 
-        for value in (
+        values: tuple[dict[str, object], ...] = (
             {},
             {"a": []},
             {"a": [{}, [], None, "x\ny, : é"], "b": {"c": [1, 2]}, "d": 1},
-        ):
+        )
+        for value in values:
             with self.subTest(value=value):
                 self.assertEqual(json.loads(compact_json(value)), value)
 

@@ -581,11 +581,11 @@ class SkillAndContextTest(SharedProofCase):
     def test_VERIFY_ONCE_AC04_status_skill_shows_proven_by(self) -> None:
         # VERIFY-ONCE-AC04 (owner decision, amended 2026-12-23): the status
         # skill reads `proven_by` of a spec's last run from the row of
-        # `specone status --json` it already reads, not the large `state list`.
+        # `specone status --open --json` it already reads, not the large `state list`.
         skills = Path(__file__).resolve().parents[2] / "skills"
         text = normalize((skills / "status" / "SKILL.md").read_text(encoding="utf-8"))
         rule = next((part for part in text.split(" - ") if "`proven by <ID>`" in part), "")
-        for needle in ("`specone status --json`", "`proven_by`", "last run", "table row"):
+        for needle in ("`specone status --open --json`", "`proven_by`", "last run", "table row"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, rule)
         self.assertNotIn("`specone context <ID>`", text)

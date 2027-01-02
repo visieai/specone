@@ -37,6 +37,8 @@ Rejected: a setting for the layout (no AC needs it); dropping logs when they are
 | `plugin/cli/tests/test_lean_output.py` | New: tests of this spec | AC01, AC02, AC03 |
 | `plugin/cli/tests/test_plugin_files.py` | The status call has `--open` | AC03 |
 | `plugin/cli/tests/test_verify_once.py` | The status call has `--open` | AC03 |
+| `plugin/cli/tests/test_workflow.py` | One check parses the JSON instead of comparing its spaces | AC01 |
+| `.specone/knowledge/apps/cli/patterns.md` | Moved line citations | AC01, AC02 |
 
 ## Stack check
 
@@ -50,6 +52,6 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Tests for the layout, the passed-run rule, `status --open` and the skill text (covers: LEAN-OUTPUT-AC01, LEAN-OUTPUT-AC02, LEAN-OUTPUT-AC03)
-- [ ] 2.1 Printing and passed runs; new pattern: one printer for all JSON answers, because three places print them today (covers: LEAN-OUTPUT-AC01, LEAN-OUTPUT-AC02)
-- [ ] 2.2 `status --open`, the skill, schemas, docs and History lines; reuse: `plugin/cli/src/specone/status.py:108` (covers: LEAN-OUTPUT-AC03)
+- [x] 1.1 Tests for the layout, the passed-run rule, `status --open` and the skill text (covers: LEAN-OUTPUT-AC01, LEAN-OUTPUT-AC02, LEAN-OUTPUT-AC03)
+- [x] 2.1 Printing and passed runs; new pattern: one printer for all JSON answers, because three places print them today (covers: LEAN-OUTPUT-AC01, LEAN-OUTPUT-AC02)
+- [x] 2.2 `status --open`, the skill, schemas, docs and History lines; reuse: `plugin/cli/src/specone/status.py:108` (covers: LEAN-OUTPUT-AC03)

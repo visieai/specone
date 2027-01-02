@@ -14,6 +14,12 @@ The detailed log of how 0.1.0 was built is in
 - The security skill reads its fix instructions from a separate file, and
   only when you pick something to fix. A scan that fixes nothing loads less
   text (SECURITY-SKILL-SPLIT).
+- JSON answers use fewer tokens: no indentation (each main field and list item
+  still has its own line), and no log of a test run that passed. A JSON parser
+  reads them as before (LEAN-OUTPUT).
+- `/specone:status` lists the specs that are open or wait for you and counts
+  the finished ones. New: `specone status --open`; plain `specone status`
+  still lists every spec (LEAN-OUTPUT).
 
 ### Fixed
 

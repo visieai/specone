@@ -232,7 +232,6 @@
           "dirty",
           "duration_s",
           "started_at",
-          "output_tail",
           "move_index"
         ],
         "additionalProperties": false

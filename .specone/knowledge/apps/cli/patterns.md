@@ -50,7 +50,7 @@
 
 ## How checks and guards load, and only their modules
 
-- Use: `plugin/cli/src/specone/command.py:179` (`modules_calling` finds providers by source search; `import_command_modules` imports all in name order)
+- Use: `plugin/cli/src/specone/command.py:205` (`modules_calling` finds providers by source search; `import_command_modules` imports all in name order)
 - Helper: never rely on the CLI having imported a provider; `check_command` in `plugin/cli/tests/test_fast_start.py` compares lazy and eager loads
 - Paths: `plugin/cli/src/specone/command.py`, `plugin/cli/src/specone/validate.py`
 
@@ -148,7 +148,7 @@
 
 ## A refusal prints the step `specone next` text prints
 
-- Use: `plugin/cli/src/specone/state.py:1437` (`refusal_step`: `you run: <owner_command>` only when it starts with `/`; else the plain `cli_command`, since `! <cmd>` is not a terminal command)
+- Use: `plugin/cli/src/specone/state.py:1455` (`refusal_step`: `you run: <owner_command>` only when it starts with `/`; else the plain `cli_command`, since `! <cmd>` is not a terminal command)
 - Paths: `plugin/cli/src/specone/state.py`
 
 ## How the guard reads word forms and drive paths
@@ -172,7 +172,7 @@
 ## How we tell that skill copies are older than the CLI
 
 - Use: `plugin/cli/src/specone/tools.py:1050` (`outdated_copies`: init's own `plan_tools` plan without `--replace-skills`; counts `update`/`remove`, and `copy`/`link` only where a `specone-*` entry already is)
-- Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1958`) wraps it for `specone next` (None on a read error); add no version stamp, the release hash list knows each release
+- Helper: `skills_outdated` (`plugin/cli/src/specone/context.py:1959`) wraps it for `specone next` (None on a read error); add no version stamp, the release hash list knows each release
 - Paths: `plugin/cli/src/specone/tools.py`, `plugin/cli/src/specone/context.py`
 
 ## How a release and its skill list are built
@@ -262,7 +262,7 @@
 
 ## How a step gets only its knowledge and patterns
 
-- Use: `plugin/cli/src/specone/context.py:97` (`ROLE_KNOWLEDGE`: role to files kept; `--role` choices)
+- Use: `plugin/cli/src/specone/context.py:98` (`ROLE_KNOWLEDGE`: role to files kept; `--role` choices)
 - Helper: `is_patterns_file` keeps pattern files out of knowledge rows; a new role also needs its schema enum
 - Paths: `plugin/cli/src/specone/context.py`, `plugin/cli/src/specone/knowledge.py`
 

@@ -96,11 +96,22 @@ folder. Every other knowledge file is left out.
 | `review` | `stack.md`, every `conventions.md`, matching module files (CLI-CONTEXT-AC08) |
 
 A role also leaves out what it does not read (CONTEXT-TRIM-AC03): `plan`,
-`test` and `review` drop `state.last_run.output_tail` (`implement` keeps it);
+`test` and `review` drop `state.last_run.output_tail` (`implement` keeps a failed run's);
 `plan` drops each test's `line` in `trace` (its `file` stays); with
 `--task`, `design.tasks` holds only that task (`design.tasks_done` and
 `design.tasks_total` still count all tasks). These fields are optional in the
-schema. Without `--role` the bundle is unchanged.
+schema. Without `--role` the bundle is unchanged, except for the log of a
+passed run.
+
+The log of a run that passed (`exit_code` 0, `matched` true, not timed out) is
+left out of `context`, `handoff`, `state get`, `state set` and `state list`:
+the run has no `output_tail`. Every other run keeps it, `state.json` stores
+every log, and `specone testrun` prints the log of the run it made
+(LEAN-OUTPUT-AC02).
+
+`specone status --open` lists the specs that are not `done`, `cancelled` or
+`legacy`, and every spec whose `waiting_for` is not `none`. `counts` has the
+number of specs it does not list, per state (LEAN-OUTPUT-AC03).
 
 Eval tools (not CLI commands) print these with `--json`:
 

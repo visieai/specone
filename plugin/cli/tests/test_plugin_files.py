@@ -620,7 +620,7 @@ class StatusSkillAC04Test(unittest.TestCase):
         text = skill_files()["status"]
         flat = normalize(text)
         for needle in (
-            "specone status --json",
+            "specone status --open --json",
             "No specs yet",
             "`tested_acs`/`acs`",
             "`waiting_for`",

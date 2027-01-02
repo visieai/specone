@@ -2450,7 +2450,7 @@ class StatusAC06Test(WorkflowCase):
         self.assertNotIn("draft", line)
         code, out, _err = run_cli(["status", "--root", str(root), "--json"])
         self.assertNotIn("STATUS", out)
-        self.assertIn('"status": "draft"', out)
+        self.assertEqual([row["status"] for row in json.loads(out)["specs"]], ["draft"])
 
     def test_CLI_WORKFLOW_AC06_adopted_spec_marked_with_host_tool(self) -> None:
         # CLI-WORKFLOW-AC06: a generated spec has adopted true and waiting_for none;

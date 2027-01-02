@@ -46,7 +46,7 @@ touch secrets unless the user approved it in this session.
 
 ## Steps
 
-1. Run `specone status --json`. Read the `specs` list.
+1. Run `specone status --open --json`. Read the `specs` list and `counts`.
    If `specone status` exits 2 because specone is not set up (no
    `.specone/config.toml`), write exactly these lines and stop:
 
@@ -54,11 +54,13 @@ touch secrets unless the user approved it in this session.
    Type your feature idea after the command, then press Enter.
    Next: `/specone:spec `
 
-2. If `specs` is empty, say "No specs yet" and go to step 5.
-3. Show one table row per spec: ID, state, lane, tested/total ACs
+2. If `specs` and `counts` are both empty, say "No specs yet" and go to
+   step 5. If only `specs` is empty, say "No open specs." and show no table.
+3. Show one table row per listed spec: ID, state, lane, tested/total ACs
    (`tested_acs`/`acs`) and `waiting_for`. Keep the CLI's order: it already
    puts the specs that wait for the user first. Add nothing the JSON does
-   not say.
+   not say. Then, from `counts` and without the missing states:
+   `Not listed: <n> done, <n> cancelled, <n> legacy. To see them: specone status`.
 4. **Problems.** Run `specone validate --require-tests --json` once. If
    `issues` is empty, say "No problems in <n> specs." (`counts.specs`).
    Otherwise group the issues by `spec_id`, errors first, one line each:
@@ -78,7 +80,7 @@ Separate observed facts from inference. Back non-obvious repository claims with 
 - Only read. This command changes no file.
 - A spec whose last run has `proven_by` gets `proven by <ID>` (that
   `proven_by` value) on its table row: its verify run was reused from that
-  spec. Its row in `specone status --json` has that `proven_by`.
+  spec. Its row in `specone status --open --json` has that `proven_by`.
 
 ## Tell the human the next step
 

@@ -25,6 +25,16 @@
     "ok": {
       "type": "boolean"
     },
+    "counts": {
+      "description": "LEAN-OUTPUT-AC03, only with --open: the number of specs not listed, per state",
+      "type": "object",
+      "properties": {
+        "done": {"type": "integer", "minimum": 1},
+        "cancelled": {"type": "integer", "minimum": 1},
+        "legacy": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
     "specs": {
       "type": "array",
       "items": {

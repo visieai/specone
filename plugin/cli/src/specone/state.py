@@ -1234,6 +1234,23 @@ def _review_round_guard(move: Move) -> list[Refusal]:
     ]
 
 
+def shown_run(run: Any) -> Any:
+    """Returns a recorded run as the JSON answers show it (LEAN-OUTPUT-AC02).
+
+    Args:
+        run: One item of `runs`.
+
+    Returns:
+        The run without its log (`output_tail`) when it passed, else the run.
+    """
+    if not isinstance(run, dict):
+        return run
+    passed = run.get("exit_code") == 0 and run.get("matched") is True
+    if not passed or run.get("timed_out"):
+        return run
+    return {key: value for key, value in run.items() if key != "output_tail"}
+
+
 def state_payload(state: StateData) -> dict[str, Any]:
     """Returns the state as shown by `specone state get`.
 
@@ -1241,9 +1258,10 @@ def state_payload(state: StateData) -> dict[str, Any]:
         state: The state data.
 
     Returns:
-        The state without `schema_version`.
+        The state without `schema_version` and the logs of passed runs.
     """
-    return {key: value for key, value in state.items() if key != "schema_version"}
+    shown = {key: value for key, value in state.items() if key != "schema_version"}
+    return {**shown, "runs": [shown_run(run) for run in state["runs"]]}
 
 
 def register(subparsers: Subparsers) -> None:

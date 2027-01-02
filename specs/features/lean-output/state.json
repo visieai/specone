@@ -25,7 +25,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=LEAN-OUTPUT",
+      "command_sha256": "3804a7c53e3efa707f2ae0c0d6ec3d705de03bea40a7898596723b18c20a8aea",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "eaef2cb219866732e8eadb41ede61cbf8057ec24",
+      "dirty": false,
+      "duration_s": 1.694,
+      "started_at": "2027-01-02T01:23:24Z",
+      "output_tail": "n`. Read the `specs` list. If `specone status` exits 2 because specone is not set up (no `.specone/config.toml`), write exactly these lines and stop: specone is not set up in this project yet; it sets itself up on first use. Type your feature idea after the command, then press Enter. Next: `specone-spec ` 2. If `specs` is empty, say \"No specs yet\" and go to step 5. 3. Show one table row per spec: ID, state, lane, tested/total ACs (`tested_acs`/`acs`) and `waiting_for`. Keep the CLI\\'s order: it already puts the specs that wait for the user first. Add nothing the JSON does not say. 4. **Problems.** Run `specone validate --require-tests --json` once. If `issues` is empty, say \"No problems in <n> specs.\" (`counts.specs`). Otherwise group the issues by `spec_id`, errors first, one line each: `<severity> <file>:<line> <message>` (leave out a null `file` or `line`), then on the next line its fix: the `hint`, in the CLI\\'s words. An `untested_ac` of an adopted plan (Spec Kit or Superpowers) is an untested plan task: name its AC ID and its task, the AC title from `specone trace --json` once for all specs (`specs[].acs[].title`). Then the totals from `counts`. Fix nothing here: tests and AC changes come from `specone-spec <ID>`. 5. Finish (below). ## Rules Separate observed facts from inference. Back non-obvious repository claims with a real `path:line` or command output; if you cannot verify one, say unknown. Say a command or test passed only after running it and seeing a successful result. - Only read. This command changes no file. - A spec whose last run has `proven_by` gets `proven by <ID>` (that `proven_by` value) on its table row: its verify run was reused from that spec. Its row in `specone status --json` has that `proven_by`. ## Tell the human the next step Codex progress updates have no `Next:` line. Show a resume command only when a stopped run needs resuming. Only for a command handoff, end every reply with exactly one `Next:` line as the last line: `Next: <text>`, the step `specone next` gives, using exactly what the user types: show its `command` (the skill `specone-<name>`, one `$` prefix in Codex) or, only for a human-only step, its `owner_command` in Claude Code (`command` for an open blocker) and elsewhere the exact `cli_command` from `specone next`, bare, never your own full CLI path. In a copied `specone-*` skill show `! ` followed by that `cli_command`, with this line right above the `Next:` line (below any `update` or `skills_outdated` line): \"Copy only the command starting with `!` in the local Codex CLI or another tool with shell mode. Put no space before the `!`. In a terminal, drop the `!`.\" Show it whole, on one line, in a code span. No condition word (\"if\", \"first\", \"after\", \"then\") and nothing else on the line. Put prerequisites, the offer to run the step and any question above that line. The `Next:` text is exactly what the owner types, never a `<placeholder>`. Ask for at most one command per reply, in that `Next:` line; ask for the next one in a later reply. Batched questions (D0023) stay allowed. A human-only step (approve, developer review, a waive) is shown this way; never offer to run it (../specone-spec/questions.md **Owner steps**). When `specone next` has `update`, show its `text` as the line directly before the `Next:` line. Only the line about `!`, when shown, comes between them. When it has `skills_outdated`, show its `text` directly before the `Next:` line, below the `update` line if any. ## Without subagents or hooks This skill uses neither. It works the same in every tool. ## Finish Run `specone next --json`. Give exactly one next step: its reason, the offer to run it above the `Next:` line, and its command as the last line. Never make up a different step.'\n\n----------------------------------------------------------------------\nRan 9 tests in 1.086s\n\nFAILED (failures=15, errors=2)\nFAILED: 1 of 1 modules failed (1 modules, 9 tests, 8 workers (load 2.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
