@@ -35,7 +35,7 @@ and every status check cheaper, and no step loses a fact it uses.
 ## Requirements
 
 - When a command prints JSON, the system shall print it without indentation.
-- When a recorded run passed, the system shall leave its log out of the answers of `context`, `handoff` and the `state` commands.
+- When `context`, `handoff` or a `state` command repeats recorded runs, the system shall show a log only for the last run, and only when it did not pass.
 - When the status skill runs, the system shall list the specs that are open or wait for the user, with the counts of the others.
 
 ## Acceptance criteria
@@ -49,12 +49,13 @@ and every status check cheaper, and no step loses a fact it uses.
 - **And** it parses to the same value as before, except for the logs AC02 empties
 - **And** files that specone writes (`state.json`, `review.sarif`, reports) and text output keep their layout
 
-### LEAN-OUTPUT-AC02: The log of a passed run is empty
+### LEAN-OUTPUT-AC02: Only a last run that did not pass shows its log
 
 - **Given** one spec whose last run passed (`exit_code` 0, `matched` true, not timed out) and one whose last run did not, each with both kinds of run in its record
 - **When** `specone context` (no role, or `--role implement`), `state get`, `state set`, `state list` and `handoff` run with `--json`
 - **Then** each passed run has every field it has today, with an empty text in `output_tail`: in `state.last_run` of `context`, `last_run` of `handoff`, and each item of `runs` in the three `state` commands
-- **And** every other run keeps its log in `output_tail`, including a red run with `exit_code` 0
+- **And** in the three `state` commands each run before the last one also has an empty `output_tail`
+- **And** a last run that did not pass keeps its log in `output_tail` in all five commands, including a red run with `exit_code` 0
 - **And** the roles `plan`, `test` and `review` still leave out the log of every run (CONTEXT-TRIM-AC03)
 - **And** `state.json` still stores every log, and `specone testrun` still prints the log of the run it made
 - **And** no field is removed, so the answers validate against the schemas as they are today (docs/contract.md)
@@ -63,7 +64,7 @@ and every status check cheaper, and no step loses a fact it uses.
 
 - **Given** a project with open, done, cancelled and legacy specs, and one done and one legacy spec with an open blocker
 - **When** `specone status --open --json` runs
-- **Then** `specs` has, in today's order, the rows whose state is not `done`, `cancelled` or `legacy`, plus every row whose `waiting_for` is not `none`
+- **Then** `specs` has, in today's order, the rows whose state is not `done`, `cancelled` or `legacy`, plus every row whose `waiting_for` is not `none`, and every row with an unfinished build (the `claim` that `status` shows), also one in another folder
 - **And** `counts` maps each state to the number of specs that are not listed, without zero counts, and `warnings` are the same as without `--open`
 - **And** without `--json`, `--open` prints the same rows as text, then the `Not listed:` line
 - **And** without `--open` the answer is the same as today, apart from AC01's layout, with no `counts`
@@ -78,7 +79,7 @@ and every status check cheaper, and no step loses a fact it uses.
 - Kept on purpose: the safety and setup paragraphs that are in every skill. In one full build they repeat about 4,000 tokens, but PLUGIN-BASE-AC06 and SECRET-LIST-AC09 require them, and tools without a hook have no other protection.
 - Kept on purpose: both reviewers, the second review pass and the spec sync. Cutting agents needs the paid comparison of D0050 first.
 - Non-goals: changing today's text output; a setting for indentation (pipe into `python3 -m json.tool`).
-- An empty `output_tail` also means that a run printed nothing. A reader that needs the log of a passed run reads `state.json`.
+- An empty `output_tail` also means that a run printed nothing. A reader that needs another log reads `state.json`.
 - The numbers in Purpose are measured sizes of the printed text, not a promise about a bill.
 
 ## Glossary
@@ -98,3 +99,4 @@ None.
 - 2027-01-02: Review fix: the second Requirement names the commands of AC02 (proof fields of `testrun`, `amend` and `approve` keep the log). AC text unchanged.
 - 2027-01-02: AC02 changed (owner, 2027-01-02): `output_tail` stays and is empty for a passed run, because the public contract keeps JSON fields; AC01 names the same exception.
 - 2027-01-02: LEAN-OUTPUT-AC01, LEAN-OUTPUT-AC02 amended: AC02: output_tail stays and is empty for a passed run, because the public contract keeps JSON fields (owner, 2027-01-02)
+- 2027-01-02: Final batch review (Fable): AC02 also empties the logs of the runs before the last one (`state get` still repeated old red logs, up to 60% of its text), and AC03 also lists a finished spec that another folder builds.
