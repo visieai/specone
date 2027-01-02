@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEPRECATED-UPGRADE",
-  "state": "implementing",
+  "state": "reviewing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -104,6 +104,15 @@
       "at": "2027-01-02T01:40:45Z",
       "by": "specone",
       "note": "implementing",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T01:55:41Z",
+      "by": "specone",
+      "note": "green",
       "rework": false,
       "forced": false
     }
