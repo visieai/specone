@@ -4,10 +4,10 @@ title: specone upgrade updates specone the way it was installed
 status: active
 owner: akmamun
 app: cli
-code: [plugin/cli/src/specone/self_upgrade.py, plugin/cli/src/specone/update.py, plugin/cli/src/specone/guard.py, docs/schemas/upgrade-1.schema.json, docs/cli-json.md, docs/install.md, docs/commands.md, docs/security.md, SECURITY.md, plugin/skills/help/SKILL.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md]
+code: [plugin/cli/src/specone/self_upgrade.py, plugin/cli/src/specone/update.py, plugin/cli/src/specone/guard.py, docs/schemas/upgrade-1.schema.json, docs/cli-json.md, docs/install.md, docs/commands.md, docs/security.md, SECURITY.md, plugin/skills/help/SKILL.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/templates/skills/specone-help/SKILL.md, CHANGELOG.md]
 tests: [plugin/cli/tests/]
 depends_on: [UPDATE-NOTICE, HUMAN-ONLY, INSTALL-DIST]
-last_reviewed: 2026-12-29
+last_reviewed: 2027-01-02
 ---
 
 # specone upgrade updates specone the way it was installed
@@ -207,3 +207,4 @@ changes nothing and shows the command to run by hand.
   installed, for v0.34).
 - 2026-12-29: Done (full lane); change note changes/2026-12-29-upgrade-cmd.md.
 - 2027-01-02: UPGRADE-CMD-AC06 amended: fix: specone upgrade does not update a plain pip install, although the update notice names it
+- 2027-01-02: Done (full lane); change note changes/2027-01-02-pip-install.md.
