@@ -31,6 +31,7 @@ from tests.test_human_only import bash, denied
 SRC = Path(__file__).resolve().parents[1] / "src"
 REPO_GIT = "https://github.com/visieai/specone.git"
 REAL_GIT = find_program("git") or "git"
+PYTHON = sys.executable  # the pip cases replace it
 SPEC_URL = f"git+{REPO_GIT}@v99.0.0#subdirectory=plugin/cli"
 PLUGIN = "specone@specone"
 MARKET = ["plugin", "marketplace", "update", "specone"]
@@ -111,10 +112,10 @@ class UpgradeCase(unittest.TestCase):
         script = self.tools / "fake.py"
         if os.name == "nt":
             path = folder / f"{name}.cmd"
-            path.write_text(f'@"{sys.executable}" "{script}" {name} %*\n', encoding="utf-8")
+            path.write_text(f'@"{PYTHON}" "{script}" {name} %*\n', encoding="utf-8")
         else:
             path = folder / name
-            line = f'exec "{sys.executable}" "{script}" {name} "$@"\n'
+            line = f'exec "{PYTHON}" "{script}" {name} "$@"\n'
             path.write_text("#!/bin/sh\n" + line, encoding="utf-8")
             path.chmod(0o755)
         return path

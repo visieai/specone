@@ -23,7 +23,7 @@
       "type": "boolean"
     },
     "install": {
-      "enum": ["plugin", "uv", "pipx", "submodule", "unknown"]
+      "enum": ["plugin", "uv", "pipx", "pip", "submodule", "unknown"]
     },
     "current": {
       "type": "string"

@@ -9,6 +9,12 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Fixed
+
+- `specone upgrade` also updates a specone that `pip` installed in a virtual
+  environment. Before, the update notice named the command, but it stopped
+  with "how specone was installed is not known" (UPGRADE-CMD).
+
 ## [0.36.0] - 2027-01-02
 
 ### Added

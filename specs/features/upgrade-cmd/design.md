@@ -79,5 +79,5 @@ None.
 - [x] 1.3 Guard entry (covers: UPGRADE-CMD-AC05; reuse: HUMAN_ONLY (plugin/cli/src/specone/guard.py:979))
 - [x] 1.4 Schema, docs and the help skill (covers: UPGRADE-CMD-AC01, UPGRADE-CMD-AC03, UPGRADE-CMD-AC05; new pattern: one row and one schema file per command)
 - [x] 2.1 Write failing tests for the pip install type (covers: UPGRADE-CMD-AC06)
-- [ ] 2.2 `pip` in `self_upgrade.py` (covers: UPGRADE-CMD-AC06; reuse: _venv (plugin/cli/src/specone/self_upgrade.py:301))
-- [ ] 2.3 Schema, docs and changelog (covers: UPGRADE-CMD-AC06; new pattern: none needed, one more word per list)
+- [x] 2.2 `pip` in `self_upgrade.py` (covers: UPGRADE-CMD-AC06; reuse: _venv (plugin/cli/src/specone/self_upgrade.py:301))
+- [x] 2.3 Schema, docs and changelog (covers: UPGRADE-CMD-AC06; new pattern: none needed, one more word per list)

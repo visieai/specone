@@ -266,6 +266,23 @@
       "move_index": 22,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "cf538b3bfaba4d9290920824500c387897e76649",
+      "dirty": true,
+      "duration_s": 43.556,
+      "started_at": "2027-01-02T08:58:49Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\nOK: 1 modules, 37 tests, 8 workers (load 2.0 on 10 CPUs)\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

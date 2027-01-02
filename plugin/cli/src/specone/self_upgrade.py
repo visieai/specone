@@ -105,7 +105,12 @@ def run(args: argparse.Namespace, project: Project) -> Result:
             why = f"GitHub gave no answer ({update.CAUSES[cause]})"
         plan = replace(plan, refusal=why)
     note = None
-    if WINDOWS and plan.install in VENV_TOOLS and not plan.newest and plan.refusal is None:
+    if (
+        WINDOWS
+        and plan.install in (*VENV_TOOLS, "pip")
+        and not plan.newest
+        and plan.refusal is None
+    ):
         note = "Windows cannot replace a running program; run the command yourself"
         if not args.dry_run:
             plan = replace(plan, refusal=note)
@@ -205,7 +210,7 @@ def make_plan(project: Project, latest: str | None) -> Plan:
     if update.in_plugin(CLI, os.environ):
         return _plugin(project, latest)
     folder = _submodule_folder(project.root)
-    tool = None if folder else _venv_tool()
+    tool = None if folder else _venv_tool() or _pip_tool()
     if _reached(__version__, latest):
         return Plan("submodule" if folder else tool or "unknown", newest=True)
     if folder:
@@ -287,31 +292,63 @@ def _venv_tool() -> str | None:
     return found[0] if len(found) == 1 and PACKAGE.is_relative_to(prefix) else None
 
 
+def _pip_tool() -> str | None:
+    """`pip` when pip installed the running package in a virtual environment (AC06)."""
+    prefix = Path(sys.prefix).resolve()
+    if sys.prefix == sys.base_prefix or not PACKAGE.is_relative_to(prefix):
+        return None
+    if any((prefix / name).is_file() for name in VENV_TOOLS.values()):
+        return None  # another uv or pipx tool's environment; pipx installs with pip too
+    return "pip" if _metadata("INSTALLER").strip() == "pip" else None
+
+
+def _metadata(name: str) -> str:
+    """A file of the running package's metadata folder, or an empty text."""
+    try:
+        dists = importlib.metadata.distributions(name="specone", path=[str(PACKAGE.parent)])
+        return next(iter(dists)).read_text(name) or ""
+    except (StopIteration, OSError, ValueError):
+        return ""
+
+
 def _revision() -> str | None:
     """The git revision installed from our repo, or None (PEP 610)."""
     try:
-        dists = importlib.metadata.distributions(name="specone", path=[str(PACKAGE.parent)])
-        data = json.loads(next(iter(dists)).read_text("direct_url.json") or "null")
+        data = json.loads(_metadata("direct_url.json") or "null")
         ours = data["subdirectory"] == "plugin/cli" and REPO_RE.fullmatch(data["url"])
         return str(data["vcs_info"]["requested_revision"]) if ours else None
-    except (StopIteration, OSError, ValueError, TypeError, KeyError, RecursionError):
+    except (ValueError, TypeError, KeyError, RecursionError):
         return None
 
 
+def _no_pip(project: Project) -> str | None:
+    """Why the environment's pip is not run, or None (AC06)."""
+    if not _outside(project, str(Path(sys.prefix).resolve())):
+        return "specone runs from an environment inside this project or its repository"
+    if not (PACKAGE.parent / "pip").is_dir():
+        return "specone's environment has no `pip`"
+    return None
+
+
 def _venv(project: Project, tool: str, latest: str) -> Plan:
-    source = f"git+https://github.com/visieai/specone.git@v{latest}#subdirectory=plugin/cli"
+    revision = _revision()
+    ref = "dist" if tool == "pip" and revision == "dist" else f"v{latest}"
+    source = f"git+https://github.com/visieai/specone.git@{ref}#subdirectory=plugin/cli"
     words = ("uv", "tool") if tool == "uv" else ("pipx",)
+    install: Command = (*words, "install", "--force", source)
+    if tool == "pip":  # AC06: the environment's own Python, without the current folder
+        install = (sys.executable, "-I", "-m", "pip", "install", "--upgrade", source)
     plan = Plan(
         tool,
-        ((*words, "install", "--force", source),),
+        (install,),
         (INIT.format("specone "),),
         # The project's uv or Python settings must not apply.
         Path.home(),
     )
-    revision, why = _revision(), _missing(tool, project)
-    if revision == "dist":
+    why = _no_pip(project) if tool == "pip" else _missing(tool, project)
+    if revision == "dist" and tool != "pip":
         plan = replace(plan, commands=((*words, "upgrade", "specone"),))
-    elif not TAG_RE.fullmatch(revision or ""):
+    elif revision != "dist" and not TAG_RE.fullmatch(revision or ""):
         why = f"this {tool} install is not from a release tag or `dist` of visieai/specone"
     return replace(plan, refusal=why)
 

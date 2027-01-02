@@ -56,7 +56,7 @@ Next: /specone:fix Stripe key committed in code (src/pay.py:12)
   release, at most once a day (4 hours after a failure). It sends no project data. Turn it off with
   `SPECONE_NO_UPDATE_CHECK=1` or `[updates] check = false`; CI never asks.
   `specone upgrade`, which only a person runs, asks the same API, then starts
-  `claude`, `uv`, `pipx` or `git` to download the release.
+  `claude`, `uv`, `pipx`, `pip` or `git` to download the release.
   The weekly audit workflow
   ([Install details](install.md#weekly-dependency-check)) runs
   `specone audit` in GitHub Actions.
