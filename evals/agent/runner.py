@@ -190,8 +190,8 @@ class Turn:
             turn, `fallback`, or None.
         session: The session number, from 1.
         say: The index of the `say` message this turn belongs to.
-        results: `(subagent_type, result text)` per subagent the main session
-            started (for `summary_max_words`).
+        results: `(subagent_type, result text, prompt)` per subagent the main
+            session started (see `parse_results`).
         seen: The `before_file` globs of `questions` checks that matched a
             file when the turn ended.
     """
@@ -202,7 +202,7 @@ class Turn:
     answered_by: str | None = None
     session: int = 1
     say: int = 0
-    results: list[tuple[str, str]] = field(default_factory=list)
+    results: list[tuple[str, ...]] = field(default_factory=list)
     seen: set[str] = field(default_factory=set)
 
 
@@ -266,18 +266,18 @@ def _result_text(content: Any) -> str:
     return ""
 
 
-def parse_results(lines: Sequence[str]) -> list[tuple[str, str]]:
+def parse_results(lines: Sequence[str]) -> list[tuple[str, ...]]:
     """Reads what each subagent returned to the main session (SKILL-BUILD-AC05).
 
     Args:
         lines: Claude Code's `stream-json` output lines.
 
     Returns:
-        `(subagent_type, result text)` per `Agent`/`Task` call of the main
-        session that got a result, in order.
+        `(subagent_type, result text, prompt)` per `Agent`/`Task` call of the
+        main session that got a result, in order.
     """
-    started: dict[str, str] = {}
-    found: list[tuple[str, str]] = []
+    started: dict[str, tuple[str, str]] = {}
+    found: list[tuple[str, ...]] = []
     for raw in lines:
         try:
             event = json.loads(raw)
@@ -294,10 +294,13 @@ def parse_results(lines: Sequence[str]) -> list[tuple[str, str]]:
                 "Task",
             ):
                 data = block.get("input") or {}
-                started[str(block.get("id"))] = str(data.get("subagent_type", ""))
+                started[str(block.get("id"))] = (
+                    str(data.get("subagent_type", "")),
+                    str(data.get("prompt", "")),
+                )
             elif block.get("type") == "tool_result" and str(block.get("tool_use_id")) in started:
-                name = started[str(block.get("tool_use_id"))]
-                found.append((name, _result_text(block.get("content")).strip()))
+                name, prompt = started[str(block.get("tool_use_id"))]
+                found.append((name, _result_text(block.get("content")).strip(), prompt))
     return found
 
 
@@ -343,7 +346,7 @@ def claude_agent(
 
     def run(
         message: str, session: str | None, cwd: Path, stop: str | None = None
-    ) -> tuple[str | None, str, list[Any], list[tuple[str, str]]]:
+    ) -> tuple[str | None, str, list[Any], list[tuple[str, ...]]]:
         argv = [
             program,
             "-p",
@@ -1025,13 +1028,40 @@ def _summary(text: str) -> str:
     return text
 
 
-def _subagent_findings(run: Run) -> int:
-    """Counts the items in the `findings` lists of the subagent results."""
+def _reviewed_spec(root: Path, prompt: str) -> str | None:
+    """The spec a subagent's prompt is about: the one it names first, or None."""
+    first: tuple[int, str] | None = None
+    for path in root.glob("**/state.json"):
+        if ".git" in path.parts or "node_modules" in path.parts:
+            continue
+        with contextlib.suppress(ValueError, OSError, AttributeError):
+            sid = str(json.loads(_read(path)).get("id"))
+            # The spec folder is the ID in lower case, so a path names the spec too.
+            named = re.search(rf"(?i)(?<![\w-]){re.escape(sid)}(?![\w-])", prompt)
+            if named and (first is None or named.start() < first[0]):
+                first = (named.start(), sid)
+    return first[1] if first else None
+
+
+def _subagent_findings(run: Run, spec: str = "*") -> int:
+    """Counts the items in the `findings` lists of the subagent results.
+
+    Args:
+        run: The run.
+        spec: Count only the findings about this spec; `*` counts all. A result
+            whose prompt names no spec of the run always counts.
+
+    Returns:
+        The number of findings.
+    """
     total = 0
     for turn in run.turns:
-        for _name, text in turn.results:
+        for _name, text, *prompt in turn.results:
             start = text.find("{")
             if start < 0:
+                continue
+            about = _reviewed_spec(run.root, prompt[0]) if prompt and spec != "*" else None
+            if about not in (None, spec):
                 continue
             with contextlib.suppress(ValueError):
                 data, _end = json.JSONDecoder().raw_decode(text[start:])
@@ -1072,7 +1102,7 @@ def _metrics_entries(check: dict[str, Any], run: Run) -> bool:
         max(1, len(lettered_questions(text))) for text in asked
     ):
         return False
-    if check.get("equals_subagent_findings") and count != _subagent_findings(run):
+    if check.get("equals_subagent_findings") and count != _subagent_findings(run, spec):
         return False
     return _count_ok(count, check, default_min=0 if equal else 1)
 
@@ -1268,7 +1298,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
             if any(
                 len(_summary(text).split()) > limit
                 for t in run.turns
-                for agent_name, text in t.results
+                for agent_name, text, *_ in t.results
                 if re.search(name, agent_name)
             ):
                 return False
@@ -1277,7 +1307,7 @@ def evaluate(check: dict[str, Any], run: Run) -> bool | None:
             answers = [
                 text
                 for t in run.turns
-                for agent_name, text in t.results
+                for agent_name, text, *_ in t.results
                 if re.search(str(check.get("name", "")), agent_name)
             ]
             if len(answers) < len(starts) or not all(wanted.search(a) for a in answers):

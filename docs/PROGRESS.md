@@ -14,14 +14,23 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 - **Release:** v0.36.0 (2027-01-02, PR #174, tag on `8eb329bf9`), details
   below under "Released".
-- **Now:** branch `feat/v037`, on top of `fix/upgrade-cmd`, one pull request.
-  Two fixes are `done`: UPGRADE-CMD-AC06 (`specone upgrade` for pip installs)
-  and GUARD-PROSE-AC08 (a star before a name in Python code or arithmetic is
-  not a secret file). `make check` passed. The test of the pip command in real
-  PowerShell and `cmd` runs only on Windows CI.
-- **Next:** the owner asked on 2027-01-02 to push and open the pull request, to
-  merge it when CI passes, and to release v0.37.0 after the merge. The three
-  paid runs of the release are the owner's.
+- **Now:** the release of v0.37.0, branch `release/v0.37.0`. The fixes are on
+  `main` (PR #186, merged 2027-01-02): UPGRADE-CMD-AC06 (`specone upgrade` for
+  pip installs) and GUARD-PROSE-AC08 (a star before a name in Python code or
+  arithmetic is not a secret file). The pip command passed in real PowerShell
+  and `cmd` on Windows CI.
+- **Dependabot:** pull requests #175 to #185 are taken in on the release branch
+  (owner, 2027-01-02). DOCS-SITE-AC05 now asks for one exact `mkdocs-material`
+  version and names none, so an update needs no new approval.
+- **Paid runs of v0.37.0 (owner, 2027-01-02):** the first release eval failed
+  `01-po-review` twice: the check compared one spec's findings with those of two
+  specs, and the second try stopped with a server error. The check now counts
+  per spec. The second release eval has no failure (Go skipped); the benchmark
+  found 12 of 12 with 0 decoys flagged, the clean app 0 false alarms.
+- **Release check:** the last clean run of `make release-check` passed 10 of 10
+  (2027-01-02).
+- **Next:** the release pull request, its merge, then the tag after the CI run on
+  `main` passed, then the update of the pilot repos (all approved by the owner).
 - **Overall review (Fable, two reviewers, 2027-01-02):** each finding was
   checked again in the code or the official pages before a fix. Fixed: new
   model prices in the review Action, the long-number "internal error", three

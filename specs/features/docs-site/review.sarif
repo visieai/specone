@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.32.0",
+          "version": "0.37.0",
           "rules": [
             {
               "id": "security/shared-pages-concurrency-group"
@@ -22,6 +22,9 @@
             },
             {
               "id": "spec-compliance/readme-wording-out-of-scope"
+            },
+            {
+              "id": "spec-compliance/requirements-header-stale-version"
             }
           ]
         }
@@ -275,18 +278,66 @@
               "file_sha256": "cb27054033579bbd0eb20b20ef0b87fe2852532debc530ac7cb597bc4f69f842"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/requirements-header-stale-version",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The header comment still names mkdocs-material 9.8.2 and says every version is the newest more than 14 days old on 2026-12-24, but the file now pins 9.8.3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/requirements.txt"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "requirements-header-stale-version",
+            "file": "docs/requirements.txt",
+            "line": 4,
+            "ac": "DOCS-SITE-AC05",
+            "summary": "The header comment still names mkdocs-material 9.8.2 and says every version is the newest more than 14 days old on 2026-12-24, but the file now pins 9.8.3.",
+            "evidence": "docs/requirements.txt:4 names 9.8.2; the same file pins mkdocs-material==9.8.3.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name no version in the header and say Dependabot updates the pins under the same 14-day rule.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T11:23:01Z",
+            "seen_commit": "79b9726fdab5bd05ab078335c3c5e5f8fe38a621",
+            "fixed_at": "2027-01-02T11:24:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "158c770e96f51a027e0eb6da9e382ba9df3800c9",
+              "at": "2027-01-02T11:24:04Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "621376c6a7a42cb58ef207eeff70fafd53799f41fb73df38978d132cdd7939da"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "DOCS-SITE",
         "last_review": {
-          "commit": "95423ca4575148fe1093a26845a9e13358850ba5",
-          "spec_sha256": "6e3bff8acbcd5a8396f2f6ea2385f496e641fdd912d73df4c52c1f923a2b230e",
-          "ac_sha256": "b3481b7ca9f4c508127d75a74aac0fc5bdc7e7f8e5b9829960cf74cf662f98c8",
-          "at": "2026-12-26T12:25:42Z",
+          "commit": "158c770e96f51a027e0eb6da9e382ba9df3800c9",
+          "spec_sha256": "7af0a68c3c9a67afaccf00f64e8e603ed20484922af646ca5cbc5ce7a2f3ce35",
+          "ac_sha256": "717646a077461edd51fb0c61e38f08e07d23e7c5808114657bc5381a7310a083",
+          "at": "2027-01-02T11:24:04Z",
           "lenses": {
-            "spec-compliance": "95423ca4575148fe1093a26845a9e13358850ba5",
-            "security": "95423ca4575148fe1093a26845a9e13358850ba5"
+            "spec-compliance": "158c770e96f51a027e0eb6da9e382ba9df3800c9",
+            "security": "158c770e96f51a027e0eb6da9e382ba9df3800c9"
           },
           "base_from": "last_review",
           "dirty_lenses": []

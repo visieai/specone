@@ -113,7 +113,7 @@ class LockCase(Case):
 
     def app(self, payload: dict[str, Any], name: str) -> dict[str, Any]:
         """One app of a `specone.stack/1` payload."""
-        return next(a for a in payload["apps"] if name in (a["name"], a["path"]))
+        return dict(next(a for a in payload["apps"] if name in (a["name"], a["path"])))
 
 
 # --- MORE-LOCKFILES-AC01: npm-shrinkwrap.json is read as package-lock.json ----

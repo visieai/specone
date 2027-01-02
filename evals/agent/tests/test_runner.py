@@ -445,7 +445,7 @@ class RunnerAC04Test(unittest.TestCase):
             ),
         ]
         results = RUNNER.parse_results(lines)
-        self.assertEqual(results, [("specone:architect", ("word " * 12).strip())])
+        self.assertEqual(results, [("specone:architect", ("word " * 12).strip(), "")])
         run = RUNNER.Run(root=Path("."))
         run.turns.append(
             RUNNER.Turn("go", "ok", [("Agent", {"subagent_type": "specone:architect"}, None)])
@@ -519,6 +519,48 @@ class RunnerAC04Test(unittest.TestCase):
         self.assertTrue(RUNNER.evaluate(po, run))
         run.turns[0].results = [("specone:spec-reviewer", "no json here")]
         self.assertFalse(RUNNER.evaluate(po, run))
+
+    def test_SKILL_SPEC_REVIEW_AC01_findings_count_per_spec(self) -> None:
+        # SKILL-SPEC-REVIEW-AC01: each finding is recorded in the spec it is about, so a
+        # run that also reviews a second spec compares each spec with its own findings.
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for sid, count in (("EXPORT-CSV", 2), ("TODOS", 3)):
+            folder = tmp / "specs" / "features" / sid.lower()
+            folder.mkdir(parents=True)
+            (folder / "state.json").write_text(json.dumps({"id": sid}), encoding="utf-8")
+            entries = [{"kind": "spec_finding", "value": "x"}] * count
+            (folder / "metrics.json").write_text(json.dumps({"entries": entries}), encoding="utf-8")
+
+        def review(prompt: str, count: int) -> Any:
+            start = {"subagent_type": "specone:spec-reviewer", "prompt": prompt}
+            answer = json.dumps({"findings": [{"a": 1}] * count})
+            blocks = (
+                ("assistant", {"type": "tool_use", "id": "t", "name": "Agent", "input": start}),
+                ("user", {"type": "tool_result", "tool_use_id": "t", "content": answer}),
+            )
+            return RUNNER.parse_results(
+                [json.dumps({"type": kind, "message": {"content": [b]}}) for kind, b in blocks]
+            )
+
+        export = review("Review the draft spec EXPORT-CSV.", 2)
+        # This prompt names both specs: the one named first is the reviewed one.
+        todos = review("Review specs/features/todos/spec.md. EXPORT-CSV depends on it.", 3)
+        run = RUNNER.Run(root=tmp, turns=[RUNNER.Turn("go", ""), RUNNER.Turn("A: yes", "")])
+        check = {
+            "kind": "metrics_entries",
+            "entry": "spec_finding",
+            "equals_subagent_findings": True,
+        }
+        for first, second, spec, expected in (
+            (export, todos, "EXPORT-CSV", True),
+            (export, todos, "TODOS", True),
+            (export, todos, "*", True),
+            (review("Review the draft spec EXPORT-CSV.", 3), todos, "EXPORT-CSV", False),
+            (export, review("Review the draft.", 1), "EXPORT-CSV", False),  # no spec named: counts
+        ):
+            with self.subTest(spec=spec, expected=expected):
+                run.turns[0].results, run.turns[1].results = first, second
+                self.assertEqual(RUNNER.evaluate({**check, "spec": spec}, run), expected)
 
     def test_SKILL_BUILD_AC03_metrics_in_spec_folder(self) -> None:
         # SKILL-BUILD-AC03: entries live in `<spec folder>/metrics.json` (D0045);

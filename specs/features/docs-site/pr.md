@@ -2,9 +2,11 @@ feat(DOCS-SITE): Docs site on GitHub Pages
 
 ## What changed
 
-DOCS-SITE-MORE (owner-approved, v0.33) amended DOCS-SITE-AC02. DOCS-SITE-AC02 amended: DOCS-SITE-AC02 menu list gains Quick start, Concepts, Commands, FAQ and Comparison (DOCS-SITE-MORE-AC01).
+DOCS-SITE-AC05 no longer names `mkdocs-material` 9.8.2. It asks for one exact version, so a Dependabot update passes without a new approval. Every package still needs `==` and a sha256 hash.
 
-End review fixes are spec text only: the Constraints say the Pages concurrency group is on the deploy job only, and that the README wording (DOCS-PLAIN) and the mkdocs.yml markdown extensions and mermaid script (ARCH-DOCS-AC06) belong to other specs; the change note and History say F4 was waived, not fixed. No AC text changed.
+The same branch takes in the open Dependabot updates (pull requests 175 to 185): `mkdocs-material` 9.8.3, `platformdirs` 4.16.0, `backrefs` 8.3.2, `pyyaml` 6.0.5, `urllib3` 2.8.1, `pymdown-extensions` 14.0, `ruff` 0.17.8, `mypy` 2.5.0 and `actions/upload-pages-artifact` v5.0.1. Two test helpers return a plain dict, as `mypy` 2.5.0 asks. Every changed hash was compared with PyPI, and the action's commit with its v5.0.1 tag.
+
+Review fix: the header of `docs/requirements.txt` named 9.8.2; it now names no version (F6).
 
 ## Acceptance criteria
 
@@ -21,13 +23,13 @@ End review fixes are spec text only: the Constraints say the Pages concurrency g
 
 | Phase | Command | Exit code | Time |
 |---|---|---|---|
-| red | `make -C ../.. test-spec SPEC=DOCS-SITE` | 2 | 2026-12-25T11:22:58Z |
-| green | `make -C ../.. test-spec SPEC=DOCS-SITE` | 0 | 2026-12-26T12:21:52Z |
-| verify | `make -C ../.. check` | 0 | 2026-12-26T12:49:01Z |
+| red | `make -C ../.. test-spec SPEC=DOCS-SITE` | 2 | 2027-01-02T11:19:16Z |
+| green | `make -C ../.. test-spec SPEC=DOCS-SITE` | 0 | 2027-01-02T11:24:13Z |
+| verify | `make -C ../.. check` | 0 | 2027-01-02T11:25:39Z |
 
 ## Review
 
-Review: 5 findings; by severity: blocker 0, major 0, minor 2, nit 3; by lens: security 1, spec-compliance 4; open 0, fixed 4, waived 1. Waived: false-positive 1, accepted-risk 0, wont-fix 0.
+Review: 6 findings; by severity: blocker 0, major 0, minor 3, nit 3; by lens: security 1, spec-compliance 5; open 0, fixed 5, waived 1. Waived: false-positive 1, accepted-risk 0, wont-fix 0.
 
 ## Waivers
 
@@ -37,4 +39,4 @@ Review: 5 findings; by severity: blocker 0, major 0, minor 2, nit 3; by lens: se
 
 ## Change note
 
-[changes/2026-12-26-docs-site.md](changes/2026-12-26-docs-site.md)
+[changes/2027-01-02-one-exact-version.md](changes/2027-01-02-one-exact-version.md)

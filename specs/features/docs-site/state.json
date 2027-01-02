@@ -5,14 +5,14 @@
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-25T01:05:44Z",
-    "hash": "098df854d7c8b55b7d2d30fdcb75d364e83a04989dae75b0ec19858cc111679b",
+    "at": "2027-01-02T11:18:39Z",
+    "hash": "1445f465b755bcab5ed7602fd7c16eae6a6095bd2ce01687e1672f7aed5346e3",
     "ac_hashes": {
       "DOCS-SITE-AC01": "fdb444019530b180b7f8d7b9166133672803fb065b73368fbfe466d72beb25ee",
       "DOCS-SITE-AC02": "b53ba6ce946a0a852547611f66591d620125d199e38cbcce057a328e667110c4",
       "DOCS-SITE-AC03": "f75c07acc40cec14d302da59666dd924efdadf19e42e534a56b8811be9ac1553",
       "DOCS-SITE-AC04": "207669e4d7ac2a9d67893144ee2a7918ff5cc07c09ea351563628865630615ac",
-      "DOCS-SITE-AC05": "314a39d45d0ba6bf0d5dc8c3d5ec5a40026d0e00eda900491689c628bfe05f65",
+      "DOCS-SITE-AC05": "aef14e77be6dbec12a70618454b64853cf462a745b0705060e524f635b39f00b",
       "DOCS-SITE-AC06": "d413697db5dfa85bb1417ba04c3b19fa6a1c83856b2ffedc79f45ffccaa19540"
     },
     "hash_version": 2,
@@ -436,6 +436,91 @@
       "move_index": 26,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE",
+      "command_sha256": "c71eaeb579d5262a60734da96bd0defdd4c0d2dfad7f79ad0c6c222a5459601c",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ba120e4105e4a8d2306219bb1543df71725daece",
+      "dirty": false,
+      "duration_s": 61.259,
+      "started_at": "2027-01-02T11:19:16Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE\"\n==== FAILED cli: tests.test_docs_site (exit 1) ====\n.............F......\n======================================================================\nFAIL: test_DOCS_SITE_AC05_every_package_pinned_and_hashed (tests.test_docs_site.RequirementsTest.test_DOCS_SITE_AC05_every_package_pinned_and_hashed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_docs_site.py\", line 397, in test_DOCS_SITE_AC05_every_package_pinned_and_hashed\n    self.assertIn(\"mkdocs-material==9.8.2\", [e.split()[0] for e in entries])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'mkdocs-material==9.8.2' not found in ['babel==2.19.0', 'backrefs==8.3.2', 'certifi==2026.11.20', 'charset-normalizer==3.5.3', 'click==8.5.1', 'colorama==0.4.6', 'ghp-import==2.1.0', 'idna==3.22', 'jinja2==3.1.6', 'markdown==3.11.4', 'markupsafe==3.0.4', 'mergedeep==1.3.4', 'mkdocs==1.6.1', 'mkdocs-get-deps==0.2.2', 'mkdocs-material==9.8.3', 'mkdocs-material-extensions==1.3.1', 'packaging==26.4', 'paginate==0.5.7', 'pathspec==1.1.1', 'platformdirs==4.16.0', 'pygments==2.21.0', 'pymdown-extensions==14.0', 'python-dateutil==4.0.0', 'pyyaml==6.0.5', 'pyyaml-env-tag==1.1', 'requests==2.34.2', 'tzdata==2026.6', 'urllib3==2.8.1', 'watchdog==7.1.1']\n\n----------------------------------------------------------------------\nRan 20 tests in 0.731s\n\nFAILED (failures=1)\nFAILED: 1 of 3 modules failed (3 modules, 95 tests, 5 workers (load 7.6 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 32,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE",
+      "command_sha256": "c71eaeb579d5262a60734da96bd0defdd4c0d2dfad7f79ad0c6c222a5459601c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ba120e4105e4a8d2306219bb1543df71725daece",
+      "dirty": true,
+      "duration_s": 61.766,
+      "started_at": "2027-01-02T11:20:33Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE\"\nOK: 3 modules, 95 tests, 5 workers (load 9.6 on 10 CPUs)\n",
+      "move_index": 32,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE",
+      "command_sha256": "c71eaeb579d5262a60734da96bd0defdd4c0d2dfad7f79ad0c6c222a5459601c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "79b9726fdab5bd05ab078335c3c5e5f8fe38a621",
+      "dirty": true,
+      "duration_s": 40.46,
+      "started_at": "2027-01-02T11:23:22Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE\"\nOK: 3 modules, 95 tests, 5 workers (load 7.0 on 10 CPUs)\n",
+      "move_index": 34,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DOCS-SITE",
+      "command_sha256": "c71eaeb579d5262a60734da96bd0defdd4c0d2dfad7f79ad0c6c222a5459601c",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "ae46a67a103649ed3894ed8649729c8de547504b",
+      "dirty": false,
+      "duration_s": 69.088,
+      "started_at": "2027-01-02T11:24:13Z",
+      "output_tail": "python3 scripts/test_spec.py \"DOCS-SITE\"\nOK: 3 modules, 95 tests, 6 workers (load 4.5 on 10 CPUs)\n",
+      "move_index": 34,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4dd96846366c7171aefc2984d7c317271c7edf95",
+      "dirty": false,
+      "duration_s": 477.986,
+      "started_at": "2027-01-02T11:25:39Z",
+      "output_tail": "   225, 282-283, 300, 385-387, 389-391, 396, 398-412, 414-416, 447->439, 459, 475, 517-518, 534, 536-537, 593->591, 595->591, 652\nsrc/specone_review/specdoc.py                 213     33    102     12    83%   74, 79-87, 111-120, 125, 262->283, 267, 269-270, 274, 277-278, 288, 308-310, 312-313, 321\nsrc/specone_review/specone_cli.py             138      5     38      4    95%   79->82, 110, 223-224, 226, 231\nsrc/specone_review/store.py                   237      1     72      1    99%   160\n---------------------------------------------------------------------------------------\nTOTAL                                        5592    253   1552    131    94%\n\n13 files skipped due to complete coverage.\n== validate-specs ==\nPYTHONDONTWRITEBYTECODE=1 plugin/cli/bin/specone validate --require-tests --from-state implementing\nspecs/features/codex-agents/spec.md: warning forced_move: CODEX-AGENTS: forced move implementing -> reviewing at 2026-12-27T12:14:35Z by specone: re-entry after AC sync re-approval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 10 warning(s) in 271 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 78 tests, 5 workers (load 14.2 on 10 CPUs)\n",
+      "move_index": 36,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -688,23 +773,114 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2027-01-02T11:14:51Z",
+      "by": "specone",
+      "note": "AC05 pins mkdocs-material to one exact version and no longer names 9.8.2, so a Dependabot update needs no new approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2027-01-02T11:14:51Z",
+      "by": "specone",
+      "note": "AC05 pins mkdocs-material to one exact version and no longer names 9.8.2, so a Dependabot update needs no new approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-02T11:18:39Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2027-01-02T11:19:15Z",
+      "by": "specone",
+      "note": "plan written: AC05 accepts any one exact version",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2027-01-02T11:19:16Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T11:21:36Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2027-01-02T11:23:02Z",
+      "by": "specone",
+      "note": "review fixes: header names no version",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T11:25:23Z",
+      "by": "specone",
+      "note": "review fix F6, comment only, no behavior change",
+      "rework": false,
+      "forced": false,
+      "no_behavior_change": true
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2027-01-02T11:25:24Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-02T11:35:36Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "95423ca4575148fe1093a26845a9e13358850ba5",
-    "at": "2026-12-26T12:25:42Z"
+    "commit": "158c770e96f51a027e0eb6da9e382ba9df3800c9",
+    "at": "2027-01-02T11:24:04Z"
   },
   "knowledge": {
-    "at": "2026-12-26T13:01:43Z",
+    "at": "2027-01-02T11:35:34Z",
     "by": "specone",
     "summary": null,
     "nothing_new": true,
-    "reason": "Since the last close only spec text, the change note and the code: front matter entry changed (F3, F4 waiver, F5, map --fill); the code and patterns were already recorded under DOCS-SITE and DOCS-SITE-MORE.",
-    "move_index": 26
+    "reason": "The docs site entry in integrations.md already says the packages are pinned with hashes and names no version",
+    "move_index": 36
   },
   "previous_ac_hashes": {
     "DOCS-SITE-AC01": "fdb444019530b180b7f8d7b9166133672803fb065b73368fbfe466d72beb25ee",
-    "DOCS-SITE-AC02": "f734d841a5e64feddd0f386bf56d4ce306597271c074f24eb7b02a9dbf3643fd",
+    "DOCS-SITE-AC02": "b53ba6ce946a0a852547611f66591d620125d199e38cbcce057a328e667110c4",
     "DOCS-SITE-AC03": "f75c07acc40cec14d302da59666dd924efdadf19e42e534a56b8811be9ac1553",
     "DOCS-SITE-AC04": "207669e4d7ac2a9d67893144ee2a7918ff5cc07c09ea351563628865630615ac",
     "DOCS-SITE-AC05": "314a39d45d0ba6bf0d5dc8c3d5ec5a40026d0e00eda900491689c628bfe05f65",
@@ -712,8 +888,8 @@
   },
   "previous_hash_version": 2,
   "last_sync": {
-    "commit": "75f63e07a038b190524bddb02438a6c619bab419",
-    "ac_sha256": "b3481b7ca9f4c508127d75a74aac0fc5bdc7e7f8e5b9829960cf74cf662f98c8",
-    "at": "2026-12-26T12:25:56Z"
+    "commit": "4dd96846366c7171aefc2984d7c317271c7edf95",
+    "ac_sha256": "717646a077461edd51fb0c61e38f08e07d23e7c5808114657bc5381a7310a083",
+    "at": "2027-01-02T11:35:34Z"
   }
 }

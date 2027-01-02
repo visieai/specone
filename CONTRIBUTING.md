@@ -323,9 +323,9 @@ DOCS-PLAIN-AC04 sentence rule fails on a sentence over 40 words, and prints
 - `make release` moves the `## [Unreleased]` section of `CHANGELOG.md` to
   `## [X.Y.Z] - YYYY-MM-DD` in the release commit. The release workflow
   uses that section as the release notes.
-- Docs and examples name a release tag (`@v0.36.0`) or the release-only
+- Docs and examples name a release tag (`@v0.37.0`) or the release-only
   `dist` branch, never `main`. Plugin installs use `#dist`; only the pin
-  note of `docs/install.md` ("Pin a version") shows `#dist-v0.36.0`.
+  note of `docs/install.md` ("Pin a version") shows `#dist-v0.37.0`.
 - `make release` updates the latest stable release named in
   `README.md` (Status and Versions) and the release tags in `README.md`,
   `docs/install.md` and the other docs and examples.

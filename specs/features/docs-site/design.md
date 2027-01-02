@@ -95,6 +95,7 @@ the pull request (Measure 1).
 - [x] 2.3 Write `.github/workflows/docs.yml` (covers: DOCS-SITE-AC04; reuse: checkout/setup-python pins and layout of .github/workflows/cache-warm.yml:34)
 - [x] 2.4 Write `docs/requirements.txt`, Dependabot `/docs` entry, adjust DEPENDABOT-PIP test and History (covers: DOCS-SITE-AC05; reuse: hashed pins of requirements-dev.txt:10, pip entry of .github/dependabot.yml:12)
 - [x] 2.5 Link the site from README and docs/README, add the CONTRIBUTING note (covers: DOCS-SITE-AC06; reuse: "Maintainer workflow (batches)" section of CONTRIBUTING.md:91)
+- [x] 2.6 Accept any one exact `mkdocs-material` version in the AC05 test, so a Dependabot update passes (covers: DOCS-SITE-AC05; reuse: the pin check of plugin/cli/tests/test_docs_site.py:398)
 
 ## Auto-replans
 
