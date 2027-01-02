@@ -84,8 +84,13 @@ def register(subparsers: Subparsers) -> None:
 
 
 def shown(command: Sequence[str]) -> str:
-    """A command line that sh, PowerShell and cmd.exe read the same way."""
-    return " ".join(w if PLAIN_RE.fullmatch(w) else f'"{w}"' for w in command)
+    """A command line that the shells of this OS read the same way."""
+    words = [w if PLAIN_RE.fullmatch(w) else f'"{w}"' for w in command]
+    drive, path = command[0][:3], command[0][3:]
+    if WINDOWS and drive[1:] == ":\\":  # PowerShell reads a quote at the start as text
+        plain = PLAIN_RE.fullmatch(path.replace("\\", "/"))
+        words[0] = drive + (path if plain else f'"{path}"')
+    return " ".join(words)
 
 
 def run(args: argparse.Namespace, project: Project) -> Result:
