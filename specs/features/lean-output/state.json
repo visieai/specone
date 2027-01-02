@@ -42,6 +42,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LEAN-OUTPUT",
+      "command_sha256": "3804a7c53e3efa707f2ae0c0d6ec3d705de03bea40a7898596723b18c20a8aea",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "6dde6217aa42e0d27c23925f9b2dc13f8f560ffe",
+      "dirty": false,
+      "duration_s": 2.082,
+      "started_at": "2027-01-02T01:31:02Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEAN-OUTPUT\"\nOK: 1 modules, 9 tests, 5 workers (load 12.0 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
