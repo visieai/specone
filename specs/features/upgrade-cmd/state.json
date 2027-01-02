@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-CMD",
-  "state": "planned",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -249,6 +249,23 @@
       "dirty": false,
       "move_index": 16,
       "proven_by": "GUARD-CLOSE"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "4b460bc2ef95d5f2fab6c752dace9d7020d7e3a8",
+      "dirty": true,
+      "duration_s": 39.992,
+      "started_at": "2027-01-02T08:56:55Z",
+      "output_tail": "ows_the_command_when_it_is_not_sure (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure) (reason='inside this project')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 647, in test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure\n    payload = self.refused(reason)\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 394, in refused\n    self.assertIn(word, payload[\"reason\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'inside this project' not found in 'how specone was installed is not known'\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure) (reason='no `pip`')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 647, in test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure\n    payload = self.refused(reason)\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 394, in refused\n    self.assertIn(word, payload[\"reason\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'no `pip`' not found in 'how specone was installed is not known'\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure) (reason='release tag')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 647, in test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure\n    payload = self.refused(reason)\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 394, in refused\n    self.assertIn(word, payload[\"reason\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'release tag' not found in 'how specone was installed is not known'\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure) (reason='`dist`')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 647, in test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure\n    payload = self.refused(reason)\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 394, in refused\n    self.assertIn(word, payload[\"reason\"])\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '`dist`' not found in 'how specone was installed is not known'\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_windows_shows_the_command (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_windows_shows_the_command)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 657, in test_UPGRADE_CMD_AC06_windows_shows_the_command\n    self.assertEqual((code, payload[\"status\"], dry), (1, \"refused\", 0))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (1, 'refused', 1) != (1, 'refused', 0)\n\nFirst differing element 2:\n1\n0\n\n- (1, 'refused', 1)\n?                ^\n\n+ (1, 'refused', 0)\n?                ^\n\n\n----------------------------------------------------------------------\nRan 37 tests in 39.377s\n\nFAILED (failures=8)\nFAILED: 1 of 1 modules failed (1 modules, 37 tests, 8 workers (load 2.8 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 22,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -438,6 +455,15 @@
       "at": "2027-01-02T08:55:44Z",
       "by": "specone",
       "note": "plan written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2027-01-02T08:55:44Z",
+      "by": "specone",
+      "note": "start",
       "rework": false,
       "forced": false
     }

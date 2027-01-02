@@ -163,9 +163,14 @@ class UpgradeCase(unittest.TestCase):
         self.answer(f"claude {MARKETS}", out=json.dumps([found | market]))
 
     def venv(
-        self, marker: str, revision: str | None, url: str = REPO_GIT, name: str = "specone"
+        self,
+        marker: str,
+        revision: str | None,
+        url: str = REPO_GIT,
+        name: str = "specone",
+        prefix: Path | None = None,
     ) -> None:
-        prefix = self.home / "envs" / name
+        prefix = prefix or self.home / "envs" / name
         site = prefix / "lib" / "site-packages"
         self.runs_from(site / "specone")
         (prefix / marker).write_text("", encoding="utf-8")
@@ -180,6 +185,22 @@ class UpgradeCase(unittest.TestCase):
         data = {"url": url, "vcs_info": vcs, "subdirectory": "plugin/cli"}
         (info / "direct_url.json").write_text(json.dumps(data), encoding="utf-8")
         self.enterContext(mock.patch.object(sys, "prefix", str(prefix)))
+
+    def pip(
+        self, revision: str | None = "v0.34.0", *, url: str = REPO_GIT, where: Path | None = None
+    ) -> list[str]:
+        """Specone installed by pip in a virtual environment; returns its pip command."""
+        prefix = where or self.home / "envs" / "my tools"
+        site = prefix / "lib" / "site-packages"
+        self.venv("pyvenv.cfg", revision, url, prefix=prefix)
+        (site / f"specone-{__version__}.dist-info" / "INSTALLER").write_text(
+            "pip\n", encoding="utf-8"
+        )
+        (site / "pip").mkdir()
+        (prefix / "bin").mkdir()
+        python = str(self.add_tool("python", prefix / "bin"))
+        self.enterContext(mock.patch.object(sys, "executable", python))
+        return [python, "-I", "-m", "pip", "install", "--upgrade"]
 
     def submodule(self, url: str = REPO_GIT, branch: str = "dist") -> Path:
         folder = self.root / "tools" / "specone"
@@ -361,7 +382,7 @@ class FailureAC02Test(UpgradeCase):
         self.assertIn("could not start", result)
 
 
-class NotSureAC03Test(UpgradeCase):
+class NotSure(UpgradeCase):
     def refused(self, *words: str) -> dict[str, Any]:
         """Both forms change nothing and exit 1; the text names the case on one line."""
         self.assertEqual(self.upgrade_json("--dry-run")[0], 1)
@@ -378,6 +399,8 @@ class NotSureAC03Test(UpgradeCase):
         self.assertIn("https://visieai.github.io/specone/install/#upgrade", out)
         return payload
 
+
+class NotSureAC03Test(NotSure):
     def test_UPGRADE_CMD_AC03_pinned_plugin_shows_the_way_off_the_pin(self) -> None:
         self.plugin({"scope": "user"}, ref="dist-v0.34.0")
         payload = self.refused("pinned", "dist-v0.34.0")
@@ -588,6 +611,66 @@ class WindowsAC04Test(UpgradeCase):
                 with mock.patch.object(self.mod, "WINDOWS", True):
                     self.assertEqual(self.upgrade()[0], 0)
                 self.assertTrue(self.changes())
+
+
+class PipAC06Test(NotSure):
+    def test_UPGRADE_CMD_AC06_runs_the_environments_own_pip(self) -> None:
+        for revision, url in (("v0.34.0", SPEC_URL), ("dist", SPEC_URL.replace("v99.0.0", "dist"))):
+            with self.subTest(revision=revision):
+                self.setUp()
+                command = self.pip(revision)
+                code, dry = self.upgrade_json("--dry-run")
+                self.assertEqual((code, dry["status"], self.calls()), (0, "dry_run", []))
+                code, done = self.upgrade_json()
+                self.assertEqual((code, done["status"], done["install"]), (0, "upgraded", "pip"))
+                self.assertEqual(self.calls(), [["python", *command[1:], url]])
+                self.assertEqual(
+                    done["commands"], [f'"{command[0]}" {" ".join(command[1:])} "{url}"']
+                )
+                self.assertIn("`specone init`", " ".join(done["left"]))
+
+    def test_UPGRADE_CMD_AC06_shows_the_command_when_it_is_not_sure(self) -> None:
+        cases: dict[str, dict[str, Any]] = {
+            "inside this project": {"where": self.root / ".venv"},
+            "no `pip`": {},
+            "release tag": {"revision": "main"},
+            "`dist`": {"url": "https://github.com/x/specone.git"},
+        }
+        for reason, install in cases.items():
+            with self.subTest(reason=reason):
+                self.setUp()
+                if "where" in install:
+                    install = {"where": self.root / ".venv"}  # setUp made a new project
+                self.pip(**install)
+                if reason == "no `pip`":
+                    (self.mod.PACKAGE.parent / "pip").rmdir()
+                payload = self.refused(reason)
+                self.assertEqual(payload["install"], "pip")
+                self.assertIn(f'-I -m pip install --upgrade "{SPEC_URL}"', payload["commands"][0])
+                self.assertEqual(self.calls(), [])
+
+    def test_UPGRADE_CMD_AC06_windows_shows_the_command(self) -> None:
+        self.pip()
+        with mock.patch.object(self.mod, "WINDOWS", True):
+            code, payload = self.upgrade_json()
+            dry = self.upgrade_json("--dry-run")[0]
+        self.assertEqual((code, payload["status"], dry), (1, "refused", 0))
+        self.assertIn("Windows", payload["reason"])
+        self.assertIn(SPEC_URL, payload["commands"][0])
+        self.assertEqual(self.calls(), [])
+
+    def test_UPGRADE_CMD_AC06_other_pip_installs_stay_unknown(self) -> None:
+        self.pip()
+        with mock.patch.object(sys, "base_prefix", sys.prefix):  # no virtual environment
+            self.assertEqual(self.refused()["install"], "unknown")
+        # `pipx inject other specone`: pipx installs with pip, and owns this environment
+        (Path(sys.prefix) / "pipx_metadata.json").write_text("", encoding="utf-8")
+        self.assertEqual(self.refused()["install"], "unknown")
+
+    def test_UPGRADE_CMD_AC06_docs_name_pip(self) -> None:
+        text = (SRC.parents[2] / "docs" / "install.md").read_text(encoding="utf-8")
+        section = text.split("## Upgrade\n", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("-m pip install --upgrade", " ".join(section.split()))
 
 
 class PersonOnlyAC05Test(unittest.TestCase):
