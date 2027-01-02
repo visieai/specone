@@ -387,6 +387,23 @@
       "move_index": 32,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
+      "dirty": true,
+      "duration_s": 6.471,
+      "started_at": "2027-01-02T10:47:52Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-PROSE\"\n==== FAILED cli: tests.test_guard_prose (exit 1) ====\n....................FF..FFF.............\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc) (command=\"pwsh -Command - <\\\\\\n<'EOF'\\n$((cat *m))\\nEOF\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 56, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 633, in test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc\n    self.assertEqual(guard_text.without_stars(command, 64_000), command)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: \"pwsh -c $\\\\\\n'\\\\'$((cat  m))'\" != \"pwsh -c $\\\\\\n'\\\\'$((cat *m))'\"\n  pwsh -c $\\\n- '\\'$((cat  m))'\n?           ^\n+ '\\'$((cat *m))'\n?           ^\n\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes) (command='echo $((a *2))')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 56, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes) (command='echo $((i* 2))')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 56, in refused\n    self.assertIn(REFUSED, reason(bash(command, self.cwd)))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'specone blocks secret files' not found in ''\n\n======================================================================\nFAIL: test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes (tests.test_guard_prose.StarAC08Test.test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_guard_prose.py\", line 637, in test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes\n    self.assertEqual(\n    ~~~~~~~~~~~~~~~~^\n        guard_text.without_stars(\"echo $((a *x * 3 *2))\", 64_000), \"echo $((a x * 3 *2))\"\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\nAssertionError: 'echo $((a  x   3  2))' != 'echo $((a x * 3 *2))'\n- echo $((a  x   3  2))\n?           -  ^   ^\n+ echo $((a x * 3 *2))\n?             ^   ^\n\n\n----------------------------------------------------------------------\nRan 37 tests in 5.759s\n\nFAILED (failures=5)\nFAILED: 1 of 1 modules failed (1 modules, 37 tests, 8 workers (load 3.0 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 34,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -679,11 +696,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T10:45:14Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2027-01-02T10:47:52Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "2acfd03956f13e482d583da144683594868a23d1",
-    "at": "2026-12-29T12:24:18Z"
+    "commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
+    "at": "2027-01-02T10:47:51Z"
   },
   "previous_ac_hashes": {
     "GUARD-PROSE-AC01": "8fc8981fe70dcc22216871a7b8b1ec4431d5bb2870aadb65b76a915b29a73c0b",

@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.34.0",
+          "version": "0.36.0",
           "rules": [
             {
               "id": "security/commit-message-file-run-later"
@@ -27,10 +27,16 @@
               "id": "security/launcher-check-per-command-io"
             },
             {
+              "id": "security/line-continuation-hides-heredoc"
+            },
+            {
               "id": "security/npx-windows-cmd-quoting"
             },
             {
               "id": "security/redirect-target-line-continuation"
+            },
+            {
+              "id": "security/star-removal-forges-heredoc-end"
             },
             {
               "id": "security/unicode-digit-fd"
@@ -40,6 +46,9 @@
             },
             {
               "id": "security/zsh-numeric-glob-read-as-redirects"
+            },
+            {
+              "id": "spec-compliance/arithmetic-strips-non-star-words"
             },
             {
               "id": "spec-compliance/design-named-secret-line"
@@ -55,6 +64,9 @@
             },
             {
               "id": "spec-compliance/docs-heredoc-message-path"
+            },
+            {
+              "id": "spec-compliance/docs-last-row-reference-stale"
             },
             {
               "id": "spec-compliance/drift-e2e-fixes-ac01"
@@ -1135,21 +1147,192 @@
               "file_sha256": "f54561a09d741fbf6ba3cc9ee0a4179cd0581d50f53737259d72dc5601910c0f"
             }
           }
+        },
+        {
+          "ruleId": "security/star-removal-forges-heredoc-end",
+          "level": "error",
+          "message": {
+            "text": "Dropping the star of a body line with a star before the delimiter name makes it the delimiter, so later quoted text is no longer split and a secret name in it passes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 598
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F23",
+            "lens": "security",
+            "severity": "major",
+            "slug": "star-removal-forges-heredoc-end",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 598,
+            "ac": "GUARD-PROSE-AC08",
+            "summary": "Dropping the star of a body line with a star before the delimiter name makes it the delimiter, so later quoted text is no longer split and a secret name in it passes.",
+            "evidence": "The end check read only the original lines; the changed line equals the delimiter.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "Give the body back whole when a changed line equals the delimiter.",
+            "status": "open",
+            "first_seen": "2027-01-02T10:47:51Z",
+            "seen_commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "da9a91c6d79a981a655efb0030e749de58ab91e822f7d049d3ad21219ddbd112"
+            }
+          }
+        },
+        {
+          "ruleId": "security/line-continuation-hides-heredoc",
+          "level": "error",
+          "message": {
+            "text": "A backslash and a line break inside the heredoc operator hide it, so a body for another program is read as shell arithmetic."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 555
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F24",
+            "lens": "security",
+            "severity": "major",
+            "slug": "line-continuation-hides-heredoc",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 555,
+            "ac": "GUARD-PROSE-AC08",
+            "summary": "A backslash and a line break inside the heredoc operator hide it, so a body for another program is read as shell arithmetic.",
+            "evidence": "UNSURE looks for the plain operator only.",
+            "verified": false,
+            "cwe": "CWE-436",
+            "fix": "Leave every call with a backslash outside the arithmetic whole.",
+            "status": "open",
+            "first_seen": "2027-01-02T10:47:51Z",
+            "seen_commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "da9a91c6d79a981a655efb0030e749de58ab91e822f7d049d3ad21219ddbd112"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/docs-last-row-reference-stale",
+          "level": "warning",
+          "message": {
+            "text": "Two new table rows make the text around the table untrue (five places, the last row)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/security.md"
+                },
+                "region": {
+                  "startLine": 584
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F25",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "docs-last-row-reference-stale",
+            "file": "docs/security.md",
+            "line": 584,
+            "ac": "GUARD-PROSE-AC08",
+            "summary": "Two new table rows make the text around the table untrue (five places, the last row).",
+            "evidence": "docs/security.md: the last row is now the arithmetic row.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name the heredoc row and say that only the star is ignored in the two star rows.",
+            "status": "open",
+            "first_seen": "2027-01-02T10:47:51Z",
+            "seen_commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "8224d55f32f1048643a5ed71d2c029ca3fea00ebefb8ba482cc2b1e0c4cd5833"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/arithmetic-strips-non-star-words",
+          "level": "warning",
+          "message": {
+            "text": "In arithmetic every star goes, also one before a digit, which AC08 does not exempt."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/guard_text.py"
+                },
+                "region": {
+                  "startLine": 581
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F26",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "arithmetic-strips-non-star-words",
+            "file": "plugin/cli/src/specone/guard_text.py",
+            "line": 581,
+            "ac": "GUARD-PROSE-AC08",
+            "summary": "In arithmetic every star goes, also one before a digit, which AC08 does not exempt.",
+            "evidence": "The code replaces each star and does not use STAR.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use STAR there too.",
+            "status": "open",
+            "first_seen": "2027-01-02T10:47:51Z",
+            "seen_commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "da9a91c6d79a981a655efb0030e749de58ab91e822f7d049d3ad21219ddbd112"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "GUARD-PROSE",
         "last_review": {
-          "commit": "2acfd03956f13e482d583da144683594868a23d1",
-          "spec_sha256": "a92f091fb437fe4354b318d0155a05a37be9e02e85529bc600529ab7a7206d82",
-          "ac_sha256": "f8d36780a2c6b4fdaf6a41aec48becd4297fd3d91992f1025571a647013ed3dc",
-          "at": "2026-12-29T12:24:18Z",
+          "commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
+          "spec_sha256": "a1fa48e49087082cb2222f02ca4b8d72574074b5887793fbc27d1b00c9ca5132",
+          "ac_sha256": "dc988f383832b1c9ad23ac700ec284d0fd93486b340f5204c14fe7a56988b64d",
+          "at": "2027-01-02T10:47:51Z",
           "lenses": {
-            "spec-compliance": "2acfd03956f13e482d583da144683594868a23d1",
-            "security": "2acfd03956f13e482d583da144683594868a23d1"
+            "spec-compliance": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
+            "security": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007"
           },
           "base_from": "last_review",
-          "dirty_lenses": []
+          "dirty_lenses": [
+            "security",
+            "spec-compliance"
+          ]
         }
       }
     }

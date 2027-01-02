@@ -617,6 +617,27 @@ class StarAC08Test(ProseCase):
                 without_stars = getattr(guard_text, "without_stars", lambda *_: "missing")
                 self.assertEqual(without_stars(command, 64_000), command)
 
+    def test_GUARD_PROSE_AC08_a_dropped_star_never_ends_the_heredoc(self) -> None:
+        # Review: `*EOF` without its star would be the delimiter, and the guard
+        # would no longer read the lines after it as the body.
+        for line in ("*EOF", "  **EOF", "*EOF  "):
+            self.refused(python(f"EOF = [1]\nprint(\n{line}\n)\nos.system('cat .env')"))
+
+    def test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc(self) -> None:
+        # Review: the shell joins `<\` and `<` to `<<`, so the body goes to pwsh.
+        self.refused(
+            "pwsh -Command - <\\\n<'EOF'\n$((cat *m))\nEOF",
+            "echo $((a *x)) \\\n *m",
+        )
+        command = "pwsh -c $\\\n'\\'$((cat *m))'"
+        self.assertEqual(guard_text.without_stars(command, 64_000), command)
+
+    def test_GUARD_PROSE_AC08_only_a_star_before_a_name_goes(self) -> None:
+        self.refused("echo $((a *2))", "echo $((i* 2))")
+        self.assertEqual(
+            guard_text.without_stars("echo $((a *x * 3 *2))", 64_000), "echo $((a x * 3 *2))"
+        )
+
     def test_GUARD_PROSE_AC08_a_long_call_is_decided_fast(self) -> None:
         def code(size: int) -> dict[str, Any]:
             return bash(python("f(*s)\n" * (size // 6)), self.cwd)
