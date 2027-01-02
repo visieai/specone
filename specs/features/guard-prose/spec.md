@@ -7,7 +7,7 @@ app: cli
 code: [plugin/cli/src/specone/guard.py, docs/security.md, plugin/cli/ARCHITECTURE.md, plugin/cli/src/specone/guard_text.py]
 tests: [plugin/cli/tests/]
 depends_on: [E2E-FIXES, SECRET-GUARD, SECRET-LIST, GUARD-SHELL, GUARD-GAPS-THREE, GUARD-SELF, HUMAN-ONLY]
-last_reviewed: 2026-12-29
+last_reviewed: 2027-01-02
 ---
 
 # The guard reads text as text, not as secret file names
@@ -473,3 +473,4 @@ a file that ends in `.jks`.
 - 2026-12-29: Done (full lane); change note changes/2026-12-29-guard-prose.md.
 - 2026-12-29: Constraints: "in under 1 second of CPU time" is now tested as growth, not as a fixed time: `plugin/cli/tests/speed.py` compares a call of about 64,000 characters with one a quarter as long, because a fixed limit measured the CI machine. Constraints and AC text unchanged.
 - 2027-01-02: GUARD-PROSE-AC08 amended: fix: the guard refuses ordinary code such as a star before a name in a heredoc or in arithmetic as a secret file (AC08)
+- 2027-01-02: Done (full lane); change note changes/2027-01-02-star-words.md.
