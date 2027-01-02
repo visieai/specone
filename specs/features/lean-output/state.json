@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "LEAN-OUTPUT",
-  "state": "spec_review",
+  "state": "reviewing",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2027-01-02T02:23:26Z",
+    "hash": "7703440c37df8ad059cc2300faf7927bdd04eea97df88107c151ba9d86480e31",
+    "ac_hashes": {
+      "LEAN-OUTPUT-AC01": "2ac1cfb26c73bb377312f8964f78ba6157236e55b16d3c5227f9393ae6defef8",
+      "LEAN-OUTPUT-AC02": "0fbac1aa84c981d349eae76a33c3425a49e55274405e141ec0148bc29ba18711",
+      "LEAN-OUTPUT-AC03": "76ce68029a009b86fecf80f5c13c3213f4540ee3cacc911ec03e9ff9f51da335"
+    },
+    "hash_version": 2,
+    "test_hash": "5d27a535d0966863e37313d444403020d67e669fd1111bb90f6ab1da80814ff6",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "d3c4227e486ac1e3e1c0b0588c9523cba149f516b7b2e4955b20d4f62f2f31f2"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -108,6 +127,40 @@
       "move_index": 13,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=LEAN-OUTPUT",
+      "command_sha256": "3804a7c53e3efa707f2ae0c0d6ec3d705de03bea40a7898596723b18c20a8aea",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b3fc7d32579fe3f47a3f0547363d7842c52dd612",
+      "dirty": true,
+      "duration_s": 2.151,
+      "started_at": "2027-01-02T02:24:38Z",
+      "output_tail": "['', '', '', '', 'the log']\n\n======================================================================\nFAIL: test_LEAN_OUTPUT_AC02_state_commands (tests.test_lean_output.LeanOutputTest.test_LEAN_OUTPUT_AC02_state_commands) (argv=['state', 'list'])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lean_output.py\", line 184, in test_LEAN_OUTPUT_AC02_state_commands\n    self.assertEqual([run[\"output_tail\"] for run in record[\"runs\"]], shown)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['', '', 'the log', 'the log', 'the log'] != ['', '', '', '', 'the log']\n\nFirst differing element 2:\n'the log'\n''\n\n- ['', '', 'the log', 'the log', 'the log']\n+ ['', '', '', '', 'the log']\n\n======================================================================\nFAIL: test_LEAN_OUTPUT_AC02_state_commands (tests.test_lean_output.LeanOutputTest.test_LEAN_OUTPUT_AC02_state_commands) (argv=['state', 'set', 'AAA', 'draft'])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lean_output.py\", line 184, in test_LEAN_OUTPUT_AC02_state_commands\n    self.assertEqual([run[\"output_tail\"] for run in record[\"runs\"]], shown)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['', '', 'the log', 'the log', 'the log'] != ['', '', '', '', 'the log']\n\nFirst differing element 2:\n'the log'\n''\n\n- ['', '', 'the log', 'the log', 'the log']\n+ ['', '', '', '', 'the log']\n\n======================================================================\nFAIL: test_LEAN_OUTPUT_AC02_state_get_last_run_passed (tests.test_lean_output.LeanOutputTest.test_LEAN_OUTPUT_AC02_state_get_last_run_passed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lean_output.py\", line 193, in test_LEAN_OUTPUT_AC02_state_get_last_run_passed\n    self.assertEqual([run[\"output_tail\"] for run in payload[\"runs\"]], [\"\", \"\"])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['the log', ''] != ['', '']\n\nFirst differing element 0:\n'the log'\n''\n\n- ['the log', '']\n+ ['', '']\n\n======================================================================\nFAIL: test_LEAN_OUTPUT_AC03_build_in_another_folder_is_listed (tests.test_lean_output.LeanOutputTest.test_LEAN_OUTPUT_AC03_build_in_another_folder_is_listed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lean_output.py\", line 211, in test_LEAN_OUTPUT_AC03_build_in_another_folder_is_listed\n    self.assertEqual([row[\"id\"] for row in payload[\"specs\"]], [\"AAA\"], run)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != ['AAA']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'AAA'\n\n- []\n+ ['AAA'] : {'schema': 'specone.testrun/1', 'ok': True, 'id': 'AAA', 'run': {'phase': 'verify', 'command': 'true', 'command_sha256': 'b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b', 'cwd': '.', 'exit_code': 0, 'timed_out': False, 'matched': True, 'commit': '88d0a99e3903870420d41785f092e87766abeced', 'dirty': False, 'duration_s': 0.005, 'started_at': '2027-01-02T02:24:40Z', 'output_tail': '', 'move_index': 0, 'collection_error': False}, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmpubf1zhbr/other', 'branch': 'other', 'tool': 'unknown', 'at': '2027-01-02T02:24:40Z', 'history': [], 'stalled': False}}\n\n----------------------------------------------------------------------\nRan 12 tests in 1.522s\n\nFAILED (failures=5)\nFAILED: 1 of 1 modules failed (1 modules, 12 tests, 7 workers (load 3.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LEAN-OUTPUT",
+      "command_sha256": "3804a7c53e3efa707f2ae0c0d6ec3d705de03bea40a7898596723b18c20a8aea",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "b3fc7d32579fe3f47a3f0547363d7842c52dd612",
+      "dirty": false,
+      "duration_s": 2.05,
+      "started_at": "2027-01-02T02:24:41Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEAN-OUTPUT\"\nOK: 1 modules, 12 tests, 7 workers (load 3.1 on 10 CPUs)\n",
+      "move_index": 17,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -235,6 +288,42 @@
       "by": "specone",
       "note": "AC02: the logs of earlier runs are empty too; AC03: a finished spec that another folder builds is listed (final batch review)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-02T02:23:26Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2027-01-02T02:23:31Z",
+      "by": "specone",
+      "note": "AC02 and AC03 amended",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2027-01-02T02:23:31Z",
+      "by": "specone",
+      "note": "AC02 and AC03 amended",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T02:24:43Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
       "forced": false
     }
   ],
