@@ -279,7 +279,8 @@
         },
         {
           "ruleId": "spec-compliance/stale-pattern-lines",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Pattern entries cite lines that are not the named function (older than this spec)."
           },
@@ -308,11 +309,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Cite the def lines.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T03:27:12Z",
             "seen_commit": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T03:27:35Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0629ccbe7e524d96d2e7148054a92a10c9cd5864",
+              "at": "2027-01-02T03:27:35Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "a978dc77d3ab99087b013234532742463eaa19821d4416caad2da143dd3de674"
@@ -323,13 +329,13 @@
       "properties": {
         "spec_id": "LEAN-OUTPUT",
         "last_review": {
-          "commit": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
+          "commit": "0629ccbe7e524d96d2e7148054a92a10c9cd5864",
           "spec_sha256": "e66af36996b9998d4fb67e5285d45cfbaa8423388b0dd45e120b20743cc23225",
           "ac_sha256": "7126505d429dbd59f7b9a2085bb2b59a8664f2caf965aa1d1549631b2271f98d",
-          "at": "2027-01-02T03:27:12Z",
+          "at": "2027-01-02T03:27:35Z",
           "lenses": {
             "security": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
-            "spec-compliance": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5"
+            "spec-compliance": "0629ccbe7e524d96d2e7148054a92a10c9cd5864"
           },
           "base_from": "last_review",
           "dirty_lenses": []

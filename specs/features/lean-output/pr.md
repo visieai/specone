@@ -25,7 +25,7 @@ The verify run is in `state.json`.
 
 ## Review
 
-Review: 5 findings; by severity: blocker 0, major 0, minor 5, nit 0; by lens: security 1, spec-compliance 4; open 0, fixed 5, waived 0.
+Review: 6 findings; by severity: blocker 0, major 0, minor 5, nit 1; by lens: security 1, spec-compliance 5; open 0, fixed 6, waived 0.
 
 ## Waivers
 
