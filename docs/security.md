@@ -197,7 +197,7 @@ Targets met.
 The clean app:
 
 <!-- security-bench-clean:start -->
-Measured on 2027-01-02 with model main (Claude Code default), specone 0.36.0, commit e463be204f45, 1 run.
+Measured on 2027-01-02 with model main (Claude Code default), specone 0.37.0, commit 4dd96846366c, 1 run.
 
 - pytest 9.0.1 (GHSA-6w46-j5rx-g56g): not planted
 
