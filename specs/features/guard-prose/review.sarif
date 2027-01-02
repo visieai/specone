@@ -1150,7 +1150,8 @@
         },
         {
           "ruleId": "security/star-removal-forges-heredoc-end",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Dropping the star of a body line with a star before the delimiter name makes it the delimiter, so later quoted text is no longer split and a secret name in it passes."
           },
@@ -1179,11 +1180,16 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "Give the body back whole when a changed line equals the delimiter.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T10:47:51Z",
             "seen_commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T10:49:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "afe4f489004801a2f705f9c773d5cc988ea54fe9",
+              "at": "2027-01-02T10:49:30Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "da9a91c6d79a981a655efb0030e749de58ab91e822f7d049d3ad21219ddbd112"
@@ -1192,7 +1198,8 @@
         },
         {
           "ruleId": "security/line-continuation-hides-heredoc",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "A backslash and a line break inside the heredoc operator hide it, so a body for another program is read as shell arithmetic."
           },
@@ -1221,11 +1228,16 @@
             "verified": false,
             "cwe": "CWE-436",
             "fix": "Leave every call with a backslash outside the arithmetic whole.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T10:47:51Z",
             "seen_commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T10:49:30Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "afe4f489004801a2f705f9c773d5cc988ea54fe9",
+              "at": "2027-01-02T10:49:30Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "da9a91c6d79a981a655efb0030e749de58ab91e822f7d049d3ad21219ddbd112"
@@ -1234,7 +1246,8 @@
         },
         {
           "ruleId": "spec-compliance/docs-last-row-reference-stale",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Two new table rows make the text around the table untrue (five places, the last row)."
           },
@@ -1263,11 +1276,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Name the heredoc row and say that only the star is ignored in the two star rows.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T10:47:51Z",
             "seen_commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T10:49:30Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "afe4f489004801a2f705f9c773d5cc988ea54fe9",
+              "at": "2027-01-02T10:49:30Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "8224d55f32f1048643a5ed71d2c029ca3fea00ebefb8ba482cc2b1e0c4cd5833"
@@ -1276,7 +1294,8 @@
         },
         {
           "ruleId": "spec-compliance/arithmetic-strips-non-star-words",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "In arithmetic every star goes, also one before a digit, which AC08 does not exempt."
           },
@@ -1305,11 +1324,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Use STAR there too.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T10:47:51Z",
             "seen_commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T10:49:30Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "afe4f489004801a2f705f9c773d5cc988ea54fe9",
+              "at": "2027-01-02T10:49:30Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "da9a91c6d79a981a655efb0030e749de58ab91e822f7d049d3ad21219ddbd112"
@@ -1320,19 +1344,16 @@
       "properties": {
         "spec_id": "GUARD-PROSE",
         "last_review": {
-          "commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
+          "commit": "afe4f489004801a2f705f9c773d5cc988ea54fe9",
           "spec_sha256": "a1fa48e49087082cb2222f02ca4b8d72574074b5887793fbc27d1b00c9ca5132",
           "ac_sha256": "dc988f383832b1c9ad23ac700ec284d0fd93486b340f5204c14fe7a56988b64d",
-          "at": "2027-01-02T10:47:51Z",
+          "at": "2027-01-02T10:49:30Z",
           "lenses": {
-            "spec-compliance": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
-            "security": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007"
+            "spec-compliance": "afe4f489004801a2f705f9c773d5cc988ea54fe9",
+            "security": "afe4f489004801a2f705f9c773d5cc988ea54fe9"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

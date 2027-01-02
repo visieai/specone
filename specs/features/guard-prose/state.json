@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "GUARD-PROSE",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -748,11 +748,29 @@
       "note": "review fixes",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T10:48:53Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2027-01-02T10:49:30Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "c77e98d5b19434ba080e890d4ddbb7bdd8d30007",
-    "at": "2027-01-02T10:47:51Z"
+    "commit": "afe4f489004801a2f705f9c773d5cc988ea54fe9",
+    "at": "2027-01-02T10:49:30Z"
   },
   "previous_ac_hashes": {
     "GUARD-PROSE-AC01": "8fc8981fe70dcc22216871a7b8b1ec4431d5bb2870aadb65b76a915b29a73c0b",
