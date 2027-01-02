@@ -281,7 +281,8 @@
         },
         {
           "ruleId": "spec-compliance/requirements-header-stale-version",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The header comment still names mkdocs-material 9.8.2 and says every version is the newest more than 14 days old on 2026-12-24, but the file now pins 9.8.3."
           },
@@ -310,11 +311,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Name no version in the header and say Dependabot updates the pins under the same 14-day rule.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T11:23:01Z",
             "seen_commit": "79b9726fdab5bd05ab078335c3c5e5f8fe38a621",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T11:24:04Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "158c770e96f51a027e0eb6da9e382ba9df3800c9",
+              "at": "2027-01-02T11:24:04Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "621376c6a7a42cb58ef207eeff70fafd53799f41fb73df38978d132cdd7939da"
@@ -325,13 +331,13 @@
       "properties": {
         "spec_id": "DOCS-SITE",
         "last_review": {
-          "commit": "79b9726fdab5bd05ab078335c3c5e5f8fe38a621",
+          "commit": "158c770e96f51a027e0eb6da9e382ba9df3800c9",
           "spec_sha256": "7af0a68c3c9a67afaccf00f64e8e603ed20484922af646ca5cbc5ce7a2f3ce35",
           "ac_sha256": "717646a077461edd51fb0c61e38f08e07d23e7c5808114657bc5381a7310a083",
-          "at": "2027-01-02T11:23:01Z",
+          "at": "2027-01-02T11:24:04Z",
           "lenses": {
-            "spec-compliance": "79b9726fdab5bd05ab078335c3c5e5f8fe38a621",
-            "security": "79b9726fdab5bd05ab078335c3c5e5f8fe38a621"
+            "spec-compliance": "158c770e96f51a027e0eb6da9e382ba9df3800c9",
+            "security": "158c770e96f51a027e0eb6da9e382ba9df3800c9"
           },
           "base_from": "last_review",
           "dirty_lenses": []
