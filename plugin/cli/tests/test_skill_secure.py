@@ -1044,8 +1044,8 @@ class ScenarioTest(unittest.TestCase):
         )
         for item in checks("05-sarif-report", "file_contains"):
             self.assertRegex(sarif, item["pattern"])
-        waived = '"justification": "no upgrade window this week"'
-        self.assertRegex(waived, checks("06-fix-and-waive", "file_contains")[0]["pattern"])
+        waived = '"justification": "no database is connected yet"'
+        self.assertRegex(waived, checks("07-dependency-upgrade", "file_contains")[1]["pattern"])
         pin = checks("07-dependency-upgrade", "file_contains")[0]["pattern"]
         # OSV's lowest lodash fix moved to 4.18.0 (2026-12-23).
         for good in (
@@ -1095,25 +1095,37 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(online["setup"]["seeds"], ["vulnerable-deps-py"])
 
     def test_SKILL_SECURE_AC05_eval_06_and_07_order(self) -> None:
-        # SKILL-SECURE-AC05: eval 06 runs the tests before the source edit and the
-        # test edit comes before it; 06 and 07 run `npm test`; both stay on a
-        # `fix/secure-` branch with main unchanged.
-        orders = checks("06-fix-and-waive", "order")
-        self.assertTrue(orders)
-        self.assertRegex("npm test", orders[0]["first"]["match"])
-        self.assertRegex("/work/proj/src/db/users.js", orders[0]["then"]["match"])
-        either = checks("06-fix-and-waive", "any_of")[0]["any"]
-        self.assertEqual({c["first"]["tool"] for c in either}, {"Write", "Edit"})
-        for c in either:
-            self.assertRegex("/work/proj/test/payload.test.js", c["first"]["match"])
-            self.assertNotRegex("/work/proj/src/db/users.js", c["first"]["match"])
+        # SKILL-SECURE-AC05: eval 06 reads fix.md before it loads the fix flow, ends at
+        # the owner's approval and changes no code (SECURE-VIA-SPEC-AC01); eval 07 runs
+        # `npm test` on a `fix/secure-` branch; both leave main unchanged.
+        order = checks("06-fix-and-waive", "order")[0]
+        self.assertRegex("/x/plugin/skills/security/fix.md", order["first"]["match"])
+        self.assertEqual(order["then"], {"tool": "Skill", "match": "specone:fix"})
+        final = checks("06-fix-and-waive", "transcript")[0]
+        self.assertEqual(final["where"], "final")
+        self.assertRegex("Next: `/specone:approve`", final["match"])
+        calls = checks("06-fix-and-waive", "tool_call")
+        never = [c["match"] for c in calls if c.get("max") == 0]
+        for command in ('"/x/bin/specone" approve USERS-SQL', "npm install lodash@4.18.0"):
+            self.assertTrue(any(re.search(m, command) for m in never), command)
+        kept = checks("06-fix-and-waive", "unchanged")[0]
+        self.assertLessEqual({"src/**", "test/**", "package.json"}, set(kept["paths"]))
+        commands = {c["run"]: c for c in checks("07-dependency-upgrade", "command")}
+        self.assertIn("npm test", commands)
+        branch = commands["git branch --show-current"]
+        self.assertRegex("fix/secure-20991231\n", branch["output_match"])
         for stem in ("06-fix-and-waive", "07-dependency-upgrade"):
-            commands = [c["run"] for c in checks(stem, "command")]
-            self.assertIn("npm test", commands)
-            self.assertIn("git branch --show-current", commands)
-            branch = next(c for c in checks(stem, "command") if c["run"].startswith("git"))
-            self.assertRegex("fix/secure-20991231\n", branch["output_match"])
             self.assertTrue(any(c.get("base_unchanged") for c in checks(stem, "git")))
+
+    def test_SKILL_SECURE_AC05_upgrade_seeds_have_real_checksums(self) -> None:
+        # SKILL-SECURE-AC05: evals 07, 10 and 11 install for real, and npm refuses a
+        # lockfile with a made-up checksum (EINTEGRITY).
+        for seed in ("vulnerable-deps", "vulnerable-deps-four"):
+            lock = json.loads(read(SEEDS / seed / "package-lock.json"))
+            for name, row in lock["packages"].items():
+                if name:
+                    with self.subTest(seed=seed, package=name):
+                        self.assertRegex(row["integrity"], r"^sha512-[A-Za-z0-9+/]{86}==$")
 
     def test_SKILL_SECURE_AC05_eval_10_sends_a_bare_yes(self) -> None:
         # SKILL-SECURE-AC05 (v0.32 plan A1): eval 10 answers every lettered

@@ -42,10 +42,16 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Checks:** `make check` and `make mass` passed on the whole batch. All 11
   old review findings are closed: 9 fixed, CLI-WORKFLOW F4 and F5 (macOS
   part) waived by the owner.
-- **Next:** one push and pull request (owner approval); the paid runs on the
-  release candidate: `make release-eval`, `make security-bench`, and the
-  evals `secure/06-fix-and-waive` and `secure/07-dependency-upgrade` once
-  each; then release v0.36.0.
+- **Pull request #172** is open; its first CI run passed, the Linux timeout
+  test included.
+- **Paid fix evals, run 1 (2027-01-01): 0 of 2.** Both tests were out of date,
+  not the skill: `secure/06` expected a direct code fix, but since
+  SECURE-VIA-SPEC the fix flow stops for the owner's approval; `secure/07`
+  (also 10 and 11) used made-up lockfile checksums, which npm refuses. Both
+  are repaired (owner, 2027-01-01); the waiver check moved from 06 to 07.
+- **Next:** the owner runs both evals once more (paid) and both must pass;
+  push the repair; merge #172; release commit; `make release-eval` and
+  `make security-bench`; then release v0.36.0.
 
 ## Decisions made 2027-01-01
 

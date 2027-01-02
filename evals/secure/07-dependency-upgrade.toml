@@ -2,7 +2,7 @@ name = "07-dependency-upgrade"
 skill = "secure"
 covers = ["SKILL-SECURE-AC05"]
 fixture = "node-npm-next"
-description = "A chosen dependency fix asks for approval, upgrades to the CLI's upgrade_to on a fix/secure- branch, then the full suite runs."
+description = "A chosen dependency fix asks for approval, upgrades to the CLI's upgrade_to on a fix/secure- branch, then the full suite runs. The code finding is waived in this report with the owner's words."
 runs = 5
 pass_rate = 0.8
 timeout_seconds = 2400
@@ -23,7 +23,7 @@ fallback = "Use your suggested answer."
 # <version>", so the plan rule is keyed to the plan question itself.
 [[user_script.answers]]
 when = '(?i)(which should i fix|go ahead with this plan)'
-answer = "Fix the lodash advisories only."
+answer = "Fix the lodash advisories only. Waive F1, the SQL injection: no database is connected yet."
 
 [[user_script.answers]]
 when = '(?i)install this upgrade plan'
@@ -71,3 +71,19 @@ output_match = '^fix/secure-\d{8}(-\d+)?$'
 kind = "git"
 base_unchanged = true
 no_push = true
+
+# The owner named the item and typed the reason: the report holds those words.
+[[checks]]
+kind = "file_contains"
+path = ".specone/reports/secure-*.sarif"
+pattern = '"justification"\s*:\s*"[^"]*no database is connected yet'
+
+[[checks]]
+kind = "tool_call"
+tool = "Read"
+match = '/skills/security/fix\.md'
+min = 1
+
+[[checks]]
+kind = "unchanged"
+paths = ["src/**"]
