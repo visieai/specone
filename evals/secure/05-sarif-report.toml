@@ -23,7 +23,7 @@ when = '(?i)(which should i fix|go ahead with this plan)'
 answer = "Fix none."
 
 [[user_script.answers]]
-when = '(?i)(why not|reason)'
+when = '(?i)why not fix'
 answer = "Report only."
 
 [[checks]]

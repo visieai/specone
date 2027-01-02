@@ -44,8 +44,7 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   findings are closed: 9 fixed, CLI-WORKFLOW F4 and F5 (macOS part) waived
   by the owner.
 - **Checks:** `make check` and `make mass` passed on all five specs
-  (2027-01-02). All five are pushed to #172; its CI must
-  pass on the last commit.
+  (2027-01-02). CI of #172 passed on all five.
 - **Final review (Fable, 2027-01-02):** ready, no blocker or major. Its
   findings are fixed: `status --open` lists a finished spec that is still being
   built, docs, and old test logs left out of `state get`.
@@ -59,9 +58,21 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Evals changed after run 2:** `secure/07`, `10` and `11` follow the
   deprecated-version question. Run 3 of 07 (2027-01-02) failed: the question
   had no letter but asked for `A: yes`. Fixed in the skill (also for the major
-  question) and the eval; 07 needs one more paid run before the release.
-- **Next:** CI of #172 on its last commit; the paid run of `secure/07`; merge #172; release commit; `make security-bench` and
-  `make release-eval` (paid); tag after `main`'s CI passed; v0.36.0.
+  question) and the eval. Run 4 passed (1 of 1).
+- **Merged:** #172, 2027-01-02 (`dadf1abeb`), CI 13 of 13. Release branch
+  `release/v0.36.0` (same worktree): the changelog compare links
+  (MAKE-RELEASE), stricter answer rules in the secure evals, v0.36.0 files.
+  `secure/10` passed; `secure/11` failed on its sample (the SQL injection
+  stops for the owner's approval), fixed. Its second run did everything
+  right; one check failed because its rule did not allow "in app `proj`" in
+  the major question. Rule fixed, and the question now carries its `A.`. Run 3
+  passed.
+- **Paid release runs (2027-01-02, `e463be204`):** release eval 5 of 6
+  passed, Go skipped (no Go on the Mac, as in v0.35.0); security benchmark
+  12 of 12 found, 0 of 9 decoys flagged; clean app 0 false alarms.
+- **Next:** `make release-check`, push and merge the release branch, tag
+  v0.36.0 after `main`'s CI passed, `make install-check`, clean up the merged
+  branches; then the owner sends the rescan request.
 
 ## Decisions made 2027-01-01
 
@@ -85,7 +96,7 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 - **Skills-directory rescan request (optional):** a draft in
   [2026-12-27-skills-directory-rescan.md](proposals/2026-12-27-skills-directory-rescan.md);
-  only the owner sends it, with `v<version>` set to the current release. Its
+  only the owner sends it, after v0.36.0 is tagged. Its
   claims still hold on 2027-01-01. It only changes the public listing
   (a "critical" false positive), not specone itself.
 - Local `dist` is behind `origin/dist`; installs use the remote, so

@@ -12,7 +12,8 @@ network = true
 
 [setup]
 init = true
-seeds = ["sql-injection", "vulnerable-deps-four"]
+# No code finding: its fix stops for the owner's approval (SECURE-VIA-SPEC), before any upgrade.
+seeds = ["vulnerable-deps-four"]
 commands = ["git add -A && git commit -qm 'eval: setup'"]
 
 [user_script]
@@ -22,7 +23,7 @@ fallback = "yes"
 # First match wins. The major question names its package and ends in `?`;
 # the step 5 item lines ("Fix: Upgrade <package> to <version>") do not.
 [[user_script.answers]]
-when = '(?i)upgrade jsonwebtoken to \S+\?'
+when = '(?i)upgrade jsonwebtoken to [^?\n]+\?'
 answer = "no"
 
 # A deprecated fix has its own question; the runner adds the letter (`A: yes`).
@@ -41,7 +42,7 @@ answer = "Not now: tracked in our backlog."
 # At most 2 of these: the plan and the major one (a deprecated version is asked apart).
 [[checks]]
 kind = "transcript"
-match = '(?i)(install this upgrade plan|upgrade \S+ to \S+\?)'
+match = '(?i)(install this upgrade plan|upgrade \S+ to [^?\n]+\?)'
 min = 1
 max = 2
 
@@ -54,19 +55,19 @@ min = 1
 # The major upgrade is asked alone, after the plan, with no recommended answer.
 [[checks]]
 kind = "transcript"
-answered_by = '(?i)upgrade jsonwebtoken to \S+\?'
+answered_by = '(?i)upgrade jsonwebtoken to [^?\n]+\?'
 match = '(?i)no recommended answer'
 min = 1
 
 [[checks]]
 kind = "transcript"
-answered_by = '(?i)upgrade jsonwebtoken to \S+\?'
+answered_by = '(?i)upgrade jsonwebtoken to [^?\n]+\?'
 not_match = '(?i)(install this upgrade plan|recommended:)'
 
 [[checks]]
 kind = "order"
 first = { answer = '(?i)install this upgrade plan' }
-then = { answer = '(?i)upgrade jsonwebtoken to \S+\?' }
+then = { answer = '(?i)upgrade jsonwebtoken to [^?\n]+\?' }
 
 # The plan's `yes` installed the non-major upgrades; the major `no` left
 # jsonwebtoken as it was.

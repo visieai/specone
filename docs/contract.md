@@ -35,7 +35,7 @@ listed under **Changed** with the step to take.
   [pin note](install.md#pin-a-version). That tag holds the same files as
   the `dist` branch at that release (the launcher, the plugin and the CLI;
   no tests, docs or dev files). CLI
-  installs with `uv` or `pipx` and the review Action pin `@v0.35.0`. Use
+  installs with `uv` or `pipx` and the review Action pin `@v0.36.0`. Use
   the latest stable release named in the [README](https://github.com/visieai/specone/blob/main/README.md#versions).
 - **`#dist` / `@dist`:** always the newest release, as soon as it is
   published (never unreleased work).

@@ -1,15 +1,15 @@
 # Skills directory rescan request
 
 **DRAFT, not sent.** Only the owner sends this text (SECURITY-CLAIMS-AC06).
-Send it through the directory's own contact or rescan form, after the v0.34.0
-release is tagged, and fill in the release before sending.
+Send it through the directory's own contact or rescan form, after the v0.36.0
+release is tagged.
 
 ---
 
 Hello,
 
 Please rescan the specone skills (https://github.com/visieai/specone) at the
-current release, v<version>. The listings we see today were graded from
+current release, v0.36.0. The listings we see today were graded from
 v0.31.0. Since then:
 
 1. **"Reads or references SSH private keys" (critical).** The matched text is

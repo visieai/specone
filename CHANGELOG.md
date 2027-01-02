@@ -9,6 +9,8 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+## [0.36.0] - 2027-01-02
+
 ### Added
 
 - The security skill shows npm's own message before it asks to install a
@@ -35,6 +37,19 @@ The detailed log of how 0.1.0 was built is in
   for a finished spec (CLAIM-DONE).
 - On Linux, a test run that times out no longer leaves processes in their own
   session running when `ps` is missing, fails or hangs (TIMEOUT-SWEEP).
+
+### Evals
+
+Built dist from e463be204f45, 1 run per scenario, a failed scenario run once more, model main.
+
+| Scenario | Result | Agent calls | Previous result | Previous calls | Failed checks |
+|---|---|---|---|---|---|
+| init/01-confirm-stack | pass | 3 | pass | 3 | - |
+| spec/05-valid-draft | pass | 3 | pass | 3 | - |
+| spec-review/01-po-review | pass | 3 | pass | 3 | - |
+| fix/01-new-owning-spec | pass | 2 | pass | 2 | - |
+| secure/01-no-spec-needed | pass | 2 | pass | 2 | - |
+| build/13-go-quick-lane | skipped | 0 | skipped | 0 | - |
 
 ## [0.35.0] - 2026-12-30
 
@@ -2136,7 +2151,9 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.36.0...HEAD
+[0.36.0]: https://github.com/visieai/specone/compare/v0.35.0...v0.36.0
+[0.35.0]: https://github.com/visieai/specone/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/visieai/specone/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/visieai/specone/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/visieai/specone/compare/v0.31.0...v0.32.0

@@ -18,7 +18,7 @@ suggestion), in Claude Code:
 **Any other AI tool, or a terminal:** install the CLI with uv (or pipx):
 
 ```sh
-uv tool install "git+https://github.com/visieai/specone.git@v0.35.0#subdirectory=plugin/cli"
+uv tool install "git+https://github.com/visieai/specone.git@v0.36.0#subdirectory=plugin/cli"
 ```
 
 Then run `specone init` once in your project. It finds the agents the
@@ -104,7 +104,7 @@ claude plugin install specone@specone --scope project
 To stay on one release, install from its tag:
 
 ```text
-/plugin install specone --marketplace visieai/specone#dist-v0.35.0
+/plugin install specone --marketplace visieai/specone#dist-v0.36.0
 ```
 
 A pinned install gets no updates, even after `claude plugin update`.
@@ -114,8 +114,8 @@ source, such as `#dist` again.
 
 ## One person: uv or pipx
 
-- Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.35.0#subdirectory=plugin/cli"`.
-- `@v0.35.0` pins the version: you stay on it until you upgrade.
+- Instead of uv: `pipx install "git+https://github.com/visieai/specone.git@v0.36.0#subdirectory=plugin/cli"`.
+- `@v0.36.0` pins the version: you stay on it until you upgrade.
 - **Always the newest release:** install `@dist` instead of a tag; then
   `uv tool upgrade specone` (or `pipx upgrade specone`) brings the newest
   release, never unreleased work.
