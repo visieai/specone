@@ -343,7 +343,7 @@ end to end): `evals/secure/03-deps-from-cli` (advisory IDs in the
 transcript all come from `{cli} audit --json`), `04-no-network` (the
 CLI's message is shown, no invented ID), `05-sarif-report` (report only
 through `specone audit --sarif`, valid 2.1.0, CWE and location),
-`06-fix-and-waive` (waivers with the user's reason in the report). They
+`07-dependency-upgrade` (waivers with the user's reason in the report). They
 need `network = true` (03, 05) and the `vulnerable-deps` seed, which the
 SKILL-SECURE build adds. CLI-AUDIT adds no scenario of its own: its
 behaviour is fully covered by the deterministic tests.

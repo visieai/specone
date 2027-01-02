@@ -5,8 +5,9 @@ thinks are needed (D0034). One file per proposal: what, why, evidence,
 impact. The owner accepts or rejects them in one batch at a checkpoint.
 Nothing here changes anything until accepted.
 
-## Open now (2026-12-28)
+## Open now (2027-01-01)
 
+- [2027-01-01-v036-plan.md](2027-01-01-v036-plan.md): the v0.36 batch; accepted 2027-01-01, in progress.
 - [2026-12-27-skills-directory-rescan.md](2026-12-27-skills-directory-rescan.md): DRAFT, not sent; only the owner sends it, after the v0.34.0 tag.
 
 Accepted (owner, 2026-12-28), built in v0.34:

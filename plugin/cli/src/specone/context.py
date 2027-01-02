@@ -52,6 +52,7 @@ from specone.state import (
     now_iso,
     review_fix_rounds,
     runtime_dir,
+    shown_run,
     spec_warnings,
     state_path,
     verify_rounds,
@@ -715,7 +716,7 @@ def build_context(
     estimated += sum(tokens(p.text) for p in patterns)
     budget = config_int(project, "agents", "max_context_tokens", DEFAULT_MAX_CONTEXT_TOKENS)
     runs = state["runs"]
-    last_run = runs[-1] if runs else None
+    last_run = shown_run(runs[-1]) if runs else None
     design_tasks = [t.to_dict() for t in design.tasks] if design else []
     if role is not None:  # CONTEXT-TRIM-AC03: leave out what the role does not read
         if role != "implement" and last_run is not None:
@@ -1679,7 +1680,7 @@ def write_handoff(
         "next_task": next_task.to_dict() if next_task else None,
         "task": current.to_dict() if current else None,
         "changed_files": changed,
-        "last_run": last_run,
+        "last_run": shown_run(last_run),
         "open_questions": questions,
         "note": note,
     }

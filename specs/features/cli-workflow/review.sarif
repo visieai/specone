@@ -6,13 +6,13 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.32.0",
+          "version": "0.35.0",
           "rules": [
             {
               "id": "security/pid-reuse-kill-race"
             },
             {
-              "id": "spec-compliance/kill-budget-leaves-strays"
+              "id": "spec-compliance/kill-budget-slow-ps"
             },
             {
               "id": "spec-compliance/kill-grace-unbounded"
@@ -125,7 +125,8 @@
         },
         {
           "ruleId": "spec-compliance/testrun-env-mark-unspecified",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Every test command now runs with an extra `SPECONE_TESTRUN_<hex>=1` environment variable that the test code can see, and no AC describes it."
           },
@@ -154,11 +155,16 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:11:07Z",
             "seen_commit": "2bb36875e55d05f4649149130437429482064d17",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:33:25Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+              "at": "2027-01-01T13:33:25Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "d0ef8ef00beadce8b6d263632452d6b32a2ce0580f54ece2a90db192355d05de"
@@ -183,6 +189,16 @@
               }
             }
           ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Rare PID reuse; macOS has only ps; Linux part fixed by TIMEOUT-SWEEP",
+              "properties": {
+                "type": "accepted-risk"
+              }
+            }
+          ],
           "properties": {
             "id": "F4",
             "lens": "security",
@@ -196,22 +212,27 @@
             "verified": false,
             "cwe": null,
             "fix": null,
-            "status": "open",
+            "status": "waived",
             "first_seen": "2026-12-25T09:11:09Z",
             "seen_commit": "2bb36875e55d05f4649149130437429482064d17",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Rare PID reuse; macOS has only ps; Linux part fixed by TIMEOUT-SWEEP",
+              "type": "accepted-risk",
+              "at": "2027-01-01T13:56:06Z"
+            },
             "baseline": {
               "file_sha256": "d0ef8ef00beadce8b6d263632452d6b32a2ce0580f54ece2a90db192355d05de"
             }
           }
         },
         {
-          "ruleId": "spec-compliance/kill-budget-leaves-strays",
+          "ruleId": "spec-compliance/kill-budget-slow-ps",
           "level": "warning",
           "message": {
-            "text": "When `ps` is slow (under load), the 4 s kill budget ends the sweeps early, so a process that left the group (own session or orphan) is never sent SIGKILL; on macOS the mark search uses only `ps -E`."
+            "text": "On macOS, when `ps` is slow or hangs, the 4 s kill budget ends the sweeps early, so a process that left the group (own session or orphan) is never sent SIGKILL; the mark search there uses only `ps -E`. The Linux part is fixed by TIMEOUT-SWEEP."
           },
           "locations": [
             {
@@ -220,8 +241,18 @@
                   "uri": "plugin/cli/src/specone/workflow.py"
                 },
                 "region": {
-                  "startLine": 2026
+                  "startLine": 2227
                 }
+              }
+            }
+          ],
+          "suppressions": [
+            {
+              "kind": "external",
+              "status": "accepted",
+              "justification": "Rare PID reuse; macOS has only ps; Linux part fixed by TIMEOUT-SWEEP",
+              "properties": {
+                "type": "accepted-risk"
               }
             }
           ],
@@ -229,23 +260,28 @@
             "id": "F5",
             "lens": "spec-compliance",
             "severity": "minor",
-            "slug": "kill-budget-leaves-strays",
+            "slug": "kill-budget-slow-ps",
             "file": "plugin/cli/src/specone/workflow.py",
-            "line": 2026,
+            "line": 2227,
             "ac": "CLI-WORKFLOW-AC10",
-            "summary": "When `ps` is slow (under load), the 4 s kill budget ends the sweeps early, so a process that left the group (own session or orphan) is never sent SIGKILL; on macOS the mark search uses only `ps -E`.",
-            "evidence": "workflow.py:2023-2028 `deadline = _run_clock() + KILL_BUDGET_S` ... `if left <= 0: break`; unchanged since the last review.",
+            "summary": "On macOS, when `ps` is slow or hangs, the 4 s kill budget ends the sweeps early, so a process that left the group (own session or orphan) is never sent SIGKILL; the mark search there uses only `ps -E`. The Linux part is fixed by TIMEOUT-SWEEP.",
+            "evidence": "workflow.py:2227 gives ps the whole limit outside Linux, and _marked_linux runs only on Linux.",
             "verified": false,
             "cwe": null,
-            "fix": null,
-            "status": "open",
+            "fix": "None known: macOS has no other source for another process's environment.",
+            "status": "waived",
             "first_seen": "2026-12-25T09:15:19Z",
-            "seen_commit": "2bb36875e55d05f4649149130437429482064d17",
+            "seen_commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
             "fixed_at": null,
             "fixed_by": null,
-            "waiver": null,
+            "waiver": {
+              "by": "akmamun",
+              "reason": "Rare PID reuse; macOS has only ps; Linux part fixed by TIMEOUT-SWEEP",
+              "type": "accepted-risk",
+              "at": "2027-01-01T13:56:06Z"
+            },
             "baseline": {
-              "file_sha256": "d0ef8ef00beadce8b6d263632452d6b32a2ce0580f54ece2a90db192355d05de"
+              "file_sha256": "902c74e8465867db6ade16ffe87a360a2521508bc2b888923051ede52869d6d5"
             }
           }
         }
@@ -253,12 +289,12 @@
       "properties": {
         "spec_id": "CLI-WORKFLOW",
         "last_review": {
-          "commit": "2bb36875e55d05f4649149130437429482064d17",
-          "spec_sha256": "f5a71cba04d8b832883e687ffa2354df7f73fcec25c832c8d9b3dbe5d3696a16",
+          "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+          "spec_sha256": "921af9cf046da32083fbefa86b41b64005599d3d89bbf658b18d4cf3892171a0",
           "ac_sha256": "7fcf293721d4250537b792f0d669e09e5cc45a3c1e16cd4e193c692de2ec248e",
-          "at": "2026-12-25T09:56:45Z",
+          "at": "2027-01-01T13:33:25Z",
           "lenses": {
-            "spec-compliance": "2bb36875e55d05f4649149130437429482064d17",
+            "spec-compliance": "138d6d6cfca1b865165c4e739a028f5c25163c22",
             "security": "2bb36875e55d05f4649149130437429482064d17"
           },
           "base_from": "last_review",

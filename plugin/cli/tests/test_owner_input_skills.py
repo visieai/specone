@@ -332,7 +332,10 @@ class TriagePlanAC04(Base):
         # OWNER-INPUT-AC04: clean-tree recheck and what a yes never approves.
         for name, folder in folders("security").items():
             with self.subTest(copy=name):
+                # SECURITY-SKILL-SPLIT-AC02: the fix step's details are in `fix.md`.
                 skill = file_text(folder, "SKILL.md")
+                if (folder / "fix.md").is_file():
+                    skill += " " + file_text(folder, "fix.md")
                 self.has(
                     skill,
                     r"run `git status --porcelain` again",

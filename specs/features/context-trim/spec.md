@@ -176,3 +176,4 @@ guard or finding format changes.
 
 - 2026-12-20: Draft.
 - 2026-12-21: Done (full lane); change note changes/2026-12-21-context-trim.md.
+- 2027-01-02: Amended by LEAN-OUTPUT-AC02: CONTEXT-TRIM-AC03: without a role and for `implement`, the log of a passed run is empty. AC text unchanged.

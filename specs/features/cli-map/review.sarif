@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.32.0",
+          "version": "0.35.0",
           "rules": [
             {
               "id": "spec-compliance/ac07-base-tip-exemption-untested"
@@ -126,7 +126,8 @@
         },
         {
           "ruleId": "spec-compliance/drift-branch-base-ac03",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "BRANCH-BASE-AC03 says that without a valid start the commands, `map --fill` included, measure from the merge base with main and give the same result as before; `map --fill` now returns only the files of the spec's own commits, a subset of that result."
           },
@@ -157,11 +158,16 @@
             "fix": null,
             "drift_ac": "BRANCH-BASE-AC03",
             "drift_ac_sha256": "7bf57421c24edde6c2caae3e84b6ff5e95d697400dea8a53d05459ee41c88872",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2026-12-25T09:03:20Z",
             "seen_commit": "5f8cae67a376673427a34d3d21f17b1139135211",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-01T13:33:07Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+              "at": "2027-01-01T13:33:07Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "784fd1fc204e7d18733d1bc9111e49577a3821e8f6f964d8e32de14ed869d966"
@@ -172,13 +178,13 @@
       "properties": {
         "spec_id": "CLI-MAP",
         "last_review": {
-          "commit": "5f8cae67a376673427a34d3d21f17b1139135211",
-          "spec_sha256": "b67b4275d5e8f641eebf05e07cb0acfdc6b213673aea5c25a8c2839b7c19a562",
+          "commit": "138d6d6cfca1b865165c4e739a028f5c25163c22",
+          "spec_sha256": "42fe28150a3268664add0fa07a48e402fc32c2a1d399146d38ce8a5d542a7b73",
           "ac_sha256": "2076898cb73df6d06aff7764f437676ae33bf32f0c6d2351adefdb733552b3ff",
-          "at": "2026-12-25T10:20:17Z",
+          "at": "2027-01-01T13:33:06Z",
           "lenses": {
             "security": "5f8cae67a376673427a34d3d21f17b1139135211",
-            "spec-compliance": "5f8cae67a376673427a34d3d21f17b1139135211"
+            "spec-compliance": "138d6d6cfca1b865165c4e739a028f5c25163c22"
           },
           "base_from": "last_review",
           "dirty_lenses": []

@@ -4,15 +4,17 @@ from __future__ import annotations
 
 import json
 import math
+import os
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from specone.command import SpeconeError
 from specone.project import Project
-from specone.secrets import git_text, mask_secret_values
+from specone.secrets import git_text, mask_secret_values, real_path
 from specone.spec import SPEC_ID_RE
-from specone.state import locked, now_iso, write_json_atomic
+from specone.state import load_state, locked, now_iso, state_path, write_json_atomic
 
 
 class Claims:
@@ -20,6 +22,7 @@ class Claims:
 
     def __init__(self, project: Project) -> None:
         """Locate repository metadata and read the stall threshold."""
+        self.project = project
         self.root = project.root
         common = git_text(self.root, "rev-parse", "--git-common-dir")
         self.directory = self.root / common / "specone" / "claims" if common else None
@@ -42,8 +45,37 @@ class Claims:
             return None
         return path
 
+    def _finished(self, spec_id: str, folder: str) -> bool:
+        """Tell whether the spec is done or cancelled in `folder` (CLAIM-DONE).
+
+        The folder comes from a record, so only the spec's state file is read there.
+
+        Args:
+            spec_id: The spec ID.
+            folder: The project root that builds the spec. This project's state
+                decides when the folder or its state file is missing.
+
+        Returns:
+            True when finished; False also for a state that cannot be read.
+        """
+        try:
+            project, path = self.project, state_path(self.project, spec_id)
+            root = Path(folder)
+            there = root / path.relative_to(self.root)
+            try:
+                os.lstat(there)
+            except (FileNotFoundError, NotADirectoryError):
+                pass
+            else:
+                if not real_path(there).is_relative_to(real_path(root)):
+                    return False
+                project, path = replace(project, root=root), there
+            return load_state(project, spec_id, path=path)["state"] in ("done", "cancelled")
+        except (OSError, SpeconeError, ValueError, RecursionError):
+            return False
+
     def read(self, spec_id: str) -> dict[str, Any]:
-        """Read a snapshot and derive freshness without rewriting it."""
+        """Read a snapshot and derive freshness and `finished` without rewriting it."""
         try:
             path = self._path(spec_id)
             if not path or not path.is_file() or path.stat().st_size > 1_000_000:
@@ -64,6 +96,8 @@ class Claims:
                 return {}
             age = datetime.now(UTC) - datetime.fromisoformat(data["at"])
             data["stalled"] = age.total_seconds() / 3600 > self.hours
+            if not data.get("finished") and self._finished(spec_id, data["folder"]):
+                data["finished"] = True  # CLAIM-DONE-AC01: left open by an older version
             return data
         except (OSError, ValueError, TypeError, OverflowError, RecursionError):
             return {}
@@ -82,6 +116,8 @@ class Claims:
             path = self._path(spec_id)
             if not path or (finish and not path.exists()):
                 return {}
+            if not finish and self._finished(spec_id, str(self.root)):
+                return {}  # CLAIM-DONE-AC01: a finished spec has no build
             with locked(path):
                 old = self.read(spec_id)
                 if finish:  # FIX-BATCH-FOUR-AC01: done or cancelled from any folder or branch

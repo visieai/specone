@@ -1,0 +1,645 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.35.0",
+          "rules": [
+            {
+              "id": "security/deprecation-message-not-sanitized"
+            },
+            {
+              "id": "security/npm-view-uses-repo-registry-before-yes"
+            },
+            {
+              "id": "security/skipped-deprecation-check-not-reported"
+            },
+            {
+              "id": "security/untrusted-project-skip-not-reported"
+            },
+            {
+              "id": "spec-compliance/deprecated-question-bare-yes-conflict"
+            },
+            {
+              "id": "spec-compliance/eval-10-breaks-on-deprecated-lodash"
+            },
+            {
+              "id": "spec-compliance/eval-11-stale-three-row-plan"
+            },
+            {
+              "id": "spec-compliance/eval-answer-double-letter"
+            },
+            {
+              "id": "spec-compliance/minimist-seed-not-in-checksum-test"
+            },
+            {
+              "id": "spec-compliance/questions-md-example-only-major"
+            },
+            {
+              "id": "spec-compliance/untrusted-project-skip-not-in-spec"
+            },
+            {
+              "id": "spec-compliance/which-advisory-recommendation-not-excepted"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/npm-view-uses-repo-registry-before-yes",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The lookup runs in the app's folder, so the project's npm settings choose the server contacted before the owner's yes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/upgrades.md"
+                },
+                "region": {
+                  "startLine": 109
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "npm-view-uses-repo-registry-before-yes",
+            "file": "plugin/skills/security/upgrades.md",
+            "line": 109,
+            "ac": "DEPRECATED-UPGRADE-AC01",
+            "summary": "The lookup runs in the app's folder, so the project's npm settings choose the server contacted before the owner's yes.",
+            "evidence": "upgrades.md:109-112 says to run it in the app's folder and does not name the registry.",
+            "verified": false,
+            "cwe": "CWE-201",
+            "fix": "Say which registry is contacted and skip the check for a project the owner does not trust.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:58:28Z",
+            "seen_commit": "0d346b70e92f8be960baebe4ca5d27aefeb835ac",
+            "fixed_at": "2027-01-02T02:01:12Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "e72253eed1953c4373395b45599af665badff2f0",
+              "at": "2027-01-02T02:01:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1bf66eac6f4cf3368827123896cedc5e9ffee96d89d80238683837f513991a7b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/skipped-deprecation-check-not-reported",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "When the name or version fails the safety rule, the command is skipped but the skill does not say so."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/upgrades.md"
+                },
+                "region": {
+                  "startLine": 130
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "skipped-deprecation-check-not-reported",
+            "file": "plugin/skills/security/upgrades.md",
+            "line": 130,
+            "ac": "DEPRECATED-UPGRADE-AC03",
+            "summary": "When the name or version fails the safety rule, the command is skipped but the skill does not say so.",
+            "evidence": "The Check failed list at upgrades.md:130-136 does not cover this skip.",
+            "verified": false,
+            "cwe": "CWE-223",
+            "fix": "Add it to the Check failed list.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:58:28Z",
+            "seen_commit": "0d346b70e92f8be960baebe4ca5d27aefeb835ac",
+            "fixed_at": "2027-01-02T02:01:12Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "e72253eed1953c4373395b45599af665badff2f0",
+              "at": "2027-01-02T02:01:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1bf66eac6f4cf3368827123896cedc5e9ffee96d89d80238683837f513991a7b"
+            }
+          }
+        },
+        {
+          "ruleId": "security/deprecation-message-not-sanitized",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The message is shown in a question with no rule for control characters or Markdown."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/upgrades.md"
+                },
+                "region": {
+                  "startLine": 115
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "security",
+            "severity": "nit",
+            "slug": "deprecation-message-not-sanitized",
+            "file": "plugin/skills/security/upgrades.md",
+            "line": 115,
+            "ac": "DEPRECATED-UPGRADE-AC02",
+            "summary": "The message is shown in a question with no rule for control characters or Markdown.",
+            "evidence": "upgrades.md:115-117 only asks for one line and 200 characters.",
+            "verified": false,
+            "cwe": "CWE-451",
+            "fix": "Show it as plain text without control or direction characters.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:58:28Z",
+            "seen_commit": "0d346b70e92f8be960baebe4ca5d27aefeb835ac",
+            "fixed_at": "2027-01-02T02:01:12Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "e72253eed1953c4373395b45599af665badff2f0",
+              "at": "2027-01-02T02:01:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1bf66eac6f4cf3368827123896cedc5e9ffee96d89d80238683837f513991a7b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/deprecated-question-bare-yes-conflict",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The question has no recommended answer, so a bare yes never answers it, and the section does not say which reply counts or what the Next line is."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/upgrades.md"
+                },
+                "region": {
+                  "startLine": 119
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "deprecated-question-bare-yes-conflict",
+            "file": "plugin/skills/security/upgrades.md",
+            "line": 119,
+            "ac": "DEPRECATED-UPGRADE-AC02",
+            "summary": "The question has no recommended answer, so a bare yes never answers it, and the section does not say which reply counts or what the Next line is.",
+            "evidence": "questions.md:15 and questions.md:30 against upgrades.md:119-121.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Say that the reply is `A: yes` or `A: no` and give the template.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:58:28Z",
+            "seen_commit": "0d346b70e92f8be960baebe4ca5d27aefeb835ac",
+            "fixed_at": "2027-01-02T02:01:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e72253eed1953c4373395b45599af665badff2f0",
+              "at": "2027-01-02T02:01:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1bf66eac6f4cf3368827123896cedc5e9ffee96d89d80238683837f513991a7b"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/eval-10-breaks-on-deprecated-lodash",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Eval 10 expects one bare yes to install lodash, which now has no recommended answer."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/secure/10-yes-takes-all.toml"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "eval-10-breaks-on-deprecated-lodash",
+            "file": "evals/secure/10-yes-takes-all.toml",
+            "line": 20,
+            "ac": "DEPRECATED-UPGRADE-AC02",
+            "summary": "Eval 10 expects one bare yes to install lodash, which now has no recommended answer.",
+            "evidence": "10-yes-takes-all.toml:20-52; lodash 4.18.0 is deprecated and leaves the plan.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Seed a package whose fix is not deprecated.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:58:28Z",
+            "seen_commit": "0d346b70e92f8be960baebe4ca5d27aefeb835ac",
+            "fixed_at": "2027-01-02T02:01:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e72253eed1953c4373395b45599af665badff2f0",
+              "at": "2027-01-02T02:01:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "0308fdb6e4f556e737c5fc7fc2901257850fec8448222b09bd9701a3e9877ddb"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/eval-11-stale-three-row-plan",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Eval 11 describes a plan of 3 upgrades and has no answer for the lodash question."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/secure/11-upgrade-plan.toml"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "eval-11-stale-three-row-plan",
+            "file": "evals/secure/11-upgrade-plan.toml",
+            "line": 5,
+            "ac": "DEPRECATED-UPGRADE-AC02",
+            "summary": "Eval 11 describes a plan of 3 upgrades and has no answer for the lodash question.",
+            "evidence": "11-upgrade-plan.toml:5, 36 and 66.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add an answer rule and correct the texts.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:58:28Z",
+            "seen_commit": "0d346b70e92f8be960baebe4ca5d27aefeb835ac",
+            "fixed_at": "2027-01-02T02:01:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e72253eed1953c4373395b45599af665badff2f0",
+              "at": "2027-01-02T02:01:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "f225ca88f0f7b8605127d485dde6035911f4cf5ab69164d4c806c096c360173f"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/which-advisory-recommendation-not-excepted",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "fix.md gives the which-advisory question a recommendation with no exception for a deprecated choice."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/fix.md"
+                },
+                "region": {
+                  "startLine": 87
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F7",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "which-advisory-recommendation-not-excepted",
+            "file": "plugin/skills/security/fix.md",
+            "line": 87,
+            "ac": "DEPRECATED-UPGRADE-AC02",
+            "summary": "fix.md gives the which-advisory question a recommendation with no exception for a deprecated choice.",
+            "evidence": "fix.md:87-88 against upgrades.md:125-126.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add the exception and test it.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:58:28Z",
+            "seen_commit": "0d346b70e92f8be960baebe4ca5d27aefeb835ac",
+            "fixed_at": "2027-01-02T02:01:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e72253eed1953c4373395b45599af665badff2f0",
+              "at": "2027-01-02T02:01:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "fbe3b24b9618a4ae2e8ee45fe4a96b741efb831634f8d9fef24cddc80feb14a2"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/questions-md-example-only-major",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The picker rule names only a major upgrade as the question without a recommended answer."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/spec/questions.md"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F8",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "questions-md-example-only-major",
+            "file": "plugin/skills/spec/questions.md",
+            "line": 6,
+            "ac": "DEPRECATED-UPGRADE-AC02",
+            "summary": "The picker rule names only a major upgrade as the question without a recommended answer.",
+            "evidence": "questions.md:6",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name both.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:58:28Z",
+            "seen_commit": "0d346b70e92f8be960baebe4ca5d27aefeb835ac",
+            "fixed_at": "2027-01-02T02:01:12Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "e72253eed1953c4373395b45599af665badff2f0",
+              "at": "2027-01-02T02:01:12Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ddd45470fbbbd5bbd39387d813e511ea2737ede67553559be447915b2af5e0a3"
+            }
+          }
+        },
+        {
+          "ruleId": "security/untrusted-project-skip-not-reported",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The skip for a project the owner does not trust is not reported as unchecked."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/upgrades.md"
+                },
+                "region": {
+                  "startLine": 114
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F9",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "untrusted-project-skip-not-reported",
+            "file": "plugin/skills/security/upgrades.md",
+            "line": 114,
+            "ac": "DEPRECATED-UPGRADE-AC03",
+            "summary": "The skip for a project the owner does not trust is not reported as unchecked.",
+            "evidence": "upgrades.md:113-114 against the Check failed list at 134-140.",
+            "verified": false,
+            "cwe": "CWE-223",
+            "fix": "Report it or drop the sentence.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T02:01:12Z",
+            "seen_commit": "e72253eed1953c4373395b45599af665badff2f0",
+            "fixed_at": "2027-01-02T02:02:40Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf",
+              "at": "2027-01-02T02:02:40Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "138d2afa715c8919dccb65fc2a65784abaa63cfdb1de898159d2ca9fd625c899"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/eval-answer-double-letter",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Evals 07 and 11 script `A: yes`, but the runner adds the letter, so the reply is `A: A: yes`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "evals/secure/07-dependency-upgrade.toml"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F10",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "eval-answer-double-letter",
+            "file": "evals/secure/07-dependency-upgrade.toml",
+            "line": 30,
+            "ac": "DEPRECATED-UPGRADE-AC02",
+            "summary": "Evals 07 and 11 script `A: yes`, but the runner adds the letter, so the reply is `A: A: yes`.",
+            "evidence": "evals/agent/runner.py:860 builds letter plus answer; 11-upgrade-plan.toml:31 has the same value.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Use `yes` and test the reply through pick_reply.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T02:01:12Z",
+            "seen_commit": "e72253eed1953c4373395b45599af665badff2f0",
+            "fixed_at": "2027-01-02T02:02:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf",
+              "at": "2027-01-02T02:02:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "cf5bc1619a2bb8b6484c1319cc168b60bf0a1a1f3153bdde0167dc21812092ce"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/untrusted-project-skip-not-in-spec",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The rule to skip the check for a project the owner does not trust is in no AC."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/upgrades.md"
+                },
+                "region": {
+                  "startLine": 113
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F11",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "untrusted-project-skip-not-in-spec",
+            "file": "plugin/skills/security/upgrades.md",
+            "line": 113,
+            "ac": "DEPRECATED-UPGRADE-AC01",
+            "summary": "The rule to skip the check for a project the owner does not trust is in no AC.",
+            "evidence": "upgrades.md:113-114; AC01 has no such limit.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Drop the sentence.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T02:01:12Z",
+            "seen_commit": "e72253eed1953c4373395b45599af665badff2f0",
+            "fixed_at": "2027-01-02T02:02:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf",
+              "at": "2027-01-02T02:02:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "138d2afa715c8919dccb65fc2a65784abaa63cfdb1de898159d2ca9fd625c899"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/minimist-seed-not-in-checksum-test",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The checksum test does not include the new sample of eval 10."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_skill_secure.py"
+                },
+                "region": {
+                  "startLine": 1123
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F12",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "minimist-seed-not-in-checksum-test",
+            "file": "plugin/cli/tests/test_skill_secure.py",
+            "line": 1123,
+            "ac": null,
+            "summary": "The checksum test does not include the new sample of eval 10.",
+            "evidence": "test_skill_secure.py:1121-1123",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add vulnerable-minimist.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T02:01:12Z",
+            "seen_commit": "e72253eed1953c4373395b45599af665badff2f0",
+            "fixed_at": "2027-01-02T02:02:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf",
+              "at": "2027-01-02T02:02:41Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "551f0eefbbfdea0965319ed96e4281a9fed259cc6f2dfbaf75cff7b746286d16"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "DEPRECATED-UPGRADE",
+        "last_review": {
+          "commit": "1450742a4e44b9f412120671c168b2c5a777a806",
+          "spec_sha256": "827333af2e85882411dc341532b49d74b645b995ecf7520e54f1056ba7c3fdbf",
+          "ac_sha256": "6cc84f062a6551d28d212b87eff8d1f361db2ba520620d2b4a880d8f0ac43127",
+          "at": "2027-01-02T04:41:55Z",
+          "lenses": {
+            "security": "1450742a4e44b9f412120671c168b2c5a777a806",
+            "spec-compliance": "1450742a4e44b9f412120671c168b2c5a777a806"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

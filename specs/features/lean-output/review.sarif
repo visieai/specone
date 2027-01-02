@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.35.0",
+          "rules": [
+            {
+              "id": "security/open-status-hides-adopted-blocker"
+            },
+            {
+              "id": "spec-compliance/architecture-says-indent-2"
+            },
+            {
+              "id": "spec-compliance/layout-rule-not-documented"
+            },
+            {
+              "id": "spec-compliance/open-text-rows-not-tested"
+            },
+            {
+              "id": "spec-compliance/proof-repeats-passed-log"
+            },
+            {
+              "id": "spec-compliance/stale-pattern-lines"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "security/open-status-hides-adopted-blocker",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "An adopted spec whose state says done or cancelled is left out of `status --open`, although the spec says adopted specs are always listed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/status.py"
+                },
+                "region": {
+                  "startLine": 157
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "security",
+            "severity": "minor",
+            "slug": "open-status-hides-adopted-blocker",
+            "file": "plugin/cli/src/specone/status.py",
+            "line": 157,
+            "ac": "LEAN-OUTPUT-AC03",
+            "summary": "An adopted spec whose state says done or cancelled is left out of `status --open`, although the spec says adopted specs are always listed.",
+            "evidence": "status.py:157 filters by state and waiting_for only; status.py:44-45 returns none for a generated spec before the blocker check.",
+            "verified": false,
+            "cwe": "CWE-223",
+            "fix": "Never filter adopted rows, and test it.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:33:04Z",
+            "seen_commit": "531cf5b80e530543ca0001f81e10c8ec112644cc",
+            "fixed_at": "2027-01-02T01:59:24Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe",
+              "at": "2027-01-02T01:59:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "d938cf6f9bc934865c1e96ce071fbd2a9b3ccfeb299b34c73a2941cf78b565c3"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/proof-repeats-passed-log",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The Requirements sentence says every answer that repeats the record, but AC02 names five commands; proof fields of testrun, amend and approve keep the log."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/workflow.py"
+                },
+                "region": {
+                  "startLine": 3148
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "proof-repeats-passed-log",
+            "file": "plugin/cli/src/specone/workflow.py",
+            "line": 3148,
+            "ac": "LEAN-OUTPUT-AC02",
+            "summary": "The Requirements sentence says every answer that repeats the record, but AC02 names five commands; proof fields of testrun, amend and approve keep the log.",
+            "evidence": "spec.md Requirements, second line; workflow.py:3148 returns the stored run.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Narrow the Requirements sentence to the commands AC02 names.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:33:04Z",
+            "seen_commit": "531cf5b80e530543ca0001f81e10c8ec112644cc",
+            "fixed_at": "2027-01-02T01:59:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe",
+              "at": "2027-01-02T01:59:24Z",
+              "claim": true
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "902c74e8465867db6ade16ffe87a360a2521508bc2b888923051ede52869d6d5"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe",
+              "evidence": "re-checked in the second end review, 2027-01-02",
+              "at": "2027-01-02T01:59:24Z"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/layout-rule-not-documented",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The JSON contract does not describe the new layout."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "docs/cli-json.md"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "layout-rule-not-documented",
+            "file": "docs/cli-json.md",
+            "line": 9,
+            "ac": "LEAN-OUTPUT-AC01",
+            "summary": "The JSON contract does not describe the new layout.",
+            "evidence": "docs/cli-json.md:9-30 says nothing about layout; design.md lists the file for AC01.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add one rule for the layout.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:33:04Z",
+            "seen_commit": "531cf5b80e530543ca0001f81e10c8ec112644cc",
+            "fixed_at": "2027-01-02T01:59:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe",
+              "at": "2027-01-02T01:59:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "c0b9f0501d51e0cc12823c6b53386fef76fa4c881e3a01a3e720aadcc7d8b714"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/architecture-says-indent-2",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "ARCHITECTURE.md still says the output is printed with indent=2."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/ARCHITECTURE.md"
+                },
+                "region": {
+                  "startLine": 220
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "architecture-says-indent-2",
+            "file": "plugin/cli/ARCHITECTURE.md",
+            "line": 220,
+            "ac": "LEAN-OUTPUT-AC01",
+            "summary": "ARCHITECTURE.md still says the output is printed with indent=2.",
+            "evidence": "plugin/cli/ARCHITECTURE.md:220",
+            "verified": false,
+            "cwe": null,
+            "fix": "Name compact_json.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:33:04Z",
+            "seen_commit": "531cf5b80e530543ca0001f81e10c8ec112644cc",
+            "fixed_at": "2027-01-02T01:59:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe",
+              "at": "2027-01-02T01:59:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "efde8824d33c277f4a435f0905d4be16fce05733aa66dfb6a2a9d962f3eb9a28"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/open-text-rows-not-tested",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "No test checks that the text form prints the listed rows before the counts line."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_lean_output.py"
+                },
+                "region": {
+                  "startLine": 209
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F5",
+            "lens": "spec-compliance",
+            "severity": "minor",
+            "slug": "open-text-rows-not-tested",
+            "file": "plugin/cli/tests/test_lean_output.py",
+            "line": 209,
+            "ac": "LEAN-OUTPUT-AC03",
+            "summary": "No test checks that the text form prints the listed rows before the counts line.",
+            "evidence": "The test asserts only the counts line and the absence of DONEA.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Assert the listed IDs and their place.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T01:33:04Z",
+            "seen_commit": "531cf5b80e530543ca0001f81e10c8ec112644cc",
+            "fixed_at": "2027-01-02T01:59:24Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "95bf1267e2ede9ad8bda29caabbca0f03468b9fe",
+              "at": "2027-01-02T01:59:24Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "ceae44ad4ef72bc12cffd5d2bfc5a4b7a02eed396681be244de7e4ca34c1d1cc"
+            }
+          }
+        },
+        {
+          "ruleId": "spec-compliance/stale-pattern-lines",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "Pattern entries cite lines that are not the named function (older than this spec)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".specone/knowledge/apps/cli/patterns.md"
+                },
+                "region": {
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "stale-pattern-lines",
+            "file": ".specone/knowledge/apps/cli/patterns.md",
+            "line": 36,
+            "ac": null,
+            "summary": "Pattern entries cite lines that are not the named function (older than this spec).",
+            "evidence": "patterns.md cites project.py:223 and tools.py:1189; the functions start at 232 and 1201.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Cite the def lines.",
+            "status": "fixed",
+            "first_seen": "2027-01-02T03:27:12Z",
+            "seen_commit": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
+            "fixed_at": "2027-01-02T03:27:35Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "0629ccbe7e524d96d2e7148054a92a10c9cd5864",
+              "at": "2027-01-02T03:27:35Z"
+            },
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a978dc77d3ab99087b013234532742463eaa19821d4416caad2da143dd3de674"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "LEAN-OUTPUT",
+        "last_review": {
+          "commit": "1450742a4e44b9f412120671c168b2c5a777a806",
+          "spec_sha256": "e66af36996b9998d4fb67e5285d45cfbaa8423388b0dd45e120b20743cc23225",
+          "ac_sha256": "7126505d429dbd59f7b9a2085bb2b59a8664f2caf965aa1d1549631b2271f98d",
+          "at": "2027-01-02T04:41:53Z",
+          "lenses": {
+            "security": "1450742a4e44b9f412120671c168b2c5a777a806",
+            "spec-compliance": "1450742a4e44b9f412120671c168b2c5a777a806"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": []
+        }
+      }
+    }
+  ]
+}

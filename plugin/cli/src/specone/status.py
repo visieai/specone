@@ -27,6 +27,9 @@ from specone.workflow import load_design
 SCHEMA = "specone.status/1"
 WAITING = ("blocked_question", "developer_review", "approval", "open_blockers", "build", "none")
 
+# The states `--open` counts instead of listing (LEAN-OUTPUT-AC03).
+FINISHED = ("done", "cancelled", "legacy")
+
 
 def waiting_for(spec: Spec, state: StateData) -> str:
     """Tells what a spec waits for: the first value of `WAITING` that applies.
@@ -126,6 +129,11 @@ def register(subparsers: Subparsers) -> None:
         subparsers: The top-level subparsers object.
     """
     parser = add_command(subparsers, "status", "show what each spec needs next")
+    parser.add_argument(
+        "--open",
+        action="store_true",
+        help="list only the specs that are open or wait for you, and count the rest",
+    )
     parser.set_defaults(run=run)
 
 
@@ -144,6 +152,20 @@ def run(args: argparse.Namespace, project: Project) -> Result:
 
     rows, warnings = status_rows(project)
     claims = Claims(project)
+    counts: dict[str, int] = {}
+    no_spec = not rows
+    if args.open:  # LEAN-OUTPUT-AC03
+        rest = [
+            r
+            for r in rows
+            if r["state"] in FINISHED
+            and r["waiting_for"] == "none"
+            and not r["adopted"]
+            # Another folder may still build a spec that is finished here.
+            and (not (claim := claims.read(r["id"])) or claim.get("finished"))
+        ]
+        rows = [r for r in rows if r not in rest]
+        counts = {s: n for s in FINISHED if (n := sum(r["state"] == s for r in rest))}
     # E2E-FIXES-AC08: no SPEC STATUS column; `--json` keeps `status`.
     table = [("ID", "STATE", "LANE", "TESTED", "WAITING FOR")]
     table += [
@@ -162,18 +184,28 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     lines = [
         "  ".join(c.ljust(w) for c, w in zip(row, widths, strict=True)).rstrip() for row in table
     ]
-    if not rows:
+    if no_spec:
         text = (
             f"no specs; write the first one: {skill_ref(project, 'spec')} "
             f'(or {cli_launcher(project)} new <ID> --title "<title>")'
         )
+    elif not rows:
+        text = "No open specs."
     else:
         for row in rows:
             sid = row["id"]
             if message := claims.describe(sid, row, claims.read(sid)):
                 lines.append(f"{sid}: {message}")
         text = "\n".join(lines)
+    if counts:
+        listed = ", ".join(f"{n} {state}" for state, n in counts.items())
+        text += f"\nNot listed: {listed}. To see them: {cli_launcher(project)} status"
     text = "\n".join([text, *warning_lines(warnings)])
     # INPUT-ROBUST-AC02: with no broken spec the output is unchanged (no `warnings` key;
     # FAST-STATUS-AC02 goldens).
-    return Result(SCHEMA, {"specs": rows, **({"warnings": warnings} if warnings else {})}, 0, text)
+    data: dict[str, Any] = {"specs": rows}
+    if args.open:
+        data["counts"] = counts
+    if warnings:
+        data["warnings"] = warnings
+    return Result(SCHEMA, data, 0, text)

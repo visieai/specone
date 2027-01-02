@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "specone",
+          "version": "0.35.0",
+          "rules": [
+            {
+              "id": "task/fix-before-report-order-check-weakened"
+            },
+            {
+              "id": "task/fix-flow-needle-also-in-upgrades"
+            },
+            {
+              "id": "task/pointed-files-skips-references"
+            },
+            {
+              "id": "task/stub-always-rules-broader-than-fix-md"
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "task/stub-always-rules-broader-than-fix-md",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The stub's rules 'Start no fix while there are uncommitted changes' and 'Never commit or push on the fix branch' drop the scope fix.md gives them, so a literal reader could stop after the first audit-branch fix or refuse the fix flow's own commits."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/skills/security/SKILL.md"
+                },
+                "region": {
+                  "startLine": 311
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F1",
+            "lens": "task",
+            "severity": "nit",
+            "slug": "stub-always-rules-broader-than-fix-md",
+            "file": "plugin/skills/security/SKILL.md",
+            "line": 311,
+            "ac": "SECURITY-SKILL-SPLIT-AC02",
+            "summary": "The stub's rules 'Start no fix while there are uncommitted changes' and 'Never commit or push on the fix branch' drop the scope fix.md gives them, so a literal reader could stop after the first audit-branch fix or refuse the fix flow's own commits.",
+            "evidence": "fix.md checks the tree before the fixes and then leaves its own changes uncommitted on the audit branch; it limits 'never commit or push' to that branch, while code findings go through specone:fix, which commits.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Keep the required words and add the scope: changes this run did not make; the fix branch of the audit.",
+            "status": "fixed",
+            "first_seen": "2027-01-01T13:03:00Z",
+            "seen_commit": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781",
+            "fixed_at": "2027-01-01T13:22:46Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "2.1",
+              "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+              "at": "2027-01-01T13:22:46Z"
+            },
+            "waiver": null,
+            "task": "2.1",
+            "baseline": {
+              "file_sha256": "1d7024834008020da62305d40d627e2053cd2c7244799187205310d36ffdaa59"
+            }
+          }
+        },
+        {
+          "ruleId": "task/fix-before-report-order-check-weakened",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The order check 'step 6 Fix comes before the report call' passes for the wrong reason: flat() now joins triage.md into step 5, and its '**Fix**, with how' is the first '**Fix**,' in the text."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_skill_secure.py"
+                },
+                "region": {
+                  "startLine": 686
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F2",
+            "lens": "task",
+            "severity": "major",
+            "slug": "fix-before-report-order-check-weakened",
+            "file": "plugin/cli/tests/test_skill_secure.py",
+            "line": 686,
+            "ac": "SECURITY-SKILL-SPLIT-AC02",
+            "summary": "The order check 'step 6 Fix comes before the report call' passes for the wrong reason: flat() now joins triage.md into step 5, and its '**Fix**, with how' is the first '**Fix**,' in the text.",
+            "evidence": "test_skill_secure.py:686 takes text.index('**Fix**,') of flat(); triage.md:17 has '- **Fix**, with how', joined before the heading '6. **Fix**,'.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Tie the check to the step heading '6. **Fix**,'.",
+            "status": "fixed",
+            "first_seen": "2027-01-01T13:19:38Z",
+            "seen_commit": "169f0b2a4d794bd13af57e2cedb456732d8fe52e",
+            "fixed_at": "2027-01-01T13:22:46Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.3",
+              "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+              "at": "2027-01-01T13:22:46Z"
+            },
+            "waiver": null,
+            "task": "1.3",
+            "baseline": {
+              "file_sha256": "6444f6f5cfcada11243356e2ea8a718d3470b08e4af744ff8e1be35cded4206f"
+            }
+          }
+        },
+        {
+          "ruleId": "task/fix-flow-needle-also-in-upgrades",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The needle for loading the fix skill in other tools no longer proves the code-finding rule, because the joined upgrades.md holds the same words."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_secure_via_spec.py"
+                },
+                "region": {
+                  "startLine": 70
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F3",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "fix-flow-needle-also-in-upgrades",
+            "file": "plugin/cli/tests/test_secure_via_spec.py",
+            "line": 70,
+            "ac": "SECURITY-SKILL-SPLIT-AC02",
+            "summary": "The needle for loading the fix skill in other tools no longer proves the code-finding rule, because the joined upgrades.md holds the same words.",
+            "evidence": "The words are in fix.md (Code finding) and in upgrades.md:11-12; MOVED_RULES['code finding'] does not hold them.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Add the phrase to MOVED_RULES['code finding'], which is checked in fix.md alone.",
+            "status": "fixed",
+            "first_seen": "2027-01-01T13:19:38Z",
+            "seen_commit": "169f0b2a4d794bd13af57e2cedb456732d8fe52e",
+            "fixed_at": "2027-01-01T13:24:08Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.3",
+              "commit": "83d76951caf2bce994b9d3f6e127f3eeb894ad84",
+              "at": "2027-01-01T13:24:08Z"
+            },
+            "waiver": null,
+            "task": "1.3",
+            "baseline": {
+              "file_sha256": "5aa3d1c41578b3df4f1cbe6d7f633043613b2d60533c6a6684600af435bb36b0"
+            }
+          }
+        },
+        {
+          "ruleId": "task/pointed-files-skips-references",
+          "kind": "pass",
+          "level": "none",
+          "message": {
+            "text": "The check 'every file they point to exists' leaves out references/reviewer-security.md, which the portable SKILL.md points to."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/tests/test_security_skill_split.py"
+                },
+                "region": {
+                  "startLine": 166
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F4",
+            "lens": "task",
+            "severity": "minor",
+            "slug": "pointed-files-skips-references",
+            "file": "plugin/cli/tests/test_security_skill_split.py",
+            "line": 166,
+            "ac": "SECURITY-SKILL-SPLIT-AC03",
+            "summary": "The check 'every file they point to exists' leaves out references/reviewer-security.md, which the portable SKILL.md points to.",
+            "evidence": "Line 166 keeps a code-form name only when it starts with '../' or has no '/'.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Also keep names that start with 'references/'.",
+            "status": "fixed",
+            "first_seen": "2027-01-01T13:19:38Z",
+            "seen_commit": "169f0b2a4d794bd13af57e2cedb456732d8fe52e",
+            "fixed_at": "2027-01-01T13:22:46Z",
+            "fixed_by": {
+              "lens": "task",
+              "task": "1.3",
+              "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+              "at": "2027-01-01T13:22:46Z"
+            },
+            "waiver": null,
+            "task": "1.3",
+            "baseline": {
+              "file_sha256": "e7f4e49d92ed4b5df6a9e5f8ac67f9653bd98d44b8b3e4e3e1a207647f4b802c"
+            }
+          }
+        }
+      ],
+      "properties": {
+        "spec_id": "SECURITY-SKILL-SPLIT",
+        "last_review": {
+          "commit": "2775fcd6947ff5642f7840c1de893d1b9cffa2f6",
+          "spec_sha256": "7ed70fd4578cd16106ce049725189ac4def5a58a1712e1bf460fe61f8d83bcea",
+          "ac_sha256": "7061d6cf6f6bf516f56858576cb6d42c368b46e75e4bba659689bab5ec984edf",
+          "at": "2027-01-01T13:31:22Z",
+          "lenses": {
+            "spec-compliance": "2775fcd6947ff5642f7840c1de893d1b9cffa2f6",
+            "security": "2775fcd6947ff5642f7840c1de893d1b9cffa2f6"
+          },
+          "base_from": "last_review",
+          "dirty_lenses": [],
+          "task_reviews": {
+            "2.1": "ffa2e30c210a77313a8f331414267f450785009c",
+            "2.2": "9c8d9c15003b6036c21102b25cbc21229a59ef2a",
+            "1.3": "83d76951caf2bce994b9d3f6e127f3eeb894ad84"
+          },
+          "task_rounds": {
+            "2.1": [
+              {
+                "commit": "bd5000b2f69e68e66afdd5ed2e18fb9d3b1c5781",
+                "at": "2027-01-01T13:02:59Z"
+              },
+              {
+                "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+                "at": "2027-01-01T13:22:46Z"
+              }
+            ],
+            "2.2": [
+              {
+                "commit": "9c8d9c15003b6036c21102b25cbc21229a59ef2a",
+                "at": "2027-01-01T13:10:34Z"
+              }
+            ],
+            "1.3": [
+              {
+                "commit": "169f0b2a4d794bd13af57e2cedb456732d8fe52e",
+                "at": "2027-01-01T13:19:38Z"
+              },
+              {
+                "commit": "ffa2e30c210a77313a8f331414267f450785009c",
+                "at": "2027-01-01T13:22:46Z"
+              },
+              {
+                "commit": "83d76951caf2bce994b9d3f6e127f3eeb894ad84",
+                "at": "2027-01-01T13:24:08Z"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

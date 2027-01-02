@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "id": "CLAIM-DONE",
+  "state": "done",
+  "lane": "full",
+  "approval": {
+    "by": "akmamun",
+    "at": "2027-01-01T12:30:07Z",
+    "hash": "c53309d0b6df4acc186eaab976281997f24d3a56e8f0ee62452dfb460506fc35",
+    "ac_hashes": {
+      "CLAIM-DONE-AC01": "3eed644e8d2e203921461c4580ef3864cf1b1b410fff263d14e5e6ddd0303554",
+      "CLAIM-DONE-AC02": "05e64300e4855cb887ed0092edd631d7b63ca0bf4b94158ef76cfbc46f355544"
+    },
+    "hash_version": 2,
+    "test_hash": "07b03573eac4873846e3ce4aaf7734277b777ba080073132591575fd9800270f",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "d93aa0310362033fc04719c39ae164900dd5912f6219c6cce36b662383536455"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
+  "blocked_from": null,
+  "question": null,
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=CLAIM-DONE",
+      "command_sha256": "2f51f09241002c9d5f0b39ba59cf890785d8dd92e5ca75d35b18a8a6e448d27d",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "072ebf3c9ef801202a3f40ecb82c39c3f61e465b",
+      "dirty": true,
+      "duration_s": 8.04,
+      "started_at": "2027-01-01T12:33:09Z",
+      "output_tail": "rt_quiet()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 110, in assert_quiet\n    self.assertNotIn(\"claim\", row)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'claim' unexpectedly found in {'id': 'DEMO', 'title': 'A test spec', 'status': 'draft', 'state': 'done', 'lane': 'full', 'acs': 2, 'tested_acs': 0, 'open_questions': 0, 'tasks_done': 0, 'tasks_total': 2, 'waiting_for': 'none', 'adopted': False, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/removed-worktree', 'branch': 'main', 'tool': 'Alice', 'at': '2026-12-01T09:00:00Z', 'history': [], 'stalled': True}, 'warnings': [{'code': 'build_elsewhere', 'message': 'build_elsewhere: stalled: Alice in /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/removed-worktree (main), last activity 2026-12-01T09:00:00Z. Wait or run specone handoff DEMO --takeover'}]}\n\n======================================================================\nFAIL: test_open_record_of_an_older_version_is_not_shown (tests.test_claims.ClaimTests.test_open_record_of_an_older_version_is_not_shown) (state='cancelled', folder='/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp7tz4mp4m')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 161, in test_open_record_of_an_older_version_is_not_shown\n    self.assert_quiet()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 110, in assert_quiet\n    self.assertNotIn(\"claim\", row)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'claim' unexpectedly found in {'id': 'DEMO', 'title': 'A test spec', 'status': 'draft', 'state': 'cancelled', 'lane': 'full', 'acs': 2, 'tested_acs': 0, 'open_questions': 0, 'tasks_done': 0, 'tasks_total': 2, 'waiting_for': 'none', 'adopted': False, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp7tz4mp4m', 'branch': 'main', 'tool': 'Alice', 'at': '2026-12-01T09:00:00Z', 'history': [], 'stalled': True}, 'warnings': [{'code': 'build_elsewhere', 'message': 'build_elsewhere: stalled: Alice in /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/tmp7tz4mp4m (main), last activity 2026-12-01T09:00:00Z. Wait or run specone handoff DEMO --takeover'}]}\n\n======================================================================\nFAIL: test_open_record_of_an_older_version_is_not_shown (tests.test_claims.ClaimTests.test_open_record_of_an_older_version_is_not_shown) (state='cancelled', folder='/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/removed-worktree')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 161, in test_open_record_of_an_older_version_is_not_shown\n    self.assert_quiet()\n    ~~~~~~~~~~~~~~~~~^^\n  File \"<project>/plugin/cli/tests/test_claims.py\", line 110, in assert_quiet\n    self.assertNotIn(\"claim\", row)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^\nAssertionError: 'claim' unexpectedly found in {'id': 'DEMO', 'title': 'A test spec', 'status': 'draft', 'state': 'cancelled', 'lane': 'full', 'acs': 2, 'tested_acs': 0, 'open_questions': 0, 'tasks_done': 0, 'tasks_total': 2, 'waiting_for': 'none', 'adopted': False, 'claim': {'folder': '/private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/removed-worktree', 'branch': 'main', 'tool': 'Alice', 'at': '2026-12-01T09:00:00Z', 'history': [], 'stalled': True}, 'warnings': [{'code': 'build_elsewhere', 'message': 'build_elsewhere: stalled: Alice in /private/var/folders/_1/rqznkflj7qn90j3n2dgqpht80000gn/T/removed-worktree (main), last activity 2026-12-01T09:00:00Z. Wait or run specone handoff DEMO --takeover'}]}\n\n----------------------------------------------------------------------\nRan 11 tests in 7.145s\n\nFAILED (failures=10)\nFAILED: 1 of 1 modules failed (1 modules, 11 tests, 5 workers (load 5.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLAIM-DONE",
+      "command_sha256": "2f51f09241002c9d5f0b39ba59cf890785d8dd92e5ca75d35b18a8a6e448d27d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e183ff15e2e6538beee97a539a0cf4f68c3abfe7",
+      "dirty": true,
+      "duration_s": 6.425,
+      "started_at": "2027-01-01T12:35:01Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLAIM-DONE\"\nOK: 1 modules, 11 tests, 6 workers (load 4.4 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=CLAIM-DONE",
+      "command_sha256": "2f51f09241002c9d5f0b39ba59cf890785d8dd92e5ca75d35b18a8a6e448d27d",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "1036a543c5f9cb8518c079492512bcd7dcbf13ea",
+      "dirty": false,
+      "duration_s": 6.607,
+      "started_at": "2027-01-01T12:39:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"CLAIM-DONE\"\nOK: 1 modules, 11 tests, 5 workers (load 9.8 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "90fbba7f4e65d38b75842516feee3751a812bb3e",
+      "dirty": false,
+      "duration_s": 558.197,
+      "started_at": "2027-01-01T12:40:41Z",
+      "output_tail": "roval; green recorded, red ran earlier\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/findings-store/spec.md:39: warning requirement_form: requirement not in the standard form: - When the system reads hidden markers, it shall trust only comments written by the action's own account.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/guard-self/spec.md: warning forced_move: GUARD-SELF: forced move reviewing -> implementing at 2026-12-29T10:34:31Z by akmamun: Owner: round 4, close F66 to F68 and allow ordinary copies again\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/host-speckit/spec.md:32: warning requirement_form: requirement not in the standard form: - When the extension is installed, Spec Kit shall register one mandatory `after_implement` hook and one command.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/owner-input/spec.md: warning forced_move: OWNER-INPUT: forced move implementing -> reviewing at 2026-12-27T12:53:15Z by specone: re-entry after AC06 sync re-approval; code unchanged, green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/questions-once/spec.md: warning forced_move: QUESTIONS-ONCE: forced move implementing -> reviewing at 2026-12-27T11:18:15Z by specone: red ran in build tracks, not recorded; green recorded\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-cost/spec.md: warning forced_move: REVIEW-COST: forced move reviewing -> implementing at 2026-12-28T16:39:24Z by akmamun: Owner: round 4 to add the task field so AC03 re-reviews get only task N findings\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\nspecs/features/review-publish/spec.md:33: warning requirement_form: requirement not in the standard form: - When the system writes quoted or model text into a comment, it shall escape marker and mention syntax.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/security-skill-split/spec.md:39: warning untested_ac: SECURITY-SKILL-SPLIT-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-SKILL-SPLIT-AC01.\nspecs/features/security-skill-split/spec.md:51: warning untested_ac: SECURITY-SKILL-SPLIT-AC02 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-SKILL-SPLIT-AC02.\nspecs/features/security-skill-split/spec.md:64: warning untested_ac: SECURITY-SKILL-SPLIT-AC03 has no test that mentions it\n  hint: Add a test whose name or comment contains SECURITY-SKILL-SPLIT-AC03.\nspecs/features/security-skill-split/spec.md:97: warning open_question: open question: - [ ] Does the owner also pay for one run each of the two fix evals\n  hint: Answer the question and tick it (`- [x]`), or remove it.\nspecs/features/skill-implement/spec.md:36: warning requirement_form: requirement not in the standard form: - When implementing, the implementer shall not change test files.\n  hint: Write it as \"When/While/If/Where <trigger>, the system shall <response>.\"\nspecs/features/timeout-sweep/spec.md:35: warning untested_ac: TIMEOUT-SWEEP-AC01 has no test that mentions it\n  hint: Add a test whose name or comment contains TIMEOUT-SWEEP-AC01.\nspecs/features/verify-check/spec.md: warning forced_move: VERIFY-CHECK: forced move implementing -> reviewing at 2026-12-06T12:16:49Z by specone: verify fix check, no behavior change\n  hint: A guard was overridden with --force since the last approval; check the note before merging.\n0 error(s), 15 warning(s) in 269 spec(s)\n== evals ==\nPYTHONDONTWRITEBYTECODE=1 python3 scripts/par_tests.py evals/agent evals/ab\nOK: 3 modules, 78 tests, 5 workers (load 5.9 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "checkout": "clean"
+    }
+  ],
+  "history": [
+    {
+      "from": null,
+      "to": "draft",
+      "at": "2027-01-01T12:10:52Z",
+      "by": "akmamun",
+      "note": "created",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "draft",
+      "at": "2027-01-01T12:11:46Z",
+      "by": "specone",
+      "note": "lane quick",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2027-01-01T12:11:47Z",
+      "by": "specone",
+      "note": "draft written",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-01T12:30:07Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "implementing",
+      "at": "2027-01-01T12:30:24Z",
+      "by": "specone",
+      "note": "start",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "verifying",
+      "at": "2027-01-01T12:35:14Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "approved",
+      "at": "2027-01-01T12:38:49Z",
+      "by": "specone",
+      "note": "lane switch",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2027-01-01T12:39:29Z",
+      "by": "specone",
+      "note": "full lane",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2027-01-01T12:39:29Z",
+      "by": "specone",
+      "note": "full lane",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-01T12:39:37Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2027-01-01T12:40:28Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "at": "2027-01-01T12:50:52Z",
+      "by": "specone",
+      "note": "done",
+      "rework": false,
+      "forced": false
+    }
+  ],
+  "branch_base": "072ebf3c9ef801202a3f40ecb82c39c3f61e465b",
+  "last_sync": {
+    "commit": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
+    "ac_sha256": "33b287ca69fbee96cf9cee19ebeeb828af2cbce751c49d350cb77e7c4e13a59b",
+    "at": "2027-01-01T12:40:27Z"
+  },
+  "last_review": {
+    "commit": "f61983ad5ff1ff9dcb1d2c46f861ff4764186726",
+    "at": "2027-01-01T12:40:27Z"
+  },
+  "knowledge": {
+    "at": "2027-01-01T12:50:49Z",
+    "by": "specone",
+    "summary": null,
+    "nothing_new": true,
+    "reason": "No existing knowledge entry describes build claims, so none is stale, and the new rule is enforced and documented in the shared Claims.record and Claims.read, so a separate entry would only repeat the code and the spec.",
+    "move_index": 11
+  }
+}

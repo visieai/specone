@@ -10,7 +10,7 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 [history up to 2026-12-11](archive/PROGRESS-history-2026-12.md); v0.33 and v0.34 detail:
 [PROGRESS-v033-v034](archive/PROGRESS-v033-v034.md).
 
-## Current state (2027-01-01)
+## Current state (2027-01-02)
 
 - **Release:** v0.35.0 (2026-12-30, PR #168, tag on `9675ceee`; `dist` and
   `dist-v0.35.0` pushed by the release workflow; `make install-check` 8 of 8).
@@ -33,7 +33,35 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   deployed.
 - **Health (2027-01-01):** `main` clean; 0 open Dependabot and 0 open CodeQL
   alerts; 0 open issues.
-- **Next:** the owner picks the next batch; NPX-SKILLS is in it.
+- **Batch v0.36** ([plan](proposals/2027-01-01-v036-plan.md), accepted
+  2027-01-01), branch `feat/security-skill-split` (worktree
+  `~/specone-wt/security-split`), pull request #172. Five specs are `done`:
+  the three of the plan (CLAIM-DONE, TIMEOUT-SWEEP, SECURITY-SKILL-SPLIT) and
+  two the owner added on 2027-01-02, LEAN-OUTPUT (shorter JSON answers,
+  `status --open`) and DEPRECATED-UPGRADE (the security skill shows npm's
+  message before an upgrade to a deprecated version). They were built on the
+  local branch `feat/deprecated-upgrade`, on top of the batch branch. All 11 old review
+  findings are closed: 9 fixed, CLI-WORKFLOW F4 and F5 (macOS part) waived
+  by the owner.
+- **Checks:** `make check` and `make mass` passed on all five specs
+  (2027-01-02). All five are pushed to #172; its CI must
+  pass on the last commit.
+- **Final review (Fable, 2027-01-02):** ready, no blocker or major. Its
+  findings are fixed: `status --open` lists a finished spec that is still being
+  built, docs, and old test logs left out of `state get`.
+- **Dist (2027-01-02):** 162 files, 1,930 KB (limit 185 files, 2,400 KB); two
+  files more than v0.35.0, both needed; nothing unneeded ships.
+- **Paid fix evals:** run 1 (2027-01-01) 0 of 2, because both tests were out
+  of date: `secure/06` expected a direct code fix (SECURE-VIA-SPEC stops for
+  the owner's approval), and `secure/07` (also 10 and 11) used made-up
+  lockfile checksums, which npm refuses. Repaired; the waiver check moved
+  from 06 to 07. Run 2 (2027-01-02): 2 of 2, one run each.
+- **Evals changed after run 2:** `secure/07`, `10` and `11` follow the
+  deprecated-version question. Run 3 of 07 (2027-01-02) failed: the question
+  had no letter but asked for `A: yes`. Fixed in the skill (also for the major
+  question) and the eval; 07 needs one more paid run before the release.
+- **Next:** CI of #172 on its last commit; the paid run of `secure/07`; merge #172; release commit; `make security-bench` and
+  `make release-eval` (paid); tag after `main`'s CI passed; v0.36.0.
 
 ## Decisions made 2027-01-01
 
@@ -43,10 +71,11 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   because no wrong result is known; the review Action keeps its copy of the
   secret rules (REVIEW-HARDEN-AC08, D0011), because tests fail when the
   copies differ.
-- **NPX-SKILLS goes into the next batch:** approved 2026-12-28, state
-  `implementing`, not in `main`. Rebase `fix/npx-skills-integration` (tests and
-  fix) onto `main` and finish it; `fix/npx-skills` and its worktree
-  `~/specone-wt/npx-skills` belong to another session.
+- **NPX-SKILLS dropped** (replaces the same-day choice to finish it): it
+  would add a second install route next to `visieai/specone#dist`
+  (INSTALL-DIST). It was never in `main`. Its branches `fix/npx-skills`
+  (worktree `~/specone-wt/npx-skills`, another session) and
+  `fix/npx-skills-integration` still exist locally.
 - **`feat/codex-agents` deleted:** its work is in `main` in a newer form
   (CODEX-AGENTS `done`, CODEX-ROLE-UPGRADE).
 - **`SPECONE_REVIEW_SMOKE` set to `true`:** the review Action smoke job runs
@@ -71,9 +100,6 @@ used by users). Dismiss alerts in test-only code (`evals/seeds/`,
 
 ## Open follow-ups (owner)
 
-- **Paid `make security-bench SET=more`** (SECURITY-HARDEN): record the
-  score. CodeQL may flag the planted bugs in
-  `evals/seeds/security-bench-more/`; they are on purpose.
 - **Live prompt-suggestion check (NEXT-SUGGEST-AC06):** five replies in
   Claude Code, each ending in a `Next:` command that shows as the grey
   suggestion; note the Claude Code version (the mod needs 2.1.287 or later;
@@ -89,18 +115,12 @@ used by users). Dismiss alerts in test-only code (`evals/seeds/`,
   `ci.yml` back to 4 and amend AC03. Then compare `check (3.15)` with the
   slowest Windows shard on the next 3 queue runs (baseline 456 to 472 s;
   target 300 s or less).
-- **Pilots:** merge backend #427 and website #264, then close #426 and #263.
-- **Windows shard times on pull requests** (CI-WINDOWS-PR): check the next
-  10 PR runs (`gh run view <id> --json jobs`).
 - **Owner setting:** restrict updates of `dist` to the release workflow.
 - **Comparison page facts** (DOCS-SITE-MORE) were read 2026-12-25; recheck
   when a tool changes.
 - **Live rows** for Copilot (second account), Gemini CLI, OpenCode and
   Antigravity: `make tool-live` when installed.
-- **INSTALL-ANY-TOOL** stays draft; its `tests:` line named the deleted
-  `evals/install-any-tool/` (`build/v033-iat` updates it; needs approval).
-- **Open review nits (left open by choice):** REMOVE-UNUSED F7; CI-QUEUE-LINUX's
-  open minor (closed by the end review at HEAD, confirm).
+- **Open review nit (left open by choice):** REMOVE-UNUSED F7.
 - Trademark search (name research done: specone.io uses "SpecOne(TM)").
 - Other AI tools (D0055): verified (Claude Code), integration files
   verified (Codex, Copilot), compatible (the rest); the

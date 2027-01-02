@@ -163,3 +163,4 @@ last_reviewed: 2026-12-24
 - 2026-12-23: AUDIT-TRANSITIVE-AC01 amended by MORE-LOCKFILES (built): `npm-shrinkwrap.json` and `bun.lock` trees are walked, and `pylock.toml` packages are listed without parents.
 - 2026-12-23: AUDIT-TRANSITIVE-AC01 amended: amended by MORE-LOCKFILES (npm-shrinkwrap.json, bun.lock and pylock.toml are read)
 - 2026-12-24: Done (quick lane); change note changes/2026-12-24-audit-transitive.md.
+- 2027-01-02: Amended by DEPRECATED-UPGRADE-AC02: AUDIT-TRANSITIVE-AC03: the yes/no question of a row with `via: []` has no suggested answer when npm marks the version as deprecated. AC text unchanged.

@@ -85,3 +85,5 @@ informs; it never blocks or deletes anything.
   hand).
 - 2026-12-17: Done (full lane); change note changes/2026-12-17-spec-claim.md.
 - 2026-12-20: SPEC-CLAIM-AC01 and SPEC-CLAIM-AC04 amended by FIX-BATCH-FOUR-AC01 (owner approval of FIX-BATCH-FOUR, D0034).
+- 2027-01-01: Amended by CLAIM-DONE: SPEC-CLAIM-AC01: a `specone testrun` of a spec in state `done` or `cancelled` records no build. AC text unchanged.
+- 2027-01-01: Amended by CLAIM-DONE: SPEC-CLAIM-AC04: a takeover records no build when the spec is `done` or `cancelled` in the current folder (owner, 2027-01-01). AC text unchanged.

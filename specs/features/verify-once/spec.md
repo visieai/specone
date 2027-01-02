@@ -125,3 +125,4 @@ When several specs close together, each one runs the same app `check` at the sam
 - 2026-12-23: VERIFY-ONCE-AC04 amended: v0.32 final audit fix (2026-12-23): AC text or test command aligned with the code
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-verify-once.md.
 - 2026-12-27: Amended by SHARED-TREE: VERIFY-ONCE-AC02: other specs' uncommitted record files no longer count as B's uncommitted feature files; the reused run must still be at HEAD (SHARED-TREE-AC01). AC text unchanged.
+- 2027-01-02: Amended by LEAN-OUTPUT-AC03: VERIFY-ONCE-AC04: the status skill shows the `proven by` mark on the rows it lists; `specone status --json` keeps it for every spec. AC text unchanged.

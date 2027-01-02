@@ -23,7 +23,7 @@ severity and one decision:
 A grouped row names every advisory ID and F-number in it. The Fix rows are
 exactly the recommended set of step 5. Always recommend Fix for critical,
 high and unknown items. Below the rows, show the prerequisites (a clean
-tree; step 6 still asks the upgrade plan, major, transitive and no-fix
+tree; step 6 (`fix.md`) still asks the upgrade plan, major, transitive and no-fix
 questions), ask "Go ahead with this plan?" and end with `` Next: `yes` ``:
 
 ```text
@@ -74,5 +74,5 @@ complete plan. Never act on an item the owner did not see.
 
 A yes starts the Fix rows only. It never approves installing a package, a
 major or transitive upgrade, a no-fix choice (`replace`, `mitigate`,
-`waive`), an owner command or a push: step 6 asks each as before, with its
+`waive`), an owner command or a push: step 6 (`fix.md`) asks each as before, with its
 own typed reason on `waive`.

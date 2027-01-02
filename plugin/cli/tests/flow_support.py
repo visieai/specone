@@ -331,8 +331,9 @@ def with_linked_parts(skill_md: Path) -> str:
 
     A part file (`[upgrades.md](upgrades.md)`) is read on demand by the step
     that links it, so its text counts as part of that step: it is joined in
-    where that numbered step ends, with its headings made plain lines. The
-    shared `questions.md` rule is left out.
+    where that numbered step ends, with its headings made plain lines. Links
+    inside a joined part are followed too, and each part is joined once, at its
+    first link. The shared `questions.md` rule is left out.
 
     Args:
         skill_md: The skill's `SKILL.md` (plugin or portable copy).
@@ -341,12 +342,14 @@ def with_linked_parts(skill_md: Path) -> str:
         The text with the linked parts joined in.
     """
     text = skill_md.read_text(encoding="utf-8")
-    for name in dict.fromkeys(PART_LINK.findall(text)):
-        part = skill_md.parent / name
-        if name == "questions.md" or not part.is_file():
+    seen = {"SKILL.md", "questions.md"}
+    while link := next((m for m in PART_LINK.finditer(text) if m.group(1) not in seen), None):
+        seen.add(link.group(1))
+        part = skill_md.parent / link.group(1)
+        if not part.is_file():
             continue
         body = re.sub(r"^#+ ", "", part.read_text(encoding="utf-8"), flags=re.M)
-        found = STEP_START.search(text, text.index(f"]({name})"))
+        found = STEP_START.search(text, link.start())
         at = found.start() if found else len(text)
         text = f"{text[:at]}{body}\n{text[at:]}"
     return text

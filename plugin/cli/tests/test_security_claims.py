@@ -227,6 +227,10 @@ class PythonInstalls(unittest.TestCase):
             parts[path] = flat(section(read(Path(path)), "## Python install"))
         self.assertEqual(len(set(parts.values())), 1, "plugin and portable copies differ")
         for path, text in self.texts("security", "SKILL.md").items():
+            # SECURITY-SKILL-SPLIT-AC02: the fix step's details are in `fix.md`.
+            fix = Path(path).with_name("fix.md")
+            if fix.is_file():
+                text += " " + flat(read(fix))
             with self.subTest(file=path):
                 self.assertRegex(text, r"\*\*Python install:\*\*[^*]*\"Python install\"")
 

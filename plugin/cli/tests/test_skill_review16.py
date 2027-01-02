@@ -12,7 +12,7 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from tests.flow_support import json_out, with_parts
+from tests.flow_support import json_out, with_linked_parts, with_parts
 from tests.test_plugin_files import normalize, shared_blocks
 from tests.test_skill_spec import section
 
@@ -250,7 +250,8 @@ class SecureTextTest(unittest.TestCase):
     def test_SKILL_SECURE_AC05_questions_early_and_batched(self) -> None:
         # SKILL-SECURE-AC05: the missing test command is asked with the pick,
         # upgrade approvals are batched, and "no" to the stash question is defined.
-        steps = part("security", "Steps")
+        text = with_linked_parts(SKILLS / "security" / "SKILL.md")
+        steps = normalize(section(text, "Steps"))
         self.assertIn("in the same message as the step 5 question", steps)
         self.assertIn("up to 4 per message", steps)
         # SECURE-VIA-SPEC-AC01: no fix starts while the tree is not clean.

@@ -9,6 +9,33 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Added
+
+- The security skill shows npm's own message before it asks to install a
+  version that npm marks as deprecated, and leaves that choice to you (npm and
+  pnpm; DEPRECATED-UPGRADE).
+
+### Changed
+
+- The security skill reads its fix instructions from a separate file, and
+  only when you pick something to fix. A scan that fixes nothing loads less
+  text (SECURITY-SKILL-SPLIT).
+- JSON answers use fewer tokens: no indentation (each main field and list item
+  still has its own line), and in `context`, `handoff` and the `state` commands
+  only the last run shows its log, and only when it did not pass. The other
+  runs have an empty `output_tail`; `state.json` keeps every log. No field is
+  removed (LEAN-OUTPUT).
+- `/specone:status` lists the specs that are open or wait for you and counts
+  the finished ones. New: `specone status --open`; plain `specone status`
+  still lists every spec (LEAN-OUTPUT).
+
+### Fixed
+
+- `specone status` and `specone next` no longer show a build, or a stalled one,
+  for a finished spec (CLAIM-DONE).
+- On Linux, a test run that times out no longer leaves processes in their own
+  session running when `ps` is missing, fails or hangs (TIMEOUT-SWEEP).
+
 ## [0.35.0] - 2026-12-30
 
 ### Fixed

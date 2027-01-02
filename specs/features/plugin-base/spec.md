@@ -162,3 +162,4 @@ People must be able to start using specone in a few minutes (D0020). In Claude C
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-plugin-base.md.
 - 2026-12-25: Amended by NEXT-SUGGEST-AC01: PLUGIN-BASE-AC06: the shared finish-command and finish-step blocks put the offer above the Next: line and point run-alone skills to the whole rule. AC text unchanged.
 - 2026-12-28: Amended by SECRET-RULE-ONE-AC01, SECRET-RULE-ONE-AC02: PLUGIN-BASE-AC06: the list part of the `secret-files` block comes from `scripts/blocks/secret-files.md`; `make skills` writes the skill copies and they are checked equal to that file; the spec block only shows the wording and its list part is not checked. AC text unchanged.
+- 2027-01-02: Amended by LEAN-OUTPUT-AC03: PLUGIN-BASE-AC04: the status skill shows one row per spec that is open or waits for the user, from `specone status --open --json`, then the counts of the others. AC text unchanged.
