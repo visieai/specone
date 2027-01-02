@@ -12,7 +12,9 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 ## Current state (2027-01-02)
 
-- **Release:** v0.35.0 (2026-12-30, PR #168, tag on `9675ceee`; `dist` and
+- **Release:** v0.36.0 (2027-01-02, PR #174, tag on `8eb329bf9`), details
+  below under "Released".
+- **Previous release:** v0.35.0 (2026-12-30, PR #168, tag on `9675ceee`; `dist` and
   `dist-v0.35.0` pushed by the release workflow; `make install-check` 8 of 8).
   One spec, FIX-BATCH-SEVEN: findings 1 to 4 of an external review of
   v0.34.0. `make release-check` 10 of 10, `make release-eval` 5 of 5 (Go
@@ -31,11 +33,10 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Installs:** the user plugin scope, the project installs and the terminal
   CLI run v0.35.0 (from `#dist`). Pilot update PRs to 0.35.0 are merged and
   deployed.
-- **Health (2027-01-01):** `main` clean; 0 open Dependabot and 0 open CodeQL
+- **Health (2027-01-02):** `main` clean; 0 open Dependabot and 0 open CodeQL
   alerts; 0 open issues.
 - **Batch v0.36** ([plan](proposals/2027-01-01-v036-plan.md), accepted
-  2027-01-01), branch `feat/security-skill-split` (worktree
-  `~/specone-wt/security-split`), pull request #172. Five specs are `done`:
+  2027-01-01), pull request #172. Five specs are `done`:
   the three of the plan (CLAIM-DONE, TIMEOUT-SWEEP, SECURITY-SKILL-SPLIT) and
   two the owner added on 2027-01-02, LEAN-OUTPUT (shorter JSON answers,
   `status --open`) and DEPRECATED-UPGRADE (the security skill shows npm's
@@ -70,9 +71,15 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Paid release runs (2027-01-02, `e463be204`):** release eval 5 of 6
   passed, Go skipped (no Go on the Mac, as in v0.35.0); security benchmark
   12 of 12 found, 0 of 9 decoys flagged; clean app 0 false alarms.
-- **Next:** `make release-check`, push and merge the release branch, tag
-  v0.36.0 after `main`'s CI passed, `make install-check`, clean up the merged
-  branches; then the owner sends the rescan request.
+- **Released:** v0.36.0, 2027-01-02. #174 merged (`8eb329bf9`), `main`'s CI
+  and the release workflow passed, `dist-v0.36.0` published.
+  `make install-check` on it: 8 of 8 paths passed (not covered: Windows, uv,
+  pipx). It ran after the release, not before `make release`. #173
+  (Dependabot, a test sample) closed unmerged. Merged local branches and the
+  worktree removed.
+- **Next:** the owner sends the rescan request
+  (`docs/proposals/2026-12-27-skills-directory-rescan.md`). No batch is
+  planned.
 
 ## Decisions made 2027-01-01
 
