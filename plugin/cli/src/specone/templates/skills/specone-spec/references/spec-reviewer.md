@@ -21,7 +21,7 @@ The caller gives you the spec ID and three things, nothing else:
 Format problems are already reported by `specone validate`; do not repeat
 them.
 
-## What to check (the spec reviewlist)
+## What to check (the spec checklist)
 
 1. **Testable.** Each AC describes behavior a user or caller can see, in
    Given/When/Then. A test could prove it passes or fails. No vague words

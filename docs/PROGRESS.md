@@ -14,6 +14,20 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 
 - **Release:** v0.36.0 (2027-01-02, PR #174, tag on `8eb329bf9`), details
   below under "Released".
+- **Now (local, not pushed):** branch `feat/v037`, on top of
+  `fix/upgrade-cmd`. UPGRADE-CMD-AC06 (pip installs) is `done`. Its test in
+  real PowerShell and `cmd` runs only on Windows CI and has not run yet.
+- **Overall review (Fable, two reviewers, 2027-01-02):** each finding was
+  checked again in the code or the official pages before a fix. Fixed: new
+  model prices in the review Action, the long-number "internal error", three
+  reads of each spec in `specone next`, slow imports at start, three text
+  corrections. Dropped: one (the "Opus 5.5" cost label; not wrong).
+- **Open question:** the guard refuses ordinary code words such as `*s` or
+  `**k` in a command as secret files. A: allow them only in text that no shell
+  reads and in arithmetic (recommended); B: everywhere; C: no change. A and B
+  need a spec and the owner's approval.
+- **Owner:** send the
+  [rescan request](proposals/2026-12-27-skills-directory-rescan.md).
 - **Previous release:** v0.35.0 (2026-12-30, PR #168, tag on `9675ceee`; `dist` and
   `dist-v0.35.0` pushed by the release workflow; `make install-check` 8 of 8).
   One spec, FIX-BATCH-SEVEN: findings 1 to 4 of an external review of
@@ -31,7 +45,7 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   no PyPI (D0049); installs only from the self-hosted marketplace, from one
   source, `visieai/specone#dist` (INSTALL-DIST).
 - **Installs:** the user plugin scope, the project installs and the terminal
-  CLI run v0.35.0 (from `#dist`). Pilot update PRs to 0.35.0 are merged and
+  CLI run v0.36.0 (from `#dist`). Pilot update PRs to 0.36.0 are merged and
   deployed.
 - **Health (2027-01-02):** `main` clean; 0 open Dependabot and 0 open CodeQL
   alerts; 0 open issues.

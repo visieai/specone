@@ -253,7 +253,7 @@ class RequirementsCoveredAC05Test(unittest.TestCase):
         Returns:
             The check text, whitespace collapsed.
         """
-        checks = normalize(section(read(path), "What to check (the spec reviewlist)"))
+        checks = normalize(section(read(path), "What to check (the spec checklist)"))
         items = re.split(r" (?=\d+\. \*\*)", checks)
         found = [item for item in items if "Requirement" in item]
         self.assertTrue(found, "no check names Requirements")

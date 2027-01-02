@@ -39,6 +39,7 @@ plugin/
     hooks.json                    # PreToolUse: `specone guard` refuses secret files (SECRET-GUARD); agent runs of human-only commands,
                                   # `gh pr review --approve` and writes to state.json or review.sarif (HUMAN-ONLY);
                                   # PostToolUse Write|Edit: adopt Superpowers plans (HOST-SUPERPOWERS)
+    next-suggest.js               # offers the reply's `Next:` command as the prompt suggestion (NEXT-SUGGEST)
     superpowers-plan.sh           # POSIX wrapper: runs `specone superpowers hook`, always exits 0
   templates/                      # design.md and change-note.md (the skills read them)
   integrations/speckit/           # Spec Kit extension (HOST-SPECKIT), installed with `specify`
