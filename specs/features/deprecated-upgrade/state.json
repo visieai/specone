@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "DEPRECATED-UPGRADE",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2027-01-02T01:21:01Z",
+    "hash": "19fc68b925eca5fed55f3aac748f29b8850ecdbea5e1a72859c1024cbf043a21",
+    "ac_hashes": {
+      "DEPRECATED-UPGRADE-AC01": "0c1bcffbb3461a4ba907f23108a77c5722d9629284954ee5aadeb726bf87c6a5",
+      "DEPRECATED-UPGRADE-AC02": "9f9b3b31e16c24d8edf9ec9013d707f704899f17b8a0b52bdf51d201b3d2d20a",
+      "DEPRECATED-UPGRADE-AC03": "e22f0de8e574c935e4ce2b24949117f1ed5435ab919a7fe4d47a763b7767e120"
+    },
+    "hash_version": 2,
+    "test_hash": "7dca49fd1174723dded39afbafd0d7b4cc52855deba4946e6b054b182af322fc",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "8465477abd7862ea7dcdd6b84356d1658ed531cf0d11f74c49ef0960feb2aa6d"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [],
@@ -23,6 +42,15 @@
       "at": "2027-01-02T01:15:20Z",
       "by": "specone",
       "note": "draft ready",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-02T01:21:01Z",
+      "by": "akmamun",
+      "note": "approved",
       "rework": false,
       "forced": false
     }
