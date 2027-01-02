@@ -29,4 +29,4 @@
 
 ## Follow-ups
 
-- Before the release, the owner runs `make security-bench` and the evals `secure/06-fix-and-waive` and `secure/07-dependency-upgrade` once each (paid).
+- Before the release, the owner runs `make security-bench` and the evals `secure/06-fix-and-waive` and `secure/07-dependency-upgrade` once each (paid). Both evals passed on 2027-01-02, after their out-of-date setup was repaired.

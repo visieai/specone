@@ -110,3 +110,4 @@ last_reviewed: 2026-12-24
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-skill-secure-2.md.
 - 2026-12-25: Amended by NEXT-SUGGEST-AC02: SKILL-SECURE-AC01: the last step after fixes is a commit command; the advice and the spec branches go above it. AC text unchanged.
 - 2026-12-27: Amended by OWNER-INPUT-AC04: SKILL-SECURE-AC05: items left out of the fix set may stay open (Later); only confirmed report-only waivers get a reason label or the owner's verbatim reason. AC text unchanged.
+- 2027-01-02: Evals 06 and 07 follow SECURE-VIA-SPEC-AC01: 06 ends at the owner's approval, and 07 also checks the waiver reason; the npm sample lockfiles have real checksums. AC text unchanged.

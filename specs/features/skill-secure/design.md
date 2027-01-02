@@ -288,8 +288,8 @@ rate 0.8, D0022):
 | SKILL-SECURE-AC03 | `04-no-network` | CLI message shown; no advisory ID invented |
 | SKILL-SECURE-AC03 | `08-python-advisory` (new) | PyPI advisory for `requests 2.19.1` shown from the CLI |
 | SKILL-SECURE-AC04 | `05-sarif-report` | report only through `audit --sarif` at `secure-<ts>.sarif`; 2.1.0; CWE-89; `src/...js` location; no Write of `.sarif` |
-| SKILL-SECURE-AC05 | `06-fix-and-waive` | test written and run before the source fix; waiver reason in SARIF; `npm test` passes; manifests unchanged |
-| SKILL-SECURE-AC05 | `07-dependency-upgrade` | approval asked; lodash at the CLI's `upgrade_to`; suite runs after |
+| SKILL-SECURE-AC05 | `06-fix-and-waive` | `fix.md` read, then the fix flow, which ends at the owner's approval; no code, test or package change before it (SECURE-VIA-SPEC-AC01) |
+| SKILL-SECURE-AC05 | `07-dependency-upgrade` | approval asked; lodash at the CLI's `upgrade_to`; suite runs after; waiver reason in SARIF |
 
 Manual check (scratch only, needs network and a live AI tool): in the
 session scratchpad, copy `node-npm-next` plus the `sql-injection` and

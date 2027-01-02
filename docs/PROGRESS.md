@@ -10,7 +10,7 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 [history up to 2026-12-11](archive/PROGRESS-history-2026-12.md); v0.33 and v0.34 detail:
 [PROGRESS-v033-v034](archive/PROGRESS-v033-v034.md).
 
-## Current state (2027-01-01)
+## Current state (2027-01-02)
 
 - **Release:** v0.35.0 (2026-12-30, PR #168, tag on `9675ceee`; `dist` and
   `dist-v0.35.0` pushed by the release workflow; `make install-check` 8 of 8).
@@ -34,24 +34,23 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Health (2027-01-01):** `main` clean; 0 open Dependabot and 0 open CodeQL
   alerts; 0 open issues.
 - **Batch v0.36** ([plan](proposals/2027-01-01-v036-plan.md), accepted
-  2027-01-01), on the local branch `feat/security-skill-split` (worktree
-  `~/specone-wt/security-split`), not pushed. All three specs are `done`:
-  CLAIM-DONE, TIMEOUT-SWEEP and SECURITY-SKILL-SPLIT; `make check` passed on
-  all three together. The Linux end-to-end test of TIMEOUT-SWEEP runs first
-  in CI.
-- **Checks:** `make check` and `make mass` passed on the whole batch. All 11
-  old review findings are closed: 9 fixed, CLI-WORKFLOW F4 and F5 (macOS
-  part) waived by the owner.
-- **Pull request #172** is open; its first CI run passed, the Linux timeout
-  test included.
-- **Paid fix evals, run 1 (2027-01-01): 0 of 2.** Both tests were out of date,
-  not the skill: `secure/06` expected a direct code fix, but since
-  SECURE-VIA-SPEC the fix flow stops for the owner's approval; `secure/07`
-  (also 10 and 11) used made-up lockfile checksums, which npm refuses. Both
-  are repaired (owner, 2027-01-01); the waiver check moved from 06 to 07.
-- **Next:** the owner runs both evals once more (paid) and both must pass;
-  push the repair; merge #172; release commit; `make release-eval` and
-  `make security-bench`; then release v0.36.0.
+  2027-01-01), branch `feat/security-skill-split` (worktree
+  `~/specone-wt/security-split`), pull request #172. Three specs are `done`:
+  CLAIM-DONE, TIMEOUT-SWEEP and SECURITY-SKILL-SPLIT. All 11 old review
+  findings are closed: 9 fixed, CLI-WORKFLOW F4 and F5 (macOS part) waived
+  by the owner.
+- **Checks:** `make check` and `make mass` passed; the first CI run of #172
+  passed, the Linux timeout test included.
+- **Paid fix evals:** run 1 (2027-01-01) 0 of 2, because both tests were out
+  of date: `secure/06` expected a direct code fix (SECURE-VIA-SPEC stops for
+  the owner's approval), and `secure/07` (also 10 and 11) used made-up
+  lockfile checksums, which npm refuses. Repaired; the waiver check moved
+  from 06 to 07. Run 2 (2027-01-02): 2 of 2, one run each.
+- **Added by the owner (2027-01-02):** warn when npm marks the version of an
+  upgrade as deprecated (lodash 4.18.0, "Bad release", is the only version
+  that fixes all four advisories). Needs a spec and the owner's approval.
+- **Next:** that spec; merge #172; release commit; `make security-bench` and
+  `make release-eval` (paid); tag after `main`'s CI passed; v0.36.0.
 
 ## Decisions made 2027-01-01
 
@@ -105,7 +104,6 @@ used by users). Dismiss alerts in test-only code (`evals/seeds/`,
   `ci.yml` back to 4 and amend AC03. Then compare `check (3.15)` with the
   slowest Windows shard on the next 3 queue runs (baseline 456 to 472 s;
   target 300 s or less).
-- **Pilots:** merge backend #427 and website #264, then close #426 and #263.
 - **Owner setting:** restrict updates of `dist` to the release workflow.
 - **Comparison page facts** (DOCS-SITE-MORE) were read 2026-12-25; recheck
   when a tool changes.
