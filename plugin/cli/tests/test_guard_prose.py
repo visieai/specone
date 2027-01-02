@@ -621,7 +621,7 @@ class StarAC08Test(ProseCase):
         # Review: `*EOF` without its star would be the delimiter, and the guard
         # would no longer read the lines after it as the body.
         for line in ("*EOF", "  **EOF", "*EOF  "):
-            self.refused(python(f"EOF = [1]\nprint(\n{line}\n)\nos.system('cat .env')"))
+            self.refused(python(f"EOF = [1]\nprint(\n{line}\n)\nos.system('cat .env now')"))
 
     def test_GUARD_PROSE_AC08_a_joined_line_hides_no_heredoc(self) -> None:
         # Review: the shell joins `<\` and `<` to `<<`, so the body goes to pwsh.
