@@ -27,8 +27,10 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   specs, and the second try stopped with a server error. The check now counts
   per spec. The second release eval has no failure (Go skipped); the benchmark
   found 12 of 12 with 0 decoys flagged, the clean app 0 false alarms.
-- **Next:** `make release-check`, the release pull request, its merge, then the
-  tag after the CI run on `main` passed (all approved by the owner).
+- **Release check:** the last clean run of `make release-check` passed 10 of 10
+  (2027-01-02).
+- **Next:** the release pull request, its merge, then the tag after the CI run on
+  `main` passed, then the update of the pilot repos (all approved by the owner).
 - **Overall review (Fable, two reviewers, 2027-01-02):** each finding was
   checked again in the code or the official pages before a fix. Fixed: new
   model prices in the review Action, the long-number "internal error", three
