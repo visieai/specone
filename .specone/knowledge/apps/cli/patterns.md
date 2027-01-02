@@ -2,7 +2,7 @@
 
 ## How we read git output as text
 
-- Use: `plugin/cli/src/specone/secrets.py:1506` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
+- Use: `plugin/cli/src/specone/secrets.py:1508` (`git_text`: decoded, stripped; None when there is no root, git is missing, fails, times out or prints nothing)
 - Helper: add `or ""` where empty text is wanted; `-z` listings stay on raw `secrets.git`. Never start git another way: `_git_shield` (`plugin/cli/src/specone/secrets.py:1422`) turns off the programs the repository's own config names
 - Paths: `plugin/cli/src/specone/secrets.py`
 
@@ -32,8 +32,8 @@
 
 ## How we read an app's check command
 
-- Use: `plugin/cli/src/specone/workflow.py:447` (`app_check`)
-- Helper: `spec_test_in_check` (`plugin/cli/src/specone/project.py:223`): true when `check` is set and the spec's `test` equals the app's `test` after trimming; then the done gate leaves the spec `test` out
+- Use: `plugin/cli/src/specone/workflow.py:448` (`app_check`)
+- Helper: `spec_test_in_check` (`plugin/cli/src/specone/project.py:232`): true when `check` is set and the spec's `test` equals the app's `test` after trimming; then the done gate leaves the spec `test` out
 - Paths: `plugin/cli/src/specone/workflow.py`, `plugin/cli/src/specone/project.py`
 
 ## How validate checks read state and files once
@@ -148,7 +148,7 @@
 
 ## How we replace an installed folder and undo a failed swap
 
-- Use: `plugin/cli/src/specone/tools.py:1189` (`_update`: stage in `tempfile.mkdtemp`, re-check hashes, `os.replace`, put the old copy back on failure)
+- Use: `plugin/cli/src/specone/tools.py:1201` (`_update`: stage in `tempfile.mkdtemp`, re-check hashes, `os.replace`, put the old copy back on failure)
 - Helper: when the undo fails too, `_leftover_staging` makes it a conflict next run; build messages with `_restore_how`
 - Paths: `plugin/cli/src/specone/tools.py`
 
@@ -340,7 +340,7 @@
 
 ## How the guard hooks into Codex, Copilot CLI and Gemini CLI
 
-- Use: `plugin/cli/src/specone/guard.py:5865` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
+- Use: `plugin/cli/src/specone/guard.py:5867` (`host_payloads` maps via `HOST_SHELLS` to Claude Code payloads, one per `apply_patch` path; `host_deny` writes the deny form)
 - Helper: `guard_hook_file` (`plugin/cli/src/specone/init.py:1205`) adds or updates one entry (`GUARD_HOOK_MATCHERS`, fail-open). A new tool needs `HOST_SHELLS`, a matcher, documented fields
 - Paths: `plugin/cli/src/specone/guard.py`, `plugin/cli/src/specone/init.py`, `plugin/cli/tests/test_host_file_tools.py`
 

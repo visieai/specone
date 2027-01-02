@@ -22,6 +22,9 @@
             },
             {
               "id": "spec-compliance/proof-repeats-passed-log"
+            },
+            {
+              "id": "spec-compliance/stale-pattern-lines"
             }
           ]
         }
@@ -273,24 +276,63 @@
               "file_sha256": "ceae44ad4ef72bc12cffd5d2bfc5a4b7a02eed396681be244de7e4ca34c1d1cc"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/stale-pattern-lines",
+          "level": "note",
+          "message": {
+            "text": "Pattern entries cite lines that are not the named function (older than this spec)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": ".specone/knowledge/apps/cli/patterns.md"
+                },
+                "region": {
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F6",
+            "lens": "spec-compliance",
+            "severity": "nit",
+            "slug": "stale-pattern-lines",
+            "file": ".specone/knowledge/apps/cli/patterns.md",
+            "line": 36,
+            "ac": null,
+            "summary": "Pattern entries cite lines that are not the named function (older than this spec).",
+            "evidence": "patterns.md cites project.py:223 and tools.py:1189; the functions start at 232 and 1201.",
+            "verified": false,
+            "cwe": null,
+            "fix": "Cite the def lines.",
+            "status": "open",
+            "first_seen": "2027-01-02T03:27:12Z",
+            "seen_commit": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "a978dc77d3ab99087b013234532742463eaa19821d4416caad2da143dd3de674"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "LEAN-OUTPUT",
         "last_review": {
-          "commit": "550f890ae71433c2b5e42dda740c18be92635932",
-          "spec_sha256": "a1ae4d2e84d02b81d7571afa2b0bac73eed70480b84a17b79b5f56be97484a1d",
+          "commit": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
+          "spec_sha256": "e66af36996b9998d4fb67e5285d45cfbaa8423388b0dd45e120b20743cc23225",
           "ac_sha256": "7126505d429dbd59f7b9a2085bb2b59a8664f2caf965aa1d1549631b2271f98d",
-          "at": "2027-01-02T02:39:02Z",
+          "at": "2027-01-02T03:27:12Z",
           "lenses": {
-            "security": "550f890ae71433c2b5e42dda740c18be92635932",
-            "spec-compliance": "550f890ae71433c2b5e42dda740c18be92635932"
+            "security": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
+            "spec-compliance": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "security",
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }

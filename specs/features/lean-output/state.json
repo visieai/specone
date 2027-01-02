@@ -178,6 +178,23 @@
       "move_index": 18,
       "collection_error": false,
       "checkout": "clean"
+    },
+    {
+      "phase": "verify",
+      "command": "make -C ../.. check",
+      "command_sha256": "f1a025f36736b4da445e70b68e85d5c5a666ef9bd7e714fbf4887f0600b70f89",
+      "cwd": "plugin/cli",
+      "exit_code": null,
+      "timed_out": true,
+      "matched": false,
+      "commit": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
+      "dirty": false,
+      "duration_s": 2628.581,
+      "started_at": "2027-01-02T02:43:13Z",
+      "output_tail": "",
+      "move_index": 19,
+      "collection_error": false,
+      "checkout": "clean"
     }
   ],
   "history": [
@@ -355,8 +372,8 @@
   ],
   "branch_base": "28b38bc7da20c38a6cae9406b828e09b492ffa18",
   "last_review": {
-    "commit": "550f890ae71433c2b5e42dda740c18be92635932",
-    "at": "2027-01-02T02:39:02Z"
+    "commit": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
+    "at": "2027-01-02T03:27:12Z"
   },
   "previous_ac_hashes": {
     "LEAN-OUTPUT-AC01": "2ac1cfb26c73bb377312f8964f78ba6157236e55b16d3c5227f9393ae6defef8",
