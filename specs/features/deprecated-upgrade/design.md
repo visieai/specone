@@ -39,5 +39,5 @@ None.
 
 ## Tasks
 
-- [ ] 1.1 Tests of the skill text, its copy and eval 07 (covers: DEPRECATED-UPGRADE-AC01, DEPRECATED-UPGRADE-AC02, DEPRECATED-UPGRADE-AC03)
+- [ ] 1.1 Tests of the skill text, its copy and eval 07; reuse: `plugin/cli/tests/test_skill_wording.py:41` (covers: DEPRECATED-UPGRADE-AC01, DEPRECATED-UPGRADE-AC02, DEPRECATED-UPGRADE-AC03)
 - [ ] 2.1 The skill text, copies, eval, changelog and History lines; reuse: `plugin/skills/security/upgrades.md:66` (covers: DEPRECATED-UPGRADE-AC01, DEPRECATED-UPGRADE-AC02, DEPRECATED-UPGRADE-AC03)
