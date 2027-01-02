@@ -98,8 +98,12 @@ class DeprecatedUpgradeTest(unittest.TestCase):
             with self.subTest(skill=folder.name):
                 self.assertIn(order, flat((folder / "fix.md").read_text(encoding="utf-8")))
                 self.assertIn(
-                    'As lettered text it starts with its letter: "A. Upgrade <package> to '
-                    '<upgrade_to>?". A bare `yes` never answers it: say that the reply is '
+                    '"A. Upgrade <package> to <upgrade_to>? It may skip the 14-day',
+                    flat((folder / "fix.md").read_text(encoding="utf-8")),
+                )
+                self.assertIn(
+                    "The picker shows it without the letter. In text, keep the `A.`: a bare "
+                    "`yes` never answers it, so say that the reply is "
                     "`A: yes` or `A: no`, and end with `` Next: `A: ` ``.",
                     flat((folder / "fix.md").read_text(encoding="utf-8")),
                 )
@@ -159,6 +163,18 @@ class DeprecatedUpgradeTest(unittest.TestCase):
         self.assertNotIn("lodash", manifest["dependencies"])
         self.assertEqual(lock["packages"][""]["dependencies"], manifest["dependencies"])
         self.assertEqual(lock["packages"]["node_modules/minimist"]["version"], "1.2.5")
+
+    def test_DEPRECATED_UPGRADE_AC02_eval_11_reads_the_major_question(self) -> None:
+        # DEPRECATED-UPGRADE-AC02: the question may name its app before the `?`; the triage
+        # plan, which only names the upgrade, is not that question.
+        text = (EVAL.parent / "11-upgrade-plan.toml").read_text(encoding="utf-8")
+        data = tomllib.loads(text)
+        rule = data["user_script"]["answers"][0]
+        gates = [c.get("answered_by", "") for c in data["checks"]]
+        for when in [rule["when"], *(g for g in gates if "jsonwebtoken" in g)]:
+            for question in ("to 9.0.0?", "to 9.0.0 in app `proj`?"):
+                self.assertRegex(f"A. Upgrade jsonwebtoken {question}", when)
+            self.assertNotRegex("Upgrade jsonwebtoken to 9.0.0 (major).\nGo ahead?", when)
 
     def test_DEPRECATED_UPGRADE_AC02_evals_answer_by_letter(self) -> None:
         # DEPRECATED-UPGRADE-AC02: a bare `yes` never answers this question, so the

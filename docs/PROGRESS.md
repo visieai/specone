@@ -63,7 +63,9 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
   `release/v0.36.0` (same worktree): the changelog compare links
   (MAKE-RELEASE), stricter answer rules in the secure evals, v0.36.0 files.
   `secure/10` passed; `secure/11` failed on its sample (the SQL injection
-  stops for the owner's approval), fixed, needs one more paid run.
+  stops for the owner's approval), fixed. Its second run did everything
+  right; one check failed because its rule did not allow "in app `proj`" in
+  the major question. Rule fixed, and the question now carries its `A.`.
 - **Next:** paid runs: `secure/11`, `make release-eval`,
   `make security-bench` and its `SET=clean`; then `make release-check`,
   push and merge the release branch, tag after `main`'s CI passed,

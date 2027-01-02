@@ -108,13 +108,12 @@ Record the start branch (`git branch --show-current`).
   is not in the plan. **Major upgrade:** each upgrade with `upgrade_major`
   `true` is asked after the plan and after all other upgrade questions
   (every transitive question), in its own message, never in a batch:
-  "Upgrade <package> to <upgrade_to>? It may skip the 14-day release-age
+  "A. Upgrade <package> to <upgrade_to>? It may skip the 14-day release-age
   rule only because it fixes <advisory ID>. This is a major-version upgrade
   that may break the project. Check its release notes or changelog first."
-  End it with "No recommended answer". As lettered text it starts with its
-  letter: "A. Upgrade <package> to <upgrade_to>?". A bare `yes` never
-  answers it: say that the reply is `A: yes` or `A: no`, and end with
-  `` Next: `A: ` ``. After a yes only: Node, the Node
+  End it with "No recommended answer". The picker shows it without the
+  letter. In text, keep the `A.`: a bare `yes` never answers it, so say that
+  the reply is `A: yes` or `A: no`, and end with `` Next: `A: ` ``. After a yes only: Node, the Node
   install (below) with `<v>` the `upgrade_to`, for example
   `npm install --ignore-scripts <pkg>@<v>`; Python, change the pin on the
   manifest line the CLI names (`advisories[].apps[].source`, `line`), then
