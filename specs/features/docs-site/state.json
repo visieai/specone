@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "id": "DOCS-SITE",
-  "state": "done",
+  "state": "planned",
   "lane": "full",
   "approval": {
     "by": "akmamun",
-    "at": "2026-12-25T01:05:44Z",
-    "hash": "098df854d7c8b55b7d2d30fdcb75d364e83a04989dae75b0ec19858cc111679b",
+    "at": "2027-01-02T11:18:39Z",
+    "hash": "1445f465b755bcab5ed7602fd7c16eae6a6095bd2ce01687e1672f7aed5346e3",
     "ac_hashes": {
       "DOCS-SITE-AC01": "fdb444019530b180b7f8d7b9166133672803fb065b73368fbfe466d72beb25ee",
       "DOCS-SITE-AC02": "b53ba6ce946a0a852547611f66591d620125d199e38cbcce057a328e667110c4",
       "DOCS-SITE-AC03": "f75c07acc40cec14d302da59666dd924efdadf19e42e534a56b8811be9ac1553",
       "DOCS-SITE-AC04": "207669e4d7ac2a9d67893144ee2a7918ff5cc07c09ea351563628865630615ac",
-      "DOCS-SITE-AC05": "314a39d45d0ba6bf0d5dc8c3d5ec5a40026d0e00eda900491689c628bfe05f65",
+      "DOCS-SITE-AC05": "aef14e77be6dbec12a70618454b64853cf462a745b0705060e524f635b39f00b",
       "DOCS-SITE-AC06": "d413697db5dfa85bb1417ba04c3b19fa6a1c83856b2ffedc79f45ffccaa19540"
     },
     "hash_version": 2,
@@ -688,6 +688,42 @@
       "note": "done",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "at": "2027-01-02T11:14:51Z",
+      "by": "specone",
+      "note": "AC05 pins mkdocs-material to one exact version and no longer names 9.8.2, so a Dependabot update needs no new approval",
+      "rework": true,
+      "forced": false
+    },
+    {
+      "from": "draft",
+      "to": "spec_review",
+      "at": "2027-01-02T11:14:51Z",
+      "by": "specone",
+      "note": "AC05 pins mkdocs-material to one exact version and no longer names 9.8.2, so a Dependabot update needs no new approval",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-02T11:18:39Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2027-01-02T11:19:15Z",
+      "by": "specone",
+      "note": "plan written: AC05 accepts any one exact version",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
@@ -704,7 +740,7 @@
   },
   "previous_ac_hashes": {
     "DOCS-SITE-AC01": "fdb444019530b180b7f8d7b9166133672803fb065b73368fbfe466d72beb25ee",
-    "DOCS-SITE-AC02": "f734d841a5e64feddd0f386bf56d4ce306597271c074f24eb7b02a9dbf3643fd",
+    "DOCS-SITE-AC02": "b53ba6ce946a0a852547611f66591d620125d199e38cbcce057a328e667110c4",
     "DOCS-SITE-AC03": "f75c07acc40cec14d302da59666dd924efdadf19e42e534a56b8811be9ac1553",
     "DOCS-SITE-AC04": "207669e4d7ac2a9d67893144ee2a7918ff5cc07c09ea351563628865630615ac",
     "DOCS-SITE-AC05": "314a39d45d0ba6bf0d5dc8c3d5ec5a40026d0e00eda900491689c628bfe05f65",

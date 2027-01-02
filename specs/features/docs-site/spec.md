@@ -153,8 +153,8 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
 
 - **Given** `docs/requirements.txt`
 - **When** a test reads it
-- **Then** it pins `mkdocs-material==9.8.2` and every package that it pulls
-  in with `==`, each with at least one `--hash=sha256:` line, and a header
+- **Then** it pins `mkdocs-material` to one exact version and every package
+  that it pulls in, all with `==`, each with at least one `--hash=sha256:` line, and a header
   comment names DOCS-SITE, the approval date 2026-12-24 and that it is used
   only by the docs workflow
 - **And** no other file installs MkDocs: `requirements-dev.txt`, the
@@ -182,9 +182,9 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
   `pygments`) are pinned with it, as `requirements-dev.txt` does for mypy.
   It is used only in `.github/workflows/docs.yml`: never in the CLI, the
   plugin, the review Action, the dist, `make setup` or `make check`.
-- The pinned version is `9.8.2`: the newest release more than 14 days old on
-  2026-12-24 (published 2026-11-19), per the release-age rule (D0013).
-  `9.8.3` (2026-12-17) is too new. Dependabot proposes later updates.
+- The first pinned version was `9.8.2`: the newest release more than 14 days
+  old on 2026-12-24, per the release-age rule (D0013). Dependabot proposes
+  later updates under the same rule; the file holds the current version.
 - `actions/upload-pages-artifact` and `actions/deploy-pages` are GitHub's
   own Pages actions, needed for the deploy (see Open questions). No other new
   action is added; `actions/configure-pages` is not needed because
@@ -267,3 +267,4 @@ docs workflow's deploy job reports the URL `https://visieai.github.io/specone/`;
 - 2026-12-26: Done (full lane), amended AC02 (DOCS-SITE-MORE); change note changes/2026-12-26-docs-site.md.
 - 2026-12-27: Amended by DOCS-SITE-TIDY: DOCS-SITE-AC02: the menu is DOCS-SITE-TIDY-AC07's (Home; Get started: Quick start, Install, Concepts, Use cases; Guide; Reference with Changelog; More: Security, Troubleshooting, FAQ, Comparison; short labels), and `docs/index.md` links Quick start, Install, Commands and the README instead of every other menu page; the sidebar lists the rest (DOCS-SITE-TIDY-AC06, AC07). AC text unchanged.
 - 2026-12-29: Amended by DOCS-SITE-TIDY: DOCS-SITE-AC02: `docs/index.md` also links the pages of its "Choose a task" table (DOCS-SITE-TIDY-AC06). AC text unchanged.
+- 2027-01-02: DOCS-SITE-AC05 amended: AC05 pins mkdocs-material to one exact version and no longer names 9.8.2, so a Dependabot update needs no new approval
