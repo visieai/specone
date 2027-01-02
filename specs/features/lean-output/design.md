@@ -30,6 +30,7 @@ Rejected: a setting for the layout (no AC needs it); dropping logs when they are
 | `docs/schemas/handoff-1.schema.json` | `output_tail` optional | AC02 |
 | `docs/schemas/status-1.schema.json` | Optional `counts` | AC03 |
 | `docs/cli-json.md` | The three rules | AC01, AC02, AC03 |
+| `plugin/cli/ARCHITECTURE.md` | The printer's name | AC01 |
 | `CHANGELOG.md` | Entry under Unreleased | AC01, AC02, AC03 |
 | `specs/features/context-trim/spec.md` | History line | AC02 |
 | `specs/features/plugin-base/spec.md` | History line | AC03 |

@@ -217,7 +217,7 @@ can never become exit 2 (which Claude Code reads as "block"). Otherwise
 print JSON. Parse; `UsageError` gives exit 2. No subcommand:
 print help, exit 0. `project = load_project(getattr(args, "root", None),
 need_config=args.needs_config)`. `result = args.run(args, project)`.
-Output: with `--json`, `json.dumps(result.payload(), indent=2)` on stdout
+Output: with `--json`, `compact_json(result.payload())` on stdout
 and nothing else on stdout; without it, `result.text` on stdout. Return
 `result.exit_code`. `SpeconeError`: error payload on stdout (`--json`) or
 `specone: error: <msg>` on stderr, return `err.exit_code`. Any other

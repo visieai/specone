@@ -154,7 +154,11 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     counts: dict[str, int] = {}
     no_spec = not rows
     if args.open:  # LEAN-OUTPUT-AC03
-        rest = [r for r in rows if r["state"] in FINISHED and r["waiting_for"] == "none"]
+        rest = [
+            r
+            for r in rows
+            if r["state"] in FINISHED and r["waiting_for"] == "none" and not r["adopted"]
+        ]
         rows = [r for r in rows if r not in rest]
         counts = {s: n for s in FINISHED if (n := sum(r["state"] == s for r in rest))}
     claims = Claims(project)

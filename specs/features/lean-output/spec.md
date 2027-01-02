@@ -35,7 +35,7 @@ and every status check cheaper, and no step loses a fact it uses.
 ## Requirements
 
 - When a command prints JSON, the system shall print it without indentation.
-- When a recorded run passed, the system shall leave its log out of every answer that repeats the record.
+- When a recorded run passed, the system shall leave its log out of the answers of `context`, `handoff` and the `state` commands.
 - When the status skill runs, the system shall list the specs that are open or wait for the user, with the counts of the others.
 
 ## Acceptance criteria
@@ -94,3 +94,4 @@ None.
 
 - 2027-01-02: Created (owner, 2027-01-02: review token use without a loss of performance).
 - 2027-01-02: Spec review applied: rows that wait for the user are always listed, line breaks kept for paging, all commands that repeat the record, exact "passed" rule, text output, warnings and adopted specs, correct amended ACs.
+- 2027-01-02: Review fix: the second Requirement names the commands of AC02 (proof fields of `testrun`, `amend` and `approve` keep the log). AC text unchanged.

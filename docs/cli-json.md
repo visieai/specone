@@ -14,6 +14,10 @@ messages for people go to stderr. `--help` prints text even with `--json`;
 - Failed checks and refusals are listed inside the payload (exit code 1).
 - When a command cannot produce its result at all, it prints
   `specone.error/1` instead.
+- The text has no indentation. Each top-level field, and each item of a
+  top-level list, starts on its own line. Read it with a JSON parser, not by
+  line; to see it indented, pipe it into `python3 -m json.tool`
+  (LEAN-OUTPUT-AC01).
 - Paths are POSIX style and relative to the project root.
 - Free text from stdin: give a free-text option as `-` to read its text
   from stdin. These options accept it: `--note` (`state set`, `approve`,
@@ -110,7 +114,7 @@ every log, and `specone testrun` prints the log of the run it made
 (LEAN-OUTPUT-AC02).
 
 `specone status --open` lists the specs that are not `done`, `cancelled` or
-`legacy`, and every spec whose `waiting_for` is not `none`. `counts` has the
+`legacy`, every adopted spec, and every spec whose `waiting_for` is not `none`. `counts` has the
 number of specs it does not list, per state (LEAN-OUTPUT-AC03).
 
 Eval tools (not CLI commands) print these with `--json`:

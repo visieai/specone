@@ -211,6 +211,18 @@ class LeanOutputTest(unittest.TestCase):
             "Not listed: 2 done, 1 cancelled, 1 legacy. To see them: specone status", text
         )
         self.assertNotIn("DONEA", text)
+        rows = [line.split()[0] for line in text.split("Not listed:")[0].splitlines()]
+        self.assertEqual(tuple(rows[:4]), ("ID", *listed))
+
+    def test_LEAN_OUTPUT_AC03_adopted_specs_always_listed(self) -> None:
+        # LEAN-OUTPUT-AC03 (Constraints): an adopted spec is listed in any state.
+        path = self.spec("HOSTED", state="done") / "spec.md"
+        text = path.read_text(encoding="utf-8")
+        adopted = text.replace("status: active\n", "status: active\ngenerated: specone adopt\n")
+        path.write_text(adopted, encoding="utf-8")
+        _code, payload = json_out(["status", "--open", "--root", str(self.root)])
+        self.assertEqual([(r["id"], r["adopted"]) for r in payload["specs"]], [("HOSTED", True)])
+        self.assertEqual(payload["counts"], {})
 
     def test_LEAN_OUTPUT_AC03_nothing_open_and_warnings(self) -> None:
         # LEAN-OUTPUT-AC03: no spec, no open spec, and the same warnings.
