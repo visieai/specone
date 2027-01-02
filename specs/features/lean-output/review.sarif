@@ -329,13 +329,13 @@
       "properties": {
         "spec_id": "LEAN-OUTPUT",
         "last_review": {
-          "commit": "0629ccbe7e524d96d2e7148054a92a10c9cd5864",
+          "commit": "1450742a4e44b9f412120671c168b2c5a777a806",
           "spec_sha256": "e66af36996b9998d4fb67e5285d45cfbaa8423388b0dd45e120b20743cc23225",
           "ac_sha256": "7126505d429dbd59f7b9a2085bb2b59a8664f2caf965aa1d1549631b2271f98d",
-          "at": "2027-01-02T03:27:35Z",
+          "at": "2027-01-02T04:41:53Z",
           "lenses": {
-            "security": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
-            "spec-compliance": "0629ccbe7e524d96d2e7148054a92a10c9cd5864"
+            "security": "1450742a4e44b9f412120671c168b2c5a777a806",
+            "spec-compliance": "1450742a4e44b9f412120671c168b2c5a777a806"
           },
           "base_from": "last_review",
           "dirty_lenses": []

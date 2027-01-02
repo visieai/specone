@@ -628,13 +628,13 @@
       "properties": {
         "spec_id": "DEPRECATED-UPGRADE",
         "last_review": {
-          "commit": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
+          "commit": "1450742a4e44b9f412120671c168b2c5a777a806",
           "spec_sha256": "827333af2e85882411dc341532b49d74b645b995ecf7520e54f1056ba7c3fdbf",
           "ac_sha256": "6cc84f062a6551d28d212b87eff8d1f361db2ba520620d2b4a880d8f0ac43127",
-          "at": "2027-01-02T03:27:14Z",
+          "at": "2027-01-02T04:41:55Z",
           "lenses": {
-            "security": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5",
-            "spec-compliance": "bd4cdb2cb6846092a9c17e5a5de21a8dc4d6e0b5"
+            "security": "1450742a4e44b9f412120671c168b2c5a777a806",
+            "spec-compliance": "1450742a4e44b9f412120671c168b2c5a777a806"
           },
           "base_from": "last_review",
           "dirty_lenses": []
