@@ -3,8 +3,8 @@
 Checks first (clean tree, a plain `X.Y.Z` higher than the current version, a
 non-empty `## [Unreleased]`), then updates the six version places, runs
 `scripts/dist.py releases`, moves the CHANGELOG's Unreleased section under the
-new version and replaces the previous release tag in the docs. It never
-commits, tags or pushes. Standard library only.
+new version with its compare link and replaces the previous release tag in the
+docs. It never commits, tags or pushes. Standard library only.
 
 Exit codes: 0 done, 1 refused or a step failed.
 """
@@ -112,6 +112,11 @@ def plan(root: Path, version: str) -> dict[str, str]:
         out[rel] = text
     today = datetime.date.today().isoformat()
     head, body = log[: section.start()], log[section.end(1) :]
+    body = re.sub(
+        r"(?m)^\[Unreleased\]: (\S+/compare/)v[\d.]+\.\.\.HEAD$",
+        rf"[Unreleased]: \g<1>v{version}...HEAD\n[{version}]: \g<1>v{old}...v{version}",
+        body,
+    )
     out["CHANGELOG.md"] = (
         f"{head}## [Unreleased]\n\n## [{version}] - {today}\n\n"
         f"{section.group(1).strip(chr(10))}\n\n{body}"

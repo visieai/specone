@@ -113,6 +113,19 @@ class MakeReleaseTest(unittest.TestCase):
         self.assertEqual(git(root, "rev-parse", "HEAD"), head)
         self.assertEqual(git(root, "tag").strip(), "")
 
+    def test_MAKE_RELEASE_AC01_changelog_compare_links_follow_the_version(self) -> None:
+        # MAKE-RELEASE-AC01: the new version gets its link, Unreleased starts from it, and
+        # the version that was current is the start, also when its own link is missing.
+        base = "https://github.com/o/r/compare/"
+        older = f"[0.0.9]: {base}v0.0.8...v0.0.9\n"
+        root = self.repo(f"{CHANGELOG}\n[Unreleased]: {base}v0.0.9...HEAD\n{older}")
+        old = self.snapshot(root)["plugin/cli/src/specone/__init__.py"].split('"')[-2]
+        code, text = self.release(root, "9.0.0")
+        self.assertEqual(code, 0, text)
+        log = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+        want = f"[Unreleased]: {base}v9.0.0...HEAD\n[9.0.0]: {base}v{old}...v9.0.0\n{older}"
+        self.assertTrue(log.endswith(want), log)
+
     def assert_refused(self, root: Path, version: str, needle: str) -> None:
         before = self.snapshot(root)
         code, out = self.release(root, version)

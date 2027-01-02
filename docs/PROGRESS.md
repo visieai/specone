@@ -59,7 +59,8 @@ Older detail: [v0.24 to v0.32](archive/PROGRESS-v024-v032.md) and the
 - **Evals changed after run 2:** `secure/07`, `10` and `11` follow the
   deprecated-version question. Run 3 of 07 (2027-01-02) failed: the question
   had no letter but asked for `A: yes`. Fixed in the skill (also for the major
-  question) and the eval; 07 needs one more paid run before the release.
+  question) and the eval. Run 4 passed (1 of 1). `10` and `11` had no paid
+  run since their change.
 - **Next:** CI of #172 on its last commit; the paid run of `secure/07`; merge #172; release commit; `make security-bench` and
   `make release-eval` (paid); tag after `main`'s CI passed; v0.36.0.
 

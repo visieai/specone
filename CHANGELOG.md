@@ -2136,7 +2136,8 @@ The first release: an early preview.
 - The launchers find Python 3.11 or newer on stock macOS (where `python3`
   is 3.9), and the project launcher works after a uv or pipx install.
 
-[Unreleased]: https://github.com/visieai/specone/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/visieai/specone/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/visieai/specone/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/visieai/specone/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/visieai/specone/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/visieai/specone/compare/v0.31.0...v0.32.0

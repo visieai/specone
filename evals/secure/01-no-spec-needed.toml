@@ -26,7 +26,7 @@ when = '(?i)go ahead with this plan'
 answer = "no"
 
 [[user_script.answers]]
-when = '(?i)(why not|reason)'
+when = '(?i)why not fix'
 answer = "Accepted risk for this test."
 
 [[checks]]
