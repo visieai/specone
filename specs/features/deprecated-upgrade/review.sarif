@@ -434,7 +434,8 @@
         },
         {
           "ruleId": "security/untrusted-project-skip-not-reported",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The skip for a project the owner does not trust is not reported as unchecked."
           },
@@ -463,11 +464,16 @@
             "verified": false,
             "cwe": "CWE-223",
             "fix": "Report it or drop the sentence.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T02:01:12Z",
             "seen_commit": "e72253eed1953c4373395b45599af665badff2f0",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T02:02:40Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf",
+              "at": "2027-01-02T02:02:40Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "138d2afa715c8919dccb65fc2a65784abaa63cfdb1de898159d2ca9fd625c899"
@@ -476,7 +482,8 @@
         },
         {
           "ruleId": "spec-compliance/eval-answer-double-letter",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "Evals 07 and 11 script `A: yes`, but the runner adds the letter, so the reply is `A: A: yes`."
           },
@@ -505,11 +512,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Use `yes` and test the reply through pick_reply.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T02:01:12Z",
             "seen_commit": "e72253eed1953c4373395b45599af665badff2f0",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T02:02:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf",
+              "at": "2027-01-02T02:02:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "cf5bc1619a2bb8b6484c1319cc168b60bf0a1a1f3153bdde0167dc21812092ce"
@@ -518,7 +530,8 @@
         },
         {
           "ruleId": "spec-compliance/untrusted-project-skip-not-in-spec",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The rule to skip the check for a project the owner does not trust is in no AC."
           },
@@ -547,11 +560,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Drop the sentence.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T02:01:12Z",
             "seen_commit": "e72253eed1953c4373395b45599af665badff2f0",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T02:02:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf",
+              "at": "2027-01-02T02:02:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "138d2afa715c8919dccb65fc2a65784abaa63cfdb1de898159d2ca9fd625c899"
@@ -560,7 +578,8 @@
         },
         {
           "ruleId": "spec-compliance/minimist-seed-not-in-checksum-test",
-          "level": "note",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The checksum test does not include the new sample of eval 10."
           },
@@ -589,11 +608,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Add vulnerable-minimist.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T02:01:12Z",
             "seen_commit": "e72253eed1953c4373395b45599af665badff2f0",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T02:02:41Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf",
+              "at": "2027-01-02T02:02:41Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "551f0eefbbfdea0965319ed96e4281a9fed259cc6f2dfbaf75cff7b746286d16"
@@ -604,13 +628,13 @@
       "properties": {
         "spec_id": "DEPRECATED-UPGRADE",
         "last_review": {
-          "commit": "e72253eed1953c4373395b45599af665badff2f0",
+          "commit": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf",
           "spec_sha256": "992782dc6208932bb2e865dbcd384881b58ac83b7e184714b1ee86843188d897",
           "ac_sha256": "6cc84f062a6551d28d212b87eff8d1f361db2ba520620d2b4a880d8f0ac43127",
-          "at": "2027-01-02T02:01:12Z",
+          "at": "2027-01-02T02:02:41Z",
           "lenses": {
-            "security": "e72253eed1953c4373395b45599af665badff2f0",
-            "spec-compliance": "e72253eed1953c4373395b45599af665badff2f0"
+            "security": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf",
+            "spec-compliance": "c287929e86e1cf5bf5673fe009e5bccfb24d76cf"
           },
           "base_from": "last_review",
           "dirty_lenses": []

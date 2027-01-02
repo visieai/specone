@@ -12,7 +12,7 @@ stopped run (a question, your approval) goes on with the same command.
 
 - `/specone:spec` or `$specone-spec`: build a feature from an idea, all the way to done; with a spec ID, pick up where it stopped.
 - `/specone:fix` or `$specone-fix`: fix a bug with a test that fails first, then keeps the bug fixed.
-- `/specone:status` or `$specone-status`: show each spec, what waits for you and how to fix each problem.
+- `/specone:status` or `$specone-status`: show the specs that are open or wait for you, count the finished ones, and say how to fix each problem.
 - `/specone:security` or `$specone-security`: check the code and the dependencies for security problems, then help fix them.
 - `/specone:init` or `$specone-init`: set specone up again or change its settings.
 - `/specone:help` or `$specone-help`: list the main commands.
@@ -31,7 +31,7 @@ from the project root (Windows `.specone/bin/specone.cmd`).
 ### You use
 
 - `specone init`: set up specone in this project.
-- `specone status`: show what each spec needs next.
+- `specone status`: show what each spec needs next. With `--open`, list only the specs that are open or wait for you.
 - `specone validate`: check specs, plans and knowledge sources. It can also check that every AC has a test.
 - `specone audit`: check your dependency versions against OSV and write the security report.
 

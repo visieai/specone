@@ -151,17 +151,21 @@ def run(args: argparse.Namespace, project: Project) -> Result:
     from specone.claims import Claims
 
     rows, warnings = status_rows(project)
+    claims = Claims(project)
     counts: dict[str, int] = {}
     no_spec = not rows
     if args.open:  # LEAN-OUTPUT-AC03
         rest = [
             r
             for r in rows
-            if r["state"] in FINISHED and r["waiting_for"] == "none" and not r["adopted"]
+            if r["state"] in FINISHED
+            and r["waiting_for"] == "none"
+            and not r["adopted"]
+            # Another folder may still build a spec that is finished here.
+            and (not (claim := claims.read(r["id"])) or claim.get("finished"))
         ]
         rows = [r for r in rows if r not in rest]
         counts = {s: n for s in FINISHED if (n := sum(r["state"] == s for r in rest))}
-    claims = Claims(project)
     # E2E-FIXES-AC08: no SPEC STATUS column; `--json` keeps `status`.
     table = [("ID", "STATE", "LANE", "TESTED", "WAITING FOR")]
     table += [

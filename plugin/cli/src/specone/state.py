@@ -1258,10 +1258,13 @@ def state_payload(state: StateData) -> dict[str, Any]:
         state: The state data.
 
     Returns:
-        The state without `schema_version`; the log of a passed run is empty.
+        The state without `schema_version`. Only the last run has a log, and
+        only when it did not pass (LEAN-OUTPUT-AC02).
     """
     shown = {key: value for key, value in state.items() if key != "schema_version"}
-    return {**shown, "runs": [shown_run(run) for run in state["runs"]]}
+    runs = state["runs"]
+    earlier = [{**run, "output_tail": ""} for run in runs[:-1]]
+    return {**shown, "runs": [*earlier, *(shown_run(run) for run in runs[-1:])]}
 
 
 def register(subparsers: Subparsers) -> None:

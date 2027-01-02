@@ -11,6 +11,7 @@ from typing import Any
 from unittest import mock
 
 from tests.flow_support import default_state, json_out, read_state, write_state
+from tests.git_support import commit_all, git
 from tests.schema_check import check, load_schema
 from tests.support import run_cli
 
@@ -166,7 +167,7 @@ class LeanOutputTest(unittest.TestCase):
     def test_LEAN_OUTPUT_AC02_state_commands(self) -> None:
         # LEAN-OUTPUT-AC02: the three `state` commands too; the file keeps every log.
         self.spec("AAA", state="spec_review", runs=[make_run(name) for name in RUNS])
-        shown = ["" if name.endswith(" passed") else LOG for name in RUNS]
+        shown = [""] * (len(RUNS) - 1) + [LOG]  # the last run timed out
         for argv, schema in (
             (["state", "get", "AAA"], "state-1"),
             (["state", "list"], "state-list-1"),
@@ -184,6 +185,32 @@ class LeanOutputTest(unittest.TestCase):
                 self.assertEqual(check(payload, load_schema(schema)), [])
         stored = read_state(self.root, "AAA")["runs"]
         self.assertEqual([run["output_tail"] for run in stored], [LOG] * len(RUNS))
+
+    def test_LEAN_OUTPUT_AC02_state_get_last_run_passed(self) -> None:
+        # LEAN-OUTPUT-AC02: an old failed run shows no log, and neither does a passed last run.
+        self.spec("AAA", runs=[make_run("verify failed"), make_run("verify passed")])
+        _code, payload = json_out(["state", "get", "AAA", "--root", str(self.root)])
+        self.assertEqual([run["output_tail"] for run in payload["runs"]], ["", ""])
+        self.assertEqual([run["exit_code"] for run in payload["runs"]], [1, 0])
+
+    def test_LEAN_OUTPUT_AC03_build_in_another_folder_is_listed(self) -> None:
+        # LEAN-OUTPUT-AC03: done here, but another worktree builds it: listed with its claim.
+        self.spec("AAA", state="planned")
+        self.spec("DONEA", state="done")
+        git(self.root, "init", "-b", "main")
+        commit_all(self.root, "fixture")
+        parent = tempfile.TemporaryDirectory()
+        self.addCleanup(parent.cleanup)
+        other = Path(parent.name) / "other"
+        git(self.root, "worktree", "add", "-b", "other", str(other))
+        _code, run = json_out(
+            ["testrun", "AAA", "--phase", "verify", "--cmd", "true", "--root", str(other)]
+        )
+        write_state(self.root, "AAA", **{**default_state("AAA"), "state": "done"})
+        _code, payload = json_out(["status", "--open", "--root", str(self.root)])
+        self.assertEqual([row["id"] for row in payload["specs"]], ["AAA"], run)
+        self.assertIn("build_elsewhere", [w["code"] for w in payload["specs"][0]["warnings"]])
+        self.assertEqual(payload["counts"], {"done": 1})
 
     def test_LEAN_OUTPUT_AC03_open_rows_and_counts(self) -> None:
         # LEAN-OUTPUT-AC03: open specs and every spec that waits; the rest is counted.

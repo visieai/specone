@@ -22,8 +22,9 @@ The detailed log of how 0.1.0 was built is in
   text (SECURITY-SKILL-SPLIT).
 - JSON answers use fewer tokens: no indentation (each main field and list item
   still has its own line), and in `context`, `handoff` and the `state` commands
-  the `output_tail` of a run that passed is empty; `state.json` keeps the log.
-  No field is removed (LEAN-OUTPUT).
+  only the last run shows its log, and only when it did not pass. The other
+  runs have an empty `output_tail`; `state.json` keeps every log. No field is
+  removed (LEAN-OUTPUT).
 - `/specone:status` lists the specs that are open or wait for you and counts
   the finished ones. New: `specone status --open`; plain `specone status`
   still lists every spec (LEAN-OUTPUT).
