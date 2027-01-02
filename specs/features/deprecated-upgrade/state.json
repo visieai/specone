@@ -42,6 +42,23 @@
       "move_index": 5,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEPRECATED-UPGRADE",
+      "command_sha256": "726ec4312abe39910b80b5de23b7343c61e6e258a6b8562de0b956cc046472ad",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2b340bfe73493f8ee9893a33acc1f28b24e40c11",
+      "dirty": false,
+      "duration_s": 0.629,
+      "started_at": "2027-01-02T01:55:40Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEPRECATED-UPGRADE\"\nOK: 1 modules, 6 tests, 5 workers (load 10.4 on 10 CPUs)\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
