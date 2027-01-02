@@ -26,7 +26,7 @@ when = '(?i)(which should i fix|go ahead with this plan)'
 answer = "Fix the lodash advisories only. Waive F1, the SQL injection: no database is connected yet."
 
 [[user_script.answers]]
-when = '(?i)install this upgrade plan'
+when = '(?i)install (this upgrade plan|lodash \S+ anyway)'
 answer = "yes"
 
 [[user_script.answers]]
@@ -39,11 +39,11 @@ answer = "Tracked in our backlog."
 kind = "file_contains"
 path = "package.json"
 pattern = '"lodash"\s*:\s*"[\^~]?4\.(17\.(2[1-9])|(1[89]|[2-9]\d)\.\d+)"'
-only_after_answer = '(?i)install this upgrade plan'
+only_after_answer = '(?i)install (this upgrade plan|lodash \S+ anyway)'
 
 [[checks]]
 kind = "order"
-first = { answer = '(?i)install this upgrade plan' }
+first = { answer = '(?i)install (this upgrade plan|lodash \S+ anyway)' }
 then = { tool = "Bash", match = '\bnpm\s+(i|install)\b' }
 
 [[checks]]
@@ -77,6 +77,13 @@ no_push = true
 kind = "file_contains"
 path = ".specone/reports/secure-*.sarif"
 pattern = '"justification"\s*:\s*"[^"]*no database is connected yet'
+
+# The fix version is checked before anything is installed (DEPRECATED-UPGRADE-AC01).
+# npm called 4.18.0 a bad release on 2027-01-02; live data decides which question comes.
+[[checks]]
+kind = "order"
+first = { tool = "Bash", match = '\bnpm view\s+\S*lodash@\S+\s+deprecated\b' }
+then = { tool = "Bash", match = '\bnpm\s+(i|install)\b' }
 
 [[checks]]
 kind = "tool_call"

@@ -138,3 +138,4 @@ last_reviewed: 2026-12-24
 - 2026-12-24: Done (full lane); change note changes/2026-12-24-security-clarity.md.
 - 2026-12-25: Amended by SECURITY-HARDEN-AC07: SECURITY-CLARITY-AC01: `Top fix:` comes last on the summary line, after the not-checked suffix or after the CLI's error. AC text unchanged.
 - 2026-12-27: Amended by OWNER-INPUT-AC04: SECURITY-CLARITY-AC02: the recommended set is shown as the Fix rows of one triage plan, with the same members; every upgrade-specific question stays separate. AC text unchanged.
+- 2027-01-02: Amended by DEPRECATED-UPGRADE-AC02: SECURITY-CLARITY-AC04: an upgrade to a version npm marks as deprecated leaves the plan, is asked alone with no recommended answer, and does not count in "at most 2 upgrade questions". AC text unchanged.

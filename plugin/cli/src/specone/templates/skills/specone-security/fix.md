@@ -67,9 +67,11 @@ Record the start branch (`git branch --show-current`).
 - **Dependency advisory:** propose the CLI's `upgrade_to`, never a version
   you picked. Read the major flag from the CLI, never work it out:
   `packages[].upgrade_major` for a package row, `advisories[].upgrade_major`
-  for one advisory. Ask in this order: the upgrade plan, then the "which
+  for one advisory. First check each npm, pnpm or yarn version as
+  [upgrades.md](upgrades.md) "Deprecated version" says: a deprecated one is
+  never a plan row. Ask in this order: the upgrade plan, then the "which
   advisory" questions, then each transitive question, up to 4 per message,
-  then each major upgrade alone. **Upgrade plan.** One plan holds every
+  then each deprecated direct upgrade alone, then each major upgrade alone. **Upgrade plan.** One plan holds every
   picked upgrade whose `upgrade_major` is not `true` (`false` or `null`) on
   a direct package: a table with app, package, from, to and advisory IDs,
   one row per `packages[]` row (package version) per app, the app taken from

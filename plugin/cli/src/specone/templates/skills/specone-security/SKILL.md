@@ -97,7 +97,7 @@ with the steps below in the same reply.
 The user asks for a security check, audit or scan of the whole project
 (`specone-security`) or of one folder (`specone-security app/api`). Ask at most 4
 questions per message, each ending with `Recommended:` and your answer,
-or "No recommended answer" (a major upgrade), except a waiver reason,
+or "No recommended answer" (a major or deprecated upgrade), except a waiver reason,
 which only the user writes. The reply ends as ../specone-spec/questions.md says (The last
 line).
 

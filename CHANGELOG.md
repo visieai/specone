@@ -9,6 +9,12 @@ The detailed log of how 0.1.0 was built is in
 
 ## [Unreleased]
 
+### Added
+
+- The security skill shows npm's own message before it asks to install a
+  version that npm marks as deprecated, and leaves that choice to you (npm and
+  pnpm; DEPRECATED-UPGRADE).
+
 ### Changed
 
 - The security skill reads its fix instructions from a separate file, and

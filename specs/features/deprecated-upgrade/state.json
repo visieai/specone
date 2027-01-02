@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEPRECATED-UPGRADE",
-  "state": "approved",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -25,7 +25,25 @@
   },
   "blocked_from": null,
   "question": null,
-  "runs": [],
+  "runs": [
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEPRECATED-UPGRADE",
+      "command_sha256": "726ec4312abe39910b80b5de23b7343c61e6e258a6b8562de0b956cc046472ad",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "2f18b426e7f0de037a97e631f1bf39673773311e",
+      "dirty": false,
+      "duration_s": 1.006,
+      "started_at": "2027-01-02T01:40:46Z",
+      "output_tail": "l last):\n  File \"<project>/plugin/cli/tests/test_deprecated_upgrade.py\", line 38, in assert_rules\n    self.assertIn(needle, section)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 'ask as before' not found in ''\n\n======================================================================\nFAIL: test_DEPRECATED_UPGRADE_AC03_a_failed_check_blocks_nothing (tests.test_deprecated_upgrade.DeprecatedUpgradeTest.test_DEPRECATED_UPGRADE_AC03_a_failed_check_blocks_nothing) (skill='specone-security', needle='`Could not check whether npm marks these as deprecated: <pkg> <v>, ...`')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_deprecated_upgrade.py\", line 38, in assert_rules\n    self.assertIn(needle, section)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: '`Could not check whether npm marks these as deprecated: <pkg> <v>, ...`' not found in ''\n\n======================================================================\nFAIL: test_DEPRECATED_UPGRADE_AC03_a_failed_check_blocks_nothing (tests.test_deprecated_upgrade.DeprecatedUpgradeTest.test_DEPRECATED_UPGRADE_AC03_a_failed_check_blocks_nothing) (skill='specone-security', needle='one line above the questions')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_deprecated_upgrade.py\", line 38, in assert_rules\n    self.assertIn(needle, section)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 'one line above the questions' not found in ''\n\n======================================================================\nFAIL: test_DEPRECATED_UPGRADE_AC03_a_failed_check_blocks_nothing (tests.test_deprecated_upgrade.DeprecatedUpgradeTest.test_DEPRECATED_UPGRADE_AC03_a_failed_check_blocks_nothing) (skill='specone-security', needle='After a missing `npm` or the first timeout, start no further check')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_deprecated_upgrade.py\", line 38, in assert_rules\n    self.assertIn(needle, section)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 'After a missing `npm` or the first timeout, start no further check' not found in ''\n\n======================================================================\nFAIL: test_DEPRECATED_UPGRADE_AC03_a_failed_check_blocks_nothing (tests.test_deprecated_upgrade.DeprecatedUpgradeTest.test_DEPRECATED_UPGRADE_AC03_a_failed_check_blocks_nothing) (skill='specone-security', needle='Install nothing to make the check work')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_deprecated_upgrade.py\", line 38, in assert_rules\n    self.assertIn(needle, section)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: 'Install nothing to make the check work' not found in ''\n\n======================================================================\nFAIL: test_DEPRECATED_UPGRADE_AC03_a_failed_check_blocks_nothing (tests.test_deprecated_upgrade.DeprecatedUpgradeTest.test_DEPRECATED_UPGRADE_AC03_a_failed_check_blocks_nothing) (skill='specone-security', needle=\"For yarn, run no check and name the package in that line: npm does not read yarn's registry setting\")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_deprecated_upgrade.py\", line 38, in assert_rules\n    self.assertIn(needle, section)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\nAssertionError: \"For yarn, run no check and name the package in that line: npm does not read yarn's registry setting\" not found in ''\n\n----------------------------------------------------------------------\nRan 6 tests in 0.031s\n\nFAILED (failures=55, errors=2)\nFAILED: 1 of 1 modules failed (1 modules, 6 tests, 5 workers (load 5.7 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 5,
+      "collection_error": false,
+      "scope": "spec"
+    }
+  ],
   "history": [
     {
       "from": null,
@@ -51,6 +69,24 @@
       "at": "2027-01-02T01:21:01Z",
       "by": "akmamun",
       "note": "approved",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "approved",
+      "to": "planned",
+      "at": "2027-01-02T01:40:45Z",
+      "by": "specone",
+      "note": "planned",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "planned",
+      "to": "implementing",
+      "at": "2027-01-02T01:40:45Z",
+      "by": "specone",
+      "note": "implementing",
       "rework": false,
       "forced": false
     }
