@@ -566,8 +566,9 @@ sandbox. In Claude Code, list the files under `sandbox.filesystem.denyRead` in
 ### Words the hook reads as text
 
 The hook checks every word of a Bash command, because almost any word can be
-a file name. In these five places it reads a word such as `credentials` or
-`.env` as text, and allows it:
+a file name. In the first five places below it reads a word such as `credentials` or
+`.env` as text, and allows it. In the last two it only ignores the star, and
+still checks the name after it:
 
 | Place | Allowed example |
 |---|---|
@@ -581,7 +582,7 @@ a file name. In these five places it reads a word such as `credentials` or
 
 A message may also be a heredoc in the form Claude Code writes:
 `"$(cat <<'EOF'`, the text, `EOF` and `)"`. All of that text is a message.
-In a heredoc of the last row, a name written as a path (`config/.env`) still
+In a heredoc that `cat`, `tee` or the specone CLI reads, a name written as a path (`config/.env`) still
 counts, except in a report for `specone findings add`.
 
 Every other word of the command is checked as before. So `grep x .env`,

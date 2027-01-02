@@ -48,4 +48,4 @@ None.
 - [x] 1.4 `touch` as a write form (covers: GUARD-PROSE-AC07; reuse: `_self_targets` (plugin/cli/src/specone/guard.py:2618))
 - [x] 1.5 `docs/security.md`, `ARCHITECTURE.md` and the moved citations (covers: GUARD-PROSE-AC06, GUARD-PROSE-AC07; new pattern: docs only)
 - [x] 2.1 Failing table tests for both places and every refused example (covers: GUARD-PROSE-AC08)
-- [x] 2.2 `without_stars` in `guard_text.py`, used by `named_secret`, and `docs/security.md` (covers: GUARD-PROSE-AC08; reuse: `without_text` (plugin/cli/src/specone/guard_text.py:602))
+- [x] 2.2 `without_stars` in `guard_text.py`, used by `named_secret`, and `docs/security.md` (covers: GUARD-PROSE-AC08; reuse: `without_text` (plugin/cli/src/specone/guard_text.py:604))

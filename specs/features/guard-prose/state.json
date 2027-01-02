@@ -421,6 +421,23 @@
       "move_index": 34,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=GUARD-PROSE",
+      "command_sha256": "318a9aa6c611c76ad94d933cb81efdfcdf6ac56811bcbe71efa594c90d8e1170",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "81d0994b7c8c88e4cb9aed09da0bf7d3fc0c5b04",
+      "dirty": true,
+      "duration_s": 6.374,
+      "started_at": "2027-01-02T10:48:34Z",
+      "output_tail": "python3 scripts/test_spec.py \"GUARD-PROSE\"\nOK: 1 modules, 37 tests, 8 workers (load 3.0 on 10 CPUs)\n",
+      "move_index": 34,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [

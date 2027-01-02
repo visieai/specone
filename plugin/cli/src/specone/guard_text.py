@@ -553,7 +553,7 @@ PYTHON_CALL = re.compile(
 )
 ARITHMETIC = re.compile(r"\$\(\([A-Za-z0-9_ +*/%-]*\)\)")
 # With one of these beside the arithmetic, the place of a quote is not sure.
-UNSURE = re.compile(r"\$[({'\"]|`|<<|#")
+UNSURE = re.compile(r"\$[({'\"]|[`\\#]|<<")
 
 
 def without_stars(call: str, most: int) -> str:
@@ -578,14 +578,13 @@ def without_stars(call: str, most: int) -> str:
         char = call[index]
         sums = ARITHMETIC.match(call, index) if char == "$" and quote != "'" else None
         if sums:
-            kept.append(sums[0].replace("*", " "))
+            kept.append(STAR.sub("", sums[0]))
             index = sums.end()
             continue
-        step = 2 if char == "\\" and quote != "'" else 1
-        if step == 1 and char in "'\"" and quote in ("", char):
+        if char in "'\"" and quote in ("", char):
             quote = "" if quote else char
-        kept.append(call[index : index + step])
-        index += step
+        kept.append(char)
+        index += 1
     return "".join(kept)
 
 
@@ -596,7 +595,10 @@ def _python_body(body: str, end: str) -> str:
         return body
     if any(x.endswith("\\") or x.count("'") % 2 or x.count('"') % 2 for x in lines):
         return body
-    return "\n".join(x if any(c in x for c in "'\"`\\") else STAR.sub("", x) for x in lines)
+    plain = [x if any(c in x for c in "'\"`\\") else STAR.sub("", x) for x in lines]
+    if any(x.strip() == end for x in plain):  # `*EOF` would end the heredoc for the guard
+        return body
+    return "\n".join(plain)
 
 
 def without_text(call: str, cwd: str, most: int) -> str | None:
