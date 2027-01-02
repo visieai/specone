@@ -660,6 +660,36 @@ class PipAC06Test(NotSure):
         self.assertIn(SPEC_URL, payload["commands"][0])
         self.assertEqual(self.calls(), [])
 
+    def test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote(self) -> None:
+        # Review F1: PowerShell reads a line that starts with a quote as text.
+        rest = ("-I", "-m", "pip")
+        cases = {
+            r"C:\envs\tools\python.exe": r"C:\envs\tools\python.exe -I -m pip",
+            r"C:\my envs\python.exe": r'C:\"my envs\python.exe" -I -m pip',
+        }
+        with mock.patch.object(self.mod, "WINDOWS", True):
+            for path, line in cases.items():
+                with self.subTest(path=path):
+                    self.assertEqual(self.mod.shown((path, *rest)), line)
+
+    @unittest.skipUnless(os.name == "nt", "the shells of Windows")
+    def test_UPGRADE_CMD_AC06_windows_command_runs_in_both_shells(self) -> None:
+        folder = self.tmp / "my tools"
+        folder.mkdir()
+        line = self.mod.shown((str(self.add_tool("python", folder)), "-m", "pip", SPEC_URL))
+        system = Path(os.environ["SYSTEMROOT"]) / "System32"
+        script = self.tmp / "line.cmd"
+        script.write_text(f"@{line}\n", encoding="utf-8")
+        shells = (
+            [str(system / "WindowsPowerShell/v1.0/powershell.exe"), "-NoProfile", "-Command", line],
+            [str(system / "cmd.exe"), "/d", "/c", str(script)],
+        )
+        for number, shell in enumerate(shells, 1):
+            with self.subTest(shell=shell[0]):
+                done = subprocess.run(shell, capture_output=True, timeout=60, check=False)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual(self.calls(), [["python", "-m", "pip", SPEC_URL]] * number)
+
     def test_UPGRADE_CMD_AC06_other_pip_installs_stay_unknown(self) -> None:
         self.pip()
         with mock.patch.object(sys, "base_prefix", sys.prefix):  # no virtual environment

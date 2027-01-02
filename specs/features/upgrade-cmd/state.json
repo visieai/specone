@@ -283,6 +283,23 @@
       "move_index": 22,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f7df542645d4a99e5b5e14c80ff4f1915b0eb3a9",
+      "dirty": true,
+      "duration_s": 41.612,
+      "started_at": "2027-01-02T09:00:58Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\n==== FAILED cli: tests.test_upgrade_cmd (exit 1) ====\n..................................sFF...\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote) (path='C:\\\\envs\\\\tools\\\\python.exe')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 673, in test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote\n    self.assertEqual(self.mod.shown((path, *rest)), line)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '\"C:\\\\envs\\\\tools\\\\python.exe\" -I -m pip' != 'C:\\\\envs\\\\tools\\\\python.exe -I -m pip'\n- \"C:\\envs\\tools\\python.exe\" -I -m pip\n? -                        -\n+ C:\\envs\\tools\\python.exe -I -m pip\n\n\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote) (path='C:\\\\my envs\\\\python.exe')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 673, in test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote\n    self.assertEqual(self.mod.shown((path, *rest)), line)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '\"C:\\\\my envs\\\\python.exe\" -I -m pip' != 'C:\\\\\"my envs\\\\python.exe\" -I -m pip'\n- \"C:\\my envs\\python.exe\" -I -m pip\n? -\n+ C:\\\"my envs\\python.exe\" -I -m pip\n?    +\n\n\n----------------------------------------------------------------------\nRan 39 tests in 41.011s\n\nFAILED (failures=2, skipped=1)\nFAILED: 1 of 1 modules failed (1 modules, 39 tests, 8 workers (load 2.4 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 24,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -483,11 +500,29 @@
       "note": "start",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T08:59:39Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2027-01-02T09:00:58Z",
+      "by": "specone",
+      "note": "review fixes F1",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
-    "at": "2026-12-29T15:21:16Z"
+    "commit": "f7df542645d4a99e5b5e14c80ff4f1915b0eb3a9",
+    "at": "2027-01-02T09:01:54Z"
   },
   "knowledge": {
     "at": "2026-12-29T14:18:32Z",

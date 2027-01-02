@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "specone",
-          "version": "0.34.0",
+          "version": "0.36.0",
           "rules": [
             {
               "id": "security/bidi-characters-in-tool-output"
@@ -58,6 +58,9 @@
             },
             {
               "id": "spec-compliance/missing-git-untested"
+            },
+            {
+              "id": "spec-compliance/pip-command-fails-in-powershell"
             },
             {
               "id": "spec-compliance/project-tool-check-needs-config"
@@ -1339,21 +1342,65 @@
               "file_sha256": "1f0052777787a24500796d650da86750800bb390cdcc59427a6bab63924fadc1"
             }
           }
+        },
+        {
+          "ruleId": "spec-compliance/pip-command-fails-in-powershell",
+          "level": "error",
+          "message": {
+            "text": "On Windows the pip command shown to run by hand starts with a quoted path, which PowerShell reads as a string and rejects."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "plugin/cli/src/specone/self_upgrade.py"
+                },
+                "region": {
+                  "startLine": 88
+                }
+              }
+            }
+          ],
+          "properties": {
+            "id": "F27",
+            "lens": "spec-compliance",
+            "severity": "major",
+            "slug": "pip-command-fails-in-powershell",
+            "file": "plugin/cli/src/specone/self_upgrade.py",
+            "line": 88,
+            "ac": "UPGRADE-CMD-AC06",
+            "summary": "On Windows the pip command shown to run by hand starts with a quoted path, which PowerShell reads as a string and rejects.",
+            "evidence": "shown() quotes every word that does not match PLAIN_RE, which has no backslash; PowerShell needs & before a quoted command (about_Operators, Call operator).",
+            "verified": false,
+            "cwe": null,
+            "fix": "Do not start the line with a quote: leave a plain path unquoted and quote only the part after the drive when it has spaces.",
+            "status": "open",
+            "first_seen": "2027-01-02T09:01:54Z",
+            "seen_commit": "f7df542645d4a99e5b5e14c80ff4f1915b0eb3a9",
+            "fixed_at": null,
+            "fixed_by": null,
+            "waiver": null,
+            "baseline": {
+              "file_sha256": "1a9567f5437ce9dba3133b8d6abdfb41cfc56e778200e626a77e1628ae404639"
+            }
+          }
         }
       ],
       "properties": {
         "spec_id": "UPGRADE-CMD",
         "last_review": {
-          "commit": "b99bd1324de389447c094aec33e05a6af7cf3938",
-          "spec_sha256": "b1355dc642ff0064a1d9543adfd2377faa50e466c1b649351dfcfe6fe5329779",
-          "ac_sha256": "d4ab70e4d03d4020a217b12a1c5ccc554bc0f2e1eeb6301ea1bd9613bc68e0d9",
-          "at": "2026-12-29T15:21:16Z",
+          "commit": "f7df542645d4a99e5b5e14c80ff4f1915b0eb3a9",
+          "spec_sha256": "70606425b9396a3b44316334fee24a244c3791baa8f0ebc9283a450ff7b15d8b",
+          "ac_sha256": "4c93d7d9dbdac791eb6b0b553519c949b589a8f79743b43eb8c881d482d32891",
+          "at": "2027-01-02T09:01:54Z",
           "lenses": {
-            "spec-compliance": "b99bd1324de389447c094aec33e05a6af7cf3938",
-            "security": "b99bd1324de389447c094aec33e05a6af7cf3938"
+            "spec-compliance": "f7df542645d4a99e5b5e14c80ff4f1915b0eb3a9",
+            "security": "f7df542645d4a99e5b5e14c80ff4f1915b0eb3a9"
           },
-          "base_from": "last_review",
-          "dirty_lenses": []
+          "base_from": "merge_base:main",
+          "dirty_lenses": [
+            "spec-compliance"
+          ]
         }
       }
     }
