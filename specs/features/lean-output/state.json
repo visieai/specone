@@ -1,9 +1,28 @@
 {
   "schema_version": 1,
   "id": "LEAN-OUTPUT",
-  "state": "spec_review",
+  "state": "approved",
   "lane": "full",
-  "approval": null,
+  "approval": {
+    "by": "akmamun",
+    "at": "2027-01-02T01:56:17Z",
+    "hash": "295ece19a5b965f32ac67d9a890d4e5ce5af111271bb8ace6585620fa371c0e7",
+    "ac_hashes": {
+      "LEAN-OUTPUT-AC01": "2ac1cfb26c73bb377312f8964f78ba6157236e55b16d3c5227f9393ae6defef8",
+      "LEAN-OUTPUT-AC02": "004d5f4a080621bdd4f7ad3ba63a9fda4e6abb199c6e3e3415ac7ee9311eddb7",
+      "LEAN-OUTPUT-AC03": "14edd67c30f1986e2d09528f1057bf57781f18b23ee8c631e647f89125513a07"
+    },
+    "hash_version": 2,
+    "test_hash": "5d27a535d0966863e37313d444403020d67e669fd1111bb90f6ab1da80814ff6",
+    "test_field_hashes": {
+      "test": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "tests": "d3c4227e486ac1e3e1c0b0588c9523cba149f516b7b2e4955b20d4f62f2f31f2"
+    },
+    "git": {
+      "name": "akmamun",
+      "email": "10064901+akmamun@users.noreply.github.com"
+    }
+  },
   "blocked_from": null,
   "question": null,
   "runs": [
@@ -113,6 +132,15 @@
       "by": "specone",
       "note": "AC02: output_tail stays and is empty for a passed run, because the public contract keeps JSON fields (owner, 2027-01-02)",
       "rework": true,
+      "forced": false
+    },
+    {
+      "from": "spec_review",
+      "to": "approved",
+      "at": "2027-01-02T01:56:17Z",
+      "by": "akmamun",
+      "note": "approved",
+      "rework": false,
       "forced": false
     }
   ],
