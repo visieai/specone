@@ -317,6 +317,23 @@
       "move_index": 24,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=UPGRADE-CMD",
+      "command_sha256": "98705ad42f7cd9217ff91d35af36f582be5e3d4a2030cb9775346c123fa7ddcb",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "80b2d1e369f046b3b831bc5b97ea33e2031f96c7",
+      "dirty": true,
+      "duration_s": 43.068,
+      "started_at": "2027-01-02T09:04:14Z",
+      "output_tail": "python3 scripts/test_spec.py \"UPGRADE-CMD\"\n==== FAILED cli: tests.test_upgrade_cmd (exit 1) ====\n..................................sF...\n======================================================================\nFAIL: test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote (tests.test_upgrade_cmd.PipAC06Test.test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote) (path='\\\\\\\\server\\\\my envs\\\\python.exe')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_upgrade_cmd.py\", line 674, in test_UPGRADE_CMD_AC06_windows_command_starts_without_a_quote\n    self.assertEqual(self.mod.shown((path, *rest)), line)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '\"\\\\\\\\server\\\\my envs\\\\python.exe\" -I -m pip' != '\\\\\\\\\"server\\\\my envs\\\\python.exe\" -I -m pip'\n- \"\\\\server\\my envs\\python.exe\" -I -m pip\n? -\n+ \\\\\"server\\my envs\\python.exe\" -I -m pip\n?   +\n\n\n----------------------------------------------------------------------\nRan 39 tests in 42.424s\n\nFAILED (failures=1, skipped=1)\nFAILED: 1 of 1 modules failed (1 modules, 39 tests, 9 workers (load 1.9 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 26,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -535,11 +552,29 @@
       "note": "review fixes F1",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T09:02:37Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2027-01-02T09:04:14Z",
+      "by": "specone",
+      "note": "review fixes",
+      "rework": true,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "f7df542645d4a99e5b5e14c80ff4f1915b0eb3a9",
-    "at": "2027-01-02T09:01:54Z"
+    "commit": "80b2d1e369f046b3b831bc5b97ea33e2031f96c7",
+    "at": "2027-01-02T09:04:13Z"
   },
   "knowledge": {
     "at": "2026-12-29T14:18:32Z",

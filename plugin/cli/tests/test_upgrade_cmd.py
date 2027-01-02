@@ -666,6 +666,7 @@ class PipAC06Test(NotSure):
         cases = {
             r"C:\envs\tools\python.exe": r"C:\envs\tools\python.exe -I -m pip",
             r"C:\my envs\python.exe": r'C:\"my envs\python.exe" -I -m pip',
+            r"\\server\my envs\python.exe": r'\\"server\my envs\python.exe" -I -m pip',
         }
         with mock.patch.object(self.mod, "WINDOWS", True):
             for path, line in cases.items():
@@ -676,7 +677,8 @@ class PipAC06Test(NotSure):
     def test_UPGRADE_CMD_AC06_windows_command_runs_in_both_shells(self) -> None:
         folder = self.tmp / "my tools"
         folder.mkdir()
-        line = self.mod.shown((str(self.add_tool("python", folder)), "-m", "pip", SPEC_URL))
+        with mock.patch.object(self.mod, "WINDOWS", True):  # setUp says False
+            line = self.mod.shown((str(self.add_tool("python", folder)), "-m", "pip", SPEC_URL))
         system = Path(os.environ["SYSTEMROOT"]) / "System32"
         script = self.tmp / "line.cmd"
         script.write_text(f"@{line}\n", encoding="utf-8")
