@@ -110,8 +110,9 @@ spend of one run for a model with a known price. For any other model the
 cost shows "unknown", and only `max-input-tokens` limits spend. The Action
 reuses an earlier review when nothing it reads changed.
 
-Known prices (official pages, checked 2026-12-02): `claude-fable-5-2`,
-`claude-opus-5-5`, `claude-sonnet-5-5`, `gpt-6.2-astra`, `gpt-6.2-sol`,
+Known prices (official pages, checked 2027-01-02): `claude-fable-5-2`,
+`claude-opus-5-6`, `claude-sonnet-5-6`, `claude-opus-5-5`,
+`claude-sonnet-5-5`, `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`,
 `gpt-6.1-terra` and `gpt-6-luna`. The table is in
 `src/specone_review/budget.py` and is checked again at each release.
 

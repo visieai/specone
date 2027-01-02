@@ -55,7 +55,7 @@ def _usd(input_: str, output: str, cache_write: str, cache_read: str) -> Price:
 
 
 # Prices are data, copied from the official pages; re-check them each release.
-# Checked 2026-12-02:
+# Checked 2027-01-02:
 #   Anthropic: https://platform.claude.com/docs/en/about-claude/pricing
 #     (base input, output, 5-minute cache write, cache hit; the action uses the
 #     default 5-minute cache). Claude Haiku 5.5 is left out: its price depends
@@ -66,8 +66,11 @@ def _usd(input_: str, output: str, cache_write: str, cache_read: str) -> Price:
 #     `max-input-tokens` at or below 272000 for these models.
 PRICES: Mapping[str, Price] = {
     "claude-fable-5-2": _usd("8", "40", "10", "0.20"),
+    "claude-opus-5-6": _usd("4", "20", "5", "0.20"),
+    "claude-sonnet-5-6": _usd("2", "10", "2.50", "0.10"),
     "claude-opus-5-5": _usd("4", "20", "5", "0.20"),
     "claude-sonnet-5-5": _usd("2", "10", "2.50", "0.10"),
+    "gpt-6.3-astra": _usd("8", "40", "10", "0.40"),
     "gpt-6.2-astra": _usd("8", "40", "10", "0.40"),
     "gpt-6.2-sol": _usd("2", "10", "2.50", "0.10"),
     "gpt-6.1-terra": _usd("1", "5", "1.25", "0.05"),

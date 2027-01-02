@@ -1222,7 +1222,14 @@ class CostTest(unittest.TestCase):
     def test_COST_NOISE_AC06_price_table_holds_current_official_prices(self) -> None:
         # Owner plan 2026-12-02 (PROGRESS section F.3): the table uses the
         # providers' current official prices, cited with the page and date.
-        for model in ("claude-opus-5-5", "claude-sonnet-5-5", "gpt-6.2-sol"):
+        for model in (
+            "claude-opus-5-6",
+            "claude-sonnet-5-6",
+            "claude-opus-5-5",
+            "claude-sonnet-5-5",
+            "gpt-6.3-astra",
+            "gpt-6.2-sol",
+        ):
             with self.subTest(model=model):
                 self.assertIn(model, budget.PRICES)
         for model, price in budget.PRICES.items():
@@ -1233,6 +1240,8 @@ class CostTest(unittest.TestCase):
             budget.PRICES["claude-opus-5-5"],
             budget.Price(Decimal(4), Decimal(20), Decimal(5), Decimal("0.20")),
         )
+        self.assertEqual(budget.PRICES["claude-opus-5-6"], budget.PRICES["claude-opus-5-5"])
+        self.assertEqual(budget.PRICES["claude-sonnet-5-6"], budget.PRICES["claude-sonnet-5-5"])
         source = Path(budget.__file__).read_text(encoding="utf-8")
         for url in (
             "https://platform.claude.com/docs/en/about-claude/pricing",
