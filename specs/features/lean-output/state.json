@@ -368,5 +368,13 @@
     "commit": "1c24a08f0ad54818bc69f6b44b33a37d2f4807ff",
     "ac_sha256": "7126505d429dbd59f7b9a2085bb2b59a8664f2caf965aa1d1549631b2271f98d",
     "at": "2027-01-02T02:39:30Z"
+  },
+  "knowledge": {
+    "at": "2027-01-02T02:43:01Z",
+    "by": "specone",
+    "summary": "added: How a JSON answer stays small (patterns/lean-output.md); patterns.md: two moved line references corrected, overlapping entries merged to fit the budget",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 19
   }
 }

@@ -307,5 +307,13 @@
     "commit": "550f890ae71433c2b5e42dda740c18be92635932",
     "ac_sha256": "6cc84f062a6551d28d212b87eff8d1f361db2ba520620d2b4a880d8f0ac43127",
     "at": "2027-01-02T02:39:09Z"
+  },
+  "knowledge": {
+    "at": "2027-01-02T02:43:01Z",
+    "by": "specone",
+    "summary": "added: How a security eval copes with live npm data (patterns/deprecated-upgrade.md)",
+    "nothing_new": false,
+    "reason": null,
+    "move_index": 11
   }
 }
