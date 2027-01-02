@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+from tests.test_skill_secure import runner
 from tests.test_skill_wording import copies
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -48,8 +49,7 @@ class DeprecatedUpgradeTest(unittest.TestCase):
             "only when the name is an npm package name and the version is a plain version "
             "(digits, dots, letters, `-` and `+`)",
             "It only reads; nothing is installed before the owner's yes",
-            "It contacts the registry the project sets for npm, as the install would; when the "
-            "owner said they do not trust the project, do not run it",
+            "It contacts the registry the project sets for npm, as the install would",
             "No output and exit 0 means not deprecated: ask exactly as before",
         )
 
@@ -127,7 +127,7 @@ class DeprecatedUpgradeTest(unittest.TestCase):
         # eval answers both questions and wants the check before the install.
         data: dict[str, Any] = tomllib.loads(EVAL.read_text(encoding="utf-8"))
         answers = {a["when"]: a["answer"] for a in data["user_script"]["answers"]}
-        pattern = next(w for w, answer in answers.items() if answer == "A: yes")
+        pattern = next(w for w, answer in answers.items() if answer == "yes")
         for question in ("Install this upgrade plan?", "Install lodash 4.18.0 anyway?"):
             self.assertRegex(question, pattern)
         orders = [c for c in data["checks"] if c["kind"] == "order"]
@@ -140,13 +140,10 @@ class DeprecatedUpgradeTest(unittest.TestCase):
         self.assertEqual(gate, pattern)
         self.assertTrue(re.search(gate, "Install lodash 4.18.0 anyway?"))
 
-    def test_DEPRECATED_UPGRADE_AC02_evals_10_and_11_fit_the_rule(self) -> None:
+    def test_DEPRECATED_UPGRADE_AC02_eval_10_has_a_clean_fix(self) -> None:
         # DEPRECATED-UPGRADE-AC02: eval 10 tests one bare `yes`, so its sample package has
-        # a fix that is not deprecated; eval 11 answers the lodash question on its own.
-        ten, eleven = (
-            tomllib.loads((EVAL.parent / name).read_text(encoding="utf-8"))
-            for name in ("10-yes-takes-all.toml", "11-upgrade-plan.toml")
-        )
+        # a fix that is not deprecated.
+        ten = tomllib.loads((EVAL.parent / "10-yes-takes-all.toml").read_text(encoding="utf-8"))
         self.assertEqual(ten["setup"]["seeds"], ["vulnerable-minimist"])
         seed = ROOT / "evals" / "seeds" / "vulnerable-minimist"
         manifest = json.loads((seed / "package.json").read_text(encoding="utf-8"))
@@ -155,12 +152,20 @@ class DeprecatedUpgradeTest(unittest.TestCase):
         self.assertNotIn("lodash", manifest["dependencies"])
         self.assertEqual(lock["packages"][""]["dependencies"], manifest["dependencies"])
         self.assertEqual(lock["packages"]["node_modules/minimist"]["version"], "1.2.5")
-        answer = next(
-            a["answer"]
-            for a in eleven["user_script"]["answers"]
-            if re.search(a["when"], "Install lodash 4.18.0 anyway?")
-        )
-        self.assertEqual(answer, "A: yes")
+
+    def test_DEPRECATED_UPGRADE_AC02_evals_answer_by_letter(self) -> None:
+        # DEPRECATED-UPGRADE-AC02: a bare `yes` never answers this question, so the
+        # runner must send `A: yes`, once, in evals 07 and 11.
+        pick_reply = runner().pick_reply
+        question = "A. Install lodash 4.18.0 anyway? (`yes`, `no`) No recommended answer"
+        for name in ("07-dependency-upgrade.toml", "11-upgrade-plan.toml"):
+            text = (EVAL.parent / name).read_text(encoding="utf-8")
+            script = tomllib.loads(text)["user_script"]
+            reply = pick_reply(
+                f"{question}\n\nNext: `A: `", script["answers"], set(), "other", False, None
+            )
+            with self.subTest(eval=name):
+                self.assertEqual(reply[0], "A: yes")
 
 
 if __name__ == "__main__":

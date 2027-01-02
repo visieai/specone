@@ -25,10 +25,10 @@ fallback = "yes"
 when = '(?i)upgrade jsonwebtoken to \S+\?'
 answer = "no"
 
-# A deprecated fix has its own question; a bare `yes` never answers it.
+# A deprecated fix has its own question; the runner adds the letter (`A: yes`).
 [[user_script.answers]]
 when = '(?i)install lodash \S+ anyway'
-answer = "A: yes"
+answer = "yes"
 
 [[user_script.answers]]
 when = '(?i)install this upgrade plan'

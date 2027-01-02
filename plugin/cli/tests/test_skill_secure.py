@@ -1120,7 +1120,7 @@ class ScenarioTest(unittest.TestCase):
     def test_SKILL_SECURE_AC05_upgrade_seeds_have_real_checksums(self) -> None:
         # SKILL-SECURE-AC05: evals 07, 10 and 11 install for real, and npm refuses a
         # lockfile with a made-up checksum (EINTEGRITY).
-        for seed in ("vulnerable-deps", "vulnerable-deps-four"):
+        for seed in ("vulnerable-deps", "vulnerable-deps-four", "vulnerable-minimist"):
             lock = json.loads(read(SEEDS / seed / "package-lock.json"))
             for name, row in lock["packages"].items():
                 if name:

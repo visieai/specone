@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DEPRECATED-UPGRADE",
-  "state": "reviewing",
+  "state": "implementing",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -127,6 +127,40 @@
       "move_index": 7,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=DEPRECATED-UPGRADE",
+      "command_sha256": "726ec4312abe39910b80b5de23b7343c61e6e258a6b8562de0b956cc046472ad",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e72253eed1953c4373395b45599af665badff2f0",
+      "dirty": true,
+      "duration_s": 0.747,
+      "started_at": "2027-01-02T02:01:27Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEPRECATED-UPGRADE\"\n==== FAILED cli: tests.test_deprecated_upgrade (exit 1) ====\n.E..FF...\n======================================================================\nERROR: test_DEPRECATED_UPGRADE_AC01_eval_07_takes_either_question (tests.test_deprecated_upgrade.DeprecatedUpgradeTest.test_DEPRECATED_UPGRADE_AC01_eval_07_takes_either_question)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_deprecated_upgrade.py\", line 130, in test_DEPRECATED_UPGRADE_AC01_eval_07_takes_either_question\n    pattern = next(w for w, answer in answers.items() if answer == \"yes\")\nStopIteration\n\n======================================================================\nFAIL: test_DEPRECATED_UPGRADE_AC02_evals_answer_by_letter (tests.test_deprecated_upgrade.DeprecatedUpgradeTest.test_DEPRECATED_UPGRADE_AC02_evals_answer_by_letter) (eval='07-dependency-upgrade.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_deprecated_upgrade.py\", line 171, in test_DEPRECATED_UPGRADE_AC02_evals_answer_by_letter\n    self.assertEqual(reply[0], \"A: yes\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'A: A: yes' != 'A: yes'\n- A: A: yes\n?   ---\n+ A: yes\n\n\n======================================================================\nFAIL: test_DEPRECATED_UPGRADE_AC02_evals_answer_by_letter (tests.test_deprecated_upgrade.DeprecatedUpgradeTest.test_DEPRECATED_UPGRADE_AC02_evals_answer_by_letter) (eval='11-upgrade-plan.toml')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_deprecated_upgrade.py\", line 171, in test_DEPRECATED_UPGRADE_AC02_evals_answer_by_letter\n    self.assertEqual(reply[0], \"A: yes\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'A: A: yes' != 'A: yes'\n- A: A: yes\n?   ---\n+ A: yes\n\n\n----------------------------------------------------------------------\nRan 8 tests in 0.034s\n\nFAILED (failures=2, errors=1)\nFAILED: 1 of 1 modules failed (1 modules, 8 tests, 7 workers (load 3.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=DEPRECATED-UPGRADE",
+      "command_sha256": "726ec4312abe39910b80b5de23b7343c61e6e258a6b8562de0b956cc046472ad",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "e72253eed1953c4373395b45599af665badff2f0",
+      "dirty": true,
+      "duration_s": 0.687,
+      "started_at": "2027-01-02T02:01:29Z",
+      "output_tail": "python3 scripts/test_spec.py \"DEPRECATED-UPGRADE\"\nOK: 1 modules, 8 tests, 7 workers (load 3.1 on 10 CPUs)\n",
+      "move_index": 9,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
@@ -201,11 +235,20 @@
       "note": "green",
       "rework": false,
       "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "implementing",
+      "at": "2027-01-02T02:01:12Z",
+      "by": "specone",
+      "note": "review fixes F9-F12",
+      "rework": true,
+      "forced": false
     }
   ],
   "branch_base": "ba5d2fa84a12d956ee2f2a2e58c168e15c14b469",
   "last_review": {
-    "commit": "0d346b70e92f8be960baebe4ca5d27aefeb835ac",
-    "at": "2027-01-02T01:58:28Z"
+    "commit": "e72253eed1953c4373395b45599af665badff2f0",
+    "at": "2027-01-02T02:01:12Z"
   }
 }

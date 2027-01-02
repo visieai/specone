@@ -110,9 +110,8 @@ Here `${CLAUDE_PLUGIN_ROOT}` is `../..` from this file's folder.
   folder, once per app, package and version, and only when the name is an npm
   package name and the version is a plain version (digits, dots, letters, `-`
   and `+`). It only reads; nothing is installed before the owner's yes. It
-  contacts the registry the project sets for npm, as the install would; when
-  the owner said they do not trust the project, do not run it. No output and
-  exit 0 means not deprecated: ask exactly as before.
+  contacts the registry the project sets for npm, as the install would. No
+  output and exit 0 means not deprecated: ask exactly as before.
 - **Deprecated:** the command prints npm's message. Show the line
   `npm marks <pkg> <v> as deprecated: "<message>"`, with the message on one
   line, cut at 200 characters, as plain text: no control or text-direction
