@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "UPGRADE-CMD",
-  "state": "implementing",
+  "state": "verifying",
   "lane": "full",
   "approval": {
     "by": "akmamun",
@@ -587,11 +587,29 @@
       "note": "review fixes",
       "rework": true,
       "forced": false
+    },
+    {
+      "from": "implementing",
+      "to": "reviewing",
+      "at": "2027-01-02T09:05:42Z",
+      "by": "specone",
+      "note": "green",
+      "rework": false,
+      "forced": false
+    },
+    {
+      "from": "reviewing",
+      "to": "verifying",
+      "at": "2027-01-02T09:06:32Z",
+      "by": "specone",
+      "note": "review clean",
+      "rework": false,
+      "forced": false
     }
   ],
   "last_review": {
-    "commit": "80b2d1e369f046b3b831bc5b97ea33e2031f96c7",
-    "at": "2027-01-02T09:04:13Z"
+    "commit": "ec9d978389a7198cc51443b6a03dcdf5bc069bdf",
+    "at": "2027-01-02T09:06:32Z"
   },
   "knowledge": {
     "at": "2026-12-29T14:18:32Z",

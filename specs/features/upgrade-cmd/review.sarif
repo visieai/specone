@@ -1402,7 +1402,8 @@
         },
         {
           "ruleId": "spec-compliance/windows-shell-test-uses-posix-form",
-          "level": "error",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The Windows-only shell test builds its line while WINDOWS is patched to False, so it runs the old quoted form and fails on Windows CI."
           },
@@ -1431,20 +1432,33 @@
             "verified": false,
             "cwe": null,
             "fix": "Build the line with WINDOWS patched to True.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T09:04:14Z",
             "seen_commit": "80b2d1e369f046b3b831bc5b97ea33e2031f96c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T09:06:32Z",
+            "fixed_by": {
+              "lens": "security",
+              "task": null,
+              "commit": "ec9d978389a7198cc51443b6a03dcdf5bc069bdf",
+              "at": "2027-01-02T09:06:32Z",
+              "claim": true
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "263f2b4715438b6ed340d5605a052cc674d1d8acd5f94290f9d3123fbeb93335"
+            },
+            "fix_claim": {
+              "lens": "spec-compliance",
+              "commit": "ec9d978389a7198cc51443b6a03dcdf5bc069bdf",
+              "evidence": "test_upgrade_cmd.py builds the line with WINDOWS patched to True.",
+              "at": "2027-01-02T09:06:31Z"
             }
           }
         },
         {
           "ruleId": "spec-compliance/unc-python-path-still-quoted",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "For an environment on a network path the shown command still starts with a quote."
           },
@@ -1473,11 +1487,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Keep the two leading backslashes outside the quotes.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T09:04:14Z",
             "seen_commit": "80b2d1e369f046b3b831bc5b97ea33e2031f96c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T09:06:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ec9d978389a7198cc51443b6a03dcdf5bc069bdf",
+              "at": "2027-01-02T09:06:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "951cfea8499bdb11333eb79c5f1777fd9dd6c0579cd8b810baebb39a363b1937"
@@ -1486,7 +1505,8 @@
         },
         {
           "ruleId": "spec-compliance/pip-command-fails-in-git-bash",
-          "level": "warning",
+          "kind": "pass",
+          "level": "none",
           "message": {
             "text": "The command shown on Windows does not work in Git Bash, and no text says which shells it is for."
           },
@@ -1515,11 +1535,16 @@
             "verified": false,
             "cwe": null,
             "fix": "Name PowerShell and cmd.exe in the docstring and docs/install.md.",
-            "status": "open",
+            "status": "fixed",
             "first_seen": "2027-01-02T09:04:14Z",
             "seen_commit": "80b2d1e369f046b3b831bc5b97ea33e2031f96c7",
-            "fixed_at": null,
-            "fixed_by": null,
+            "fixed_at": "2027-01-02T09:06:31Z",
+            "fixed_by": {
+              "lens": "spec-compliance",
+              "task": null,
+              "commit": "ec9d978389a7198cc51443b6a03dcdf5bc069bdf",
+              "at": "2027-01-02T09:06:31Z"
+            },
             "waiver": null,
             "baseline": {
               "file_sha256": "951cfea8499bdb11333eb79c5f1777fd9dd6c0579cd8b810baebb39a363b1937"
@@ -1530,18 +1555,16 @@
       "properties": {
         "spec_id": "UPGRADE-CMD",
         "last_review": {
-          "commit": "80b2d1e369f046b3b831bc5b97ea33e2031f96c7",
+          "commit": "ec9d978389a7198cc51443b6a03dcdf5bc069bdf",
           "spec_sha256": "70606425b9396a3b44316334fee24a244c3791baa8f0ebc9283a450ff7b15d8b",
           "ac_sha256": "4c93d7d9dbdac791eb6b0b553519c949b589a8f79743b43eb8c881d482d32891",
-          "at": "2027-01-02T09:04:13Z",
+          "at": "2027-01-02T09:06:32Z",
           "lenses": {
-            "spec-compliance": "80b2d1e369f046b3b831bc5b97ea33e2031f96c7",
-            "security": "f7df542645d4a99e5b5e14c80ff4f1915b0eb3a9"
+            "spec-compliance": "ec9d978389a7198cc51443b6a03dcdf5bc069bdf",
+            "security": "ec9d978389a7198cc51443b6a03dcdf5bc069bdf"
           },
           "base_from": "last_review",
-          "dirty_lenses": [
-            "spec-compliance"
-          ]
+          "dirty_lenses": []
         }
       }
     }
