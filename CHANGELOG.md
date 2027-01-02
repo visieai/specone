@@ -18,6 +18,9 @@ The detailed log of how 0.1.0 was built is in
   GPT-6.3 Astra, so `budget-usd` also limits these models (COST-NOISE).
 - A number of more than 4,300 digits in a JSON file gives a clean error
   instead of "internal error" (CLI-HARDENING).
+- The guard no longer takes the star in Python code (`def f(*args, **k):` in a
+  `python3` heredoc) or in arithmetic (`$((a *x))`) for a wildcard that names a
+  secret file (GUARD-PROSE).
 - `specone next` reads each spec once, not three times, and starts faster.
 
 ## [0.36.0] - 2027-01-02

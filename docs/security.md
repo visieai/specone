@@ -576,6 +576,8 @@ a file name. In these five places it reads a word such as `credentials` or
 | The test name you select with `pytest -k`, or with `-t` in `jest` and `vitest` | `pytest -k credentials` |
 | The message of `git commit` and `git tag`, and the title and text of `gh pr`, `gh issue` and `gh release` | `git commit -m 'chore: ignore .env'` |
 | The text of a heredoc that `cat` or `tee` writes to a plain path, or that the specone CLI reads | `cat > /tmp/notes.md <<'EOF'` |
+| The star before a name in Python code, when `python3` with a quoted heredoc is the whole call | `def f(*args, **k):` in `python3 - <<'EOF'` |
+| The star before a name in plain arithmetic | `echo $((a *x))` |
 
 A message may also be a heredoc in the form Claude Code writes:
 `"$(cat <<'EOF'`, the text, `EOF` and `)"`. All of that text is a message.
@@ -607,6 +609,7 @@ secret-like word, even when they are harmless. Write them another way:
 | `grep credentials\` and `src` on the next line | Put a space before the `\` at the end of the line. |
 | `gh pr create --body "$(cat <<'EOF' ...)" --title 'x'` | Put `--title 'x'` before `--body`. |
 | A heredoc message with a `)` before a `"`, a `$` or a backtick, or a line that ends in a `\` | Take that character out, or put the text in a file and use `-F <file>`. |
+| Python code such as `f(*s)` in a call with a second command, or in a body with a docstring or an apostrophe (`don't`) | Run `python3` in its own call, or write the code to a file with the file tool. |
 | `cat > notes.md <<'EOF' ...` followed by `git commit` or `sh` | Run the second command on its own. |
 
 PowerShell commands, a string handed to a shell (`bash -c "..."`) and the

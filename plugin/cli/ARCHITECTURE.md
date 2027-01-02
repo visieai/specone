@@ -115,7 +115,7 @@ flowchart TD
 | `adopt.py` | `specone adopt`: Spec Kit scenarios and Superpowers plan tasks to stable AC IDs in `.specone/adopted.json`, one generated spec each in `specs_dir` (see "ADOPT" below). Imports `state`, `spec`, `secrets`, `frontmatter`, `project`, `command`; imported at the top by `context`, `status`, `superpowers`, `validate` and `stack/` (`stack/stackmd.py`), and inside a function by `approve` | ADOPT |
 | `state.py` | State file, transition table, lock, atomic write, `apply_move`, `specone state get|set|list|merge` (`merge` is the merge driver git runs, see `state_merge.py`) | CLI-STATE |
 | `spec.py` | `Spec` and `AC` data classes, parse, discover, select; `amend_lines` and `amended_by` read History amend lines once for context, trace and validate | CLI-VALIDATE, AMENDED-BY |
-| `guard_text.py` | No command: `without_text` proves that a Bash call is clear and gives it back without the words a program reads as text (patterns, filters, selectors, messages), else None; one option table per program; `guard.py` then checks the rest as always | GUARD-PROSE |
+| `guard_text.py` | No command: `without_text` proves that a Bash call is clear and gives it back without the words a program reads as text (patterns, filters, selectors, messages), else None; `without_stars` takes the star off a name in Python code or arithmetic; one option table per program; `guard.py` then checks the rest as always | GUARD-PROSE |
 | `frontmatter.py` | Front matter subset parser (D0008) | CLI-VALIDATE |
 | `project.py` | Project root and config | CLI-PROJECT |
 | `secrets.py` | Secret denylist and the shared file walker | CLI-PROJECT |
