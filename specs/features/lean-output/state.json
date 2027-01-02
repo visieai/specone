@@ -76,6 +76,40 @@
       "move_index": 11,
       "collection_error": false,
       "scope": "spec"
+    },
+    {
+      "phase": "red",
+      "command": "make -C ../.. test-spec SPEC=LEAN-OUTPUT",
+      "command_sha256": "3804a7c53e3efa707f2ae0c0d6ec3d705de03bea40a7898596723b18c20a8aea",
+      "cwd": "plugin/cli",
+      "exit_code": 2,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f29be014803fbdcb152bf3ff8bda57a9eecf5cec",
+      "dirty": true,
+      "duration_s": 2.004,
+      "started_at": "2027-01-02T01:58:00Z",
+      "output_tail": "TPUT_AC02_last_run) (run='verify passed', argv=['handoff', 'SPEC0', '--note', 'n'])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lean_output.py\", line 160, in test_LEAN_OUTPUT_AC02_last_run\n    self.assertEqual(holder[\"last_run\"], expected)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'pha[166 chars]t': '2027-01-02T00:00:00Z', 'move_index': 0} != {'pha[166 chars]t': '2027-01-02T00:00:00Z', 'output_tail': '', 'move_index': 0}\n  {'command': 'make check',\n   'commit': None,\n   'cwd': '.',\n   'dirty': False,\n   'duration_s': 1.0,\n   'exit_code': 0,\n   'matched': True,\n   'move_index': 0,\n+  'output_tail': '',\n   'phase': 'verify',\n   'started_at': '2027-01-02T00:00:00Z',\n   'timed_out': False}\n\n======================================================================\nFAIL: test_LEAN_OUTPUT_AC02_last_run (tests.test_lean_output.LeanOutputTest.test_LEAN_OUTPUT_AC02_last_run) (run='green passed', argv=['context', 'SPEC1'])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lean_output.py\", line 160, in test_LEAN_OUTPUT_AC02_last_run\n    self.assertEqual(holder[\"last_run\"], expected)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'pha[165 chars]t': '2027-01-02T00:00:00Z', 'move_index': 0} != {'pha[165 chars]t': '2027-01-02T00:00:00Z', 'output_tail': '', 'move_index': 0}\n  {'command': 'make check',\n   'commit': None,\n   'cwd': '.',\n   'dirty': False,\n   'duration_s': 1.0,\n   'exit_code': 0,\n   'matched': True,\n   'move_index': 0,\n+  'output_tail': '',\n   'phase': 'green',\n   'started_at': '2027-01-02T00:00:00Z',\n   'timed_out': False}\n\n======================================================================\nFAIL: test_LEAN_OUTPUT_AC02_last_run (tests.test_lean_output.LeanOutputTest.test_LEAN_OUTPUT_AC02_last_run) (run='green passed', argv=['context', 'SPEC1', '--role', 'implement'])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lean_output.py\", line 160, in test_LEAN_OUTPUT_AC02_last_run\n    self.assertEqual(holder[\"last_run\"], expected)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'pha[165 chars]t': '2027-01-02T00:00:00Z', 'move_index': 0} != {'pha[165 chars]t': '2027-01-02T00:00:00Z', 'output_tail': '', 'move_index': 0}\n  {'command': 'make check',\n   'commit': None,\n   'cwd': '.',\n   'dirty': False,\n   'duration_s': 1.0,\n   'exit_code': 0,\n   'matched': True,\n   'move_index': 0,\n+  'output_tail': '',\n   'phase': 'green',\n   'started_at': '2027-01-02T00:00:00Z',\n   'timed_out': False}\n\n======================================================================\nFAIL: test_LEAN_OUTPUT_AC02_last_run (tests.test_lean_output.LeanOutputTest.test_LEAN_OUTPUT_AC02_last_run) (run='green passed', argv=['handoff', 'SPEC1', '--note', 'n'])\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<project>/plugin/cli/tests/test_lean_output.py\", line 160, in test_LEAN_OUTPUT_AC02_last_run\n    self.assertEqual(holder[\"last_run\"], expected)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'pha[165 chars]t': '2027-01-02T00:00:00Z', 'move_index': 0} != {'pha[165 chars]t': '2027-01-02T00:00:00Z', 'output_tail': '', 'move_index': 0}\n  {'command': 'make check',\n   'commit': None,\n   'cwd': '.',\n   'dirty': False,\n   'duration_s': 1.0,\n   'exit_code': 0,\n   'matched': True,\n   'move_index': 0,\n+  'output_tail': '',\n   'phase': 'green',\n   'started_at': '2027-01-02T00:00:00Z',\n   'timed_out': False}\n\n----------------------------------------------------------------------\nRan 10 tests in 1.392s\n\nFAILED (failures=6, errors=3)\nFAILED: 1 of 1 modules failed (1 modules, 10 tests, 5 workers (load 6.1 on 10 CPUs))\nmake: *** [test-spec] Error 1\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
+    },
+    {
+      "phase": "green",
+      "command": "make -C ../.. test-spec SPEC=LEAN-OUTPUT",
+      "command_sha256": "3804a7c53e3efa707f2ae0c0d6ec3d705de03bea40a7898596723b18c20a8aea",
+      "cwd": "plugin/cli",
+      "exit_code": 0,
+      "timed_out": false,
+      "matched": true,
+      "commit": "f29be014803fbdcb152bf3ff8bda57a9eecf5cec",
+      "dirty": false,
+      "duration_s": 1.956,
+      "started_at": "2027-01-02T01:58:03Z",
+      "output_tail": "python3 scripts/test_spec.py \"LEAN-OUTPUT\"\nOK: 1 modules, 10 tests, 5 workers (load 6.1 on 10 CPUs)\n",
+      "move_index": 11,
+      "collection_error": false,
+      "scope": "spec"
     }
   ],
   "history": [
