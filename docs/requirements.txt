@@ -1,11 +1,11 @@
 # Docs site build only (DOCS-SITE; MkDocs Material approved by the owner
 # 2026-12-24). Used only by the docs workflow (.github/workflows/docs.yml):
 # never by the CLI, the plugin, the review Action, `make setup` or
-# `make check`. Every package mkdocs-material 9.8.2 pulls in on CPython 3.11
+# `make check`. Every package mkdocs-material pulls in on CPython 3.11
 # (Linux) is pinned too, because --require-hashes needs every package that
 # gets installed; each pin carries the sha256 of every file PyPI publishes
-# for it. Versions are the newest release more than 14 days old on
-# 2026-12-24 (release-age rule, D0013). Dependabot watches this file.
+# for it. Every release is at least 14 days old when it is taken in
+# (release-age rule, D0013). Dependabot watches this file.
 # Update pins and hashes together.
 
 babel==2.19.0 \
